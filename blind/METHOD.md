@@ -20,3 +20,6 @@ Noted separately: a test that asserts the wrong number as if it were right.
 **Confirming.** Each test file is run on the affected and the fixed version. A changed outcome counts only if the test is about this bug, because the versions also differ in other ways. That is judged by reading the test, and the reason is written down per run.
 
 **Limits known in advance.** The pandas and scikit-learn bugs were public before these models were trained, and so was the Boost one, so a model may remember them. Three runs per model and bug is a small number.
+
+## What is published
+The prompts, the test files the agents wrote, the results on both versions and our verdicts are here. The raw transcripts are not, because they contain details of the machine and account they ran on. Statements that rest only on the transcripts, such as that the commands show no network use, cannot be checked from this repository.
