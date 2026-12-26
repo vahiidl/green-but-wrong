@@ -5,9 +5,27 @@ from running one case at a time with GCC 16.2.1 on Linux.
 They count failing inputs before and after the fix. Upstream results apply
 only to the named test programs at their respective revisions.
 
+## Independent examples
+
+I ran each example expression as a C++ probe after the case setup on both
+pinned revisions. This checked the numbers independently of support for
+the new case keys. Every affected revision missed the hand calculation in
+its case file. Every fixed revision matched it exactly.
+
+| Case | Affected commit | Returned | Fixed commit | Returned | Hand calculation |
+|---|---|---:|---|---:|---:|
+| `boost-histogram-merge` | `18b544c` | 1.6666666666666667 | `f992013` | 2 | 2 |
+| `boost-histogram-circular` | `5f7828d` | 1 | `980e774` | 2 | 2 |
+| `boost-histogram-unsigned` | `f9017f9` | 3 | `865fe36` | −1 | −1 |
+| `boost-math-binomial` | `e52e4c4` | 0 | `b8c1f01` | 1 | 1 |
+| `boost-math-gamma` | `e52e4c4` | 0 | `b8c1f01` | 2 | 2 |
+| `boost-math-hypergeometric` | `e52e4c4` | 1 | `b8c1f01` | −2 | −2 |
+| `boost-math-inverse-gaussian` | `cd27c0b` | 12 | `faab8e6` | 18 | 18 |
+| `boost-math-mad` | `7ce0570` | 2 | `0852c16` | 1 | 1 |
+
 ## Boost.Histogram
 
-Both cases run the upstream test in replay with Boost 1.92.0 dependencies.
+The two axis cases run the upstream test in replay with Boost 1.92.0 dependencies.
 The bin numbers are integers. The coordinates use small integers and halves,
 all exactly representable. Neither comparison needs relative tolerance.
 

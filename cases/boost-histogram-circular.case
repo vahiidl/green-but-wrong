@@ -1,5 +1,7 @@
 name: boost-histogram-circular
 rule: within one period, circular and ordinary axes with the same edges must give the same coordinates
+scope: Increasing finite edges and fractional bin positions from zero up to the number of bins. Beyond these edges the circular axis repeats and the ordinary axis does not.
+units: axis coordinate units, the same as the bin edges
 bug: https://github.com/boostorg/histogram/pull/438
 fix: https://github.com/boostorg/histogram/commit/980e774cee404c9394146107db08200d83d30711
 language: cplusplus
@@ -22,12 +24,16 @@ setup: #include <boost/histogram/axis/variable.hpp>
 setup: namespace axis = boost::histogram::axis;
 setup: using Circular = axis::variable<double, axis::null_type, axis::option::circular_t>;
 
+example: midpoint of the second bin | Circular{0, 1, 3, 4}.value(1.5) | 2
+example source: Position 1.5 is halfway between edges 1 and 3. Linear interpolation gives (1 + 3) / 2 = 2.
+
 sizes: 1
 one edges: 0, 1, 2, 3 | 0, 1, 3, 4 | 0, 2, 3, 5
 one i: 0 | 0.5 | 1 | 1.5 | 2 | 2.5
 result: Circular{{edges}}.value({i})
 reference: axis::variable<double>{{edges}}.value({i})
 rtol: 0
+tolerance reason: All edges and midpoints here are small integers or halves, exactly representable in binary.
 show: edges {edges}, bin position {i}
 show result: circular coordinate
 show reference: ordinary coordinate

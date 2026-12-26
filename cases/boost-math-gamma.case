@@ -1,5 +1,7 @@
 name: boost-math-gamma
 rule: a gamma distribution with shape one must have the same density as an exponential with the same mean
+scope: Positive finite scale, exponential rate equal to its reciprocal, and x at or above zero. At zero use the right-hand limit. A different gamma shape changes the density.
+units: reciprocal units of x, because integrating density over x gives a probability
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
 language: cplusplus
@@ -15,12 +17,16 @@ setup: #include <boost/math/distributions/gamma.hpp>
 setup: #include <boost/math/distributions/exponential.hpp>
 setup: using namespace boost::math;
 
+example: density at zero with shape 1 and scale 1/2 | pdf(gamma_distribution<double>(1, 0.5), 0.0) | 2
+example source: For shape 1 and scale 1/2 the density for positive x is 2 exp(-2x). Its limit from the right at zero is 2 exp(0) = 2.
+
 sizes: 1
 one scale: 0.5 | 1 | 2 | 4
 one x: 0 | 0.5 | 1 | 2
 result: pdf(gamma_distribution<double>(1, {scale}), {x})
 reference: pdf(exponential_distribution<double>(1.0 / {scale}), {x})
 rtol: 1e-12
+tolerance reason: The two formulas can round differently when evaluating the exponential. A relative allowance of 1e-12 is small compared with the complete loss of density at zero.
 show: mean {scale}, x = {x}
 show result: gamma density
 show reference: exponential density

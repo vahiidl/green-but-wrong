@@ -1,5 +1,7 @@
 name: boost-math-hypergeometric
 rule: one draw without replacement must have the same excess kurtosis as a Bernoulli trial with the same success probability
+scope: One uniform draw from a population of at least four with both successes and failures. With only one outcome the variance is zero and kurtosis is undefined. Multiple draws need a different law.
+units: none, kurtosis divides the fourth central moment by the squared variance
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
 language: cplusplus
@@ -15,12 +17,16 @@ setup: #include <boost/math/distributions/hypergeometric.hpp>
 setup: #include <boost/math/distributions/bernoulli.hpp>
 setup: using namespace boost::math;
 
+example: excess kurtosis for one draw with two successes in four | kurtosis_excess(hypergeometric_distribution<double>(2, 1, 4)) | -2
+example source: Zero and one are equally likely. Both deviations from the mean have magnitude 1/2, so the variance is 1/4 and the fourth central moment is 1/16. Excess kurtosis is (1/16)/(1/4)^2 - 3 = -2.
+
 sizes: 1
 one population: 4 | 5 | 8 | 10
 one successes: 1 | 2 | 3
 result: kurtosis_excess(hypergeometric_distribution<double>({successes}, 1, {population}))
 reference: kurtosis_excess(bernoulli_distribution<double>(double({successes}) / {population}))
 rtol: 1e-12
+tolerance reason: The two formulas round differently for fractions such as 1/5. A relative allowance of 1e-12 covers rounding and is far below the three-unit difference between full and excess kurtosis here.
 show: one draw from {population} items with {successes} successes
 show result: hypergeometric excess kurtosis
 show reference: Bernoulli excess kurtosis
