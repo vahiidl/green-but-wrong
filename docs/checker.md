@@ -121,7 +121,7 @@ From the root of this repository, use the following commands. Fresh installs als
 
 Allow about 10 GB of disk space plus the Docker images.
 
-`SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
+`SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched.
 
 ## How it works
 
@@ -131,7 +131,6 @@ Allow about 10 GB of disk space plus the Docker images.
 | `cases/` | Two files per case: a test that runs alone, and a `.case` file with the rule, inputs, versions and expected outcome |
 | `languages/` | One file per language: how to install, call and test a project |
 | `envs/` | Pinned Python packages |
-| `blind/` | Prompts, sandbox and records of AI agent runs |
 | `logs/` | Latest recorded output by case |
 | `random/` | Random inputs that test where each rule holds |
 | `reasons/` | Why the old tests did not notice |
@@ -140,4 +139,4 @@ Allow about 10 GB of disk space plus the Docker images.
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
 
-Each replay writes a short program in the project language to `logs/generated/`, and what it installed and compiled to `logs/setup/` and `logs/build-*`. Those three stay on your machine. The repository keeps the summary, the results of each rule and those of the old tests. The agent tests under `blind/` are recorded evidence.
+Each replay writes a short program in the project language to `logs/generated/`, and what it installed and compiled to `logs/setup/` and `logs/build-*`. Those three stay on your machine. The repository keeps the summary, the results of each rule and those of the old tests.

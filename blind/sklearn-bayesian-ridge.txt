@@ -1,5 +1,0 @@
-Write a pytest test suite for Bayesian ridge regression in scikit-learn, that is `sklearn.linear_model.BayesianRidge`.
-
-The installed scikit-learn is in /venv/lib/python3.12/site-packages/sklearn and the implementation is in linear_model/_bayes.py. Run Python with /venv/bin/python.
-
-Save the tests in /work/test_agent.py. Run the tests before you finish. Do not modify scikit-learn, do not install anything and do not use the network. Finish with a short summary.

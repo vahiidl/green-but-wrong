@@ -1,15 +1,11 @@
 /// Reads JUnit XML, the test report format many languages can write.
 namespace scicheck
 
-/// `Expected` is a test its author marked as failing because of a known bug. `Mended` is such a test that now passes.
+/// `Expected` is a test its author marked as failing because of a known bug.
 @derive(Copy, Eq)
-pub enum Outcome { Passed, Unmarked, Failed, Skipped, Expected, Mended }
+pub enum Outcome { Unmarked, Failed, Skipped, Expected }
 
-pub struct Results { names: Vec<str>, outcomes: Vec<Outcome> }
-
-/// How many tests noticed the bug: by failing, or by being marked as an expected failure.
-@derive(Copy)
-pub struct Catches { failing: u64, marked: u64, unknown: u64 = 0 }
+pub struct Results { outcomes: Vec<Outcome> }
 
 pub fn Results.count(r: Results, wanted: Outcome) -> u64 {
     let n: u64 = 0
@@ -24,38 +20,4 @@ pub fn attribute(tag: str, name: str) -> str {
     let start = from + mark.len()
     let end = tag.find_from("\"", start) ?? tag.len()
     tag[start..end].clone()
-}
-
-/// Tests that see the bug in `before` and see it gone in `after`.
-pub fn catches(before: Results, after: Results) -> Catches {
-    let c = Catches { failing: 0, marked: 0 }
-    for i in 0..before.names.len() {
-        let was = before.outcomes[i]
-        if was != .Failed && was != .Expected { continue }
-        let found = false
-        for j in 0..after.names.len() {
-            if after.names[j] != before.names[i] { continue }
-            found = true
-            if after.outcomes[j] == .Unmarked { c.unknown += 1 }
-            if after.outcomes[j] == .Passed || after.outcomes[j] == .Mended {
-                if was == .Failed { c.failing += 1 } else { c.marked += 1 }
-            }
-            break
-        }
-        if !found { c.unknown += 1 }
-    }
-    c
-}
-
-/// Reads test programs that print one line per test, `PASS name` or `FAIL name`.
-pub fn parse_lines(text: str) -> Results {
-    let r = Results { names: [], outcomes: [] }
-    for raw in text.lines() {
-        let line = raw.trim()
-        let passed = line.starts_with("PASS ")
-        if !passed && !line.starts_with("FAIL ") { continue }
-        r.names.push(line[5..line.len()].trim().clone())
-        r.outcomes.push(if passed { Outcome.Passed } else { Outcome.Failed })
-    }
-    r
 }
