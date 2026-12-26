@@ -1,0 +1,25 @@
+name: boost-math-inverse-gaussian
+rule: kurtosis must equal excess kurtosis plus three
+bug: https://github.com/boostorg/math/pull/1710
+fix: https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f
+language: cplusplus
+run: math-ig-before broken cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5
+run: math-ig-after holds faab8e6ce7d7fd47e9321fb773cd554db3c4f09f
+
+prepare: git init -q {env}
+prepare: git -C {env} fetch -q --depth 1 https://github.com/boostorg/math {version}
+prepare: git -C {env} -c advice.detachedHead=false checkout FETCH_HEAD -- include
+
+setup: #define BOOST_MATH_STANDALONE
+setup: #include <boost/math/distributions/inverse_gaussian.hpp>
+setup: using IG = boost::math::inverse_gaussian_distribution<double>;
+
+sizes: 1
+one mean: 1 | 2 | 4
+one scale: 1 | 2 | 4 | 8
+result: kurtosis(IG({mean}, {scale}))
+reference: kurtosis_excess(IG({mean}, {scale})) + 3
+rtol: 0
+show: inverse Gaussian with mean {mean} and scale {scale}
+show result: kurtosis
+show reference: excess kurtosis plus three

@@ -1,7 +1,7 @@
 # C++ candidates
 
 Each pair uses the fix's first parent and the fix itself. The counts come
-from running `./replay <case name>` separately with GCC 16.2.1 on Linux.
+from running one case at a time with GCC 16.2.1 on Linux.
 They count failing inputs before and after the fix. Upstream results apply
 only to the named test programs at their respective revisions.
 
@@ -41,6 +41,14 @@ The other two rules allow 1e-12 relative error for rounding when evaluating
 equivalent formulas in double precision. The observed errors are at least 0.25
 for the densities and 3 to rounding for excess kurtosis.
 
+Another [report](https://github.com/boostorg/math/pull/1710) and
+[fix](https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f)
+concern inverse Gaussian kurtosis. `boost-math-inverse-gaussian` failed
+12/12 then 0/12. At mean and scale 1, kurtosis was 12 instead of 18.
+The inputs are powers of two so the small multiples of their ratios
+are exact. The [old test](https://github.com/boostorg/math/blob/cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5/test/test_inverse_gaussian.cpp#L178)
+expected 10 − 3 where the corrected test expects 10 + 3.
+
 Replay uses standalone headers. I ran the upstream distribution tests
 separately because they link Boost.Test. With each revision checked out,
 I used the following command from its root. `$BOOST` points to Boost 1.92.0
@@ -55,6 +63,7 @@ also 1.92.0.
 | `test_binomial.cpp` | 194390/194390 | 194398/194398 |
 | `test_gamma_dist.cpp` | 344/344 | 364/364 |
 | `test_hypergeometric_dist.cpp` | 19387/19387 | 19387/19387 |
+| `test_inverse_gaussian.cpp` | 429/429 | 429/429 |
 
 The old binomial test did not call `median`. The old hypergeometric test
 [expected full kurtosis from the excess accessor](https://github.com/boostorg/math/blob/e52e4c485f32e0845e48c078f0efbfb49d5cee29/test/test_hypergeometric_dist.cpp#L489).
