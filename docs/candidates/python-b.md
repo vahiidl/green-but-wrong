@@ -2,6 +2,8 @@
 
 Counts are failing inputs before and after the fix. Each case links to the report and patch. The grids include controls. Test counts cover the named upstream tests only.
 
+A clean install and replay of all nine cases gave 320 failures in 565 inputs before the fixes and zero in 565 after. I limited a scratch copy of the runner to two simultaneous processes. The case files and install lists were unchanged. I ran the upstream tests separately so pytest could load project configuration, select focused tests and use fixtures missing from the wheels.
+
 ## pandas 2.3.3 to 3.0.0
 
 Found in the [3.0 release notes](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html).
@@ -17,12 +19,6 @@ I ran pytest separately with Hypothesis 6.179.0 added to the replay environments
     pytest --pyargs pandas.tests.window.test_rolling pandas.tests.groupby.test_reductions pandas.tests.reshape.test_qcut -k 'rolling_sem or median or qcut'
 
 The affected version passed 126 and skipped 8. The fixed version passed 178 and skipped 16. Grouped reductions passed 22 then 42, with all skips here. The qcut module passed 80 then 113. Both versions passed the two rolling SEM tests. The [old test](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175) explicitly expected 0.7071067811865476 for a pair one unit apart. The selection also includes rolling median tests.
-
-## Excluded after replay
-
-[xarray 11262](https://github.com/pydata/xarray/issues/11262) reproduced on the reported shape. I used Python 3.11, xarray 2026.2.0, Dask 2026.3.0, NumPy 2.4.3, pandas 3.0.1, h5netcdf 1.8.1 and h5py 3.16.0. I drew 200 × 1500 uniforms with NumPy default_rng seed 42, cast to float32, multiplied by 1000 and wrote HDF5 chunks of 200 × 500. I reopened the file eagerly and with time chunks of 500, then summed cumulatively along time.
-
-The first chunk agreed exactly. In total 179743 of 300000 entries differed. Maximum absolute difference was 1.1875 and maximum relative difference was 1.772002065081324e-6. Against float64 cumulative sums of the stored inputs, maximum absolute errors were 1.162384033203125 eager and 0.43251825869083405 chunked. [Dask 12359](https://github.com/dask/dask/issues/12359) explains the change in addition order. This is floating-point rounding with no demonstrated fix.
 
 ## statsmodels 0.13.5 to 0.14.0
 
@@ -52,3 +48,25 @@ I ran pytest on the installed files under `sklearn/` in each wheel.
 - `model_selection/tests/test_search.py -k 'grid_search or sample_weight'` passed 25 before and 28 after.
 
 Both fixed-version test selections initially segfaulted inside SciPy. Setting `OPENBLAS_CORETYPE=Haswell` alone did not help. They passed on one CPU with `LOKY_MAX_CPU_COUNT=1 taskset -c 7` before the pytest command. The case programs ran without that workaround.
+
+## Dask
+
+Found in the [Dask changelog](https://docs.dask.org/en/stable/changelog.html).
+
+| Case | Releases | Before | After | First discrepancy |
+|---|---|---:|---:|---|
+| [Cumulative product](../../cases/dask-cumulative-product.case) | 2025.9.2 to 2025.10.0 | 68/72 | 0/72 | With integer accumulation and chunks of one, [1, 1.5] gave 1.5 instead of 1. |
+| [Partitioned lookup](../../cases/dask-lookup-partitions.case) | 2026.3.0 to 2026.6.0 | 13/24 | 0/24 | Two units of product 0 at price 2 gave a total of 2 instead of 4. |
+
+I ran pytest on the installed files under `dask/`.
+
+- `array/tests/test_reductions.py -k cumprod` passed 35 before and 47 after, including nan-aware variants.
+- `dataframe/tests/test_dataframe.py -k test_series_map` passed 4 before. The [12 mismatched partition counts](https://github.com/dask/dask/blob/2026.3.0/dask/dataframe/tests/test_dataframe.py#L4805-L4811) were marked as expected failures before executing the lookup. The tests moved to `dataframe/tests/test_map.py` and expanded. With the same filter the fixed version passed 104 with 26 expected failures, including a separate co-aligned lookup problem.
+
+In the first lookup trial, reducing the mapped series in Dask before computing it raised InvalidIndexError on 2026.6.0. The case now materializes the lookup synchronously and sums in pandas to isolate the lookup. The affected version still loses mapped prices, which the sum silently skips.
+
+## Excluded after replay
+
+[xarray 11262](https://github.com/pydata/xarray/issues/11262) reproduced on the reported shape. I used Python 3.11, xarray 2026.2.0, Dask 2026.3.0, NumPy 2.4.3, pandas 3.0.1, h5netcdf 1.8.1 and h5py 3.16.0. I drew 200 × 1500 uniforms with NumPy default_rng seed 42, cast to float32, multiplied by 1000 and wrote HDF5 chunks of 200 × 500. I reopened the file without Dask and with time chunks of 500, then summed cumulatively along time.
+
+The first chunk agreed exactly. In total 179743 of 300000 entries differed. Maximum absolute difference was 1.1875 and maximum relative difference was 1.772002065081324e-6. Against float64 cumulative sums of the stored inputs, maximum absolute errors were 1.162384033203125 eager and 0.43251825869083405 chunked. [Dask 12359](https://github.com/dask/dask/issues/12359) explains the change in addition order. This is floating-point rounding with no demonstrated fix.
