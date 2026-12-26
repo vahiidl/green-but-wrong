@@ -1,6 +1,7 @@
 # Random inputs for cases/sklearn-grid-score.case. See METHOD.md. Arguments: seed, then written or corrected.
 # One validation fold of any size, any finite targets and positive weights, a constant zero prediction.
 # Corrected: also integer targets of every width whose squares fit, and integer weights.
+# Corrected: nonzero squares, weights and their products between 1e-290 and 1e290.
 import collections, math, sys, warnings
 import numpy as np
 from sklearn.dummy import DummyRegressor
@@ -58,7 +59,10 @@ def draw():
     if corrected and rng.random() < 0.3:
         weight_kind = other = str(rng.choice(["uint8", "int64"]))
         w = rng.integers(1, 200 if weight_kind == "uint8" or rng.random() < 0.5 else 2**62 // len(y), len(y), endpoint=True)
-    if corrected and not (np.isfinite(w.sum()) and np.isfinite((y.astype(float) ** 2 * w).sum())): return None
+    if corrected:
+        squares = y.astype(float) ** 2
+        sizes = np.concatenate([w, squares[y != 0], (squares * w)[y != 0]])
+        if not (1e-290 < sizes.min() and sizes.max() < 1e290): return None
     return f"targets {family}, weights {other}", (train, y.tolist(), kind, w.tolist(), weight_kind)
 
 def pair(train, y, kind, w, weight_kind):

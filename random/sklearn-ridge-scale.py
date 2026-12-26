@@ -1,6 +1,6 @@
 # Random inputs for cases/sklearn-ridge-scale.case. See METHOD.md. Arguments: seed, then written or corrected.
 # Ridge with an intercept, one to five predictors, any positive penalty, any finite targets and shift, any held-out row.
-# Corrected: also penalties and predictors over the whole allowed range.
+# Corrected: also sizes at both ends of the allowed range, targets opposite to the penalty, and values that differ only in their last digits.
 import collections, math, sys, warnings
 import numpy as np
 from sklearn.linear_model import RidgeCV
@@ -41,14 +41,22 @@ def draw():
     penalty = float(rng.choice([0.1, 1.0, 10.0])) if rng.random() < 0.5 else 10 ** rng.uniform(-8, 8)
     x, row = x.reshape(n, features), int(rng.integers(n))
     if corrected and rng.random() < 0.3:
-        family, penalty = "sized to the penalty", 10 ** rng.uniform(-150, 150)
-        x = rng.normal(size=(n, features))
-        x *= (penalty * 10 ** rng.uniform(-6, 3) / ((x - x.mean(axis=0)) ** 2).sum()) ** 0.5
-        x += rng.choice([0, 1, 1e6, 1e12]) * np.abs(x).max()
+        family = "at the edges"
+        side = float(rng.choice([1e-6, 1e6]))
+        penalty, target = side, 1 / side
+        if rng.random() < 0.3: penalty, target = 10 ** rng.uniform(-6, 6, 2)
+        close = lambda size: 1 + rng.integers(0, 4, size) * 2.0**-52
+        x, y = [rng.normal(size=size) if rng.random() < 0.4 else rng.integers(0, 3, size).astype(float) if rng.random() < 0.5 else close(size) for size in ((n, features), n)]
+        spread = ((x - x.mean(axis=0)) ** 2).sum()
+        x *= rng.choice([1e-6, 1e6 / np.abs(x).max(), (999 * penalty / spread) ** 0.5 if spread else 1]) if x.any() else 1
+        y *= target / (3 * np.abs(y).max() if target > 1 else np.abs(y)[y != 0].min()) if y.any() else 1
+        shift = float(rng.choice([target, 2 * target, -target * (1 + 2.0**-50), 1e-6, 1e6]))
+        if 1e-6 > np.abs(y[y != 0]).min(initial=1): y = np.where(np.abs(y) < 1e-6, 0, y)
     if corrected:
         top = max(np.abs(y).max(), np.abs(y + shift).max(), abs(shift))
         spread = x - x.mean(axis=0)
-        if not (np.abs(x).max() < 1e150 and top < 1e150 and (spread**2).sum() <= 1000 * penalty and n > features): return None
+        sizes = np.abs(np.concatenate([x.ravel(), y, [shift, penalty]]))
+        if not (((sizes == 0) | (1e-6 <= sizes) & (sizes <= 1e6)).all() and (spread**2).sum() <= 1000 * penalty and n > features): return None
         others = np.arange(n) != row
         spread = x[others] - x[others].mean(axis=0)
         slope = np.linalg.solve(spread.T @ spread + penalty * np.eye(features), spread.T @ (y[others] - y[others].mean()))

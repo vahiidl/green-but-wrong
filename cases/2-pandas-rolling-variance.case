@@ -1,6 +1,6 @@
 name: pandas-rolling-variance
 rule: a value that has left the window must not affect the rolling variance
-scope: The sample variance of the same 2 to 15 readings, with and without one earlier reading. All magnitudes are below 1e150. The window's sample standard deviation is above 1e-150 and at least a millionth of its largest magnitude.
+scope: The sample variance of the same 2 to 15 readings, with and without one earlier reading. The window's sample standard deviation is at least a millionth of its largest magnitude.
 # Several earlier readings are outside this comparison: https://github.com/pandas-dev/pandas/issues/72910
 units: none. These are dimensionless readings. Variance would use the square of the reading unit.
 bug: https://github.com/pandas-dev/pandas/issues/52407

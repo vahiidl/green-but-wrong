@@ -1,6 +1,6 @@
 name: boost-histogram-merge
 rule: splitting the data in two and merging must give the same variance as using all of it at once
-scope: Two batches of 1 to 1,000 readings with unit weights, each reading counted once. Magnitudes are at most 1,000 and at most 1,000 times the sample standard deviation of all readings, which is above 1e-100. Or all readings are the same whole number up to 1,000.
+scope: Two batches of 1 to 1,000 readings with unit weights, each reading counted once. Magnitudes are at most 1,000 and at most 1,000 times the sample standard deviation of all readings. Or all readings are the same whole number up to 1,000.
 units: squared observation units, because variance averages squared deviations
 bug: https://github.com/boostorg/histogram/issues/310
 fix: https://github.com/boostorg/histogram/pull/311
@@ -40,7 +40,7 @@ each second: 1 | 2 | 4
 result: merged({first}, {second}).variance()
 reference: together({first}, {second}).variance()
 rtol: 1e-9
-tolerance reason: Merging changes the order of floating-point operations. Each of up to 2,000 updates rounds a few times by 1.1e-16 of the largest magnitude, which is at most 1,000 standard deviations. That gives at most about 4 × 2000 × 1000 × 1.1e-16 = 9e-10 and still detects a missing between-batch contribution.
+tolerance reason: This is an estimate. Merging changes the order of floating-point operations. Each of up to 2,000 updates rounds a few times by 1.1e-16 of the largest magnitude, which is at most 1,000 standard deviations. That gives at most about 4 × 2000 × 1000 × 1.1e-16 = 9e-10. For the inputs here a missing contribution between the batches is far larger.
 show: {first} merged with {second}
 show result: variance after merging
 show reference: variance of all values together

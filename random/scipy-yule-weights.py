@@ -1,5 +1,6 @@
 # Random inputs for cases/scipy-yule-weights.case. See METHOD.md. Arguments: seed, then written or corrected.
 # Binary rows of 4 to 200 features with all four joint outcomes, positive finite weights before and after scaling. Corrected: some weights are float32 readings, scaled in float64.
+# Corrected: the distance itself must not underflow either.
 import collections, math, sys, warnings
 import numpy as np
 from scipy.spatial.distance import cdist
@@ -40,6 +41,9 @@ def draw():
     scaled = weights * scale[0]
     if not ((scaled > 0) & np.isfinite(scaled)).all(): return None
     if corrected and not (1e-150 <= min(weights.min(), scaled.min()) and max(weights.max(), scaled.max()) <= 1e150): return None
+    if corrected:
+        a, b, c, d = [weights[(left == i) & (right == j)].sum() for i in (1, 0) for j in (1, 0)]
+        if b * c / (a * d + b * c) < 1e-290: return None
     return f"weights {family}, scale {other}", (left.tolist(), right.tolist(), weights.tolist(), float(scale[0]))
 
 def pair(left, right, weights, scale):

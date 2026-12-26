@@ -1,5 +1,6 @@
 # Random inputs for cases/4-sklearn-median-error.case. See METHOD.md. Arguments: seed, then written or corrected.
 # Any finite errors, one positive weight for all samples. Corrected: also float32 and integer data, and the largest weight allowed.
+# Corrected: differences and their sums stay inside the number type.
 import collections, math, sys, warnings
 import numpy as np
 from sklearn.metrics import median_absolute_error
@@ -54,8 +55,8 @@ def draw():
     if corrected and rng.random() < 0.4:
         kind = str(rng.choice(["float32", "float32", "int8", "int32", "int64"]))
         if kind == "float32": truth, predicted = truth.astype(kind), predicted.astype(kind)
-        else: truth, predicted = (rng.integers(np.iinfo(kind).min, np.iinfo(kind).max, n, dtype=kind, endpoint=True) for _ in "ab")
-        if not np.isfinite([truth, predicted]).all(): return None
+        else: truth, predicted = (rng.integers(np.iinfo(kind).min // 4, np.iinfo(kind).max // 4, n, dtype=kind, endpoint=True) for _ in "ab")
+    if corrected and "float" in kind and max(np.abs(truth).max(), np.abs(predicted).max()) > np.finfo(kind).max / 8: return None
     limit = 2**24 if kind == "float32" else 2**53
     if corrected and rng.random() < 0.3: weights, w = "largest allowed", [limit // n]
     if corrected and (w[0] != np.floor(w[0]) or w[0] * n > limit): return None
