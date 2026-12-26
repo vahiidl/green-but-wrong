@@ -26,3 +26,36 @@ Case, main reason, second reason if there is one, the link to the test line at t
 
 ## After that
 We publish both answers, the share on which they agree, and every disagreement with how it was settled. Counts describe these cases only. We chose the cases, so the counts say nothing about how common a reason is elsewhere.
+
+# Second pass
+
+Written after the first pass. The first answers stay unchanged in `first-pass/`. They agreed on 32 of 39 main reasons (Cohen's kappa 0.76). The disagreements showed that the list mixed what a test does with why. The second pass therefore asks a factual question first and then uses labels from earlier studies. Both readers work separately again.
+
+**1. What happens if the wrong result meets the old assertion?** Take the closest existing test of the function before the fix and link its assertion. One answer:
+
+| Answer | Meaning |
+|---|---|
+| accepted | The input that goes wrong is run, the value is compared, and the wrong value passes |
+| rejected | The comparison fails, but the failure is expected, excluded or switched off, so the suite stays green |
+| never looked at | The input that goes wrong is run, but this value is not compared |
+| never tried | No test runs an input that goes wrong |
+| unclear | The sources do not settle it |
+
+**2. Labels.** More than one can apply. Each needs the evidence named here, otherwise write `unknown`. A green build alone proves none of them.
+
+| Label | Needs |
+|---|---|
+| [incorrect oracle](https://arxiv.org/pdf/2610.11835#page=9) | The expected number contradicts an independent answer, and the wrong result passes |
+| [common source](https://pmc.ncbi.nlm.nih.gov/articles/PMC4128280/) | Both answers are traced to the same faulty formula, constant or data |
+| [oracle anchoring](https://arxiv.org/pdf/2608.17214#page=18) | The test computes its expectation with the faulty code, so both move together |
+| [tolerance masking](https://arxiv.org/pdf/2605.17437#page=34) | With the same input and target, a justified tighter limit rejects the wrong result and accepts the right one |
+| [coincidental correctness](https://arxiv.org/pdf/1808.09233#page=2) | The faulty code runs, the complete output is right for this input, and another valid input shows the error |
+| [weak oracle](https://arxiv.org/pdf/2506.12320#page=9) | A returned part is wrong while the property that is checked holds |
+| [missing coverage](https://arxiv.org/pdf/2506.12320#page=9) | The faulty code is never reached. Say whether the function or only a branch, option or type is missing |
+| [skipped test](https://docs.pytest.org/en/stable/how-to/skipping.html) | The runner leaves the case out, including exclusion lists and commented-out assertions |
+| [rotten green test](https://hal.inria.fr/hal-03281836/document#page=24) | The test passes but never reaches its assertion |
+| [expected failure](https://docs.pytest.org/en/stable/how-to/skipping.html) | The check failed on this error and the runner accepted that. The error was detected, so it is counted separately |
+
+**3. The smallest change to the old test that exposes the error.** Write it down exactly, for example another input, another expected number or an added comparison. A third agent runs it on the affected and on the repaired version. Until then the reason counts as not demonstrated.
+
+We report agreement on the question first, then for each label, with all disagreements. Each case counts once in the total, although labels can overlap. The mechanisms are known from the studies linked above. What we add are these cases, the runs and the counts, which describe this sample only.
