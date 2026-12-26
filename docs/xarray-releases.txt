@@ -1,0 +1,11 @@
+Output of the issue's example on the released packages, 26 December 2026 (run once by hand, not part of ./replay).
+
+xarray 2026.9.0 numpy 2.5.4
+uint8 sum_of_weights 44.0 mean 6.818181818181818
+float64 sum_of_weights 300.0 mean 1.0
+uint8 chunked mean 1.0
+
+xarray 2026.12.0 numpy 2.5.4
+uint8 sum_of_weights 300.0 mean 1.0
+float64 sum_of_weights 300.0 mean 1.0
+uint8 chunked mean 1.0
