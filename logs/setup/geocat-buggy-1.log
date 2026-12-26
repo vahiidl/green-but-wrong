@@ -1,0 +1,5 @@
+Using CPython 3.12.16
+Creating virtual environment at: .replay/envs/geocat-buggy
+Activate with: source .replay/envs/geocat-buggy/bin/activate
+
+[ended: code(0), 9 ms]

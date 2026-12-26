@@ -81,3 +81,69 @@ for e in buggy fixed; do
 done
 .replay/envs/pvlib-fixed/bin/python random/pvlib-sunrise.py 20261226 written
 ```
+
+## GeoCAT-comp vapour pressure slope
+
+[Report](https://github.com/NCAR/geocat-comp/issues/879) · [Fix](https://github.com/NCAR/geocat-comp/pull/880) · [Apache 2.0](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/LICENSE)
+
+Use the parent 59122e9 and fix f862408. The repaired release was missing
+from PyPI when checked. Both commands in the standalone file pin full commits.
+
+[FAO 56 equation 11](https://www.fao.org/4/x0490e/x0490e0g.gif) gives
+pressure as a function of temperature in °C. Differentiating its exponent
+gives 17.27 × 237.3 / (T + 237.3)². This checks the slope without taking
+the disputed coefficient from either implementation.
+[Equation 13](https://www.fao.org/4/x0490e/x0490e0i.gif) rounds the product
+4098.171 to 4098. The relative difference is 0.00417%. Allow 0.005%.
+The old 4096 misses by 0.053%. At 68 °F the derivative is 0.144746228
+kPa/°C. Equation 13 gives 0.144740188 and the old formula gives 0.144669549.
+
+### Stored array
+
+The [old fixture](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/test_meteorology.py#L606-L618)
+documents output from an [NCL script](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/ncl_tests/test_satvpr_slope_fao56.ncl).
+[NCL source](https://github.com/NCAR/ncl/blob/06f54867f64067d5e0815feb5aa747b3ffee4422/ni/src/examples/gsun/crop.ncl#L455-L463)
+uses 4096. The [release note](https://github.com/NCAR/geocat-comp/blob/f86240808af0210273358f1aca0b0ff4f7091fd7/docs/release-notes.rst#L34-L36)
+says “inherited from NCL”. The version used to generate the file is unknown.
+
+**Accepted.** The [old NumPy assertion](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/test_meteorology.py#L620-L623)
+compares 1 through 100 °F with the stored file. The first 32 entries are
+missing. At 68 °F the file gives 0.144669592. Multiplying the stored
+expectation by 4098/4096 changes only the coefficient and preserves the
+missing entries. This edit tests the fixture separately from the derivative rule.
+
+On the parent all 68 finite results matched the file. The largest absolute
+gap was 1.14e-7. On the fix none matched. The smallest gap was 2.25e-5.
+The unmodified array test passed before and failed after. Scaling the
+expectation as above reversed both verdicts.
+
+### Single value
+
+The [old scalar assertion](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/test_meteorology.py#L625-L628)
+expects 0.142793 at 67.55 °F (19.75 °C). Equation 13 gives 0.142792678,
+which rounds to that value. A tolerance of 0.000001 kPa/°C allows one unit
+in the last decimal place, with zero relative allowance.
+
+**Accepted.** At the old absolute allowance of 0.005 both 0.142722989
+before and 0.142792678 after passed. Tightening only the tolerance as
+above gave a failure before and a pass after.
+
+### Commands
+
+Both old tests come from the parent. Run the standalone header commands
+with only the standalone file present. They failed before and passed after.
+The audited array and scalar values reproduced. The random run had 0
+failures in 10,000 pairs on the fix.
+
+```sh
+./replay geocat-vapor-slope
+git clone --no-checkout https://github.com/NCAR/geocat-comp.git geo-src
+git -C geo-src archive 59122e919e1f02db0ee7be24e06f3e506cfe8624 test/test_meteorology.py test/data/satvpr_slope_fao56_output.nc | tar -x
+sed -e '622s|, ncl_gt,|, ncl_gt * (4098 / 4096),|' -e '628s/atol=0.005/atol=1e-6, rtol=0/' test/test_meteorology.py > test/test_adjusted.py
+for e in buggy fixed; do
+    for t in meteorology adjusted; do
+        .replay/envs/geocat-$e/bin/python -m pytest -q test/test_$t.py::Test_saturation_vapor_pressure_slope -k 'numpy_input or float_input'
+    done
+done
+.replay/envs/geocat-fixed/bin/python random/geocat-vapor-slope.py 20261226 written
+```
