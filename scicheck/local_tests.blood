@@ -128,3 +128,31 @@ test "the introductory mean rule finds both truncations and keeps the first test
         assert std.sys.Fs.read_text("$dir/tests/test_mean_order.py")?.contains("int(mean([1, 2]))")
     }
 }
+
+test "tiny nonzero readings disagree with zero by default" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: tiny\nlanguage: python\nresult: -5.5e-48\nreference: 0.0\nexample: tiny | 1e-13 | 0")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.counts.broken == 1
+        assert f.worked_examples[0].contains("differs")
+    }
+}
+
+test "absolute tolerance applies to examples and trials and appears in kept tests" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        for lang in ["python", "cplusplus"] {
+            let rule = "name: tiny\nlanguage: $lang\none x: 1e-13 | 1e-11\nresult: {x}\nreference: 0.0\nexample: tiny | 1e-13 | 0\ntolerance reason: rounding"
+            let c = parse_rule("$rule\natol: 2e-13")?
+            let f = check_rule(c, dir, Options { tests: dir.clone() })?
+            assert f.counts.broken == 1 && f.worked_examples[0].contains("matches")
+            assert f.facts.contains("2e-13") && read_input(f.test_file)?.contains("2e-13")
+            assert check_rule(parse_rule("$rule\natol: 0")?, dir, Options {})?.counts.broken == 2
+            for bad in ["-1", "inf", "nan"] { assert (try parse_rule("$rule\natol: $bad")).is_err() }
+        }
+    }
+}

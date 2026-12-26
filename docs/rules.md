@@ -18,7 +18,8 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 | one X | Choose one expression as a whole per input and substitute it for `{X}`. |
 | distinct X | After `each X`, require at least this many different choices in its list. |
 | group * | `label \| top` repeats the grid with `{group}` set to the label and `{top}` replaced in choices. |
-| rtol | Nonnegative relative tolerance, default zero. The finite gap may be at most 1e-12 plus rtol times the absolute reference. |
+| rtol | Nonnegative relative tolerance, default zero. The finite gap may be at most `atol` plus `rtol` times the absolute reference. |
+| atol | Nonnegative absolute tolerance in the units of the answer, default zero. Explain any allowance in `tolerance reason`. |
 | tolerance reason | Explain the allowed numerical error. |
 | nonfinite pairs | `nan`, `infinity` or both separated by ` \| ` count matching pairs as comparable. Explain why in scope. |
 | example * | `label \| expression \| finite number` checks an independent answer before the grid. The expression can contain bars. |

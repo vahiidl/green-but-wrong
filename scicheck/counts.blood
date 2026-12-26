@@ -30,7 +30,7 @@ pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
         n.matching_infinity += 1
         if c.special.contains("infinity") { n.comparable += 1 }
     }
-    let failed = !agree(a, b, c.rtol)
+    let failed = !agree(a, b, c.rtol, c.atol)
     if failed { n.broken += 1 }
     failed
 }

@@ -16,7 +16,7 @@ pub fn worked(value: str) -> Worked fails { Broken } {
 }
 
 pub fn facts(c: Case) -> str {
-    let out = "Scope: ${c.scope}\nUnits: ${c.units}\nTolerance: 1e-12 plus ${c.rtol} times the absolute reference. Reason: ${c.tolerance_reason}"
+    let out = "Scope: ${c.scope}\nUnits: ${c.units}\nTolerance: ${c.atol} plus ${c.rtol} times the absolute reference. Reason: ${c.tolerance_reason}"
     out.push("\nTwo NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule.")
     let counted = if c.special.is_empty() { "none" } else { std.text.join(c.special, ", ") }
     out.push(" Nonfinite matches counted as comparable: $counted.")
@@ -26,8 +26,8 @@ pub fn facts(c: Case) -> str {
     out
 }
 
-pub fn check_worked(w: Worked, actual: str, rtol: f64) -> (bool, str) fails { Broken } {
-    let matches = agree(read_float(actual)?, w.expected, rtol)
+pub fn check_worked(w: Worked, actual: str, c: Case) -> (bool, str) fails { Broken } {
+    let matches = agree(read_float(actual)?, w.expected, c.rtol, c.atol)
     let mark = if matches { "matches" } else { "differs" }
     let source = if matches { "" } else { " from ${w.expr}" }
     (matches, "${w.label} $mark (observed $actual, expected ${w.expected})$source")

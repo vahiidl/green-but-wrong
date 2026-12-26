@@ -33,6 +33,7 @@ pub struct Case {
     result: str
     reference: str
     rtol: f64
+    atol: f64 = 0.0
     tolerance_reason: str = "missing"
     target: str = ""
     special: Vec<str> = []
@@ -112,6 +113,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
             "example" => c.examples.push(worked(value)?),
             "tolerance reason" => { c.tolerance_reason = value.clone() },
             "rtol" => { c.rtol = std.num.parse_f64(value) catch { _ => fail Broken { message: "bad rtol: $value" } } },
+            "atol" => { c.atol = std.num.parse_f64(value) catch { _ => fail Broken { message: "bad atol: $value" } } },
             "sizes" => { for s in value.split(" ") { c.sizes.push(number(s)?) } },
             "run" => {
                 let words = value.split(" ")
@@ -155,6 +157,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
         }
     }
     if !(c.rtol >= 0.0 && c.rtol < 1.0 / 0.0) { fail Broken { message: "rtol must be finite and nonnegative" } }
+    if !(c.atol >= 0.0 && c.atol < 1.0 / 0.0) { fail Broken { message: "atol must be finite and nonnegative" } }
     if !replay {
         if c.sizes.is_empty() { c.sizes.push(1) }
         if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() {
@@ -194,9 +197,9 @@ pub fn read_float(text: str) -> f64 fails { Broken } {
 }
 
 /// Equal within `rtol`, relative to the reference. Two NaNs count as equal.
-pub fn agree(a: f64, b: f64, rtol: f64) -> bool {
+pub fn agree(a: f64, b: f64, rtol: f64, atol: f64 = 0.0) -> bool {
     if std.f64.is_nan(a) || std.f64.is_nan(b) { return std.f64.is_nan(a) && std.f64.is_nan(b) }
     if a == b { return true }
     let gap = std.f64.abs(a - b)
-    gap <= 1e-12 + rtol * std.f64.abs(b) && gap < 1.0 / 0.0
+    gap <= atol + rtol * std.f64.abs(b) && gap < 1.0 / 0.0
 }
