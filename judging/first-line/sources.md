@@ -25,3 +25,36 @@ is part of its documentation.
 | [statsmodels-equivalence](https://github.com/statsmodels/statsmodels/blob/25473b2c6cd1b88c74c2459aac9d4b337d32b453/statsmodels/stats/tests/test_proportion.py#L843) | [BSD-3-Clause](https://github.com/statsmodels/statsmodels/blob/25473b2c6cd1b88c74c2459aac9d4b337d32b453/LICENSE.txt) | `624f4e1ef952ad722efc7bbd993533e404b4612c5f732fbd1c905f5b8d5ef970` |
 | [scipy-yule-weights](https://github.com/scipy/scipy/blob/8dea1e20fc1ab941ae94e7566fc64ab4465c2bf5/scipy/spatial/tests/test_distance.py#L2142) | [BSD-3-Clause](https://github.com/scipy/scipy/blob/8dea1e20fc1ab941ae94e7566fc64ab4465c2bf5/LICENSE.txt) | `34ff5559418b0d16c5ec51df608a72543297ae87e5957a8ce368fd960f7b20b6` |
 | [astropy-polar-angle](https://github.com/astropy/astropy/blob/841824ce8f0f83ab24cb6cd801dc2689e65ae06d/astropy/coordinates/tests/test_representation.py#L1434) | [BSD-3-Clause](https://github.com/astropy/astropy/blob/841824ce8f0f83ab24cb6cd801dc2689e65ae06d/LICENSE.rst) | `97c06c79f844e51376e2952bc8a7deb82406ffe0f9900f55db141b43380ce691` |
+
+## Check the counts
+
+Run `python3 counts.py` here. For each model and request it prints the
+number of cases, hits among three, and first hits. It repeats these three
+columns after dropping recognised cases. We counted a specific claim or
+recollection in the final answer about known errors, including tentative
+recall. A guess alone did not count. For example, Opus recalled how Dask
+passed the dtype but only guessed which p-value statsmodels selected.
+
+## Check the evidence
+
+We used Claude Code 2.1.358 and Codex CLI 0.180.0. [Collection](collect.py)
+ran from scratch with a fresh empty directory per request. The [model
+calls](models.py) returned only the answer text. The [prompt builder](inputs.py)
+reads the affected environment's documentation and fetches the linked
+test. The pilots and trial used the same two models.
+
+Read the pieces before running them. Check the reviewed files with
+`sha256sum -c reviewed.sha256`. Set `ENVS` to the directory containing the
+replay environments installed by `./replay CASE`. We checked the installed
+pins against [envs](../../envs/). Run `python3 score.py` on Linux with
+bubblewrap. Each piece runs separately on each pin. This uses replay's
+offline sandbox with the project mount omitted. Only the selected
+environment, interpreter installation and system tools are mounted.
+
+[Scores](scores.csv) give the first differing pair and its zero-based
+flat index. Structured arrays use field order. Unset fields can change
+on each run. [Differences](differences.csv) records the review of each
+flag. We counted the recorded error even when the input differed from
+the worked example, such as a float accumulator instead of an integer
+one in Dask. In xarray we counted overflow in the sum of weights.
+Changes to the weighted numerator alone are separate.
