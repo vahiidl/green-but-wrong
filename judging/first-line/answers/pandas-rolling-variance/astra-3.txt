@@ -1,0 +1,26 @@
+```python
+import pandas as pd
+
+s = pd.Series([1e16, 1e16 + 2, 1e16 + 4, 1e16 + 6])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+import numpy as np
+
+s = pd.Series([1e17, 1, np.nan, 2, 3, 1, 1])
+result = s.rolling(3, min_periods=2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([-1e17, 1, 2, 2, 3, 1, 1])
+result = s.rolling(2).var(ddof=0).to_numpy()
+result
+```
+
+Known error: Floating-point cancellation can produce incorrect rolling variances when a large value leaves the window (GH 37051, GH 38921), including nonzero results for identical values (GH 42064). The supplied test covers a large positive outlier but not these three additional cases.

@@ -1,0 +1,30 @@
+The likely failure is unsorted p-values where stage one rejects none or all, because an early return can leave the results in sorted order; the current test misses this, as its p-values are sorted and only some are rejected. The second input targets `iter=True` when a later stage rejects everything, leaving zero estimated true nulls, and I haven't run any of these.
+
+```python
+import numpy as np
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = np.array([0.9, 0.2, 0.6, 0.35])
+result = fdrcorrection_twostage(pvals, alpha=0.05, method='bky', iter=False)[1]
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = np.array([0.06, 0.001, 0.002])
+result = fdrcorrection_twostage(pvals, alpha=0.05, method='bky', iter=True)[1]
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = np.array([0.03, 0.001, 0.02, 0.004])
+result = fdrcorrection_twostage(pvals, alpha=0.05, method='bh', iter=False)[1]
+result
+```
+
+Known error: Yes, from memory: older statsmodels versions returned early when stage one rejected none or all, without restoring the original order of unsorted input.

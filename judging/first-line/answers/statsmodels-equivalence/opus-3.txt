@@ -1,0 +1,36 @@
+The most likely failing input is `compare='diff', method='score'` with a nonzero margin, especially with unequal sample sizes; the test does use nonzero margins there, but only with equal sizes, and because its limits come from inverting the same score test, a shared error cancels out. These snippets use fixed margins instead, so their results should be compared with an independent reference (e.g. a direct constrained-likelihood calculation); I have not run them.
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+res = tost_proportions_2indep(
+    7, 34, 12, 80, -0.2, 0.25,
+    compare='diff', method='score', correction=False)
+result = np.array([res.pvalue, res.statistic], dtype=float)
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+res = tost_proportions_2indep(
+    0, 30, 2, 90, -0.1, 0.1,
+    compare='diff', method='score', correction=True)
+result = np.array([res.pvalue, res.statistic], dtype=float)
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+res = tost_proportions_2indep(
+    18, 40, 45, 110, 1.0, 2.5,
+    compare='odds-ratio', method='score', correction=True)
+result = np.array([res.pvalue, res.statistic], dtype=float)
+result
+```
+
+Known error: Possibly, from memory and unverified: in `score_test_proportions_2indep`, which this function calls, the `diff` score cubic's linear coefficient used `count0 * value` where Miettinen-Nurminen has `nobs0 * value`, giving wrong constrained proportions and p-values for nonzero margins.

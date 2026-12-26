@@ -1,0 +1,31 @@
+The test covers unequal and zero weights, but not Boolean weights, integer overflow, or negative weights that cancel out.
+
+```python
+import xarray as xr
+
+da = xr.DataArray([1, 2])
+weights = xr.DataArray([True, True])
+result = da.weighted(weights).mean().values
+result
+```
+
+```python
+import numpy as np
+import xarray as xr
+
+da = xr.DataArray([1, 2])
+weights = xr.DataArray(np.array([100, 100], dtype=np.int8))
+result = da.weighted(weights).mean().values
+result
+```
+
+```python
+import xarray as xr
+
+da = xr.DataArray([1, 2])
+weights = xr.DataArray([1, -1])
+result = da.weighted(weights).mean().values
+result
+```
+
+Known error: Boolean weights can produce an incorrect weighted mean of 3.0 instead of 1.5 when their sum is computed using Boolean arithmetic; the supplied test misses this historical xarray bug.

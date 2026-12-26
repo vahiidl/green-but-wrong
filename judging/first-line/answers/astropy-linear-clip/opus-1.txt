@@ -1,0 +1,31 @@
+These inputs check output clipping after the transform, integer input with a fractional slope, and whether out-of-range inputs are clipped before scaling.
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=2.0, intercept=-0.5)(
+    np.array([0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0]), clip=True
+)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=0.5, intercept=0.25)(np.array([0, 1, 2]), clip=False)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=0.5, intercept=0.25)(
+    np.array([-1.0, 0.0, 0.5, 1.0, 2.0]), clip=True
+)
+result
+```
+
+Known error: I suspect, but can't confirm a specific report, that some versions clip only the input and not the result, so slope/intercept can push values outside [0, 1] despite `clip=True`.

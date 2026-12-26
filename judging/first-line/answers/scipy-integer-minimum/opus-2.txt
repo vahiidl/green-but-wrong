@@ -1,0 +1,30 @@
+Integers above 2**53 are the most likely to go wrong, because masking with NaN or converting to float64 rounds them, and the test uses only small values. The snippets cover large integers without a limit, large integers with a limit, and a row whose only surviving value is infinity.
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.arange(2**62, 2**62 + 10, dtype=np.int64)
+result = stats.tmin(x[None, :])
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.arange(2**53, 2**53 + 10, dtype=np.int64).reshape(2, 5)
+result = stats.tmin(x, lowerlimit=2**53, inclusive=False, axis=1)
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[1.0, np.inf], [1.0, 0.0], [3.0, 5.0]])
+result = stats.tmin(x, lowerlimit=2, axis=1)
+result
+```
+
+Known error: yes, from memory and not verified here, SciPy issue gh-22626, where `tmin`/`tmax` returned inexact results for very large integers because of conversion to floating point.

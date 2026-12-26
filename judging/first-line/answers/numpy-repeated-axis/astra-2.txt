@@ -1,0 +1,29 @@
+The test uses only even-sized dimensions, so it misses odd-length real-transform axes, particularly when reversing the transform with `irfftn`.
+
+```python
+import numpy as np
+
+x = np.arange(30 * 20 * 11).reshape(30, 20, 11)
+result = np.fft.irfftn(np.fft.rfftn(x))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(31 * 20 * 10).reshape(31, 20, 10)
+axes = (1, 2, 0)
+result = np.fft.irfftn(np.fft.rfftn(x, axes=axes), axes=axes)
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(30 * 21 * 10).reshape(30, 21, 10)
+axes = (2, 0, 1)
+result = np.fft.irfftn(np.fft.rfftn(x, axes=axes), axes=axes)
+result
+```
+
+Known error: Odd-length round trips lose one sample without explicit `s`; this is a documented `irfftn` limitation, not an `rfftn` bug.

@@ -1,0 +1,31 @@
+The test uses normally distributed floats and missing values, but does not cover extreme magnitudes, integers beyond floating-point precision, or entirely missing groups.
+
+```python
+import numpy as np
+import pandas as pd
+
+x = np.finfo(np.float64).max
+df = pd.DataFrame({"value": [x, x]})
+result = df.groupby([0, 0]).median().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"value": [2**53 + 1, 2**53 + 3]})
+result = df.groupby([0, 0]).median().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"value": [np.nan, np.nan, 1.0, np.nan]})
+result = df.groupby([0, 0, 1, 1]).median().to_numpy()
+result
+```
+
+Known error: Floating-point overflow when averaging two extremely large finite middle values can produce infinity instead of the correct finite median.

@@ -1,0 +1,36 @@
+The likely failing input is an image containing NaN, which a plain min/max turns into NaN limits; the test does not use it as far as the excerpt shows, since it expects finite limits of -20 and 60 (though `self.data` isn't shown). The inputs below cover NaN, infinities at the range edges, and masked bad pixels in unsorted integer data with repeats.
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = np.array([[3.5, np.nan, -20.0], [60.0, 7.0, 0.0]])
+vmin, vmax = MinMaxInterval().get_limits(data)
+result = np.array([float(vmin), float(vmax)])
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = np.array([5.0, np.inf, -20.0, 60.0, -np.inf, 0.0])
+vmin, vmax = MinMaxInterval().get_limits(data)
+result = np.array([float(vmin), float(vmax)])
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = np.ma.MaskedArray(
+    np.array([7, -999, 3, 3, 60, 9999, -20], dtype=np.int16),
+    mask=[False, True, False, False, False, True, False],
+)
+vmin, vmax = MinMaxInterval().get_limits(data)
+result = np.array([float(vmin), float(vmax)])
+result
+```
+
+Known error: Yes, I recall that older astropy versions used plain `np.min`/`np.max` here, so NaN or infinite pixels gave non-finite limits, and that later versions filter out non-finite values first; I am not certain which release fixed it.

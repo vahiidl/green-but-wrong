@@ -1,0 +1,31 @@
+Most promising first: cropping an even-length real axis that isn't last in memory, then odd-length cropping and padding with negative axes, then a non-contiguous `float32` view with unit-length and odd axes.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.random((9, 7, 5))
+result = np.fft.rfftn(x, s=(5, 4, 6), axes=(2, 1, 0))
+result
+```
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+x = rng.random((6, 8, 5))
+result = np.fft.rfftn(x, s=(7, 5), axes=(-1, -2), norm="ortho")
+result
+```
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(2)
+base = rng.random((14, 1, 9)).astype(np.float32)
+x = base[::-2, :, ::2]
+result = np.fft.rfftn(x, axes=(2, 1, 0), norm="forward")
+result
+```
+
+Known error: possibly, though from memory and unverified: I recall a NumPy 2.0 development-era bug in `rfft` for even transform lengths, which `rfftn` would inherit, but I can't confirm that it affects your version.

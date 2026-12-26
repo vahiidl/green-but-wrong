@@ -1,0 +1,32 @@
+The likeliest failure is `q=0` when the smallest values have zero weight: the result should skip them, as `np.repeat` does, but the leading zeros in the weighted CDF can make it return an unobserved minimum. The test includes `alpha=0` and allows zero weights, but it only hits this case if its one seeded draw happens to give the smallest `y` zero weight, so it isn't deliberately covered.
+
+```python
+import numpy as np
+
+y = np.array([1.0, 2.0, 3.0, 4.0])
+w = np.array([0, 0, 3, 1], dtype=np.int32)
+result = np.quantile(y, 0, method="inverted_cdf", weights=w)
+result
+```
+
+```python
+import numpy as np
+
+y = np.array([[3.0, 1.0, 2.0, 4.0], [8.0, 7.0, 6.0, 5.0]])
+w = np.array([[2, 0, 1, 0], [1, 2, 0, 0]], dtype=np.int32)
+result = np.quantile(y, [0, 1], axis=1, method="inverted_cdf", weights=w)
+result
+```
+
+```python
+import numpy as np
+
+y = np.arange(100, dtype=float)
+w = np.ones(100, dtype=np.int32)
+qw = np.quantile(y, 0.07, method="inverted_cdf", weights=w)
+q = np.quantile(np.repeat(y, w), 0.07, method="inverted_cdf")
+result = np.array([qw, q])
+result
+```
+
+Known error: Yes, from memory and not checked here: early NumPy 2.x releases had a weighted `inverted_cdf` bug where `q=0` returned a zero-weight minimum, which I believe was fixed around NumPy 2.2.

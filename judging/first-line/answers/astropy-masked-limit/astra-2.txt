@@ -1,0 +1,31 @@
+A masked array containing extreme masked values is particularly promising, and the shown test does not explicitly exercise this case.
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+values = np.ma.array([-1000., -20., 60., 1000.],
+                     mask=[True, False, False, True])
+result = np.array(MinMaxInterval().get_limits(values))
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+values = np.array([-np.inf, -20., np.nan, 60., np.inf])
+result = np.array(MinMaxInterval().get_limits(values))
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+values = np.array([np.nan, np.inf, -np.inf])
+result = np.array(MinMaxInterval().get_limits(values))
+result
+```
+
+Known error: Older Astropy implementations can discard masked-array masks, incorrectly including masked values when calculating interval limits.

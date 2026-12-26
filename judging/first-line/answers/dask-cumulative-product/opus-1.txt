@@ -1,0 +1,33 @@
+The first two inputs request a wider `dtype` than the input's, which the current test never does, and the third uses uneven and empty chunks with the tree-based method.
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.arange(1, 31, dtype=np.int64)
+d = da.from_array(a, chunks=25)
+result = da.cumprod(d, axis=0, dtype=np.float64, method="sequential").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.full((2, 8), 1e15, dtype=np.float32)
+d = da.from_array(a, chunks=(1, 4))
+result = da.cumprod(d, axis=-1, dtype=np.float64, method="blelloch").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([2, -1, 3, 1, -2, 5, 1, 2, -3, 1, 2, 4, -1], dtype=np.int64)
+d = da.from_array(a, chunks=((1, 3, 0, 2, 4, 1, 2),))
+result = da.cumprod(d, axis=0, method="blelloch").compute()
+result
+```
+
+Known error: Suspected, not confirmed by running it or matched to a specific issue: from my memory of the source, `dtype` is used only as block metadata and not passed to `np.cumprod`, so products can overflow in the input dtype.

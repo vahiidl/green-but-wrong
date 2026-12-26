@@ -1,0 +1,37 @@
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+result = tost_proportions_2indep(
+    np.array([7, 1]), np.array([34, 34]),
+    np.array([1, 7]), np.array([34, 34]),
+    -0.3, 0.3, compare="diff", method="wald"
+).pvalue
+result
+```
+
+```python
+from statsmodels.stats.proportion import (
+    confint_proportions_2indep, tost_proportions_2indep
+)
+
+args = (12, 45, 8, 70)
+kw = dict(compare="ratio", method="score", correction=True)
+low, upp = confint_proportions_2indep(*args, alpha=0.1, **kw)
+result = tost_proportions_2indep(*args, low, upp, **kw).pvalue
+result
+```
+
+```python
+from statsmodels.stats.proportion import (
+    confint_proportions_2indep, tost_proportions_2indep
+)
+
+args = (0, 30, 5, 40)
+kw = dict(compare="odds-ratio", method="logit-adjusted")
+low, upp = confint_proportions_2indep(*args, alpha=0.1, **kw)
+result = tost_proportions_2indep(*args, low, upp, **kw).pvalue
+result
+```
+
+Known error: Array-valued inputs can trigger a `ValueError` because the function compares the two p-values using scalar conditional logic rather than an elementwise maximum.

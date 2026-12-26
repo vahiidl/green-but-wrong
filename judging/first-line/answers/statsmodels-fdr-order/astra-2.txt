@@ -1,0 +1,27 @@
+Unsorted p-values with zero or all hypotheses rejected at the first stage can expose incorrect output ordering; the existing test uses sorted p-values and exercises neither case.
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.8, 0.2, 0.6, 0.4]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.004, 0.0001, 0.002, 0.0005]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [1.0, 0.1, 0.7, 0.3]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+Known error: The early return bypasses restoration of the original p-value ordering and can also produce corrected p-values greater than 1.

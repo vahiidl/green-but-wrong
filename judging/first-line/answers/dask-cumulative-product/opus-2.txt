@@ -1,0 +1,33 @@
+The risky input is a zero or tiny prefix followed by a later block whose own product overflows: Dask then computes `0 * inf = nan` (or `tiny * inf = inf`), although the true running product is finite. The test's `arange` data does reach this with `blelloch` and `axis=None`, but that branch only expects a `RuntimeWarning` and returns without comparing values, while the sequential cases use blocks too small to overflow.
+
+```python
+import numpy as np
+import dask.array as da
+
+x = np.array([0.0, 1.0, 1e200, 1e200])
+d = da.from_array(x, chunks=2)
+result = da.cumprod(d, axis=0, method="sequential").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+x = np.array([1e-200, 1e-100, 1e200, 1e200])
+d = da.from_array(x, chunks=2)
+result = da.cumprod(d, axis=0, method="sequential").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+x = np.array([0.0] + [1e200] * 7)
+d = da.from_array(x, chunks=1)
+result = da.cumprod(d, axis=0, method="blelloch").compute()
+result
+```
+
+Known error: I don't recognise a specific reported bug; this is inferred from the blockwise algorithm and the test's skipped comparison, and I haven't run the snippets.

@@ -1,0 +1,27 @@
+The existing test uses sorted, distinct p-values with partial rejection, so it misses unsorted inputs and the early-return cases where no hypotheses or all hypotheses are rejected.
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.8, 0.2, 0.5]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.02, 0.001, 0.0]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [1.0, 0.99, 1.0]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+Known error: The early-return path can fail to restore the original input order when all or no hypotheses are rejected, and BKY-adjusted p-values can exceed 1.

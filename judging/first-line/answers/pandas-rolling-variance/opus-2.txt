@@ -1,0 +1,30 @@
+The risky input is a huge value that enters and then leaves the window, because the online add/remove update can leave a rounding residue that swamps the variance of later small values. The test does use this, but only with `rolling(2)` and one outlier size, where cancellation can be exact by luck, so these inputs (not run) use wider windows and varied values.
+
+```python
+import numpy as np
+import pandas as pd
+
+s = pd.Series([99999999999999999, 1, 2, 4, 3, 7, 5, 6], dtype="float64")
+result = s.rolling(3).var().to_numpy()[3:]
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+s = pd.Series([0.3, 1e10, 0.1, 0.25, 0.7, 0.4, 0.9, 0.2, 0.6, 0.35])
+result = s.rolling(5).var().to_numpy()[6:]
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+s = pd.Series(np.logspace(10, -10, 21))
+result = s.rolling(4).var().to_numpy()[3:]
+result
+```
+
+Known error: Yes, loss of precision in pandas' online `roll_var` (Welford updates with Kahan compensation) after a large value leaves the window, the family of issues behind GH 37051 and GH 42064, which the test cites.

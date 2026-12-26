@@ -1,0 +1,47 @@
+The existing test uses equal sample sizes, nonzero counts, and `correction=False`, so it misses these three potentially problematic inputs.
+
+**1. Zero successes with the logarithmic risk ratio**
+
+```python
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+result = tost_proportions_2indep(
+    0, 34, 7, 34, 0.5, 2.0,
+    compare="ratio", method="log", correction=False
+).pvalue
+result
+```
+
+**2. All successes with the logit odds ratio**
+
+```python
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+result = tost_proportions_2indep(
+    34, 34, 7, 34, 0.5, 2.0,
+    compare="odds-ratio", method="logit", correction=False
+).pvalue
+result
+```
+
+**3. Unequal sample sizes with score correction enabled**
+
+```python
+from statsmodels.stats.proportion import (
+    confint_proportions_2indep,
+    tost_proportions_2indep,
+)
+
+low, upp = confint_proportions_2indep(
+    7, 34, 3, 80, compare="ratio",
+    method="score", alpha=0.1, correction=True
+)
+
+result = tost_proportions_2indep(
+    7, 34, 3, 80, low, upp,
+    compare="ratio", method="score", correction=True
+).pvalue
+result
+```
+
+Known error: Unadjusted log and logit methods have a known boundary-value limitation that can produce division-by-zero errors or undefined p-values; the supplied test does not exercise it.

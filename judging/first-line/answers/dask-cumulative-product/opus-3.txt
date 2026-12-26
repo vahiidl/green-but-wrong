@@ -1,0 +1,34 @@
+The likeliest failure is an integer input with an explicit `dtype=float`, because the per-block product may be computed in integers and overflow before it is converted; the test never passes `dtype`. It also has no zero-length chunks (snippet 2) and no zeros or negatives combined with very uneven chunks under `blelloch` (snippet 3), and I haven't run any of these snippets.
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.arange(1, 31, dtype=np.int64)
+d = da.from_array(a, chunks=25)
+result = da.cumprod(d, axis=0, dtype=float).compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([2.0, 3.0, 5.0])
+d = da.from_array(a, chunks=((2, 0, 1),))
+result = da.cumprod(d, axis=0, method="sequential").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([[2.0, -3.0, 0.5, 4.0, -1.5, 2.0, 3.0],
+              [1.5, 2.0, -2.0, 3.0, 0.0, 5.0, -4.0]])
+d = da.from_array(a, chunks=((1, 1), (1, 3, 1, 1, 1)))
+result = da.cumprod(d, axis=1, method="blelloch").compute()
+result
+```
+
+Known error: I suspect, from memory of the source, that `cumreduction` passes `dtype` to `map_blocks` as metadata without forwarding it to `np.cumprod`, but I can't tie this to a specific reported issue.

@@ -1,0 +1,33 @@
+A prefilled output array can expose uninitialized or unchanged astrometry fields; the supplied test does not check these fields or exercise polar and angle-wrapping boundary cases.
+
+```python
+import erfa
+import numpy as np
+
+out = np.zeros(1, dtype=erfa.dt_eraASTROM)
+out["pmt"] = 12345.0
+erfa.ufunc.apio(0., 0., 0., 0., 0., 0., 0., 0., 0., out=out)
+result = out["pmt"]
+result
+```
+
+```python
+import erfa
+import numpy as np
+
+a = erfa.ufunc.apio(0., 0., 0., np.pi / 2, 0., 0., 0., 0., 0.)
+result = np.array([a["sphi"], a["cphi"], a["diurab"]])
+result
+```
+
+```python
+import erfa
+import numpy as np
+
+a = erfa.ufunc.apio(0., 2 * np.pi - 1e-12, 1e-12, 0.,
+                    0., 0., 0., 0., 0.)
+result = np.array([a["along"], a["eral"]])
+result
+```
+
+Known error: `eraApio` intentionally leaves several `eraASTROM` fields unchanged, potentially exposing uninitialized values in newly allocated wrapper outputs; this is not necessarily a numerical error in `eraApio` itself.

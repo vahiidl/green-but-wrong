@@ -1,0 +1,32 @@
+Integer input with `clip=False` and a fractional slope is the likeliest failure, because the in-place multiply cannot cast floats back into an integer array; the shown test always passes `clip=True`, so it does not use it, whatever `DATA` contains. The second snippet checks whether `clip=True` limits only the input or also the output, and the third combines NaN, unsorted repeats, a negative slope and `out`.
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+values = np.array([0, 1, 1, 0, 2])
+result = LinearStretch(slope=0.5, intercept=0.25)(values, clip=False)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+values = np.array([-0.5, 0.0, 0.3, 0.8, 1.0, 1.7])
+result = LinearStretch(slope=2.0, intercept=-0.5)(values, clip=True)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+values = np.array([0.9, np.nan, 0.1, 0.9, -0.2, 1.3])
+out = np.empty_like(values)
+LinearStretch(slope=-1.0, intercept=1.0)(values, clip=True, out=out)
+result = out
+result
+```
+
+Known error: I suspect the integer-dtype casting failure with `clip=False` (NumPy `UFuncTypeError`), inferred from my recollection of the implementation, but I can't confirm a specific reported issue.
