@@ -156,3 +156,23 @@ test "absolute tolerance applies to examples and trials and appears in kept test
         }
     }
 }
+
+test "Python failures that need earlier inputs are not exported" {
+    provide { std.sys.Host } { check_stateful("python", "items = iter([1, 2])", "next(items)")? }
+}
+
+test "C++ failures that need earlier inputs are not exported" {
+    provide { std.sys.Host } { check_stateful("cplusplus", "int count = 0;", "++count")? }
+}
+
+priv fn check_stateful(lang: str, setup: str, expr: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Broken, std.sys.IoError } {
+    let temp = std.r#test.TempDir.new()?
+    let dir = temp.path()
+    defer std.r#test.TempDir.close(move temp)?
+    let rule = parse_rule("name: state\nlanguage: $lang\nsetup: $setup\none x: 1 | 2\nresult: $expr\nreference: 1")?
+    let f = check_rule(rule, dir, Options { tests: "$dir/tests" })?
+    assert f.counts.broken == 1
+    assert f.test_file == ""
+    assert f.reason.contains("needs earlier inputs") && f.reason.contains("was not reproduced")
+    assert !std.sys.Fs.exists("$dir/tests")?
+}

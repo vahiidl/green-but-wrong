@@ -8,14 +8,46 @@ priv fn regression(c: Case, t: Trial) -> str {
     if !py { source.push("#include <cmath>\n#include <iostream>\n#include <iomanip>\n") }
     for line in c.setup { source.push("$line\n") }
     if py {
-        source.push("\n\ndef test_rule():\n    import math\n    actual = float(${t.result})\n    expected = float(${t.reference})\n    gap = abs(actual - expected)\n    assert (actual == expected or (math.isnan(actual) and math.isnan(expected))\n            or (math.isfinite(gap) and gap <= ${c.atol} + ${c.rtol} * abs(expected))), (actual, expected)\n")
+        source.push("\n\ndef test_rule():\n    import math\n    actual = float(${t.result})\n    expected = float(${t.reference})\n    gap = abs(actual - expected)\n    assert (actual == expected or (math.isnan(actual) and math.isnan(expected))\n            or (math.isfinite(gap) and gap <= ${c.atol} + ${c.rtol} * abs(expected))), ('scicheck mismatch', actual, expected)\n\n\nif __name__ == '__main__':\n    test_rule()\n")
     } else {
-        source.push("\nint main() {\n    double actual = double(${t.result});\n    double expected = double(${t.reference});\n    double gap = std::abs(actual - expected);\n    bool matches = actual == expected || (std::isnan(actual) && std::isnan(expected))\n        || (std::isfinite(gap) && gap <= ${c.atol} + ${c.rtol} * std::abs(expected));\n    if (!matches) std::cerr << std::setprecision(17) << actual << \" != \" << expected << std::endl;\n    return matches ? 0 : 1;\n}\n")
+        source.push("\nint main() {\n    double actual = double(${t.result});\n    double expected = double(${t.reference});\n    double gap = std::abs(actual - expected);\n    bool matches = actual == expected || (std::isnan(actual) && std::isnan(expected))\n        || (std::isfinite(gap) && gap <= ${c.atol} + ${c.rtol} * std::abs(expected));\n    if (!matches) std::cerr << \"scicheck mismatch: \" << std::setprecision(17) << actual << \" != \" << expected << std::endl;\n    return matches ? 0 : 1;\n}\n")
     }
     source
 }
 
-pub fn write_test(folder: str, c: Case, t: Trial) -> str needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+/// Run the exact source in scratch before publishing it. A crash or an unrelated
+/// assertion is not evidence that the comparison failed.
+pub fn verify_test(r: Runner, c: Case, t: Trial, mut f: Finding) needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { Broken, std.sys.IoError } {
+    let source = regression(c, t)
+    let program = "${r.dir}/test_rule.${r.lang.extension}"
+    std.sys.write_text(program, source)?
+    let names: Vec<str> = ["program", "binary", "python", "compiler"]
+    let values: Vec<str> = [program.clone(), "${r.dir}/test_rule", r.opts.python.clone(), r.opts.compiler.clone()]
+    if !r.lang.build.is_empty() {
+        let build = command_of(r.lang, r.lang.build, names, values, r.opts.seconds)
+        for flag in r.opts.flags { std.sys.arg(mut build, flag) }
+        let compile = if r.opts.isolated { isolate(build, r.dir, "", r.opts.flags)? } else { build.clone() }
+        record(mut f.origin, compile)
+        let _ = bounded(compile)?
+    }
+    let cmd = command_of(r.lang, r.lang.run, names, values, r.opts.seconds)
+    let py = c.language == "python"
+    let python = if py { r.opts.python.clone() } else { "" }
+    let run = if r.opts.isolated { isolate(cmd, r.dir, python, [])? } else { cmd.clone() }
+    record(mut f.origin, run)
+    let out = std.sys.run_bytes(run, LIMIT)?
+    let error = std.text.from_utf8(out.stderr) ?? ""
+    let marker = if py { "AssertionError: ('scicheck mismatch'," } else { "scicheck mismatch: " }
+    if !out.timed_out && !out.truncated && out.status == .Code(1) && error.contains(marker) {
+        f.test_file = write_test(r.opts.tests, c, source)?
+    } else if out.status == .Code(0) && !out.timed_out {
+        f.reason.push(" The failure needs earlier inputs and was not reproduced alone.")
+    } else {
+        f.reason.push(" The standalone test did not finish its comparison. The failure was not reproduced.")
+    }
+}
+
+priv fn write_test(folder: str, c: Case, source: str) -> str needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
     let name = c.name.replace("-", "_")
     for ch in name.chars() {
         if !(ch == '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) {
@@ -30,7 +62,7 @@ pub fn write_test(folder: str, c: Case, t: Trial) -> str needs { std.sys.Fs } fa
         _ => ?,
     }
     defer std.sys.Fs.close(move fd)?
-    std.sys.Fs.write_all(fd, regression(c, t))?
+    std.sys.Fs.write_all(fd, source)?
     path
 }
 
@@ -39,14 +71,14 @@ test "emit one concrete test with tolerance evidence and never overwrite" {
         for lang in ["python", "cplusplus"] {
             let c = parse_rule("name: t\nlanguage: $lang\nrule: preserve count\none x: 2 | 3\nresult: {x}+1\nreference: {x}\nrtol: 0.01\ntolerance reason: rounding")?
             let trial = grid_of(c, "[", "]")?.trials[0]
-            let path = write_test("tests", c, trial)?
+            let path = write_test("tests", c, regression(c, trial))?
             let source = std.sys.Fs.read_text(path)?
             assert source.contains("preserve count") && source.contains("rounding") && source.contains("0.01")
             assert source.contains("2+1") && !source.contains("3+1")
             if lang == "python" { assert source.contains("def test_rule") } else { assert source.contains("int main") }
             std.sys.write_text(path, "keep")?
             let refused = try {
-                let _ = write_test("tests", c, trial)?
+                let _ = write_test("tests", c, regression(c, trial))?
                 false
             } catch { Broken { message } => message.contains("overwrite"), _ => ? }
             assert refused && std.sys.Fs.read_text(path)? == "keep"

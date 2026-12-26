@@ -75,7 +75,7 @@ Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 i
 
 Expect one failure. In this example the truncation is in the rule itself. Remove the `int(...)` around the calculation in the generated test and run pytest again. Expect one pass. For a bug inside your project, leave the test unchanged and fix the project code instead.
 
-The generated test contains the setup, expressions, rule, input and tolerance. It runs without scicheck. For `language: cplusplus`, the test is a C++17 program that exits 1 on a mismatch. Review any generated test before running it outside isolation.
+The checker runs the generated test alone in a fresh process with the same isolation. It keeps the file only if the comparison fails again. The generated test contains the setup, expressions, rule, input and tolerance. It runs without scicheck. For `language: cplusplus`, the test is a C++17 program that exits 1 on a mismatch. Review any generated test before running it outside isolation.
 
 ## Check the intended copy
 
