@@ -151,7 +151,7 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         expect(mut r, lines[i] == p.expected[at], "$env: ${p.label} = ${lines[i]}")?
     }
     for i in 0..c.examples.len() {
-        let (matches, detail) = check_worked(c.examples[i], lines[c.probes.len() + i], c.rtol)?
+        let (matches, detail) = check_worked(c.examples[i], lines[c.probes.len() + i], c)?
         worked_expectation(mut r, c.runs[at], matches, detail)?
     }
     let groups: u64 = if c.groups.is_empty() { 1 } else { c.groups.len() }
@@ -172,8 +172,8 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
             if failing > 1 { continue }
             example.push("                   smallest failing example (number $tried in the search order):")
             example.push("                     ${t.shown}")
-            example.push("                     ${t.shown_result}: ${pair[0]}")
-            example.push("                     ${t.shown_reference}: ${pair[1]}")
+            example.push("                     ${t.shown_result}: ${pair[0]} from ${t.result}")
+            example.push("                     ${t.shown_reference}: ${pair[1]} from ${t.reference}")
         }
         let label = if c.groups.is_empty() { "" } else { "${c.groups[g].name}: " }
         details.push("                 $label$failing of $tried inputs break the rule")
@@ -186,12 +186,12 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     for d in details { say(mut r, d)? }
 }
 
-priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, Broken } {
+priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let path = "${j.work}/$log.xml"
     if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results, see $root/$log.log" } }
     let xml = read_input(path)?
     std.sys.write_text("$root/$log.xml", xml)?
-    parse_results(xml, j.l.expected, j.l.mended)
+    junit(xml, j.work)?
 }
 
 /// The project's own tests on every version of the case.
@@ -222,8 +222,10 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
         let found = read_results(r.root, j, log)?
         let passed = found.count(.Unmarked)
         let failed = found.count(.Failed)
+        let expected = found.count(.Expected)
+        let suffix = if expected == 1 { "" } else { "s" }
         let skipped = found.count(.Skipped)
-        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed passed, $failed failed, $skipped skipped")?
+        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed passed, $failed failed, $expected expected failure$suffix, $skipped skipped")?
     }
 }
 
@@ -280,8 +282,10 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
         say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; explicit passes or XPASS after: ${c.failing} previously failing, ${c.marked} marked, ${c.unknown} unknown")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
         if verdict.is_empty() { continue }
-        let supported = !verdict.starts_with("failing test") || c.failing > 0
-        expect(mut r, supported, "verdict after reading: $verdict")?
+        say(mut r, "  Note: $verdict")?
+        if verdict.starts_with("failing test") {
+            expect(mut r, c.failing > 0, "a failing test passes after the fix")?
+        }
     }
 }
 
@@ -338,11 +342,9 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
 }
 
 /// `scicheck [again] [CASE...]` replays all cases or the named ones. `again` reuses the installed versions.
-/// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
-    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]) || args[0] == "audit")
-    let recording = args.len() == 5 && args[0] == "blind"
+    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]))
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
     let first: u64 = if again { 1 } else { 0 }
@@ -356,10 +358,6 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
         if args.len() == 1 && args[0] == "list" {
             for j in load_jobs("", [], "", true)? { std.sys.Stdio.write_out("${j.c.name} ${j.grid.trials.len()} inputs\n")? }
             return 0
-        }
-        if recording {
-            let failed = blind(args[1], args[2], args[3], number(args[4])?)?
-            return if failed == 0 { 0 } else { 1 }
         }
         say(mut r, checker())?
         r.root = run_dir(".replay/runs")?
@@ -487,7 +485,7 @@ priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, 
 priv fn worked_expectation(mut r: Report, run: Run, matches: bool, detail: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     if run.broken {
         let note = if matches { "the worked example does not show the bug" } else { "the worked example also shows the bug" }
-        expect(mut r, true, "${run.env}: $note — $detail")?
+        say(mut r, "  Note: ${run.env}: $note — $detail")?
     } else {
         expect(mut r, matches, "${run.env}: $detail")?
     }
@@ -501,6 +499,7 @@ test "a shared version can disagree with the worked answer only for the affected
         worked_expectation(mut report, run, true, "observed 2, expected 2")?
         assert report.surprises == 0
         assert report.text.contains("also shows the bug") && report.text.contains("does not show the bug")
+        assert !report.text.contains("as expected")
         assert report.text.contains("observed 1, expected 2")
         run.broken = false
         worked_expectation(mut report, run, true, "matches")?
@@ -532,5 +531,56 @@ test "replay rejects a fixed version with no comparable input" {
         o.stdout = ""
         judge(mut r, j, 0, o)?
         assert r.text.contains("setup may have stopped") && r.text.contains("result 1")
+    }
+}
+
+test "own test summary separates expected failures and skips" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_case("name: t\nlanguage: x\nrun: fixed holds\nsizes: 1\nresult: 1\nreference: 1\nown tests: suite")?
+        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nown tests: cp {program} {results}")?
+        let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "$dir/results" }
+        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped message="bug" type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase></testsuite>"#)?
+        let r = Report { root: dir.clone(), text: "", surprises: 0 }
+        own_tests(mut r, j)?
+        assert r.text.contains("1 passed, 0 failed, 1 expected failure, 1 skipped")
+        assert r.surprises == 0
+    }
+}
+
+test "human marks are notes and failing test verdicts require evidence" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_case("name: t\nlanguage: x\nrun: old broken\nrun: new holds\nsizes: 1\nresult: 1\nreference: 1")?
+        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nagent tests: cat {target}\nagent results: lines")?
+        let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        std.sys.Fs.make_dir_all("$dir/agent")?
+        std.sys.Fs.make_dir_all("$dir/group/a/work")?
+        std.sys.write_text("$dir/group/a/work/test", "PASS same\n")?
+        for verdict in ["marked", "failing test"] {
+            std.sys.write_text("$dir/group.verdicts", "a: $verdict | reviewed")?
+            let r = Report { root: dir.clone(), text: "", surprises: 0 }
+            agent_tests(mut r, j, "$dir/group test")?
+            assert !r.text.contains("as expected")
+            assert r.text.contains("Note: $verdict | reviewed")
+            assert (r.surprises == 1) == (verdict == "failing test")
+        }
+    }
+}
+
+test "replay prints both expanded expressions beside a failing input" {
+    provide { std.sys.Stdio.Null } {
+        let c = parse_case("name: t\nlanguage: python\nrun: old broken\nsizes: 1\none x: 2\nresult: bad({x})\nreference: good({x})")?
+        let l = parse_language("extension: py\ntrial: x\nprobe: y\nrun: python")?
+        let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        let r = Report { text: "", surprises: 0 }
+        let o = std.sys.Output { status: .Code(0), stdout: "3 2 differ\n", stderr: "" }
+        judge(mut r, j, 0, o)?
+        assert r.text.contains("3 from bad(2)")
+        assert r.text.contains("2 from good(2)")
     }
 }

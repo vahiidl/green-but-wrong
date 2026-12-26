@@ -64,7 +64,7 @@ test "build identity never guesses the project revision or interpolates malforme
     assert stamp("unknown", "blood 0.0.23 (local)")?.contains("unknown")
     assert (try stamp("project", "blood 0.0.23")).is_err()
     assert (try stamp("unknown", "blood 0.0.bad")).is_err()
-    let report: Evidence = std.json.decode(render([], "json", 0, AuditInfo {}))?
+    let report: Evidence = std.json.decode(render([], "json", 0))?
     assert report.checker == checker() && report.checker.contains("0.1.0")
-    for format in ["html", "text"] { assert render([], format, 2, AuditInfo {}).contains(checker()) }
+    assert render([], "text", 2).contains(checker())
 }

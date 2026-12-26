@@ -1,23 +1,19 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--import-dir DIR] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--timeout SECONDS] [--python PATH] [--import-dir DIR] [--compiler PATH] [--flag ARG]... [--format text|json] [--log-dir DIR]"
 
 pub struct Options {
     files: Vec<str> = []
     format: str = "text"
-    decisions: str = ""
     seconds: u64 = 30
     python: str = "python3"
     python_source: str = "default"
     import_dir: str = ""
     compiler: str = "g++"
     flags: Vec<str> = []
-    tests: str = ""
     isolated: bool = true
     allow_installed: bool = false
     checkout: Checkout = Checkout {}
-    runner_exit: str = "unknown"
-    before_exit: str = "unknown"
     log_dir: str = ".scicheck/runs"
 }
 
@@ -32,11 +28,11 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
             opts.files.push(key.clone())
             continue
         }
-        if key == "--allow-installed" && args[0] == "check" {
+        if key == "--allow-installed" {
             opts.allow_installed = true
             continue
         }
-        if key == "--no-isolation" && args[0] == "check" {
+        if key == "--no-isolation" {
             opts.isolated = false
             continue
         }
@@ -44,34 +40,29 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
         let value = args[i]
         i += 1
         match key {
-            "--decisions" => { opts.decisions = value.clone() },
             "--log-dir" => { opts.log_dir = value.clone() },
-            "--runner-exit" if args[0] == "audit" => { opts.runner_exit = exit_value(value)? },
-            "--before-exit" if args[0] == "audit" => { opts.before_exit = exit_value(value)? },
             "--format" => {
-                if value != "json" && value != "html" && value != "text" { fail Broken { message: "format must be text, json or html" } }
+                if value != "json" && value != "text" { fail Broken { message: "format must be text or json" } }
                 opts.format = value.clone()
             },
-            "--write-tests" if args[0] == "check" => { opts.tests = value.clone() },
-            "--python" if args[0] == "check" => {
+            "--python" => {
                 opts.python = value.clone()
                 opts.python_source = "--python"
             },
-            "--import-dir" if args[0] == "check" => {
+            "--import-dir" => {
                 if value.is_empty() || value.contains(":") { fail Broken { message: "--import-dir takes one project folder" } }
                 opts.import_dir = value.clone()
             },
-            "--compiler" if args[0] == "check" => { opts.compiler = value.clone() },
-            "--flag" if args[0] == "check" => opts.flags.push(value.clone()),
-            "--timeout" if args[0] == "check" => {
+            "--compiler" => { opts.compiler = value.clone() },
+            "--flag" => opts.flags.push(value.clone()),
+            "--timeout" => {
                 opts.seconds = number(value)?
                 if opts.seconds < 1 || opts.seconds > 3600 { fail Broken { message: "timeout must be 1 to 3600 seconds" } }
             },
             _ => fail Broken { message: "unknown option $key" },
         }
     }
-    if opts.before_exit != "unknown" && opts.files.len() != 2 { fail Broken { message: "--before-exit requires two reports" } }
-    if opts.files.is_empty() || (args[0] == "audit" && opts.files.len() > 2) { fail Broken { message: USAGE } }
+    if opts.files.is_empty() { fail Broken { message: USAGE } }
     opts
 }
 
@@ -132,13 +123,11 @@ pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Proc
         return 0
     }
     let opts = options(args)?
-    if args[0] == "check" {
-        select_python(mut opts)
-        opts.checkout = checkout()?
-    }
+    select_python(mut opts)
+    opts.checkout = checkout()?
     let root = run_dir(opts.log_dir)?
     try {
-        run_local(args, opts, root)?
+        run_local(opts, root)?
     } catch {
         Broken { message } => {
             std.sys.write_text("$root/error.txt", "${checker()}\n${safe(message)}")?
@@ -157,23 +146,14 @@ pub fn run_dir(base: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } 
     std.r#test.TempDir.keep(move t)
 }
 
-priv fn run_local(args: Vec<str>, opts: Options, root: str) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
-    let reviews = if opts.decisions.is_empty() { Map.new() } else { decisions(read_input(opts.decisions)?)? }
+priv fn run_local(opts: Options, root: str) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
     let temp = std.r#test.TempDir.new()?
     let dir = temp.path()
     defer std.r#test.TempDir.close(move temp)?
-    let info = AuditInfo {}
-    let findings = if args[0] == "audit" { audit(opts, dir, mut info)? } else { check_files(opts, dir)? }
-    let status = apply_reviews(mut findings, reviews)
-    if status == 0 && info.runner_exit != "unknown" && info.runner_exit != "0" { status = 1 }
-    std.sys.write_text("$root/report.json", render(findings, "json", status, info))?
+    let findings = check_files(opts, dir)?
+    let status = exit_status(findings)
+    std.sys.write_text("$root/report.json", render(findings, "json", status))?
     std.sys.Stdio.eprintln("Report saved in ${safe(root)}")
-    std.sys.Stdio.write_out(render(findings, opts.format, status, info))?
+    std.sys.Stdio.write_out(render(findings, opts.format, status))?
     status
-}
-
-priv fn exit_value(text: str) -> str fails { Broken } {
-    let code = number(text)?
-    if code > 255 { fail Broken { message: "runner exit status must be 0 to 255" } }
-    "$code"
 }

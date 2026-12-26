@@ -11,8 +11,9 @@ test "offline rule checks all inputs and reports both numbers for the first fail
         defer std.r#test.TempDir.close(move t)?
         let f = check_rule(python_rule("f = lambda x: x*x")?, dir, Options { seconds: 5 })?
         assert f.counts.ran == 2 && f.counts.broken == 1
-        assert f.actual == "4.0" && f.reference == "2.0"
-        assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
+        assert f.actual == "4" && f.reference == "2"
+        assert f.example.contains("x=2") && f.example.contains("result = 4") && f.example.contains("reference = 2")
+        assert f.example.contains("f(2)")
         assert check_rule(python_rule("f = abs")?, dir, Options { seconds: 5 })?.outcome == "holds"
     }
 }
@@ -108,22 +109,49 @@ test "independent examples can break a passing grid and missing facts are visibl
         let c = parse_rule("$rule\nscope: integers\nunits: bits\ntolerance reason: exact\nexample source: by hand\nexample: union | 1 | 2 | 3\nexample: defect | 2+2 | 5")?
         let f = check_rule(c, dir, Options {})?
         assert !f.facts.contains("missing") && f.facts.contains("by hand")
-        assert f.outcome == "broken" && f.counts.broken == 0 && f.actual == "4.0"
+        assert f.outcome == "broken" && f.counts.broken == 0 && f.actual == "4"
         assert f.worked_examples[0].contains("matches") && f.worked_examples[1].contains("expected 5")
     }
 }
 
-test "the introductory mean rule finds both truncations and keeps the first test" {
+test "the introductory mean rule finds both truncations" {
     provide { std.sys.Host } {
         let temp = std.r#test.TempDir.new()?
         let dir = temp.path()
         defer std.r#test.TempDir.close(move temp)?
         let rule = "name: mean-order\nlanguage: python\nsetup: from statistics import mean\nsizes: 1 2\neach x: 1 | 2\nresult: mean({x})\nreference: mean({x}[::-1])\nexample: two observations | mean([1, 2]) | 1.5"
-        let opts = Options { tests: "$dir/tests" }
+        let opts = Options {}
         let good = check_rule(parse_rule(rule)?, dir, opts)?
-        assert good.counts.comparable == 6 && good.counts.broken == 0 && good.test_file.is_empty()
+        assert good.counts.comparable == 6 && good.counts.broken == 0
         let bad = check_rule(parse_rule(rule.replace("result: mean({x})", "result: int(mean({x}))"))?, dir, opts)?
-        assert bad.counts.broken == 2 && bad.actual == "1.0" && bad.reference == "1.5"
-        assert std.sys.Fs.read_text("$dir/tests/test_mean_order.py")?.contains("int(mean([1, 2]))")
+        assert bad.counts.broken == 2 && bad.actual == "1" && bad.reference == "1.5"
+    }
+}
+
+test "tiny nonzero readings disagree with zero by default" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: tiny\nlanguage: python\nresult: -5.5e-48\nreference: 0.0\nexample: tiny | 1e-13 | 0")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.counts.broken == 1
+        assert f.worked_examples[0].contains("differs")
+    }
+}
+
+test "absolute tolerance applies to examples and trials and appears in reports" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        for lang in ["python", "cplusplus"] {
+            let rule = "name: tiny\nlanguage: $lang\none x: 1e-13 | 1e-11\nresult: {x}\nreference: 0.0\nexample: tiny | 1e-13 | 0\ntolerance reason: rounding"
+            let c = parse_rule("$rule\natol: 2e-13")?
+            let f = check_rule(c, dir, Options {})?
+            assert f.counts.broken == 1 && f.worked_examples[0].contains("matches")
+            assert f.facts.contains("2e-13")
+            assert check_rule(parse_rule("$rule\natol: 0")?, dir, Options {})?.counts.broken == 2
+            for bad in ["-1", "inf", "nan"] { assert (try parse_rule("$rule\natol: $bad")).is_err() }
+        }
     }
 }

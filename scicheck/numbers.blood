@@ -1,0 +1,124 @@
+namespace scicheck
+
+/// Only the adapter has both original types. Print the verdict beside the
+/// readings so the report never has to round them to decide the comparison.
+pub fn comparison(c: Case) -> str {
+    if c.language == "python" {
+        return "$PYTHON_NUMBERS\n_sc_atol, _sc_rtol = ${c.atol}, ${c.rtol}\n"
+    }
+    if c.language == "cplusplus" {
+        return "constexpr double sc_atol = ${c.atol}, sc_rtol = ${c.rtol};\n$CPP_NUMBERS\n"
+    }
+    ""
+}
+
+priv const PYTHON_NUMBERS: str = r#"import math as _sc_math
+from decimal import Decimal as _sc_Decimal
+from fractions import Fraction as _sc_Fraction
+from numbers import Integral as _sc_Integral
+
+def _sc_number(x):
+    if type(x).__module__ == 'numpy' and x.ndim == 0:
+        if x.dtype.kind in 'biu':
+            return int(x)
+        if x.dtype.kind == 'f' and x.dtype.itemsize <= 8:
+            return float(x)
+        x = x[()]
+    if isinstance(x, _sc_Integral):
+        return int(x)
+    if isinstance(x, float):
+        return float(x)
+    if isinstance(x, _sc_Fraction):
+        return x
+    if isinstance(x, _sc_Decimal):
+        return x if x.is_finite() else float(x)
+    if hasattr(x, 'as_integer_ratio'):
+        try:
+            n, d = x.as_integer_ratio()
+        except (OverflowError, ValueError):
+            if x != x or x == float('inf') or x == -float('inf'):
+                return float(x)
+            raise
+        return _sc_Fraction(int(n), int(d))
+    raise TypeError('Cannot compare without rounding. Return int, Fraction or Decimal, or write float(expr) to request rounding.')
+
+def _sc_answer(a, text):
+    exact = _sc_Decimal(text)
+    if isinstance(a, float) and any(c in text for c in '.eE') and abs(exact) < 2**53:
+        return float(text)
+    if exact == exact.to_integral_value():
+        return int(exact)
+    return exact
+
+def _sc_compare(a, b):
+    if any(isinstance(v, float) and not _sc_math.isfinite(v) for v in (a, b)):
+        return 'nan' if a != a and b != b else 'infinity' if a == b else 'nonfinite'
+    if isinstance(a, float) and isinstance(b, float):
+        gap = abs(a - b)
+        ok = _sc_math.isfinite(gap) and gap <= _sc_atol + _sc_rtol * abs(b)
+    else:
+        a, b = _sc_Fraction(a), _sc_Fraction(b)
+        ok = abs(a - b) <= _sc_Fraction(_sc_atol) + _sc_Fraction(_sc_rtol) * abs(b)
+    return 'match' if ok else 'differ'
+"#
+
+priv const CPP_NUMBERS: str = r#"#include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <type_traits>
+
+template<class T> auto sc_number(T x) {
+    if constexpr (std::is_arithmetic_v<T> && std::numeric_limits<T>::digits <= std::numeric_limits<long double>::digits)
+        return +x;
+    else {
+        std::cerr << "Cannot compare without rounding. Return a standard integer or long double, or write static_cast<double>(expr) to request rounding." << std::endl;
+        std::exit(2);
+        return 0;
+    }
+}
+
+template<class T> std::string sc_text(T x) {
+    if constexpr (std::is_same_v<T, float>) return sc_text(double(x));
+    char buf[64];
+    return std::string(buf, std::to_chars(buf, buf + sizeof buf, x).ptr);
+}
+
+template<class T> auto sc_answer(T, const char* text) {
+    long double value = std::strtold(text, nullptr);
+    if constexpr (std::is_floating_point_v<T> && sizeof(T) <= sizeof(double)) {
+        if (std::abs(value) < 0x1p53L) return static_cast<long double>(std::strtod(text, nullptr));
+    }
+    return value;
+}
+
+template<class Actual, class Reference> std::string sc_compare(Actual a, Reference b) {
+    using T = std::conditional_t<std::is_floating_point_v<Actual> && std::is_floating_point_v<Reference>
+        && sizeof(Actual) <= sizeof(double) && sizeof(Reference) <= sizeof(double), double, long double>;
+    T x = a, y = b;
+    if (std::isnan(x) && std::isnan(y)) return "nan";
+    if (!std::isfinite(x) || !std::isfinite(y)) return x == y ? "infinity" : "nonfinite";
+    T gap = std::abs(x - y);
+    return std::isfinite(gap) && gap <= sc_atol + sc_rtol * std::abs(y) ? "match" : "differ";
+}
+"#
+
+/// Check the magnitude regardless of how the answer is spelled. Use the
+/// original digits for comparison, including answers in scientific notation.
+pub fn check_answers(c: Case) fails { Broken } {
+    if c.language == "python" { return }
+    let limit = if c.language == "r" { 9007199254740992.0 } else { 18446744073709551616.0 }
+    for w in c.examples {
+        if std.f64.abs(read_float(w.expected)?) >= limit {
+            fail Broken { message: "worked answer ${w.expected} is outside the supported range for ${c.language}. Write the difference instead and subtract a common offset." }
+        }
+    }
+}
+
+pub fn answer(c: Case, w: Worked) -> str {
+    let text = std.json.encode(w.expected)
+    if c.language == "python" { return "_sc_answer(_sc_a, $text)" }
+    "sc_answer(_sc_a, $text)"
+}

@@ -1,40 +1,20 @@
 namespace scicheck
 
-test "rejection remains visible but only accepted and undecided failures block" {
-    let findings: Vec<Finding> = [Finding { id: "m::test", outcome: "broken", reason: "does not match" }]
-    assert apply_reviews(mut findings, Map.new()) == 1
-    for status in ["rejected", "accepted", "undecided"] {
-        let reviews = decisions("m::test: $status | Ada | units differ")?
-        let code = apply_reviews(mut findings, reviews)
-        assert (code == 0) == (status == "rejected")
-        let text = render(findings, "text", code, AuditInfo {})
-        assert text.contains("broken") && text.contains("$status by Ada") && text.contains("units differ")
-    }
-}
-
-test "unknown and repeated decisions fail closed" {
-    for s in ["a: reject | me | why", "a: rejected | me", "a: accepted | me | ok\na: rejected | me | no"] {
-        assert (try decisions(s)).is_err()
-    }
-}
-
-test "project text stays data in HTML JSON and the terminal" {
+test "project text stays data in JSON and the terminal" {
     let attack = "</pre><script src='x'>\"&\n"
     let items: Vec<Finding> = [Finding { id: attack.clone(), reason: attack.clone(), outcome: "broken", example: attack.clone() }]
-    let html = render(items, "html", 1, AuditInfo {})
-    assert html.contains("&lt;script") && !html.contains("<script") && html.contains("default-src 'none'")
-    let evidence: Evidence = std.json.decode(render(items, "json", 1, AuditInfo {}))?
-    assert evidence.exit_status == 1 && html.contains("exit status 1")
+    let evidence: Evidence = std.json.decode(render(items, "json", 1))?
+    assert evidence.exit_status == 1
     let decoded = evidence.findings
     assert decoded[0].reason == attack && decoded[0].example == attack
-    assert !render(items, "text", 1, AuditInfo {}).contains(attack)
+    assert !render(items, "text", 1).contains(attack)
 }
 
 test "options reject typos and out of range timeouts" {
     assert (try options(["check", "a", "--timeout", "0"])).is_err()
     assert (try options(["check", "--format", "xml", "a"])).is_err()
     assert (try options(["check", "a", "--typo", "b"])).is_err()
-    assert options(["check", "a", "--format", "html", "b"])?.files.len() == 2
+    assert options(["check", "a", "--format", "json", "b"])?.files.len() == 2
 }
 
 test "repeated runs preserve prior evidence and record errors separately" {

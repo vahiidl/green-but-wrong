@@ -21,9 +21,9 @@ test "distinct drops constant lists" {
 
 test "an unknown key is refused" {
     let refused = try {
-        let _ = parse_case("nmae: x")?
+        let _ = parse_case("${sample()}nmae: x")?
         false
-    } catch { Broken { .. } => true }
+    } catch { Broken { message } => message == "unknown key: nmae" }
     assert refused
 }
 
@@ -37,12 +37,12 @@ test "comparison handles NaN, infinity and tolerance" {
 }
 
 test "excessive grids are errors" {
-    for bad in ["sizes: 100", "sizes: 999999999"] {
+    for (bad, expected) in [("sizes: 100", "grid exceeds"), ("sizes: 999999999", "list size exceeds")] {
         let refused = try {
-            let c = parse_case("${sample()}$bad")?
+            let c = parse_case(sample().replace("sizes: 1 2", bad))?
             let _ = grid_of(c, "[", "]")?
             false
-        } catch { Broken { .. } => true }
+        } catch { Broken { message } => message.contains(expected) }
         assert refused
     }
 }
@@ -54,12 +54,12 @@ test "local rules need no replay metadata and show inputs by default" {
 }
 
 test "invalid rules are errors" {
-    for bad in ["rtol: -1", "rtol: inf", "name: duplicate", "one w: 0"] {
+    for (bad, expected) in [("rtol: -1", "finite and nonnegative"), ("rtol: inf", "finite and nonnegative"), ("name: duplicate", "duplicate key: name"), ("one w: 0", "duplicate or reserved input: w")] {
         let refused = try {
-            let c = parse_rule(sample().replace("sizes: 1 2", bad))?
+            let c = parse_rule(sample().replace("rtol: 1e-9", bad))?
             let _ = grid_of(c, "[", "]")?
             false
-        } catch { Broken { .. } => true }
+        } catch { Broken { message } => message.contains(expected) }
         assert refused
     }
 }
@@ -69,4 +69,33 @@ test "a small grid cannot expand to an unbounded generated program" {
     for _ in 0..300 { value.push("9") }
     let c = parse_rule("name: t\nlanguage: python\nsizes: 4096\neach x: $value\nresult: sum({x})\nreference: 0")?
     assert (try grid_of(c, "[", "]")).is_err()
+}
+
+test "choices are text even inside a quoted number" {
+    let c = parse_rule("name: t\nlanguage: python\none x: -2\nresult: float(\"{x}.5\")\nreference: ({x})**2")?
+    let trial = grid_of(c, "[", "]")?.trials[0]
+    assert trial.result == "float(\"-2.5\")" && trial.reference == "(-2)**2"
+}
+
+test "the parser bounds both file size and list length before building a grid" {
+    let source = "name: t\nlanguage: python\nresult: 0\nreference: 0\nsizes: 4096\n#"
+    let text = source.clone()
+    while text.len() < 65536 { text.push("x") }
+    assert parse_rule(text)?.sizes[0] == 4096
+    let size = try {
+        let _ = parse_rule("${text}x")?
+        ""
+    } catch { Broken { message } => message }
+    assert size == "rule file exceeds 64 KiB"
+    let length = try {
+        let _ = parse_rule(source.replace("4096", "4097"))?
+        ""
+    } catch { Broken { message } => message }
+    assert length == "list size exceeds 4096"
+}
+
+test "the default absolute allowance is zero in replay and check" {
+    let rule = "name: t\nlanguage: python\nresult: 0\nreference: 1e-13\nrun: old broken\nsizes: 1"
+    assert parse_case(rule)?.atol == 0.0
+    assert parse_rule(rule)?.atol == 0.0
 }

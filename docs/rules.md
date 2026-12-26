@@ -4,7 +4,7 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 
 | Key | Meaning |
 |---|---|
-| **name** | Unique rule ID. For kept tests use letters, digits, hyphens and underscores. |
+| **name** | Unique rule ID. |
 | **language** | `python` or `cplusplus`. Replay also accepts `julia` and `r`. |
 | **result** | Expression for the number being tested. |
 | **reference** | Expression for the number it should agree with. |
@@ -18,7 +18,8 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 | one X | Choose one expression as a whole per input and substitute it for `{X}`. |
 | distinct X | After `each X`, require at least this many different choices in its list. |
 | group * | `label \| top` repeats the grid with `{group}` set to the label and `{top}` replaced in choices. |
-| rtol | Nonnegative relative tolerance, default zero. The finite gap may be at most 1e-12 plus rtol times the absolute reference. |
+| rtol | Nonnegative relative tolerance, default zero. The finite gap may be at most `atol` plus `rtol` times the absolute reference. |
+| atol | Nonnegative absolute tolerance in the units of the answer, default zero. Explain any allowance in `tolerance reason`. |
 | tolerance reason | Explain the allowed numerical error. |
 | nonfinite pairs | `nan`, `infinity` or both separated by ` \| ` count matching pairs as comparable. Explain why in scope. |
 | example * | `label \| expression \| finite number` checks an independent answer before the grid. The expression can contain bars. |
@@ -28,6 +29,12 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 | show reference | Label for the comparison number. |
 
 Use different input names. The names `group`, `top` and `n` are reserved. Each list has the same length. Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. A grid with no comparable pair and no disagreement is incomplete.
+
+Python compares integers, including NumPy integers and booleans, `Fraction`, `Decimal` and NumPy `longdouble` without rounding them to `float`. C++ uses `long double` for standard integers and extended precision. Ordinary floating-point pairs use double precision. For a type the adapter cannot represent, return an exact type or request rounding explicitly with `float(expr)` or `static_cast<double>(expr)`. Worked answers can lose fractional digits when converted to the precision used for the comparison, especially at magnitudes of 2^52 or more.
+
+Write worked answers without underscores. The magnitude must round below 2^53 in R and 2^64 in C++ and Julia. For larger readings subtract a common offset before comparing.
+
+A choice is inserted as text, so write `({x})**2` to square a negative value.
 
 ## Python
 
@@ -82,12 +89,10 @@ example: unequal | midpoint(1, 2) | 1.5
 example source: by hand, three divided by two
 ```
 
-Run these commands from the project root. Two of four inputs break the rule. The check and the compiled test each exit 1. Change `/ 2;` to `/ 2.0;` in the header and rerun the last two commands. Expect exit 0.
+Run this command from the project root. Two of four inputs break the rule and the check exits 1. Change `/ 2;` to `/ 2.0;` in the header and rerun the check. Expect exit 0.
 
 ```text
-"$SCICHECK" check midpoint.case --flag -Iinclude --write-tests tests
-g++ -std=c++17 -Iinclude tests/test_midpoint.cpp -o test_midpoint
-./test_midpoint
+"$SCICHECK" check midpoint.case --flag -Iinclude
 ```
 
 ## Replay only

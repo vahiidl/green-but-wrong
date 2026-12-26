@@ -1,27 +1,15 @@
 namespace scicheck
 
-priv const X: str = "type=\"pytest.xfail\""
-priv const M: str = "[XPASS(strict)]"
-
-test "outcomes are read from JUnit XML and catches counted" {
-    let before = parse_results("<testsuite><testcase classname=\"m\" name=\"a\" time=\"0\"><failure message=\"x &lt;testcase\">t</failure></testcase><testcase classname=\"m\" name=\"b\"/><testcase classname=\"m\" name=\"c\"><skipped/></testcase><testcase classname=\"m\" name=\"d\"><error/></testcase></testsuite>", X, M)
-    assert before.names.len() == 4
-    assert before.names[0] == "m::a"
-    assert before.count(.Failed) == 2
-    assert before.count(.Unmarked) == 1
-    assert before.count(.Skipped) == 1
-    let after = parse_results("<testcase classname=\"m\" name=\"a\"/><testcase classname=\"m\" name=\"d\"><failure/></testcase>", X, M)
-    let c = catches(before, after)
-    assert c.failing == 0 && c.marked == 0 && c.unknown == 1
-}
-
 test "a strict expected failure counts as a marked catch only when the fix mends it" {
-    let before = parse_results("<testcase classname=\"m\" name=\"a\"><skipped type=\"pytest.xfail\" message=\"bug\"/></testcase><testcase classname=\"m\" name=\"b\"><skipped type=\"pytest.xfail\" message=\"other\"/></testcase>", X, M)
-    let after = parse_results("<testcase classname=\"m\" name=\"a\"><failure message=\"[XPASS(strict)] bug\"/></testcase><testcase classname=\"m\" name=\"b\"><skipped type=\"pytest.xfail\" message=\"other\"/></testcase>", X, M)
-    assert before.count(.Expected) == 2
-    assert after.count(.Mended) == 1
-    let c = catches(before, after)
-    assert c.failing == 0 && c.marked == 1
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let before = junit(r#"<testsuite><testcase name="a"><skipped message="bug" type="pytest.xfail"/></testcase><testcase name="b"><failure/></testcase></testsuite>"#, dir)?
+        let after = junit(r#"<testsuite><testcase name="a"><failure message="[XPASS(strict)] fixed"/></testcase><testcase name="b"/></testsuite>"#, dir)?
+        let c = catches(before, after)
+        assert c.failing == 0 && c.marked == 1 && c.unknown == 1
+    }
 }
 
 test "PASS and FAIL lines are read, other output is ignored" {

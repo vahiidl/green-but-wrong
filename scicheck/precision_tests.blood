@@ -1,0 +1,138 @@
+namespace scicheck
+
+test "Python preserves units in integers, fractions and decimals" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: exact\nlanguage: python\nsetup: from fractions import Fraction\nsetup: from decimal import Decimal\none x: 2**53 + 1 | Fraction(2**54 + 1, 2) | Decimal('9007199254740992.1')\nresult: {x}\nreference: 2**53")?
+        let f = check_rule(rule, dir, Options {})?
+        assert f.counts.broken == 3
+        assert f.actual == "9007199254740993"
+    }
+}
+
+test "C++ preserves units in unsigned integers and long double" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: exact\nlanguage: cplusplus\none x: 9007199254740993ULL | 9007199254740992.5L\nresult: {x}\nreference: 9007199254740992LL")?
+        let f = check_rule(rule, dir, Options {})?
+        assert f.counts.broken == 2
+        assert f.actual == "9007199254740993"
+    }
+}
+
+test "worked answers keep every integer digit in both languages" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        for lang in ["python", "cplusplus"] {
+            let rule = parse_rule("name: exact\nlanguage: $lang\nresult: 1\nreference: 1\nexample: unit | 9007199254740992 | 9007199254740993\nexample: decimal | 9007199254740992 | 9007199254740993.0")?
+            let f = check_rule(rule, dir, Options {})?
+            assert f.outcome == "broken"
+            assert f.worked_examples[1].contains("differs")
+            assert f.reference == "9007199254740993"
+        }
+    }
+}
+
+test "unsupported numbers cannot silently choose their own float conversion" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: exact\nlanguage: python\nsetup: class Rounded: __float__ = lambda self: 1.0\nresult: Rounded()\nreference: 1")?
+        let error = try {
+            let _ = check_rule(rule, temp.path(), Options {})?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert error.contains("Fraction")
+    }
+}
+
+test "replay languages protect integer results and worked answers" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        for lang in ["python", "cplusplus"] {
+            let l = parse_language(read_input("../languages/$lang.language")?)?
+            let c = parse_case("name: t\nlanguage: $lang\nsizes: 1\nrun: env broken\nresult: 9007199254740993\nreference: 9007199254740992\nexample: unit | 9007199254740992.0 | 9007199254740993e0")?
+            let path = "$dir/test.${l.extension}"
+            std.sys.write_text(path, generate(l, c, grid_of(c, "[", "]")?.trials))?
+            if !l.build.is_empty() {
+                let _ = bounded(command_of(l, l.build, ["program", "binary", "env"], [path.clone(), "$dir/test", dir.clone()], 30))?
+            }
+            let cmd = if lang == "python" { "python3 -I {program}" } else { "{binary}" }
+            let lines = bounded(command_of(l, cmd, ["program", "binary"], [path.clone(), "$dir/test"], 10))?.lines()
+            assert lines[0].ends_with(" differ")
+            let counts = Counts {}
+            assert observe(mut counts, c, lines[1])?
+        }
+    }
+}
+
+test "worked integer answers outside the adapter precision are refused" {
+    let digits = try {
+        let _ = worked("unit | 0 | 9_007_199_254_740_993e0")?
+        ""
+    } catch { Broken { message } => message }
+    assert digits.contains("without underscores")
+    for (lang, value) in [("cplusplus", "18446744073709551617"), ("r", "9007199254740993"), ("julia", "18446744073709551617"), ("r", "+9007199254740993e0"), ("r", "-9007199254740993.0")] {
+        let error = try {
+            let _ = parse_rule("name: t\nlanguage: $lang\nresult: 0\nreference: 0\nexample: unit | 0 | $value")?
+            ""
+        } catch { Broken { message } => message }
+        assert error.contains("subtract a common offset")
+    }
+}
+
+test "an absolute allowance treats integer and floating zero alike" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: python\nresult: 0.1\none x: 0 | 0.0\nreference: {x}\natol: 0.1")?
+        assert check_rule(rule, temp.path(), Options {})?.counts.broken == 0
+    }
+}
+
+test "a NumPy boolean compares as zero or one" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: python\nsetup: import numpy as np\nresult: np.bool_(True)\nreference: 1")?
+        assert check_rule(rule, temp.path(), Options {})?.outcome == "holds"
+    }
+}
+
+test "C++ displays the difference between float and double" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: cplusplus\nresult: 0.1f\nreference: 0.1")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.actual != f.reference
+    }
+}
+
+test "scientific notation cannot hide a lost unit" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: exact\nlanguage: cplusplus\nresult: 0\nreference: 0\nexample: unit | 9007199254740992.0 | +9007199254740993e0")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.outcome == "broken"
+    }
+}
+
+test "NumPy scalars and zero dimensional arrays preserve lost units" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: python\nsetup: import numpy as np\none x: np.array(2**53 + 1) | np.int64(2**53 + 1) | np.uint64(2**53 + 1) | np.longdouble('9007199254740992.5')\nresult: {x}\nreference: 2**53")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.counts.broken == 4 && f.counts.both_finite == 4
+    }
+}

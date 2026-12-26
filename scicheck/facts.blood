@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub struct Worked { label: str, expr: str, expected: f64 }
+pub struct Worked { label: str, expr: str, expected: str }
 
 /// The expression can itself contain a bitwise or logical OR.
 pub fn worked(value: str) -> Worked fails { Broken } {
@@ -8,15 +8,16 @@ pub fn worked(value: str) -> Worked fails { Broken } {
     if p.len() < 3 { fail Broken { message: "example needs label | expression | expected number" } }
     let label = p[0].trim()
     let expr = std.text.join(p.slice(1, p.len() - 1), "|").trim()
-    let expected = read_float(p[p.len() - 1].trim())?
-    if label.is_empty() || expr.is_empty() || !(std.f64.abs(expected) < 1.0 / 0.0) {
+    let expected = p[p.len() - 1].trim().clone()
+    if expected.contains("_") { fail Broken { message: "write the worked answer without underscores: $expected" } }
+    if label.is_empty() || expr.is_empty() || !(std.f64.abs(read_float(expected)?) < 1.0 / 0.0) {
         fail Broken { message: "example needs label | expression | finite expected number" }
     }
     Worked { label: label.clone(), expr: expr.clone(), expected: expected }
 }
 
 pub fn facts(c: Case) -> str {
-    let out = "Scope: ${c.scope}\nUnits: ${c.units}\nTolerance: 1e-12 plus ${c.rtol} times the absolute reference. Reason: ${c.tolerance_reason}"
+    let out = "Scope: ${c.scope}\nUnits: ${c.units}\nTolerance: ${c.atol} plus ${c.rtol} times the absolute reference. Reason: ${c.tolerance_reason}"
     out.push("\nTwo NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule.")
     let counted = if c.special.is_empty() { "none" } else { std.text.join(c.special, ", ") }
     out.push(" Nonfinite matches counted as comparable: $counted.")
@@ -26,15 +27,20 @@ pub fn facts(c: Case) -> str {
     out
 }
 
-pub fn check_worked(w: Worked, actual: str, rtol: f64) -> (bool, str) fails { Broken } {
-    let matches = agree(read_float(actual)?, w.expected, rtol)
+pub fn check_worked(w: Worked, line: str, c: Case) -> (bool, str) fails { Broken } {
+    let actual = line.split(" ")[0].clone()
+    let counts = Counts {}
+    let matches = if c.language != "r" {
+        !observe(mut counts, c, line)?
+    } else { agree(read_float(actual)?, read_float(w.expected)?, c.rtol, c.atol) }
     let mark = if matches { "matches" } else { "differs" }
-    (matches, "${w.label} $mark (observed $actual, expected ${w.expected})")
+    let source = if matches { "" } else { " from ${w.expr}" }
+    (matches, "${w.label} $mark (observed $actual, expected ${w.expected})$source")
 }
 
 test "worked examples support OR expressions and fixed expected numbers" {
     let w = worked("union | 1 | 2 | 3")?
-    assert w.expr == "1 | 2" && w.expected == 3.0
+    assert w.expr == "1 | 2" && w.expected == "3"
     for bad in ["no delimiters", "x | y", "x | | 4", "x | f() | g()", "x | y | inf"] {
         assert (try worked(bad)).is_err()
     }
