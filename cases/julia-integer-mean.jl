@@ -7,7 +7,7 @@
 using Statistics, Test
 
 @testset "Mean of large integer observations" begin
-    # Converting exactly representable integers to Float64 preserves their mean.
+    # Conversion preserves the mean when all terms and partial sums are exact in Float64.
     # Julia 1.4 preloads Statistics, so verify that we loaded the requested checkout.
     @test pathof(Statistics) == joinpath(pwd(), "src", "Statistics.jl")
     # Two copies sum to 2^63, giving 2^63 / 2 = 2^62.
