@@ -25,3 +25,5 @@ Each affected version failed the worked example. Each repaired version passed th
 | [scipy-noncentral-t](scipy-noncentral-t.py) | 1.14.1 | 5.469783222631199e-6 | 1.15.0 | Pass (5.470301138229096e-6) | 2026-12-26 |
 | [scipy-tukey-support](scipy-tukey-support.py) | 1.14.1 | +∞ | 1.15.0 | Pass (2) | 2026-12-26 |
 | [scipy-yule-weights](scipy-yule-weights.py) | 1.15.3 | 0 | 1.16.0 | Pass (1) | 2026-12-26 |
+| [statsmodels-equivalence](statsmodels-equivalence.py) | 0.13.5 | 1.8432597073163945e-9 | 0.14.0 | Pass (0.5) | 2026-12-26 |
+| [statsmodels-fdr-order](statsmodels-fdr-order.py) | 0.13.5 | 0.21000000000000002 | 0.14.0 | Pass (0.525) | 2026-12-26 |
