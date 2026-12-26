@@ -4,8 +4,8 @@ Real calculations in scientific software that gave a wrong number, and the
 project's own test for them did not stop it. For each one there is a small
 test you can run and reuse.
 
-**What is the standard error of the mean of 0 and 1?** The sample standard
-deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
+**What is the standard error of the mean of two independent readings, 0 and 1?**
+The sample standard deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
 
 pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
 until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).

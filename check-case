@@ -1,0 +1,63 @@
+#!/bin/bash
+# Checks one test before you send it: ./check-case cases/pandas-rolling-sem.py
+# Runs the two commands at its top, each in an empty folder with only that file.
+# The first must fail with the wrong number and the second must pass.
+file=$1
+if [ $# -ne 1 ] || [ ! -f "$file" ]; then echo "Usage: ./check-case cases/<project>-<topic>.py (or .cpp, .jl, .R)"; exit 2; fi
+name=$(basename "$file")
+problems=0
+problem() { echo "PROBLEM: $*"; problems=$((problems + 1)); }
+
+case $name in
+  *.cpp) mark='// ' start='git clone|\(' ;;
+  *.py) mark='# ' start='uv run' ;;
+  *.jl|*.R) mark='# ' start='git clone|docker' ;;
+  *) echo "PROBLEM: the file must end in .py, .cpp, .jl or .R"; exit 2 ;;
+esac
+# The header is the block of comments at the top.
+header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
+grep -Eq '^Fix: https://' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
+grep -Eq '(affected|introduced).*repaired' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
+wrong=$(grep -E '^Wrong values?: ' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
+mapfile -t commands < <(grep -E "^($start)" <<< "$header")
+if [ ${#commands[@]} -ne 2 ]; then
+  problem "found ${#commands[@]} commands at the top instead of 2: first the affected version, then the repaired one"
+  exit 1
+fi
+for tool in uv git docker g++ curl; do
+  if grep -Eq "(^|[ (;&])$tool( |\$)" <<< "${commands[*]}" && ! command -v $tool > /dev/null; then
+    echo "PROBLEM: this test needs $tool, which is not on this machine"; exit 2
+  fi
+done
+
+mkdir -p "$(dirname "$0")/.replay" || exit 2
+work=$(cd "$(dirname "$0")/.replay" && mktemp -d "$PWD/check-case.XXXXXX") || exit 2
+run() {
+  mkdir "$work/$1" && cp "$file" "$work/$1/" || exit 2
+  echo "Running the $1 version. The first time this can take some minutes."
+  (cd "$work/$1" && timeout 1800 bash -c "$2") > "$work/$1.txt" 2>&1
+  status=$?
+}
+run affected "${commands[0]}"
+if [ $status -eq 0 ]; then
+  problem "the first command passed. It must fail on the affected version"
+elif [ $status -eq 124 ]; then
+  problem "the first command did not finish within 30 minutes"
+elif [[ $name == *.py && $status -ne 1 ]]; then
+  problem "pytest could not run the test on the affected version (exit $status)"
+else
+  number=$(grep -oE '[0-9]+(\.[0-9]+)?' <<< "${wrong#*: }" | head -1)
+  if [ -n "$number" ] && ! grep -qF -- "${number:0:5}" "$work/affected.txt"; then
+    problem "the first command failed, but its output does not show the wrong value $number. Did it fail for another reason?"
+  fi
+fi
+[ $problems -eq 0 ] || { echo "Last lines of the first command:"; tail -n 15 "$work/affected.txt"; }
+run repaired "${commands[1]}"
+if [ $status -ne 0 ]; then
+  problem "the second command failed (exit $status). It must pass on the repaired version. Its last lines:"
+  tail -n 15 "$work/repaired.txt"
+fi
+if [ $problems -gt 0 ]; then echo "$problems to repair. Full output: $work"; exit 1; fi
+rm -rf "$work"
+echo "Good: the first version fails and shows the wrong value, the second passes."
+echo "Not checked: whether the rule and the right number are correct. Please say in the comment how you worked it out."

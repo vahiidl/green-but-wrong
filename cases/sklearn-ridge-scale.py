@@ -11,6 +11,8 @@ from sklearn.linear_model import RidgeCV
 
 def test_leave_one_out_predictions_shift_with_targets():
     """With a free intercept, shifting every target shifts every prediction equally."""
+    # The rule needs predictions in the unit of the targets. Version 1.5 documented
+    # the stored values as standardized, so there they did not shift.
     x = np.arange(4.0)[:, None]
 
     def predictions(y):

@@ -4,7 +4,11 @@ Each link in the first column opens one small test that needs nothing else
 from this repository. Copy it to an empty folder and run the two commands at
 its top. The first fails and prints the wrong number. The second passes.
 
-"Wrong" and "Right" come from that test, rounded to six digits. The exact
+Each rule is short here. The `scope` line in the `.case` file says for which inputs and
+settings it holds. Every scope also assumes that all numbers in the calculation,
+including squares, products, sums and quotients, stay well inside the range of their number type.
+
+"Wrong" and "Right" come from that test, rounded to at most six digits. The exact
 number and how to work it out by hand are in the test. "The old test" says what the
 project's closest test did with the wrong number before the fix
 ([how we decided](../reasons/METHOD.md), versions and full results of the [first 39](TESTED.md) and the
@@ -44,8 +48,8 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [The zeroth quantile with integer weights must equal the minimum after repeating each value by its weight](numpy-zero-weight.py) | numpy, Python | 0 | 2 | never tried it | [fix](https://github.com/numpy/numpy/pull/27549) · [case](numpy-zero-weight.case) |
-| [Giving every sample the same weight must give the same median error as giving no weights](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
-| [The median duration of one group ignores missing observations](pandas-duration-median.py) | pandas, Python | 1 s | 5 s | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
+| [Giving every sample the same weight must give the same median error as giving no weights, with the midpoint of the two middle errors](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
+| [The midpoint median duration of one group ignores missing observations](pandas-duration-median.py) | pandas, Python | 1 s | 5 s | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
 | [Reshaping a sample into one column must preserve its quantiles with the same interpolation settings](julia-quantile-shape.jl) | Statistics.jl, Julia | 4 | 3 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/205) · [case](julia-quantile-shape.case) |
 | [Widening signed integers must preserve the sample quantile](julia-quantile-width.jl) | Statistics.jl, Julia | −32768 | 0 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/145) · [case](julia-quantile-width.case) |
 | [Adding a common integer offset must shift the untrimmed minimum by that exact offset](scipy-integer-minimum.py) | scipy, Python | 0 after subtracting 2⁵³ | 1 | never tried it | [fix](https://github.com/scipy/scipy/pull/22628) · [case](scipy-integer-minimum.case) |
@@ -83,9 +87,9 @@ decimal bin width or a value on the last edge.
 | [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis (two-stage false discovery rate)](statsmodels-fdr-order.py) | statsmodels, Python | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
 | [A grid search scoring a constant zero prediction must include the validation weights in the mean squared error](sklearn-grid-score.py) | scikit-learn, Python | 0.5 | 0.75 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/30743) · [case](sklearn-grid-score.case) |
 | [Positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times](3-sklearn-bayesian-ridge.py) | scikit-learn, Python | 0.717949 | 0.784314 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30644) · [case](3-sklearn-bayesian-ridge.case) |
-| [Adding a constant to all targets shifts each leave-one-out prediction by that constant when fitting an intercept](sklearn-ridge-scale.py) | scikit-learn, Python | −0.583333 | 4.66667 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/29842) · [case](sklearn-ridge-scale.case) |
+| [Adding a constant to all targets shifts each leave-one-out prediction, stored in target units, by that constant when fitting an intercept](sklearn-ridge-scale.py) | scikit-learn, Python | −0.583333 | 4.66667 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/29842) · [case](sklearn-ridge-scale.case) |
 | [Nagelkerke R squared is zero when each observed predictor value has the same response proportions](performance-nagelkerke.R) | performance \*, R | 0.9 | 0 | never tried it | [fix](https://github.com/easystats/performance/pull/804) · [case](performance-nagelkerke.case) |
-| [With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts](scanpy-group-scores.py) | scanpy \*, Python | −1.3863 | 1.3863 | never tried it | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |
+| [With one constant unit feature and no intercept, the difference between two multinomial scores equals the log ratio of their group counts](scanpy-group-scores.py) | scanpy \*, Python | −1.3863 | 1.3863 | never tried it | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |
 | [At the running mean, a batch normalization layer must predict its saved shift after a binary reload](mlpack-batch-norm.cpp) | mlpack \*, C++ | 0 | 3 | never tried it | [fix](https://github.com/mlpack/mlpack/pull/2999) · [case](mlpack-batch-norm.case) |
 
 ## Units, dates and coordinates
@@ -96,7 +100,7 @@ decimal bin width or a value on the last edge.
 | [Converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis](astropy-polar-angle.py) | astropy, Python | 0 nrad | 10 nrad | never tried it | [fix](https://github.com/astropy/astropy/pull/17693) · [case](astropy-polar-angle.case) |
 | [Changing the unit of polar motion must leave the atmospheric refraction coefficient unchanged](astropy-refraction-units.py) | astropy, Python | 9.69627e-10 rad | 0.0002 rad | never tried it | [fix](https://github.com/astropy/astropy/pull/17742) · [case](astropy-refraction-units.case) |
 | [The local date of sunrise equals the local date requested at every hour of a day with a fixed UTC offset](pvlib-sunrise.py) | pvlib \*, Python | 2 January | 1 January | accepted it | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
-| [The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13](geocat-vapor-slope.py) | geocat-comp \*, Python | 0.144670 | 0.144746 | accepted it | [fix](https://github.com/NCAR/geocat-comp/pull/880) · [case](geocat-vapor-slope.case) |
+| [The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13](geocat-vapor-slope.py) | geocat-comp \*, Python | 0.144670 kPa/°C | 0.144746 kPa/°C, 0.144740 as rounded in FAO 56 | accepted it | [fix](https://github.com/NCAR/geocat-comp/pull/880) · [case](geocat-vapor-slope.case) |
 
 ## Tables, images and transforms
 

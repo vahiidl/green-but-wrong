@@ -8,14 +8,17 @@ cases, and can still check a rule of your own.
 
 In this order:
 
-1. **Repair what gets in the way of real users.** Open an issue if a test does
-   not run, a rule does not hold or a sentence is unclear.
-2. **Advice that is shown to help.** Our two trials did not show that ours does.
+1. **Repair what gets in the way of real users.** A test that does not run, a
+   rule that does not hold, a sentence that is unclear. Problems from people go before
+   everything else here.
+2. **Cases from people who know a field.** One needs a repaired error, a right number
+   worked out by hand and one test file. The [guide](CONTRIBUTING.md) is meant for one evening.
+   Fortran is missing altogether. We count such cases apart from the first 39,
+   because each was chosen for a different reason.
+3. **Advice that is shown to help.** Our two trials did not show that ours does.
    The next one asks for the input and the expected number, and counts an answer
    only if that number rejects the wrong version and accepts the repaired one.
    It needs errors that models have not seen, and people as well as models.
-3. **More cases from more fields**, chosen by a rule fixed beforehand, so that
-   the counts say something about more than this sample. Fortran is missing.
 
 We do not plan our own input generator, mutation tool or review bot.
 [Hypothesis](https://hypothesis.readthedocs.io/) and

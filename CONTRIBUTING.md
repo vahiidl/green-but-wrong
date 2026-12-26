@@ -1,49 +1,66 @@
 # Add a case
 
-A case is a calculation that **returned a wrong number without an error** and
-has been repaired. If you know one but have no time, open an issue with the
-link to the fix. That already helps.
+A case is one calculation that returned a wrong number, and one small test that
+shows it. You need no knowledge of this project, and one evening should be enough.
+Know an error but have no time? [Send the link](../../issues/new?template=new-case.yml).
+That already helps.
 
-## What a case needs
+## When we accept a case
 
-1. **The error and its fix**, both public and linked. One pull request that
-   describes and repairs it is enough. Never describe an error
-   here that its maintainers have not heard about.
-2. **A rule** that must hold for anyone who knows the subject, without knowing
-   the error. Example: "the standard error in a complete window equals its
-   sample standard deviation divided by the square root of its size".
-3. **The right number, worked out without the library**, in a comment.
-4. **A test that runs alone**: `cases/<project>-<topic>.py`, `.cpp`, `.jl` or `.R`.
-   Copy [this one](cases/pandas-rolling-sem.py). The header has links to the report and the fix, both
-   versions, the wrong number and one command per version. Both commands must
-   work in a folder that contains only that file. The first fails with the wrong
-   number, the second passes. If the right number is close to zero, give
-   `pytest.approx` an `abs=0` as well. Otherwise it accepts anything within 10⁻¹².
+1. **The number was wrong and nothing said so.** No error, and no warning about it. `NaN` or
+   infinity counts where a real number exists. A crash, a typo in a text or a
+   difference in the last digits does not.
+2. **The project has repaired it**, and the repair is public. Is the error still open or
+   unknown to the project? Tell them first, and do not describe it here.
+3. **There is a rule** that anyone in the field would accept without knowing the error.
+   Example: "the standard error in a complete window equals its sample standard
+   deviation divided by the square root of its size".
+4. **You can work out the right number without the library**, on paper or from a
+   formula with a source.
+5. **The test fails before the repair and passes after it**, on Linux, with public code
+   and data only.
+6. It is not in the [list](cases/README.md) yet.
 
-Send this one file as a pull request. **That is all we need from you.**
+## Your steps
 
-## What we add afterwards
+1. Find the last version with the error and the first one without it. The repair
+   often names them, or look in the release notes.
+2. Copy [this test](cases/pandas-rolling-sem.py) to `cases/<project>-<topic>.py`. For
+   other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
+   [Julia](cases/distributions-truncated-quantile.jl) or [R](cases/performance-nagelkerke.R) test.
+3. Change the lines at the top: links to the report and the repair, both versions,
+   the wrong number, and one command per version.
+4. Write the test. Put the arithmetic for the right number in a comment. Is that number close
+   to zero? Then give `pytest.approx` an `abs=0` too. Otherwise it accepts anything within 10⁻¹².
+5. Check it from the root of this repository. This needs Bash and what your two commands need:
 
-You can do this too, but you do not have to.
+   ```bash
+   ./check-case cases/<project>-<topic>.py
+   ```
 
-- A `.case` file that says where the rule holds, so that `./replay` can run both
-  versions on many inputs. Copy [this one](cases/pandas-rolling-sem.case). Each
-  name after `run:` is a file in [envs/](envs/) with the pinned packages.
-  [Every line explained](docs/rules.md) · [how to run it](docs/checker.md#replay-recorded-cases)
-- [Random inputs](random/METHOD.md) within that scope on the repaired version. If
-  the rule fails, the scope must say more exactly where it holds, or the case stays out.
-- What the old test did with the wrong number, read by two readers separately,
-  and the smallest change to it that shows the error ([method](reasons/METHOD.md)).
-- A row in the [list of cases](cases/README.md), a note in
-  [docs/candidates/](docs/candidates/) and the new totals.
+   It copies the file to two empty folders, runs one command in each and tells you what
+   is missing. "Good" means that you can send it.
+6. Open a pull request with this one file. **That is all we need from you.**
 
-## Rules
+You keep the credit. The commit stays in your name, and if you want we list your
+name, with a link of your choice, in the README. If you used an AI tool, say so
+in the pull request and check the number yourself. Tools are not listed as authors.
+Your test falls under the [MIT licence](LICENSE), like the others.
 
-- Claim only what a run shows. Report failures as plainly as successes.
-- Link to other people's code and issues. Do not copy them, and describe the
-  calculation, not the people.
-- If you used an AI tool, say so in the pull request, and check the number yourself.
-- One purpose per commit.
+## What we do then
 
-If you change the program itself, run `blood check`, `blood lint` and
-`blood test` in `scicheck/`.
+We try the rule on [random inputs](random/METHOD.md) with the repaired version. If it
+fails, we say more exactly where it holds, or leave the case out and tell you why. We also
+read what the project's old test did with the wrong number ([method](reasons/METHOD.md)),
+write the [`.case` file](docs/rules.md) that repeats the check on many inputs, and add the case to the list.
+
+## Other help
+
+- **Is something here wrong?** [Tell us](../../issues/new?template=wrong-statement.yml).
+  A rule that fails for an input inside its scope is the most useful report we can get.
+- **Does a command not work?** [Tell us](../../issues/new?template=tool-problem.yml) what you ran and what came out.
+- **Do you want to change the program?** It is written in Blood. Run `blood check`, `blood lint`
+  and `blood test` in `scicheck/`. [How it works](docs/checker.md)
+
+Link to other people's code and issues, do not copy them. Describe the
+calculation, not the people. Report failures as plainly as successes.

@@ -1,0 +1,31 @@
+name: A new case
+description: You know a calculation that gave a wrong number and has been repaired
+title: "Case: "
+body:
+  - type: markdown
+    attributes:
+      value: Only the first field is required. Please report errors that are not repaired yet to the project itself, not here.
+  - type: input
+    id: fix
+    attributes:
+      label: Link to the repair
+      description: A pull request, commit or release note.
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Which input gave which wrong number, and what is the right one?
+      description: If you can, say how to work out the right number without the library.
+  - type: input
+    id: versions
+    attributes:
+      label: Last version with the error and first version without it
+  - type: dropdown
+    id: test
+    attributes:
+      label: Do you want to write the test yourself?
+      options:
+        - "Yes"
+        - "No, please take it from here"
+        - "Maybe, with some help"
