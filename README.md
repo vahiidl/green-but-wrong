@@ -59,7 +59,7 @@ Know an error that is missing? [Add it](CONTRIBUTING.md).
 Only step 3 needs more than your own setup. It is written for Linux. Python tests need
 uv, which fetches Python, pytest and the library for that one command and keeps them
 in its own folders. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
-`g++`, and the mlpack one also curl and tar. Julia and R tests need git and Docker.
+`g++`, and the mlpack one also curl, tar and ar. Julia and R tests need git and Docker.
 Where a command has `git clone --revision`, git must be 2.49 or newer.
 
 ## Why did the old tests not notice?

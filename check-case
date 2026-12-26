@@ -18,20 +18,20 @@ case $name in
 esac
 # The header is the block of comments at the top.
 header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
-grep -Eq '^(Report and f|F)ix: https://[^/ ]+/[^ ]+' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
-grep -Eq '(affected|introduced):? *[^ |].*\| repaired: *[^ ]' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
-wrong=$(grep -E '^Wrong values?: *[^ ]' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
+grep -Eq '^(Report and f|F)ix: https://[a-z0-9.-]+\.[a-z]+/[^ ]+' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
+grep -Eq '(affected|introduced):? *[^ |:].*\| repaired: *[^ ]' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
+wrong=$(grep -E '^Wrong values?: *[^[:space:]]' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
 mapfile -t commands < <(grep -E "^($start)" <<< "$header")
 if [ ${#commands[@]} -ne 2 ]; then
   problem "found ${#commands[@]} commands at the top instead of 2: first the affected version, then the repaired one"
   exit 1
 fi
 missing=
-for tool in timeout uv git docker g++ curl tar; do
+for tool in timeout uv git docker g++ curl tar ar; do
   case $tool in
     timeout) used=yes ;;
     git) used=$(grep -E 'git clone|git\+https' <<< "${commands[*]}") ;;
-    *) used=$(grep -F -- "$tool " <<< "${commands[*]}") ;;
+    *) used=$(grep -E -- "(^|[ ;(|])${tool//+/[+]} " <<< "${commands[*]}") ;;
   esac
   [ -z "$used" ] || command -v "$tool" > /dev/null || missing="$missing $tool"
 done
@@ -47,8 +47,13 @@ run() {
 }
 # Did the check itself run, or did an installation or a compiler stop before it?
 reached() {
+  [ $status -ne 127 ] || return 1
   case $name in
-    *.py) grep -Eq '^=+ .*[0-9]+ (passed|failed)' "$work/$1.txt" && ! grep -Eq '^=+ .*[0-9]+ (error|skipped|deselected|xfailed|xpassed)' "$work/$1.txt" ;;
+    *.py)
+      summary=$(grep -E '[0-9]+ (passed|failed|skipped|error).* in [0-9.]+s' "$work/$1.txt" | tail -n 1)
+      ! grep -Eq '[0-9]+ (error|skipped|deselected|xfailed|xpassed)' <<< "$summary" || return 1
+      if [ $status -eq 0 ]; then grep -q ' passed\|^[0-9]* passed' <<< "$summary"
+      else grep -q '[0-9] failed' <<< "$summary" && grep -Eq '^E  +(assert |.*AssertionError)' "$work/$1.txt"; fi ;;
     *.cpp) find "$work/$1" -maxdepth 1 -type f -perm -u+x | grep -q . ;;
     *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" ;;
     *.R) [ $status -eq 0 ] || grep -Eq 'not (all )?TRUE|Expected' "$work/$1.txt" ;;

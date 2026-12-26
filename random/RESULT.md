@@ -4,7 +4,7 @@
 
 - **As written, 19 rules had no failure and 20 failed.** A reviewer broke one of the 19, the Dask lookup, with an input our draws did not contain.
 - **A second agent then found eight scopes still too wide.** See [below](#a-second-check).
-- **In all, 25 of the 39 scopes changed because of a failure of their own.** One sentence about [number sizes](#numbers-near-the-limits-of-their-type) was later added for every case. They are the 20 that failed, the Dask lookup, quantile bins, grid score, the Dask cumulative product and the quantile width.
+- **In all, 25 of the 39 scopes changed one by one.** One sentence about [number sizes](#numbers-near-the-limits-of-their-type) was later added for every case. They are the 20 that failed, the Dask lookup, quantile bins, grid score, the Dask cumulative product and the quantile width.
 - **After these corrections all 39 had no failure**, with the first seed and with a new one. This says nothing about inputs outside the scope or inputs that were not drawn.
 - **Every affected version still breaks its corrected rule.**
 - No case has to leave the collection. No case needs an absolute allowance.

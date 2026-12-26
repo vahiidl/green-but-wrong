@@ -8,7 +8,7 @@ cases and the linked pages explain some of the errors. Both would help you.
 
 The same opening question found 7 of 12 cases in [our trial](README.md)
 and 5 of 12 in a [second run](repeat/) with GPT-6.3-Astra. So a
-difference of two means nothing. Write down a larger threshold before you
+difference of two can come from repeating alone. Write down a larger threshold before you
 start. We suggest four. From 7 the advice must then find 11 of 12, and above
 8 four more is impossible, so this can show only a large effect.
 One comparison costs at least 24 model calls. If it reaches the threshold,
