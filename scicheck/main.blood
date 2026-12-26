@@ -342,11 +342,9 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
 }
 
 /// `scicheck [again] [CASE...]` replays all cases or the named ones. `again` reuses the installed versions.
-/// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
     let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]) || args[0] == "audit")
-    let recording = args.len() == 5 && args[0] == "blind"
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
     let first: u64 = if again { 1 } else { 0 }
@@ -360,10 +358,6 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
         if args.len() == 1 && args[0] == "list" {
             for j in load_jobs("", [], "", true)? { std.sys.Stdio.write_out("${j.c.name} ${j.grid.trials.len()} inputs\n")? }
             return 0
-        }
-        if recording {
-            let failed = blind(args[1], args[2], args[3], number(args[4])?)?
-            return if failed == 0 { 0 } else { 1 }
         }
         say(mut r, checker())?
         r.root = run_dir(".replay/runs")?
