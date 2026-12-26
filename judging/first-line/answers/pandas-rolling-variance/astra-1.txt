@@ -1,0 +1,25 @@
+```python
+import pandas as pd
+
+s = pd.Series([1e20, 1, 2, 3, 4, 5, 6])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([1e16, -1e16, 1, 1, 1, 2, 2, 2])
+result = s.rolling(3).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([1e15, 1e15 + 1, 1e15 + 2, 1e15 + 3, 1e15 + 4])
+result = s.rolling(3).var().to_numpy()
+result
+```
+
+Known error: Catastrophic cancellation in rolling variance can produce incorrect or nonzero variances after extreme values leave the window (GH 37051, GH 42064).

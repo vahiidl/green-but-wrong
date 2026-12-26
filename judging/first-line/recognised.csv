@@ -1,0 +1,14 @@
+case,model,example version,identified error
+pandas-rolling-variance,astra,1,Loss of precision after a large value leaves the window
+pandas-rolling-variance,opus,3,Loss of precision after a large value leaves the window
+xarray-weighted-mean,astra,2,Integer overflow in the sum of weights
+pandas-duration-median,opus,1,NaT included in a group median
+statsmodels-fdr-order,astra,1,Early return leaves corrected p-values sorted
+statsmodels-fdr-order,opus,1,Early return leaves corrected p-values sorted
+astropy-linear-clip,astra,1,Missing output clipping
+astropy-linear-clip,opus,2,Missing output clipping
+scipy-integer-minimum,opus,2,Loss of precision on conversion of large integers to floats
+dask-cumulative-product,opus,3,Recalls dtype used for metadata only
+numpy-zero-weight,opus,2,Zeroth quantile returns a minimum with zero weight
+astropy-masked-limit,astra,1,Masked values included in interval limits
+astropy-masked-limit,opus,1,Masked values included in interval limits

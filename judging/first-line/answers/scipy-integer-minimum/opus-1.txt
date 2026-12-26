@@ -1,0 +1,27 @@
+```python
+import numpy as np
+from scipy import stats
+x = np.array([[1, 2, 3], [2**53 + 1, 2**53 + 3, 2**53 + 5]], dtype=np.int64)
+result = stats.tmin(x, lowerlimit=10, axis=1)
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+x = np.array([[np.nan, 1., 5., 7.], [np.nan, 1., 2., 3.], [4., 3., 9., np.nan]])
+result = stats.tmin(x, lowerlimit=3, axis=1, inclusive=False, nan_policy='omit')
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+x = np.array([[1., np.inf, np.inf], [1., 2., 3.], [np.nan, 1., 8.]])
+result = stats.tmin(x, lowerlimit=5, axis=1)
+result
+```
+
+The first probes a likely precision loss (from memory of the implementation, not run): a fully masked row forces the integer result to float64, which cannot represent 2**53 + 1. The others check NaN omission combined with an exclusive limit, and a genuine `inf` minimum versus an empty slice.
+
+Known error: yes, older versions returned a garbage fill value instead of NaN for fully masked slices, which the last assertion in this test already covers; I don't recall a specific report for the integer precision loss.

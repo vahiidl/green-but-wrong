@@ -1,0 +1,32 @@
+```python
+import numpy as np
+
+x = np.arange(105).reshape(3, 5, 7)
+a = (2, 0, 1)
+result = np.max(np.abs(np.fft.rfftn(x.transpose(a)) -
+                       np.fft.rfftn(x, axes=a).transpose(a)))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(60).reshape(3, 4, 5)
+a = (1, 2, 0)
+result = np.max(np.abs(np.fft.rfftn(x.transpose(a), axes=(-2, -1)) -
+                       np.fft.rfftn(x, axes=(-1, -3)).transpose(a)))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(60).reshape(3, 4, 5)
+out = np.zeros((3, 3, 5), dtype=complex)
+expected = np.fft.rfft(x, axis=1)
+np.fft.rfftn(x, axes=(1,), out=out)
+result = np.max(np.abs(out - expected))
+result
+```
+
+Known error: Some NumPy versions ignore the `out` argument in `rfftn` when only one transformation axis is specified.

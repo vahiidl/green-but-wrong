@@ -1,0 +1,32 @@
+The existing test covers missing values and unsorted floating-point data, but not nanosecond precision, integer precision limits, or floating-point overflow.
+
+```python
+import numpy as np
+import pandas as pd
+
+base = pd.Timestamp("2023-01-01")
+df = pd.DataFrame({"x": base + pd.to_timedelta([1, 3, 5], unit="ns")})
+result = (df.groupby([0, 0, 0]).median()["x"] - base).to_numpy().astype("int64")
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"x": np.array([2**53 + 1, 2**53 + 2], dtype=np.int64)})
+result = df.groupby([0, 0]).median()["x"].to_numpy() - 2**53
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+x = np.finfo(np.float64).max
+df = pd.DataFrame({"x": [x, x]})
+result = df.groupby([0, 0]).median()["x"].to_numpy()
+result
+```
+
+Known error: GroupBy median can lose precision when converting nanosecond timestamps or large integers to float64, and averaging two extremely large finite values can overflow to infinity.

@@ -1,0 +1,44 @@
+The input most likely to go wrong is a datetime-like column with `NaT` inside a group, because the missing value can be ranked as a huge negative integer instead of being skipped; the test doesn't use it, only float data with `NaN`. The other two snippets probe nullable integers with a missing group key and `dropna=False`, and integers beyond float64's exact range; I have not run any of these.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "key": ["b", "a", "b", "a", "b", "a", "a"],
+    "val": pd.to_timedelta([10, 1, None, None, 30, 3, 8], unit="s"),
+})
+result = df.groupby("key")["val"].median().dt.total_seconds().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "key": [2.0, np.nan, 1.0, 2.0, np.nan, 1.0, 2.0, np.nan],
+    "val": pd.array([7, 4, None, None, 10, None, 2, None], dtype="Int64"),
+})
+result = (
+    df.groupby("key", dropna=False, sort=False)["val"]
+    .median()
+    .to_numpy(dtype="float64", na_value=np.nan)
+)
+result
+```
+
+```python
+import pandas as pd
+
+base = 2**53
+df = pd.DataFrame({
+    "key": [1, 0, 1, 0, 1, 0],
+    "val": pd.array(
+        [base + 3, 5, base + 1, 1, base + 5, 3], dtype="Int64"
+    ),
+})
+result = df.groupby("key")["val"].median().to_numpy(dtype="float64")
+result
+```
+
+Known error: Yes, I recognise pandas GH 57926, where `DataFrameGroupBy.median` gave incorrect results with `NaT` values (fixed in pandas 3.0, from memory).

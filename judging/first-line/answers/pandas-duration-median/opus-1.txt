@@ -1,0 +1,40 @@
+```python
+import numpy as np
+import pandas as pd
+
+td = pd.to_timedelta([1, 2, None, None, 10, 5, None, 7, 9], unit="s")
+labels = np.array([0, 0, 0, 0, 0, 1, 1, 1, 1])
+df = pd.DataFrame({"x": td})
+result = df.groupby(labels)["x"].median().dt.total_seconds().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "a": pd.array([1, None, 3, 8, None, 6, 100, 4], dtype="Int64"),
+    "b": pd.array([None, 2, 5, 7, 9, None, -50, 1], dtype="Int64"),
+})
+labels = np.array([0, 0, 0, 1, 1, 1, np.nan, 1])
+result = df.groupby(labels).median().to_numpy(dtype=float, na_value=np.nan)
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "a": [np.inf, 1.0, np.nan, 2.0, -np.inf, 3.0, np.nan, np.nan, 5.0],
+    "b": [4.0, np.nan, 6.0, -np.inf, -np.inf, 0.0, np.nan, 1.0, 9.0],
+})
+labels = np.array([0, 0, 0, 1, 1, 1, 2, 2, np.nan])
+result = df.groupby(labels).median().to_numpy()
+result
+```
+
+The first input should give `[2.0, 7.0]`, since NaT must be skipped just as NaN is; I have not run any of these.
+
+Known error: Yes, I recall a pandas bug where groupby `median` on datetime-like data containing NaT gave incorrect results because NaT's integer sentinel was treated as a real value (GH 57926, fixed in 3.0 as I remember it); the first input targets it, and whether your version is affected is unconfirmed.

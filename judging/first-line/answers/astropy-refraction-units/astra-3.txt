@@ -1,0 +1,45 @@
+The test uses ordinary nonzero scalar inputs and does not cover zero polar motion, a geographic pole, or mixed-unit array inputs.
+
+```python
+import erfa
+import astropy.units as u
+from astropy.coordinates import erfa_astrom
+
+a = erfa.ufunc.apio(
+    0*u.rad, 0*u.rad, 0*u.rad, 0*u.rad,
+    0*u.m, 0*u.rad, 0*u.rad, 0*u.rad, 0*u.rad
+)
+result = a.value
+result
+```
+
+```python
+import erfa
+import astropy.units as u
+from astropy.coordinates import erfa_astrom
+
+a = erfa.ufunc.apio(
+    0*u.rad, 360*u.deg, 180*u.deg, 90*u.deg,
+    0*u.m, 0*u.rad, 0*u.rad, 0*u.rad, 0*u.rad
+)
+result = a.value
+result
+```
+
+```python
+import erfa
+import numpy as np
+import astropy.units as u
+from astropy.coordinates import erfa_astrom
+
+a = erfa.ufunc.apio(
+    0*u.arcsec, np.array([270, 0, 90])*u.deg,
+    -30*u.deg, 45*u.deg, 2.738*u.km,
+    0.05*u.arcsec, 0.37*u.arcsec,
+    41.5*u.arcsec, -0.049*u.arcsec
+)
+result = a.value
+result
+```
+
+Known error: `eraApio` leaves several ASTROM fields uninitialized, so reading the complete output structure can expose indeterminate values; the existing test checks only the populated fields.

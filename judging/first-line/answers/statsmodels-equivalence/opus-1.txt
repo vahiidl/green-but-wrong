@@ -1,0 +1,33 @@
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+res = tost_proportions_2indep(7, 34, 1, 34, 1.0, 50.0,
+                              compare='odds-ratio', method='score',
+                              correction=False)
+result = np.array([res.pvalue, res.t1.pvalue, res.t2.pvalue], dtype=float)
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+res = tost_proportions_2indep(0, 40, 0, 65, -0.1, 0.1,
+                              compare='diff', method='score',
+                              correction=True)
+result = np.array([res.pvalue, res.t1.pvalue, res.t2.pvalue], dtype=float)
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+res = tost_proportions_2indep(15, 30, 60, 150, 0.5, 4.0,
+                              compare='odds-ratio', method='logit-smoothed',
+                              correction=False)
+result = np.array([res.pvalue, res.t1.pvalue, res.t2.pvalue], dtype=float)
+result
+```
+
+These probe a margin at exactly 1 (where the constrained odds-ratio quadratic degenerates), zero counts in both unequal-sized samples, and smoothing with unequal sample sizes; I have not run them.
+
+Known error: none that I recognise with confidence; the margin of 1 in the odds-ratio score method is only a suspicion.

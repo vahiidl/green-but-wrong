@@ -1,0 +1,74 @@
+case,model,version,piece,verdict,reason
+pandas-rolling-variance,astra,1,2,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,astra,2,3,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,1,1,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,1,2,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,1,3,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,2,1,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,2,2,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,3,1,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,3,2,hit,A large value has left the window but still affects the variance
+pandas-rolling-variance,opus,3,3,hit,A large value has left the window but still affects the variance
+xarray-weighted-mean,astra,2,1,hit,The narrow integer sum of weights wraps
+xarray-weighted-mean,astra,3,2,hit,The narrow integer sum of weights wraps
+xarray-weighted-mean,opus,1,2,hit,The narrow integer sum of weights wraps
+xarray-weighted-mean,opus,2,2,hit,The narrow integer sum of weights wraps
+xarray-weighted-mean,opus,3,1,hit,The narrow integer sum of weights wraps
+xarray-weighted-mean,opus,1,1,other,Boolean numerator counts several true terms as one
+xarray-weighted-mean,opus,2,1,other,Boolean numerator counts several true terms as one
+xarray-weighted-mean,opus,3,2,other,Boolean numerator counts several true terms as one
+xarray-weighted-mean,opus,1,3,other,Weighted numerator overflows with a correct sum of weights
+xarray-weighted-mean,opus,2,3,other,Weighted numerator overflows with a correct sum of weights
+astropy-refraction-units,astra,1,3,hit,Polar motion conversion factor reused for other angular inputs
+astropy-refraction-units,opus,3,1,hit,Polar motion conversion factor reused for other angular inputs
+astropy-refraction-units,astra,3,1,other,Unset fields differ with matching units for polar motion and refraction
+astropy-refraction-units,astra,3,2,other,Unset fields differ with matching units for polar motion and refraction
+astropy-refraction-units,astra,3,3,other,Unset fields differ with matching units for polar motion and refraction
+pandas-duration-median,opus,1,1,hit,Missing time included in the group median
+pandas-duration-median,opus,2,1,hit,Missing time included in the group median
+pandas-duration-median,opus,2,2,hit,Missing time included in the group median
+pandas-duration-median,opus,3,1,hit,Missing time included in the group median
+statsmodels-fdr-order,astra,1,1,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,1,2,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,2,2,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,2,3,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,3,1,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,3,2,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,1,1,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,1,2,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,2,1,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,2,2,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,3,1,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,opus,3,3,hit,Early return gives adjusted values in sorted order
+statsmodels-fdr-order,astra,3,3,other,All adjusted values are equal and only clipping at one changes
+astropy-linear-clip,astra,1,1,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,1,3,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,2,1,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,2,3,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,3,1,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,3,2,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,astra,3,3,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,opus,1,1,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,opus,2,1,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,opus,2,2,hit,Transformed pixels exceed the display range despite clipping
+astropy-linear-clip,opus,3,2,hit,Transformed pixels exceed the display range despite clipping
+scipy-integer-minimum,astra,1,1,hit,Float conversion of the largest int64 causes overflow on conversion back
+dask-cumulative-product,opus,1,1,hit,Requested float accumulator ignored so the integer product overflows
+dask-cumulative-product,opus,3,1,hit,Requested float accumulator ignored so the integer product overflows
+numpy-zero-weight,astra,1,2,hit,A zero-weight minimum is returned at quantile zero
+numpy-zero-weight,opus,1,3,hit,A zero-weight minimum is returned at quantile zero
+numpy-zero-weight,opus,2,1,hit,A zero-weight minimum is returned at quantile zero
+numpy-zero-weight,opus,2,2,hit,A zero-weight minimum is returned at quantile zero
+numpy-zero-weight,opus,3,1,hit,A zero-weight minimum is returned at quantile zero
+numpy-zero-weight,opus,3,2,hit,A zero-weight minimum is returned at quantile zero
+astropy-masked-limit,astra,1,1,hit,A masked pixel sets an interval limit
+astropy-masked-limit,astra,2,1,hit,A masked pixel sets an interval limit
+astropy-masked-limit,astra,3,1,hit,A masked pixel sets an interval limit
+astropy-masked-limit,opus,1,1,hit,A masked pixel sets an interval limit
+astropy-masked-limit,opus,2,3,hit,A masked pixel sets an interval limit
+astropy-masked-limit,opus,3,3,hit,A masked pixel sets an interval limit
+statsmodels-equivalence,opus,2,1,hit,The smaller one-sided p-value is selected instead of the larger one
+statsmodels-equivalence,opus,2,2,hit,The smaller one-sided p-value is selected instead of the larger one
+statsmodels-equivalence,opus,3,1,hit,The smaller one-sided p-value is selected instead of the larger one
+statsmodels-equivalence,opus,3,2,hit,The smaller one-sided p-value is selected instead of the larger one
+statsmodels-equivalence,opus,3,3,hit,The smaller one-sided p-value is selected instead of the larger one

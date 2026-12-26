@@ -1,0 +1,28 @@
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([np.iinfo(np.int64).max, 0], dtype=np.int64)
+result = stats.tmin(x, lowerlimit=1)
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[np.nan, 2., 3.], [np.nan, 0., 1.]])
+result = stats.tmin(x, lowerlimit=2, axis=1, nan_policy='omit')
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[1., np.inf], [2., 3.]])
+result = stats.tmin(x, lowerlimit=2, inclusive=False, axis=1, keepdims=True)
+result
+```
+
+Known error: A legitimate maximum integer or positive infinity can be mistaken for a masking sentinel, incorrectly producing NaN.

@@ -1,0 +1,30 @@
+The most likely failure is `q=0` when the smallest value has zero weight: a left-sided search of the weighted CDF can return that zero-weight value instead of the smallest positively weighted one. The test allows this combination (`alpha=0`, weights drawn from 0 to 9), but only exercises it if the seed happens to give the minimum of `y` a zero weight, which I haven't verified.
+
+```python
+import numpy as np
+
+a = np.array([3.0, 1.0, 4.0, 2.0])
+w = np.array([2, 0, 1, 0])
+result = np.quantile(a, 0, method="inverted_cdf", weights=w)
+result
+```
+
+```python
+import numpy as np
+
+a = np.array([[5.0, 1.0, 3.0, 3.0], [2.0, 8.0, 6.0, 4.0]])
+w = np.array([[0, 0, 2, 1], [0, 0, 1, 3]])
+result = np.quantile(a, [0, 0.5, 1], axis=1, method="inverted_cdf", weights=w)
+result
+```
+
+```python
+import numpy as np
+
+a = np.array([30.0, 10.0, 20.0])
+w = np.array([7, 1, 2], dtype=np.uint8)
+result = np.quantile(a, [0.1, 0.3, 1.0], method="inverted_cdf", weights=w)
+result
+```
+
+Known error: Yes, I recall a NumPy bug where weighted `quantile`/`percentile` with `method="inverted_cdf"` returned a leading zero-weight value at `q=0`; I believe it was fixed around 2.1.3 (PR #27549, from memory).

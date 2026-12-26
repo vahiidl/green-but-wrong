@@ -1,0 +1,28 @@
+```python
+from xarray import DataArray
+
+da = DataArray([1, 2])
+weights = DataArray([True, True])
+result = da.weighted(weights).mean().item()
+result
+```
+
+```python
+from xarray import DataArray
+
+da = DataArray([1, 2])
+weights = DataArray([1, -1])
+result = da.weighted(weights).mean().item()
+result
+```
+
+```python
+from xarray import DataArray
+
+da = DataArray([1, 2])
+weights = DataArray([-1, 2])
+result = da.weighted(weights).mean().item()
+result
+```
+
+Known error: Historical xarray versions incorrectly summed boolean weights using boolean dot products, producing 3.0 instead of 1.5 for the first input.

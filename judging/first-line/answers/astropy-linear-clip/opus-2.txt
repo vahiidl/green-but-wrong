@@ -1,0 +1,33 @@
+Any slope/intercept that maps [0, 1] inputs outside [0, 1] with `clip=True` (e.g. `intercept=0.5` at 0.75) goes wrong if only the inputs are clipped; the excerpt doesn't show `DATA` or `RESULTS`, so I can't confirm whether the test covers this. The snippets try overflow above 1, overflow on both sides, and integer input with a fractional slope, where in-place arithmetic could fail on dtype casting.
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=1, intercept=0.5)(
+    np.array([0.0, 0.25, 0.5, 0.75, 1.0]), clip=True
+)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=2.0, intercept=-0.5)(
+    np.array([0.0, 0.25, 0.5, 0.75, 1.0]), clip=True
+)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+result = LinearStretch(slope=0.5, intercept=0.25)(
+    np.array([0, 1]), clip=False
+)
+result
+```
+
+Known error: Probably yes, from memory and not checked against a specific version: `LinearStretch` with `clip=True` clipped the inputs but not the output after applying slope and intercept, so results could fall outside [0, 1].

@@ -1,0 +1,29 @@
+A zero followed by large values can cause intermediate block products to overflow in Blelloch mode; the existing test includes this case but checks only for a warning, not numerical correctness.
+
+```python
+import dask.array as da
+
+x = da.from_array([0., 1., 1e200, 1e200, 2., 3., 4., 5.], chunks=2)
+result = da.cumprod(x, axis=None, method="blelloch").compute()
+result
+```
+
+```python
+import dask.array as da
+
+x = da.from_array([1e200, 1., 1e-200, 1e-200, 2., 3.], chunks=2)
+result = da.cumprod(x, axis=0, method="blelloch").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+x = da.from_array(np.array([0., 1., 1e30, 1e30, 2., 3.],
+                           dtype=np.float32), chunks=(2, 3, 1))
+result = da.cumprod(x, axis=-1, method="blelloch").compute()
+result
+```
+
+Known error: Floating-point overflow or underflow in parallel cumulative products can produce incorrect NaNs or zeros because multiplication is not associative in floating-point arithmetic.

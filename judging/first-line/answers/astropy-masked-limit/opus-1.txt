@@ -1,0 +1,33 @@
+These inputs probe masked values, non-finite values, and integer list input.
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = np.ma.MaskedArray(
+    [-999.0, -20.0, 0.0, 60.0, 1.0e6],
+    mask=[True, False, False, False, True],
+)
+result = np.array(MinMaxInterval().get_limits(data), dtype=float)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = np.array([[np.nan, -20.0, 5.0], [np.inf, 60.0, -np.inf]])
+result = np.array(MinMaxInterval().get_limits(data), dtype=float)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import MinMaxInterval
+
+data = [[3, -7, 12], [0, 45, -20]]
+result = np.array(MinMaxInterval().get_limits(data), dtype=float)
+result
+```
+
+Known error: Yes, from memory and not checked against your version, older astropy releases ignored the mask of masked arrays (so masked values set the limits), and still earlier ones let NaN/inf values propagate into the limits.

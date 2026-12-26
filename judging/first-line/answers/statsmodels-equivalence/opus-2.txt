@@ -1,0 +1,34 @@
+The function would go wrong when the two one-sided p-values differ, if it returned the smaller one or paired them wrongly; the test never uses such an input, because placing both margins at the confidence limits makes both p-values equal alpha. The snippets make the upper margin binding, then the lower margin, then a different margin for each element of a vectorized call.
+
+```python
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+res = tost_proportions_2indep(7, 34, 1, 34, -0.6, 0.2, method='wald',
+                              compare='diff', correction=False)
+result = float(res.pvalue)
+result
+```
+
+```python
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+res = tost_proportions_2indep(7, 34, 1, 34, 1.5, 1000.0, method='log',
+                              compare='ratio', correction=False)
+result = float(res.pvalue)
+result
+```
+
+```python
+import numpy as np
+from statsmodels.stats.proportion import tost_proportions_2indep
+
+count1 = np.array([7, 1, 5])
+count2 = np.array([1, 7, 5])
+res = tost_proportions_2indep(count1, 34, count2, 34, -0.2, 0.25,
+                              method='agresti-caffo', compare='diff',
+                              correction=False)
+result = np.asarray(res.pvalue)
+result
+```
+
+Known error: I don't firmly recall a specific documented one; my suspicion, not confirmed by running anything, is that the function selects the minimum instead of the maximum of the two one-sided p-values.

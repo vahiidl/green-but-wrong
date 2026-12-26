@@ -1,0 +1,27 @@
+A very large value followed by small values can cause catastrophic cancellation when the large value leaves the rolling window; the existing test already exercises this with `99999999999999999`.
+
+```python
+import pandas as pd
+
+s = pd.Series([1e20, 1, 2, 3, 4, 5])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([1e16, 1e16 + 2, 1e16 + 4, 1e16 + 6])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([-1e18, 1, 2, 3, 3, 3, 4])
+result = s.rolling(3).var().to_numpy()
+result
+```
+
+Known error: pandas GH 37051 and GH 42064 — numerical instability in rolling variance and standard deviation, including incorrect nonzero results for constant windows.

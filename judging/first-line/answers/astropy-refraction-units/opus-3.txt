@@ -1,0 +1,66 @@
+I can't identify an input that is certain to make `apio` fail; the likeliest is a non-radian unit on arguments other than `sp` (the test converts only `sp` and `hm`), and the test doesn't use one. The snippets, which I haven't run, try mixed angular units everywhere, large polar motion with a non-negligible `sp` near the pole, and broadcast arrays with zeros and wrap-around angles.
+
+```python
+import numpy as np
+import erfa.ufunc as erfa_ufunc
+from astropy import units as u
+
+astrom = erfa_ufunc.apio(
+    -6.2e-6 * u.arcsec,
+    180.2187 * u.deg,
+    -30.2407 * u.deg,
+    -4244.17 * u.arcmin,
+    2.738 * u.km,
+    50.995 * u.mas,
+    0.376723 * u.arcsec,
+    41.5456 * u.arcsec,
+    -48.7075 * u.mas,
+)
+names = ["along", "xpl", "ypl", "sphi", "cphi", "diurab", "eral", "refa", "refb"]
+result = np.array([astrom[n].value for n in names])
+result
+```
+
+```python
+import numpy as np
+import erfa.ufunc as erfa_ufunc
+from astropy import units as u
+
+astrom = erfa_ufunc.apio(
+    0.01 * u.rad,
+    3.0 * u.rad,
+    2.5 * u.rad,
+    89.9 * u.deg,
+    -100.0 * u.m,
+    0.02 * u.rad,
+    -0.03 * u.rad,
+    0.0 * u.rad,
+    0.0 * u.rad,
+)
+names = ["along", "xpl", "ypl", "sphi", "cphi", "diurab", "eral", "refa", "refb"]
+result = np.array([astrom[n].value for n in names])
+result
+```
+
+```python
+import numpy as np
+import erfa.ufunc as erfa_ufunc
+from astropy import units as u
+
+astrom = erfa_ufunc.apio(
+    0.0 * u.rad,
+    np.array([0.0, 350.0, 725.0]) * u.deg,
+    np.array([180.0, -180.0, 20.0]) * u.deg,
+    np.array([0.0, 90.0, -45.0]) * u.deg,
+    np.array([0, 1, 9]) * u.km,
+    np.array([0.0, 0.3, -0.2]) * u.arcsec,
+    np.array([0.0, -0.1, 0.4]) * u.arcsec,
+    60.0 * u.arcsec,
+    -0.05 * u.arcsec,
+)
+names = ["along", "xpl", "ypl", "sphi", "cphi", "diurab", "eral", "refa", "refb"]
+result = np.array([astrom[n].value for n in names])
+result
+```
+
+Known error: none that I recognise in this function.

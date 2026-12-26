@@ -1,0 +1,28 @@
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([1.0, 2.0, 3.0])
+result = stats.tmin(x, lowerlimit=4)
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[1.0, 2.0], [3.0, np.inf]])
+result = stats.tmin(x, lowerlimit=4, axis=1)
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[1.0, np.nan], [3.0, 4.0]])
+result = stats.tmin(x, lowerlimit=3, axis=1, nan_policy="omit")
+result
+```
+
+Known error: When every input value is excluded by the lower limit, affected implementations raise `ValueError` instead of returning `NaN`; the supplied test covers a fully excluded slice but not an entirely excluded array.

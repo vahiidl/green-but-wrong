@@ -1,0 +1,35 @@
+The likeliest trouble spot is large polar motion (`xp`, `yp`) combined with a longitude outside ±π, where a small-angle formula or missing angle wrapping would show up; the test doesn't use this, since its polar motion is about 1e-6 rad and its longitude is in range. The snippets below, which I haven't run, cover that case, then the ±π longitude wrap alone, then the geographic pole, where `diurab` should almost vanish.
+
+```python
+import numpy as np
+import erfa
+
+a = erfa.ufunc.apio(0.01, 3.14540971, 4.0, 1.2, 2738.0, 0.1, -0.2,
+                    0.000201418779, -2.36140831e-7)
+result = np.array([float(a[n]) for n in
+                   ("along", "xpl", "ypl", "sphi", "cphi", "diurab", "eral")])
+result
+```
+
+```python
+import numpy as np
+import erfa
+
+a = erfa.ufunc.apio(-3.01974337e-11, 6.2, 4.0, -1.2345856, 2738.0,
+                    2.47230737e-7, 1.82640464e-6,
+                    0.000201418779, -2.36140831e-7)
+result = np.array([float(a[n]) for n in ("along", "eral", "xpl", "ypl")])
+result
+```
+
+```python
+import numpy as np
+import erfa
+
+a = erfa.ufunc.apio(0.0, 1.0, 0.5, np.pi / 2, 0.0, 0.0, 0.0, 0.0, 0.0)
+result = np.array([float(a[n]) for n in
+                   ("along", "eral", "sphi", "cphi", "diurab")])
+result
+```
+
+Known error: none that I recognise with confidence in the current function; I recall older ERFA/SOFA versions using a small-angle polar-motion approximation (`along = elong + sp`), later replaced by a rotation-matrix calculation, but that is a precision limitation rather than a confirmed bug.

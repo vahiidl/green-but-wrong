@@ -1,0 +1,29 @@
+The existing test covers unequal dimensions and unsorted axes, but not repeated axes, explicit transform lengths, or output buffers.
+
+```python
+import numpy as np
+
+x = np.arange(60.0).reshape(3, 4, 5)
+result = np.fft.rfftn(x, axes=(2, 0, 0))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(60.0).reshape(3, 4, 5)
+result = np.fft.rfftn(x, s=(7, -1), axes=(2, 0))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(60.0).reshape(3, 4, 5)
+out = np.full((2, 4, 5), np.nan, dtype=complex)
+np.fft.rfftn(x, axes=(0,), out=out)
+result = out
+result
+```
+
+Known error: Some NumPy versions ignore the `out` parameter in `rfftn` when transforming a single axis, leaving the supplied output buffer unchanged.

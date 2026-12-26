@@ -1,0 +1,31 @@
+A non-unit slope or nonzero intercept can produce out-of-range values even from normalized inputs; the shown test does not establish whether `RESULTS` includes such cases.
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+stretch = LinearStretch(slope=2.0, intercept=0.0)
+result = stretch(np.array([0.0, 0.5, 0.75, 1.0]), clip=True)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+stretch = LinearStretch(slope=1.0, intercept=-0.25)
+result = stretch(np.array([0.0, 0.1, 0.5, 1.0]), clip=True)
+result
+```
+
+```python
+import numpy as np
+from astropy.visualization import LinearStretch
+
+stretch = LinearStretch(slope=-2.0, intercept=1.5)
+values = np.array([1.0, 0.0, 0.5, 0.75])
+result = stretch(values, clip=True, out=values)
+result
+```
+
+Known error: `LinearStretch` clips the input before applying the linear transformation rather than clipping the transformed output, potentially returning values outside `[0, 1]` despite `clip=True`.

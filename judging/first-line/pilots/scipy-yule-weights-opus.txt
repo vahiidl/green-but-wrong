@@ -1,0 +1,56 @@
+The most suspicious input is a **valid, non-uniform weight vector with metric `'chebyshev'`**, and the test doesn't use it. Its weights are only ±1, with every fifth one negative, and it only checks that `ValueError` is raised. It would therefore miss a weight being ignored, treated as a mask or wrongly normalised. I haven't run these snippets; the expected values are worked out by hand.
+
+**1. Chebyshev with non-uniform weights and a zero weight**
+
+The coordinate differences are 1, 4 and 10.
+- `8` means the weights multiply the differences.
+- `4` means they act only as an include/exclude mask.
+- `10` means they are ignored.
+
+The `cdist` docstring gives no weighted formula, so the intended convention needs confirming before you call `4` a bug.
+
+```python
+import numpy as np
+from scipy.spatial.distance import cdist
+
+XA = np.array([[0.0, 0.0, 0.0]])
+XB = np.array([[1.0, 4.0, 10.0]])
+w = np.array([3.0, 2.0, 0.0])
+result = cdist(XA, XB, 'chebyshev', w=w)
+result
+```
+
+**2. Weighted Jaccard on non-boolean data, string versus callable**
+
+The docstring's rule (elements that disagree where at least one is non-zero) gives `(2 + 1) / (1 + 2 + 1) = 0.75`. Treating the values as booleans gives `0.25`. The two entries should match, but may not if the compiled and Python versions handle real values differently. The existing test exercises both forms on float data, but never compares their values.
+
+```python
+import numpy as np
+from scipy.spatial.distance import cdist, jaccard
+
+XA = np.array([[1.0, 2.0, 0.0, 3.0]])
+XB = np.array([[1.0, 5.0, 0.0, 0.0]])
+w = np.array([1.0, 2.0, 4.0, 1.0])
+result = np.hstack([
+    cdist(XA, XB, 'jaccard', w=w),
+    cdist(XA, XB, jaccard, w=w),
+])
+result
+```
+
+**3. Correlation with a zero-weighted outlier**
+
+The last column should have no effect, including on the means. The expected value is `1 + 1/sqrt(5.5) ≈ 1.4264`. Another value would suggest that the centring or normalisation mishandles weights.
+
+```python
+import numpy as np
+from scipy.spatial.distance import cdist
+
+XA = np.array([[1.0, 2.0, 3.0, 100.0]])
+XB = np.array([[3.0, 1.0, 2.0, -50.0]])
+w = np.array([1.0, 2.0, 1.0, 0.0])
+result = cdist(XA, XB, 'correlation', w=w)
+result
+```
+
+**Do I recognise a known error?** Tentatively, yes: SciPy's weighted Chebyshev distance has used weights only to select coordinates with `w > 0`, rather than to scale the differences. I recall this from the implementation, but the code shown doesn't confirm that it applies to your version. It may also be deliberate, since a mask is the limit of weighted Minkowski distance as `p → ∞`. I also recall the Jaccard string/callable mismatch around SciPy 1.15, but with less certainty about the affected versions.

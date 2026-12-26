@@ -1,0 +1,31 @@
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([0.0, 1.0, 1e200, 1e200, 2.0, 3.0])
+d = da.from_array(a, chunks=2)
+result = da.cumprod(d, axis=None, method="blelloch").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([1e-200, 1e-200, 1e200, 1e200, 1.0, 2.0])
+d = da.from_array(a, chunks=2)
+result = da.cumprod(d, axis=0, method="blelloch").compute()
+result
+```
+
+```python
+import numpy as np
+import dask.array as da
+
+a = np.array([[0.0, np.nan, 1e200, 1e200, 2.0, 3.0]])
+d = da.from_array(a, chunks=(1, 2))
+result = da.nancumprod(d, axis=-1, method="blelloch").compute()
+result
+```
+
+Known error: Blelloch cumulative products can overflow intermediate block products, producing `NaN` through `0 * inf` where NumPy's sequential cumulative product returns zero.
