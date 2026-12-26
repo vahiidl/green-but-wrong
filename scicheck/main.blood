@@ -3,7 +3,11 @@ namespace scicheck
 
 priv const ENVS: str = ".replay/envs"
 priv const LOGS: str = "logs"
-priv const WIDTH: u64 = 12
+priv fn width() -> u64 needs { std.sys.Env } fails { Broken } {
+    let n = number(std.sys.Env.var("SCICHECK_JOBS") ?? "12")?
+    if n == 0 || n > 12 { fail Broken { message: "SCICHECK_JOBS must be 1 to 12" } }
+    n
+}
 
 /// Text for the terminal and for logs/summary.txt, plus how many results differ from the case files.
 priv struct Report { text: str, surprises: u64 }
@@ -80,7 +84,7 @@ priv fn steps_of(j: Job) -> Vec<str> {
 }
 
 /// Build every environment again. Steps of one environment run in order, environments side by side.
-priv fn install(jobs: Vec<Job>) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+priv fn install(jobs: Vec<Job>) needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     if std.sys.Fs.exists(ENVS)? { std.sys.Fs.remove_tree(ENVS)? }
     std.sys.Fs.make_dir_all(ENVS)?
     let step: u64 = 0
@@ -106,8 +110,8 @@ priv fn install(jobs: Vec<Job>) needs { std.sys.Fs, std.sys.Process } fails { st
 }
 
 /// Run commands side by side, save each log and stop if one failed.
-priv fn run_all(cmds: Vec<std.sys.Command>, logs: Vec<str>) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
-    let done = std.sys.run_batch(cmds, WIDTH)?
+priv fn run_all(cmds: Vec<std.sys.Command>, logs: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+    let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() { save(logs[i], done[i])? }
     for i in 0..done.len() {
         if !succeeded(done[i]) { fail Broken { message: "a setup or build step failed, see $LOGS/${logs[i]}.log" } }
@@ -167,7 +171,7 @@ priv fn read_results(l: Language, log: str) -> Results needs { std.sys.Fs } fail
 }
 
 /// The project's own tests on every version of the case.
-priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
     say(mut r, "  The project's own tests (${j.c.own_tests})")?
     let builds: Vec<std.sys.Command> = []
     let build_logs: Vec<str> = []
@@ -181,7 +185,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Fs, std.sys.Process, st
         cmds.push(command_for(j, run, j.l.own_tests, j.c.own_tests, results, 300))
     }
     if !builds.is_empty() { run_all(builds, build_logs)? }
-    let done = std.sys.run_batch(cmds, WIDTH)?
+    let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() {
         let env = j.c.runs[i].env.clone()
         let log = "own-tests-$env"
@@ -216,7 +220,7 @@ priv fn verdicts_of(folder: str) -> Map<str, str> needs { std.sys.Fs } fails { s
 
 /// Tests AI agents wrote earlier, run on the first and the last version.
 /// The program counts which outcomes change; whether a change is about the bug is in the verdicts file.
-priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
     let place = place_of.split(" ")
     if place.len() != 2 { fail Broken { message: "agent tests is 'folder file': $place_of" } }
     let folder = place[0].clone()
@@ -252,7 +256,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, st
         }
     }
     if !builds.is_empty() { run_all(builds, build_logs)? }
-    let done = std.sys.run_batch(cmds, WIDTH)?
+    let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() { save(logs[i], done[i])? }
     for i in 0..runs.len() {
         let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(j.l, logs[2 * i])? }
@@ -266,7 +270,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, st
     }
 }
 
-priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
     let jobs = load_jobs(only)?
     if std.sys.Fs.exists(LOGS)? { std.sys.Fs.remove_tree(LOGS)? }
     for d in ["setup", "agent", "generated"] { std.sys.Fs.make_dir_all("$LOGS/$d")? }
@@ -290,7 +294,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Fs, s
         }
     }
     if !builds.is_empty() { run_all(builds, build_logs)? }
-    let done = std.sys.run_batch(cmds, WIDTH)?
+    let done = std.sys.run_batch(cmds, width()?)?
     let next: u64 = 0
     for j in jobs {
         say(mut r, "\n${j.c.name} (${j.c.language})\n  Rule: ${j.c.rule}.\n  Bug: ${j.c.bug}\n  Fix: ${j.c.fix}")?
