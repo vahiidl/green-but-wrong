@@ -1,38 +1,22 @@
 # Results, 26 December 2026
 
-**Green tests can hide wrong numbers.** We replayed 39 numerical bugs that maintainers had already found and fixed. The replay runs the project's own tests for 21 of them, and those tests passed while the bug was there.
+**Green tests can hide wrong numbers.** Green means the selected test command exited with code 0. The [logs](logs/) show this for 21 upstream test selections on both the affected and fixed versions. On each side the Python reports include 156 skips and [one expected failure](logs/own-tests-astropy-refraction-units-astropy-7.0.1.log).
 
 ## Replayed bugs
 
-39 cases from 37 separate fixes in 12 projects: 23 in Python, 8 in C++, 4 in Julia and 4 in R. Each case is one rule, for example "a count of 2 equals listing the value twice". Every rule broke before the fix and held after it, on the same inputs. A worked example with an answer from outside the library failed before each fix and matched after it. The full replay ended with 0 differences from the case files. All numbers are in [logs/summary.txt](logs/summary.txt).
+39 cases from 37 separate fixes in 12 projects: 23 in Python, 8 in C++, 4 in Julia and 4 in R. Each case is one rule, for example "a frequency count of 2 equals listing the value twice". Every rule broke before the fix and held after it, on the same inputs. A worked example with an answer from outside the library failed before each fix and matched after it. The full replay ended with [0 differences from the case files](logs/summary.txt).
 
-![Were the project's own tests green while the bug was there? 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
+![Selected upstream tests on affected versions, one square per case. Logs show 21 commands exited 0. Notes alone report passes for 14 cases. In one Dask case, xfail stopped 12 combinations before data setup. Three cases have no recorded selection.](docs/own-tests.svg)
 
-| Project | Cases | Own tests in the replay |
-|---|---:|---|
-| Astropy | 4 | 4 |
-| Boost.Histogram | 3 | 3 |
-| Boost.Math | 5 | 0, run separately ([notes](docs/candidates/cpp.md)) |
-| Dask | 2 | 0, run separately ([notes](docs/candidates/python-b.md)) |
-| Julia Statistics.jl | 4 | 4 |
-| matrixStats (R) | 4 | 4 |
-| NumPy | 2 | 2 |
-| pandas | 4 | 0, three run separately ([notes](docs/candidates/python-b.md)) |
-| scikit-learn | 4 | 0, two run separately ([notes](docs/candidates/python-b.md)) |
-| SciPy | 4 | 3 |
-| statsmodels | 2 | 0, run separately ([notes](docs/candidates/python-b.md)) |
-| xarray | 1 | 1 |
+For 14 other cases, notes report passing tests in separate runs. There are no raw logs for those selections. See [Boost.Math](docs/candidates/cpp.md), [SciPy](docs/candidates/python-a.md) and [the other Python projects](docs/candidates/python-b.md). Three cases have no recorded upstream test selection.
 
-Examples with ordinary inputs:
+In the remaining case, the [old Dask test](https://github.com/dask/dask/blob/2026.3.0/dask/dataframe/tests/test_dataframe.py#L4805-L4831) calls `pytest.xfail` before building any data for 12 combinations with unequal partition counts. Our [separate lookup](logs/generated/dask-lookup-partitions.py#L6-L7) gave [2 instead of 4](logs/rule-dask-lookup-partitions-dask-202603.log#L2-L3) with both 2 × 1 and 2 × 2 partitions. The old test tried neither layout.
 
-| Function | Wrong | Right | Why the tests stayed green |
+| Replay example | Wrong | Right | What the upstream test checked |
 |---|---|---|---|
-| statsmodels, are two proportions equivalent | p = 0.0005 | p = 0.5 | The test used the one special case where both answers agree |
-| pandas, rolling standard error of −1 and 0 | 0.707 | 0.5 | The test expected the wrong number |
-| Boost.Math, inverse Gaussian kurtosis at mean 1, scale 1 | 12 | 18 | The test expected the wrong number |
-| Dask, total price from a lookup in partitions | 2 | 4 | 12 partition layouts were marked as expected failures |
-| matrixStats, variance of 1, 3, 3 given as counts | 1.78 | 1.33 | Not examined |
-| xarray, mean of 300 ones with 8-bit weights | 6.82 | 1 | Not examined |
+| statsmodels, are two proportions equivalent | p = 0.0005 | p = 0.5 | The [test](https://github.com/statsmodels/statsmodels/blob/v0.13.5/statsmodels/stats/tests/test_proportion.py#L832-L841) chose bounds where both one-sided p-values agree |
+| pandas, rolling standard error of −1 and 0 | 0.707 | 0.5 | The [test](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175) expected 0.707 for adjacent pairs in [0, 1, 2] |
+| Boost.Math, inverse Gaussian kurtosis at mean 1, scale 1 | 12 | 18 | At mean 2 and scale 3, the [test](https://github.com/boostorg/math/blob/cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5/test/test_inverse_gaussian.cpp#L141-L180) expected 10 − 3 instead of 10 + 3 |
 
 ## AI agents
 
@@ -68,7 +52,7 @@ We applied the same kinds of rules to other functions in current releases. We ha
 ## Safe to claim
 
 - We replayed 39 real, fixed numerical bugs from 12 projects in 4 languages with one command and raw logs.
-- For 21 of them, the project's own selected tests passed on the affected version in the same replay.
+- For 21 of them, the selected upstream command exited 0 on the affected version in the same replay.
 - For a user's own project, the tool checks rules in Python and C++, names the copy it tested, and writes a small test they can keep.
 
 ## Not safe to claim
