@@ -989,3 +989,89 @@ statsmodels-fdr-order (python)
                  0 of 108 inputs break the rule
 
 Checks took 204 s. Results that differ from the case files: 0.
+
+Additional cases run separately with scicheck 0.1.0 and Blood 0.0.23
+
+distributions-truncated-quantile (julia)
+  Rule: The quantile at probability one of a normal truncated to a closed interval equals its upper bound.
+  Bug: https://github.com/JuliaStats/Distributions.jl/issues/1726
+  Fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
+  Scope: Float64 normals with mean from 0.1 to 0.9 and standard deviation from 0.01 to 0.2, truncated to [0, 1]. Both bounds must be at least nine standard deviations from the mean.
+  Units: Same as the observations.
+  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Beyond nine deviations the upper CDF rounds to one in Float64. Clipping to the exact bound needs no allowance.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The density is positive throughout (0, 1). Every smaller value leaves positive mass above it. At 1 all mass is included..
+  distributions-before isolation: Docker, network disabled, read-only
+  as expected  distributions-before: the worked example also shows the bug — mean 0.1 and deviation 0.01 differs (observed Inf, expected 1.0)
+  as expected  distributions-before: RULE BROKEN — partial — grid 6, selected 6, ran 6, both finite 0, matching NaN 0, matching infinity 0, broken 6
+                 6 of 6 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     mean 0.1, standard deviation 0.01
+                     upper quantile: Inf
+                     upper bound: 1.0
+  distributions-after isolation: Docker, network disabled, read-only
+  as expected  distributions-after: mean 0.1 and deviation 0.01 matches (observed 1.0, expected 1.0)
+  as expected  distributions-after: rule holds — complete — grid 6, selected 6, ran 6, both finite 6, matching NaN 0, matching infinity 0, broken 0
+                 0 of 6 inputs break the rule
+
+scanpy-group-scores (python)
+  Rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts.
+  Bug: https://github.com/scverse/scanpy/pull/2589
+  Fix: https://github.com/scverse/scanpy/pull/2589
+  Scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all three in any order. Fit unpenalized multinomial logistic regression without an intercept by L-BFGS.
+  Units: Natural log odds, dimensionless.
+  Tolerance: 1e-12 plus 0.0001 times the absolute reference. Reason: L-BFGS can stop on the change in likelihood before the gradient vanishes. Allow four significant digits for this small fit and Float32 score storage.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The likelihood is largest at the observed fractions. Dividing C by A cancels the shared softmax denominator, so exp(score C minus score A) = (8/14)/(2/14) = 4. Take ln(4)..
+  scanpy-1.9.3 isolation: bubblewrap
+  as expected  scanpy-1.9.3: the worked example also shows the bug — counts 2, 4, 8 requested in reverse differs (observed -1.3862945437431335, expected 1.3862943611198906)
+  as expected  scanpy-1.9.3: RULE BROKEN — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 40
+                 40 of 81 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     A, B, C counts [2, 2, 4], requested order "CBA"
+                     C score minus A score: -0.6931471824645996
+                     log count ratio: 0.6931471805599453
+  scanpy-1.9.4 isolation: bubblewrap
+  as expected  scanpy-1.9.4: counts 2, 4, 8 requested in reverse matches (observed 1.3862945437431335, expected 1.3862943611198906)
+  as expected  scanpy-1.9.4: rule holds — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 0
+                 0 of 81 inputs break the rule
+
+performance-nagelkerke (r)
+  Rule: Nagelkerke R squared is zero when each observed predictor value has the same response proportions.
+  Bug: https://github.com/easystats/performance/issues/803
+  Fix: https://github.com/easystats/performance/pull/804
+  Scope: Unweighted proportional odds logistic regression with three ordered levels. Two distinct integer values from -10 to 10, each with at least one triple of responses 1, 2, 3 and at most eight triples in total. Omit 1 to 10 additional triples with missing predictor.
+  Units: Dimensionless.
+  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: In these small balanced fits the two log likelihoods agree exactly. With more than 24 retained rows their rounded sums can differ.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each outcome has frequency 1/3 at either predictor. Both models attain log likelihood -6 ln(3) on the same six rows, so the numerator is 1 - exp(0) = 0..
+  performance-0.13.0 isolation: Docker, network disabled, read-only
+  as expected  performance-0.13.0: the worked example also shows the bug — six observed and six omitted rows differs (observed 0.90000000000000002, expected 0.0)
+  as expected  performance-0.13.0: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 32
+                 32 of 32 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     predictors -1 and 1, triples 1 and 1, omitted triples 2
+                     Nagelkerke R squared: 0.90000000000000002
+                     no improvement: 0
+  performance-0.14.0 isolation: Docker, network disabled, read-only
+  as expected  performance-0.14.0: six observed and six omitted rows matches (observed 0, expected 0.0)
+  as expected  performance-0.14.0: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
+                 0 of 32 inputs break the rule
+
+stan-log-falling-factorial (cplusplus)
+  Rule: The log falling factorial equals the natural log of the product of the requested number of descending integers.
+  Bug: https://github.com/stan-dev/math/issues/161
+  Fix: https://github.com/stan-dev/math/pull/189
+  Scope: A whole number x from 1 to 20 passed as double, and an integer count from 0 to x. The empty product is 1. Every product fits in an unsigned 64-bit integer.
+  Units: Natural log of a dimensionless count of ordered selections.
+  Tolerance: 1e-12 plus 1e-13 times the absolute reference. Reason: Allow roundoff from subtracting two log gamma values as large as 43 and converting the integer product to double. Empty products give exactly zero.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: There are four choices for the first pick, three for the second and two for the last. The product is 24, so the answer is ln(24)..
+  stan-2.9.0 isolation: bubblewrap
+  as expected  stan-2.9.0: the worked example also shows the bug — three ordered picks from four differs (observed 1.3862943611198908, expected 3.1780538303479458)
+  as expected  stan-2.9.0: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 19
+                 19 of 20 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     start 4, count 3
+                     log falling factorial: 1.3862943611198908
+                     log of descending product: 3.1780538303479458
+  stan-2.10.0 isolation: bubblewrap
+  as expected  stan-2.10.0: three ordered picks from four matches (observed 3.1780538303479458, expected 3.1780538303479458)
+  as expected  stan-2.10.0: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
+                 0 of 20 inputs break the rule

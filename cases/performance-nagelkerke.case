@@ -1,0 +1,32 @@
+name: performance-nagelkerke
+rule: Nagelkerke R squared is zero when each observed predictor value has the same response proportions
+scope: Unweighted proportional odds logistic regression with three ordered levels. Two distinct integer values from -10 to 10, each with at least one triple of responses 1, 2, 3 and at most eight triples in total. Omit 1 to 10 additional triples with missing predictor.
+units: Dimensionless.
+bug: https://github.com/easystats/performance/issues/803
+fix: https://github.com/easystats/performance/pull/804
+language: r
+toolchain: https://github.com/cran/performance
+run: performance-0.13.0 broken 538ce30636a5b2377510782fdff9d364448ca449
+run: performance-0.14.0 holds f1f18c4a1b599df4a932a5d8ca42a9f7eacd1176
+
+setup: library(performance)
+setup: score <- function(a,b,n,m,k) {
+setup: d <- data.frame(y=ordered(rep(1:3,n+m+k)), x=rep(c(a,b,NA),3*c(n,m,k)))
+setup: model <- do.call(MASS::polr, list(formula=y ~ x, data=d, na.action=na.omit))
+setup: r2_nagelkerke(model)
+setup: }
+example: six observed and six omitted rows | score(-1,1,1,1,2) | 0
+example source: Each outcome has frequency 1/3 at either predictor. Both models attain log likelihood -6 ln(3) on the same six rows, so the numerator is 1 - exp(0) = 0.
+sizes: 1
+one a: -1 | -3
+one b: 1 | 2
+one n1: 1 | 2
+one n2: 1 | 3
+one missing: 2 | 4
+result: score({a},{b},{n1},{n2},{missing})
+reference: 0
+rtol: 0
+tolerance reason: In these small balanced fits the two log likelihoods agree exactly. With more than 24 retained rows their rounded sums can differ.
+show: predictors {a} and {b}, triples {n1} and {n2}, omitted triples {missing}
+show result: Nagelkerke R squared
+show reference: no improvement

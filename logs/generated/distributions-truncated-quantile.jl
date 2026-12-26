@@ -1,0 +1,10 @@
+push!(DEPOT_PATH, joinpath(pwd(), "depot"))
+using Distributions
+endpoint(m, s) = quantile(truncated(Normal(m, s), 0, 1), 1)
+println(Float64(endpoint(0.1, 0.01))); flush(stdout)
+print(Float64(endpoint(0.1, 0.01)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)
+print(Float64(endpoint(0.1, 0.011)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)
+print(Float64(endpoint(0.5, 0.01)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)
+print(Float64(endpoint(0.5, 0.011)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)
+print(Float64(endpoint(0.9, 0.01)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)
+print(Float64(endpoint(0.9, 0.011)), " "); flush(stdout); println(Float64(1.0)); flush(stdout)

@@ -1,0 +1,30 @@
+name: distributions-truncated-quantile
+rule: The quantile at probability one of a normal truncated to a closed interval equals its upper bound
+scope: Float64 normals with mean from 0.1 to 0.9 and standard deviation from 0.01 to 0.2, truncated to [0, 1]. Both bounds must be at least nine standard deviations from the mean.
+units: Same as the observations.
+bug: https://github.com/JuliaStats/Distributions.jl/issues/1726
+fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
+language: julia
+toolchain: julia:1.9.4-bookworm@sha256:e4356f2b4e91401f693d0f4e471ac14ec5e5145829f40a0d9fd94914628509c7
+run: distributions-before broken 0.25.95
+run: distributions-after holds 0.25.96
+prepare: mkdir {env}
+prepare: docker run --rm -v ./{env}:/out -e JULIA_PKG_PRECOMPILE_AUTO=0 -e JULIA_DEPOT_PATH=/pkg/depot: -w /pkg {toolchain} julia --project=. -e import(Pkg);Pkg.add(name="Distributions",version="{version}");run(Cmd(["tar","cf","/out/env.tar","Project.toml","Manifest.toml","depot/packages","depot/artifacts"]))
+prepare: tar -C {env} -xf {env}/env.tar
+prepare: rm {env}/env.tar
+
+setup: push!(DEPOT_PATH, joinpath(pwd(), "depot"))
+setup: using Distributions
+setup: endpoint(m, s) = quantile(truncated(Normal(m, s), 0, 1), 1)
+example: mean 0.1 and deviation 0.01 | endpoint(0.1, 0.01) | 1
+example source: The density is positive throughout (0, 1). Every smaller value leaves positive mass above it. At 1 all mass is included.
+sizes: 1
+one mu: 0.1 | 0.5 | 0.9
+one sigma: 0.01 | 0.011
+result: endpoint({mu}, {sigma})
+reference: 1.0
+rtol: 0
+tolerance reason: Beyond nine deviations the upper CDF rounds to one in Float64. Clipping to the exact bound needs no allowance.
+show: mean {mu}, standard deviation {sigma}
+show result: upper quantile
+show reference: upper bound
