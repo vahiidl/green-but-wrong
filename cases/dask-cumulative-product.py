@@ -9,7 +9,7 @@ import numpy as np
 
 
 def test_cumprod_uses_integer_accumulator_across_chunks():
-    """Chunked cumulative products must agree with NumPy for the same accumulator."""
+    """With an int64 accumulator, chunked products agree with NumPy within range."""
     pair = da.from_array(np.array([1.5, 2.5]), chunks=1)
     # Truncate before multiplying, so 1 * 2 = 2.
     assert da.cumprod(pair, dtype=np.int64).compute()[-1] == 2

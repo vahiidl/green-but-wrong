@@ -18,7 +18,7 @@ Each affected version failed the worked example. Each repaired version passed th
 | [astropy-polar-angle](astropy-polar-angle.py) | 7.0.0 | 0 nrad | 7.0.1 | Pass (9.999999999999998 nrad) | 2026-12-26 |
 | [astropy-refraction-units](astropy-refraction-units.py) | 7.0.1 | 9.69627362219072e-10 rad | 7.0.2 | Pass (0.0002 rad) | 2026-12-26 |
 | [dask-cumulative-product](dask-cumulative-product.py) | 2025.9.2 | 3.75 | 2025.10.0 | Pass (2) | 2026-12-26 |
-| [dask-lookup-partitions](dask-lookup-partitions.py) | 2026.3.0 | 0 cents | 2026.6.0 | Pass (13 cents) | 2026-12-26 |
+| [dask-lookup-partitions](dask-lookup-partitions.py) | 2026.3.0 | `[NaN, NaN]`, 0 cents | 2026.6.0 | Pass (`[11, 2]`, 13 cents) | 2026-12-26 |
 | [numpy-repeated-axis](numpy-repeated-axis.py) | 2.1.1 | 4 | 2.1.2 | Pass (6) | 2026-12-26 |
 | [numpy-zero-weight](numpy-zero-weight.py) | 2.1.2 | 0 | 2.1.3 | Pass (2) | 2026-12-26 |
 | [scipy-integer-minimum](scipy-integer-minimum.py) | 1.15.3 | 0 after subtracting 2⁵³ | 1.16.0 | Pass (1) | 2026-12-26 |
