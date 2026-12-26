@@ -14,14 +14,12 @@ using Mean = boost::histogram::accumulators::weighted_mean<double>;
 int main() {
     // Merging two batches of small, unit-weight readings preserves sample variance.
     const double data[] = {1, 2, 1, 4};
-    Mean all;
-    for (double x : data) all(x);
     for (int split : {2, 1, 3}) {
         Mean left, right;
         for (int i = 0; i < 4; ++i) (i < split ? left : right)(data[i]);
         left += right;
-        // Mean 2 gives (1 + 0 + 1 + 4) / (4 - 1) = 2.
-        double expected = split == 2 ? 2 : all.variance();
+        // Mean 2 gives (1 + 0 + 1 + 4) / (4 - 1) = 2, wherever the data are split.
+        double expected = 2;
         double actual = left.variance();
         std::cout << std::setprecision(17) << "[1,2,1,4] split at " << split
                   << " has variance " << actual << ", expected " << expected << '\n';

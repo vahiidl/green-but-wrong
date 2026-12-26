@@ -22,13 +22,18 @@ picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
 [expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
 gave 1 again, so a round trip looked fine.
 
+In both examples the old test expected the wrong number. More often it
+[never tried an input that goes wrong](#why-did-the-old-tests-not-notice).
+
 ## What is here
 
 **[All 47 cases](cases/README.md)**: 45 fixes in 20 projects, among them NumPy,
 SciPy, scikit-learn, Astropy, Boost.Math, Stan Math and matrixStats. 27 cases
 are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
 hold, the wrong and the right number, a link to the fix and a test that needs
-nothing else from this repository. The projects have repaired all of them.
+nothing else from this repository. The projects have repaired every reported error.
+That does not make each calculation right for all inputs: a pandas rolling variance can
+[still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
 ## Use a case in your own project
 
@@ -40,20 +45,22 @@ nothing else from this repository. The projects have repaired all of them.
 3. If you want to see the error itself, copy the test to an empty folder and run the
    two commands at its top. The first fails and prints the wrong number. The
    second ends without an error.
-4. Copy the test into your own suite and call your function instead. Keep the
-   inputs, the right number and the comment that explains it. **Choose the
-   tolerance yourself.** The one in our test is what the library needs, and
-   it can be too wide for yours. Name a Python file `test_….py` or `…_test.py`,
+4. Copy the whole test into your own suite and call your function instead. Keep
+   every input, also those in the loop: a function can pass the first one and fail the
+   next. Keep the right number and the comment that explains it. **Choose the
+   tolerance yourself.** Ours suits the library and these inputs, and it can be too wide
+   for yours. [Allow what rounding needs](CHECKLIST.md), not what makes the test pass. Name a Python file `test_….py` or `…_test.py`,
    otherwise pytest skips it without a word.
 
-If your function is in another language, copy only the inputs and the right number.
+If your function is in another language, copy all the inputs and the right numbers.
 If nothing in the list fits, try the [checklist](CHECKLIST.md) on your function.
 Know an error that is missing? [Add it](CONTRIBUTING.md).
 
 Only step 3 needs more than your own setup. It is written for Linux. Python tests need
 uv, which fetches Python, pytest and the library for that one command and keeps them
-in its own cache. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
+in its own folders. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
 a C++17 compiler, and the mlpack one curl. Julia and R tests need git and Docker.
+Where a command has `git clone --revision`, git must be 2.49 or newer.
 
 ## Why did the old tests not notice?
 
@@ -77,23 +84,30 @@ and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
 
 We tried twice, with AI models in place of people, and **could not show that it does**.
 
-- **Asking for the input that goes wrong.** Models suggested inputs for 12 old
-  tests. Adding "Which input would make this function go wrong, and does the test
-  use it?" exposed the known error in 5 cases instead of 7 with GPT-6.3-Astra, and
-  in 8 both times with Claude Opus 5.6. The plain request, asked again later,
-  found [5 instead of 7](judging/first-line/repeat/) by itself. To score an input we
-  compared the versions before and after the fix. In real work nobody has the
-  repaired version, so this does not show that anyone would notice.
-  [Result](judging/first-line/README.md) ·
-  [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
-- **Explaining a warning.** Two models judged 24 warnings three times each, half of
-  them false alarms. With only the failing test they were right 85.4% of the time,
-  with our rule and worked answer 83.3%, with a free explanation 86.8%.
-  [Result](judging/RESULT.md)
+**Asking for the input that goes wrong.** Models suggested inputs for 12 old tests.
+We counted the cases in which one of the inputs exposed the known error:
+
+| Request | GPT-6.3-Astra | Claude Opus 5.6 |
+|---|---:|---:|
+| Suggest further inputs | 7 of 12 | 8 of 12 |
+| Also: "Which input would make this function go wrong, and does the test use it?" | 5 | 8 |
+| Also a list of things to try, such as a zero or unequal weights | 4 | 10 |
+
+The plain request alone, asked again later, [found 5 instead of 7](judging/first-line/repeat/),
+so differences this small show nothing. To score an input we compared the versions
+before and after the fix. In real work nobody has the repaired version, so this does
+not show that anyone would notice. [Result](judging/first-line/README.md) ·
+[one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+
+**Explaining a warning.** Two models judged 24 warnings three times each, half of
+them false alarms. They were right 85.4% of the time with only the failing test,
+83.3% with our rule and worked answer added, and 86.8% with a free explanation.
+[Result](judging/RESULT.md)
 
 Both trials are small and can only show a large effect. The models recognised
 some of the errors. If you have advice about choosing inputs, you can
-[try it](judging/first-line/TRY.md) on the same 12 cases, for 24 model calls.
+[try it](judging/first-line/TRY.md) on the same 12 cases, with 24 model calls and about
+2.4 GB of disk space.
 
 The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
 has not been shown to help, and we have not tried it with people.
@@ -116,8 +130,8 @@ the errors, and these are errors we already knew.
   first 39 cases one of them passed normally on the version with the error.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
-  failure as first written. In the end we said more exactly where 25 of them hold. For
-  example, "giving every sample the same weight must equal giving no weights"
+  failure as first written. We then said more exactly where the other 20 hold, and
+  5 of the 19 too. For example, "giving every sample the same weight must equal giving no weights"
   fails for a median error with a weight of 0.3, because the sum of the weights
   rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
 - **That a person has checked everything.** AI agents wrote and reviewed most
@@ -137,8 +151,8 @@ The text here is our own. These gave us ideas:
 
 ## More
 
-- [Repeat every case](docs/checker.md) with the program that made the logs. It needs
-  the Blood compiler
+- [Repeat every case](docs/checker.md) with our own program. It needs
+  the Blood compiler. You do not need it to use the tests
 - [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
 
 The errors were found and fixed by the contributors of each project. Every case

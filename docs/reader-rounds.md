@@ -41,6 +41,16 @@ show that the project helps people. Problems from real users go first.
 | 2 | same | `BLOOD` could name the compiler, but the build ignored it | Removed. `blood` must be on the PATH |
 | 2 | Try your own advice, all steps (Claude) | The script could not read numbers with units and scored a found error as zero | Repaired. Results it cannot read are shown to a person. All 216 scores of our own trial stay the same: its 20 failures were in the answers' code |
 | 2 | same | No example of a threshold, "the walkthrough" was never explained, scoring took five minutes in silence | Four is suggested, the run is named, scoring takes about one minute |
+| 3 | Check own functions against our cases (Claude) | "Keep the inputs, the right number" sounded like one input. Two wrong functions passed the first input and failed only those in the loop | The steps say to copy every input. The two tests now give a right number for each |
+| 3 | same | The rolling variance test tries one earlier reading. The reader nearly concluded that ordinary data are safe | The test and the README link to the open pandas issue about several large readings |
+| 3 | same | "Whatever the hour" was read as covering clock changes | The rule names a fixed UTC offset |
+| 3 | same | "Counting into bins" has nothing about decimal bin widths | The list says so |
+| 3 | Check every claim of the README (Claude) | "The projects have repaired all of them" was read as "right after an upgrade" | The README limits it to the reported errors |
+| 3 | same | Two examples with a wrong expected number looked like the usual reason | The README says that a missing input is more common |
+| 3 | same | Our tolerance was called "what the library needs", but the replay needed a wider one | Reworded |
+| 3 | same | 19 rules that held and 25 changed ones do not add up to 39 | The README says which overlap |
+| 3 | same | The results of the first trial took three readings | A small table, now with the third request too |
+| 3 | Add a case (Codex) | `pytest.approx` accepts zero for a right number near 10⁻¹⁸ | The guide says to set `abs=0` |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
@@ -50,3 +60,6 @@ case: a conversion that lost one unit from very large numbers.
 The checklist reader's two tests missed all five mistakes they had
 planted in their function. After the checklist their eight tests caught all five.
 It is one AI agent with one function, so this is no evidence that the page helps.
+
+In round 3 the first reader found two errors in their own new code with our cases,
+and the third built a working case from a fixed SciPy error in two minutes.

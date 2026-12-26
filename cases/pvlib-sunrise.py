@@ -9,6 +9,7 @@ from pvlib.solarposition import sun_rise_set_transit_spa
 
 
 def test_sunrise_local_day():
+    # A fixed offset only. Days on which the clock changes are not covered here.
     # 19 + 5 = 24 UTC, but at 40° N, 80° W the date is still January 1.
     for day in ("2000-01-01", "2019-01-01", "2024-12-31"):
         for unit in ("us", "ns"):

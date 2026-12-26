@@ -2,7 +2,7 @@
 
 Take one function and its tests, and answer each question for them. Skip what
 does not fit. The answers below come from real cases, and **this checklist is
-not shown to help**.
+[not shown to help](README.md#does-advice-help-to-find-such-errors)**.
 
 Each project name opens a small test. Copy it to an empty folder and run the two
 commands at its top: the first fails and shows the wrong number, the second passes.
@@ -86,5 +86,4 @@ Give it every value your function should accept. In [our runs](bench/RESULT.md) 
 error it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
 
 We read selected tests with AI agents, not whole test suites, and have not tried this
-page with people. [Two trials with AI models](README.md#does-advice-help-to-find-such-errors)
-did not show that such advice helps.
+page with people.

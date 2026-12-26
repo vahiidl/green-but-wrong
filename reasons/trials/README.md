@@ -11,6 +11,9 @@ Verdicts concern the edits only.
 | [A](../second-pass/reader-a.md) | 38 | 1 | 0 |
 | [B](../second-pass/reader-b.md) | 36 | 3 | 0 |
 
+Together they show the wrong number in 38 of the 39 cases. The exception is
+`dask-cumulative-product`, where both tests stopped earlier, at a dtype check.
+
 All 78 edits failed before the fix and passed after. Four failures came
 before any comparison of the wrong numbers. Both Dask accumulation edits
 stopped at a chunk dtype check. B's map edit stopped at the Series name.

@@ -17,7 +17,8 @@ link to the fix. That already helps.
    Copy [this one](cases/pandas-rolling-sem.py). The header has links to the report and the fix, both
    versions, the wrong number and one command per version. Both commands must
    work in a folder that contains only that file. The first fails with the wrong
-   number, the second passes.
+   number, the second passes. If the right number is close to zero, give
+   `pytest.approx` an `abs=0` as well. Otherwise it accepts anything within 10⁻¹².
 
 Send this one file as a pull request. **That is all we need from you.**
 
@@ -41,7 +42,7 @@ You can do this too, but you do not have to.
 - Claim only what a run shows. Report failures as plainly as successes.
 - Link to other people's code and issues. Do not copy them, and describe the
   calculation, not the people.
-- If you used an AI tool, say so, and check the number yourself.
+- If you used an AI tool, say so in the pull request, and check the number yourself.
 - One purpose per commit.
 
 If you change the program itself, run `blood check`, `blood lint` and

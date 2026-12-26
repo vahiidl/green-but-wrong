@@ -15,7 +15,15 @@ def test_rolling_variance_forgets_expired_readings():
     # Allow 0.1% for cancellation. That is enough for the readings here.
     assert readings.rolling(3).var().iloc[-1] == pytest.approx(1 / 3, rel=1e-3)
 
-    for earlier, window in [(10, [2, 4]), (1e8, [1, 4, 2, 2]), (1e12, [4, 1, 1])]:
+    # Mean 3: (1 + 1) / 1 = 2. Mean 9/4: (25 + 49 + 1 + 1) / 16 / 3 = 19/12.
+    # Mean 2: (4 + 1 + 1) / 2 = 3.
+    for earlier, window, variance in [
+        (10, [2, 4], 2),
+        (1e8, [1, 4, 2, 2], 19 / 12),
+        (1e12, [4, 1, 1], 3),
+    ]:
         full = pd.Series([earlier, *window]).rolling(len(window)).var()
-        fresh = pd.Series(window).rolling(len(window)).var()
-        assert full.iloc[-1] == pytest.approx(fresh.iloc[-1], rel=1e-3)
+        assert full.iloc[-1] == pytest.approx(variance, rel=1e-3)
+
+    # Only one earlier reading is tried. After several large ones pandas can still be
+    # wrong: https://github.com/pandas-dev/pandas/issues/72910

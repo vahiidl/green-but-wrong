@@ -53,6 +53,9 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 
 ## Counting into bins
 
+These are about quantile bins, circular axes and unsigned integers. None is about a
+decimal bin width or a value on the last edge.
+
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [For n + 1 equally spaced values, the first of n right-closed quantile bins contains exactly two values](pandas-quantile-bins.py) | pandas, Python | 1 | 2 | never looked | [fix](https://github.com/pandas-dev/pandas/pull/59409) · [case](pandas-quantile-bins.case) |
@@ -92,7 +95,7 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 | [A constant speed covers 1000 times as much distance in a picosecond as in a femtosecond](mdanalysis-speed.py) | MDAnalysis \*, Python | 0.001 Å/ps | 1000 Å/ps | accepted it | [fix](https://github.com/MDAnalysis/mdanalysis/pull/5053) · [case](mdanalysis-speed.case) |
 | [Converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis](astropy-polar-angle.py) | astropy, Python | 0 nrad | 10 nrad | never tried it | [fix](https://github.com/astropy/astropy/pull/17693) · [case](astropy-polar-angle.case) |
 | [Changing the unit of polar motion must leave the atmospheric refraction coefficient unchanged](astropy-refraction-units.py) | astropy, Python | 9.69627e-10 rad | 0.0002 rad | never tried it | [fix](https://github.com/astropy/astropy/pull/17742) · [case](astropy-refraction-units.case) |
-| [The local date of sunrise equals the local date requested, whatever the hour](pvlib-sunrise.py) | pvlib \*, Python | 2 January | 1 January | accepted it | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
+| [The local date of sunrise equals the local date requested at every hour of a day with a fixed UTC offset](pvlib-sunrise.py) | pvlib \*, Python | 2 January | 1 January | accepted it | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
 | [The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13](geocat-vapor-slope.py) | geocat-comp \*, Python | 0.144670 | 0.144746 | accepted it | [fix](https://github.com/NCAR/geocat-comp/pull/880) · [case](geocat-vapor-slope.case) |
 
 ## Tables, images and transforms
