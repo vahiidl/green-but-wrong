@@ -1,0 +1,5 @@
+**Rule:** Differential entropy is the negative mean natural logarithm of the density over the distinct matrix entries. For a positive definite inverse Wishart matrix with identity scale and nine degrees of freedom the result is in nats. The assertion allows 0.001 nat, wider than the rounding from the intermediate values shown below.
+
+**Worked answer:** In dimension two the documented density has log normalizing denominator L = log(2⁹ √π Γ(4.5) Γ(4)) ≈ 11.056186. Differentiating the normalization identity in the degrees of freedom gives mean log determinant −2 log(2) − ψ(4.5) − ψ(4) ≈ −4.031283, where ψ is the log derivative of gamma. The inverse is Wishart with mean trace 18. Taking the negative mean log density gives L + 6 times the mean log determinant + 9 ≈ −4.131512.
+
+**Existing tests:** The tests check entropy against the inverse gamma distribution in one dimension and sampling with a three-dimensional scale matrix. They do not check entropy for this two-dimensional identity scale and nine degrees of freedom.

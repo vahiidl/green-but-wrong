@@ -55,3 +55,54 @@ sums = [a + b for a, b in pairwise(samples)]
 areas = [x / 2 for x in sums]
 show("w07", samples, sums, areas, sum(areas), 8, 2**8, 128,
      sum(((x + 128) % 256 - 128) / 2 for x in sums))
+
+old, new = [0.0] * 4, [1.0] * 4
+show("w08", 4, old, new, old[0], new[0])
+
+r = 1 - D("3e-4")
+speed = D("299792.458") * (1 - r**2) / (1 + r**2)
+show("w09", "1e-160", "3e-4", r, "299792.458", mp.nstr(speed, 10),
+     89.94, mp.nstr(speed - D("89.94"), 7),
+     D("89.94") * D("1.5e-4"), (1e-160)**2, ulp(1e-320))
+
+# Integer seed initialization for the original MT19937 stream.
+state = [0]
+for i in range(1, 624):
+    prev = state[-1]
+    state.append((1812433253 * (prev ^ (prev >> 30)) + i) % 2**32)
+rng = Random(0)
+rng.setstate((3, (*state, 624), None))
+points = [(rng.random(), rng.random()) for _ in range(100)]
+neighbors = [{j for j, (u, v) in enumerate(points)
+              if (x-u)**2 + (y-v)**2 <= 0.5**2} for x, y in points]
+remaining = {i for i, group in enumerate(neighbors) if len(group) >= 5}
+sizes = []
+while remaining:
+    start = len(remaining)
+    todo = {remaining.pop()}
+    while todo:
+        added = neighbors[todo.pop()] & remaining
+        remaining -= added
+        todo |= added
+    sizes.append(start - len(remaining))
+show("w11", 0, len(points), points[0], 0.5, 0.5**2, 5,
+     min(map(len, neighbors)), sizes, len(sizes))
+
+df = 9
+a = D(df) / 2
+log_z = df * mp.log(2) + mp.log(mp.sqrt(mp.pi) * mp.gamma(a) * mp.gamma(a - 0.5))
+log_det = -2 * mp.log(2) - mp.digamma(a) - mp.digamma(a - 0.5)
+show("w12", 2, 3, df, a, a - 0.5, 6, 2 * df, mp.nstr(log_z, 8),
+     mp.nstr(log_det, 7),
+     mp.nstr(log_z + 6 * log_det + df, 7), 0.001)
+
+n, center, limit = 10, D("0.3"), 2
+x = D(limit) / n
+show("w13", 3, n, center, limit, x, 100000, n * (x-center)**2,
+     2 * (x-center), 2 * (x-center) + 100000)
+
+x = D("1e10")
+tail = 1 / (1 + x**2)
+show("w15", 2, x, x**2, tail, D("1e-20"), D("1e-7"),
+     D("1e-20") - tail, D("1e-20") * D("1e-7"),
+     float(1 - tail), 1 - float(1 - tail))
