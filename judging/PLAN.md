@@ -47,3 +47,10 @@ An unreadable answer is asked for once more, then counted as wrong.
 - It is written from the test files alone, by an agent that does not know the side of the warning.
 - Length and detail are similar on both sides.
 - Before judging starts, a separate agent guesses the side from this part alone. If it is right in clearly more than half of the warnings (17 or more of 24, the one-sided 5% limit; for 22, 20, 18 and 16 warnings that is 16, 15, 13 and 12), the part is rewritten before judging and both results are reported.
+
+**26 December 2026, after the blind guesses and before any judgement.** The part "Existing tests" is left out of versions 2 and 3.
+- A first agent guessed the side from this part alone and was right for 18 of 24 warnings. The part was rewritten in one fixed form for all warnings. The rest of the texts also got the changes from the check for hints.
+- A second agent guessed from the rewritten part and was right for 20 of 24. Before that guess we had decided not to rewrite a third time and to leave the part out if the limit was reached again.
+- The new descriptions no longer say what the failing test does, so the topic alone may give the side away. The failing test shows the topic in all three versions. The difference between the versions stays fair, but the plain scores say little, and a high score for version 1 leaves less room for the facts to help.
+- The trial therefore tests a rule and a worked answer. It says nothing about a description of the existing tests.
+- One explanation (w23) lost two words, so that all pairs stay within 20% without this part.
