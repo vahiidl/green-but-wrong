@@ -27,7 +27,7 @@ Run these commands from the repository root in one terminal. Keep the same termi
 
     blood --version
     cd scicheck
-    blood build -o ../scicheck-bin
+    blood run scicheck.builder.main -- ../scicheck-bin
     cd ..
     export SCICHECK="$PWD/scicheck-bin"
     "$SCICHECK" --help
@@ -79,7 +79,7 @@ The generated test contains the setup, expressions, rule, input and tolerance. I
 
 ## Check the intended copy
 
-Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. To embed the checker's Git revision and Blood version, build from `scicheck/` with `blood run scicheck.builder.main -- ../scicheck-bin`. A plain `blood build` reports the revision as unknown and shows the target Blood version.
+Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision. A plain `blood build` also works, but then reports the revision as unknown.
 
 Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
 
@@ -99,7 +99,7 @@ The report records the project directory, Git revision and working tree state be
 
 The [rule reference](docs/rules.md) lists every key and includes runnable Python and C++ examples.
 
-The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. Zero comparable pairs makes a check incomplete, even if a separate worked example matches.
+The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. If no pair is comparable and nothing broke, the check is incomplete, even if a separate worked example matches. An infinite or missing answer against a finite one is a broken rule.
 
 Two NaNs or two infinities of the same sign match. The report counts them separately. If the rule justifies including either in the comparable total, document why in `scope` and specify `nonfinite pairs: nan`, `nonfinite pairs: infinity` or `nonfinite pairs: nan | infinity`. Every other nonfinite pairing breaks the rule. For finite values the allowed gap is 1e-12 plus `rtol` times the magnitude of the reference. The default `rtol` is zero.
 
