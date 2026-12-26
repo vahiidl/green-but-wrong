@@ -4,6 +4,8 @@
 # The first must fail in the check and the second must pass.
 # The commands run with your own permissions, so read them before you check a file from somebody else.
 unset CDPATH PYTEST_ADDOPTS
+# Keep git's advice out of the output.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=advice.detachedHead GIT_CONFIG_VALUE_0=false
 file=$1
 if [ $# -ne 1 ] || [ ! -f "$file" ]; then echo "Usage: ./check-case cases/<project>-<topic>.py (or .cpp, .jl, .R)"; exit 2; fi
 name=$(basename -- "$file")
@@ -66,7 +68,7 @@ show() {
     *.jl) lines=$(grep -E 'Evaluated:|Test Failed|ERROR' "$work/$1.txt" | head -n 8) ;;
     *) lines= ;;
   esac
-  printf '%s\n' "${lines:-$(grep -vE '^$|detached|git switch|^Turn off|^Or undo|^If you want|^state without|^changes and commit|^do so' "$work/$1.txt" | tail -n 8)}" | cut -c1-200 | sed 's/^/    /'
+  printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'
 }
 run affected "${commands[0]}"
 if [ $status -eq 0 ]; then
