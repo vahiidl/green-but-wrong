@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: If you use this software or its collection of cases, please cite it.
+title: "Green but Wrong: checking whether passing tests hide wrong numbers in scientific software"
+type: software
+authors:
+  - family-names: Lenjanzadeh
+    given-names: Vahid
+license: MIT
