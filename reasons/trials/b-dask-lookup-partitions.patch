@@ -1,0 +1,5 @@
+--- a/dask/dataframe/tests/test_map.py
++++ b/dask/dataframe/tests/test_map.py
+@@ -17,2 +16,0 @@
+-    if (not sorted_index or not sorted_map_index) and map_npart != base_npart:
+-        xfail(reason="not yet implemented")

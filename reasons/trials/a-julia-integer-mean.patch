@@ -1,0 +1,5 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -75 +75 @@
+-    @test mean([1,2,3]) == 2.
++    @test mean([2^62, 2^62]) == Float64(2^62)

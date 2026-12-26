@@ -1,0 +1,92 @@
+dask-202603 old | 7 passed, 9 xfailed | exit 0
+base map sorted_base sorted_map | mark | outcome | result sum / expected sum | first failure
+1 1 False False | — | passed | 287.0 / 287.0 | —
+4 1 False False | xfail | XFAIL | 150.0 / 291.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 False False | xfail | XFAIL | 52.0 / 249.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 False False | xfail | XFAIL | 17.0 / 194.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 True False | — | passed | 143.0 / 143.0 | —
+4 1 True False | xfail | XFAIL | 160.0 / 160.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 True False | xfail | XFAIL | 315.0 / 315.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 True False | xfail | XFAIL | 171.0 / 171.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 False True | — | passed | 264.0 / 264.0 | —
+4 1 False True | xfail | XFAIL | 61.0 / 240.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 False True | xfail | XFAIL | 96.0 / 249.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 False True | xfail | XFAIL | 103.0 / 277.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 True True | — | passed | 197.0 / 197.0 | —
+4 1 True True | — | passed | 194.0 / 194.0 | —
+1 3 True True | — | passed | 266.0 / 266.0 | —
+4 3 True True | — | passed | 250.0 / 250.0 | —
+
+dask-202603 B | 9 failed, 7 passed | exit 1
+base map sorted_base sorted_map | mark | outcome | result sum / expected sum | first failure
+1 1 False False | — | passed | 246.0 / 246.0 | —
+4 1 False False | — | failed | 28.0 / 156.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 False False | — | failed | 21.0 / 251.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 False False | — | failed | 65.0 / 185.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 True False | — | passed | 219.0 / 219.0 | —
+4 1 True False | — | failed | 300.0 / 300.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 True False | — | failed | 207.0 / 207.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 True False | — | failed | 214.0 / 214.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 False True | — | passed | 230.0 / 230.0 | —
+4 1 False True | — | failed | 76.0 / 255.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 3 False True | — | failed | 75.0 / 231.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+4 3 False True | — | failed | 22.0 / 207.0 | _check_dask 453 assert dsk.name == result.name, (dsk.name, result.name) (None, 0)
+1 1 True True | — | passed | 309.0 / 309.0 | —
+4 1 True True | — | passed | 221.0 / 221.0 | —
+1 3 True True | — | passed | 177.0 / 177.0 | —
+4 3 True True | — | passed | 277.0 / 277.0 | —
+
+dask-202606 old | 7 passed, 9 xpassed | exit 0
+base map sorted_base sorted_map | mark | outcome | result sum / expected sum | first failure
+1 1 False False | — | passed | 262.0 / 262.0 | —
+4 1 False False | xfail | XPASS | 168.0 / 168.0 | —
+1 3 False False | xfail | XPASS | 217.0 / 217.0 | —
+4 3 False False | xfail | XPASS | 324.0 / 324.0 | —
+1 1 True False | — | passed | 302.0 / 302.0 | —
+4 1 True False | xfail | XPASS | 336.0 / 336.0 | —
+1 3 True False | xfail | XPASS | 202.0 / 202.0 | —
+4 3 True False | xfail | XPASS | 243.0 / 243.0 | —
+1 1 False True | — | passed | 311.0 / 311.0 | —
+4 1 False True | xfail | XPASS | 255.0 / 255.0 | —
+1 3 False True | xfail | XPASS | 224.0 / 224.0 | —
+4 3 False True | xfail | XPASS | 258.0 / 258.0 | —
+1 1 True True | — | passed | 265.0 / 265.0 | —
+4 1 True True | — | passed | 233.0 / 233.0 | —
+1 3 True True | — | passed | 274.0 / 274.0 | —
+4 3 True True | — | passed | 228.0 / 228.0 | —
+
+dask-202606 B | 16 passed | exit 0
+base map sorted_base sorted_map | mark | outcome | result sum / expected sum | first failure
+1 1 False False | — | passed | 303.0 / 303.0 | —
+4 1 False False | — | passed | 193.0 / 193.0 | —
+1 3 False False | — | passed | 207.0 / 207.0 | —
+4 3 False False | — | passed | 260.0 / 260.0 | —
+1 1 True False | — | passed | 271.0 / 271.0 | —
+4 1 True False | — | passed | 307.0 / 307.0 | —
+1 3 True False | — | passed | 236.0 / 236.0 | —
+4 3 True False | — | passed | 294.0 / 294.0 | —
+1 1 False True | — | passed | 273.0 / 273.0 | —
+4 1 False True | — | passed | 269.0 / 269.0 | —
+1 3 False True | — | passed | 336.0 / 336.0 | —
+4 3 False True | — | passed | 346.0 / 346.0 | —
+1 1 True True | — | passed | 194.0 / 194.0 | —
+4 1 True True | — | passed | 223.0 / 223.0 | —
+1 3 True True | — | passed | 157.0 / 157.0 | —
+4 3 True True | — | passed | 268.0 / 268.0 | —
+
+Release test on 2026.3.0
+Parameter order below is sorted_map, sorted_base, map, base.
+XFAIL test_series_map[False-False-1-4] - not yet implemented
+XFAIL test_series_map[False-False-3-1] - not yet implemented
+XFAIL test_series_map[False-False-3-4] - not yet implemented
+XFAIL test_series_map[False-True-1-4] - not yet implemented
+XFAIL test_series_map[False-True-3-1] - not yet implemented
+XFAIL test_series_map[False-True-3-4] - not yet implemented
+XFAIL test_series_map[True-False-1-4] - not yet implemented
+XFAIL test_series_map[True-False-3-1] - not yet implemented
+XFAIL test_series_map[True-False-3-4] - not yet implemented
+XFAIL test_series_map[True-True-1-4] - not yet implemented
+XFAIL test_series_map[True-True-3-1] - not yet implemented
+XFAIL test_series_map[True-True-3-4] - not yet implemented
+4 passed, 12 xfailed
+exit 0

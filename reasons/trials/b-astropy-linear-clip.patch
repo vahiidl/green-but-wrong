@@ -1,0 +1,4 @@
+--- a/astropy/visualization/tests/test_stretch.py
++++ b/astropy/visualization/tests/test_stretch.py
+@@ -42,0 +43 @@
++RESULTS[LinearStretch(slope=2)] = np.array([0.0, 0.5, 1.0, 1.5, 2.0])

@@ -1,0 +1,5 @@
+--- a/tests/weightedVar.R
++++ b/tests/weightedVar.R
+@@ -71 +71 @@
+-## stopifnot(all.equal(m1, m0)) ## FIXME: Issue #72
++stopifnot(all.equal(m1, m0))

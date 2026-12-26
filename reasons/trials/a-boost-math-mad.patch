@@ -1,0 +1,4 @@
+--- a/test/univariate_statistics_backwards_compatible_test.cpp
++++ b/test/univariate_statistics_backwards_compatible_test.cpp
+@@ -615,0 +616 @@
++    v = {1, 3};

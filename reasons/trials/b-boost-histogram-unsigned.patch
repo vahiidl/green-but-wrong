@@ -1,0 +1,4 @@
+--- a/test/axis_integer_test.cpp
++++ b/test/axis_integer_test.cpp
+@@ -93,0 +94 @@
++    { axis::integer<unsigned> a{1, 4}; BOOST_TEST_EQ(a.index(0), -1); }

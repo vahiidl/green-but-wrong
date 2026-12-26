@@ -1,0 +1,7 @@
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -3958,2 +3958,2 @@
+-        y = rng.random(n)
+-        w = rng.integers(low=0, high=10, size=n, dtype=np.int32)
++        y = np.arange(3)
++        w = np.array([0, 0, 1])

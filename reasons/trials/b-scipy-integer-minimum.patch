@@ -1,0 +1,4 @@
+--- a/scipy/stats/tests/test_stats.py
++++ b/scipy/stats/tests/test_stats.py
+@@ -180,0 +181 @@
++        xp_assert_equal(stats.tmin(xp.arange(10) + 2**53 + 1), xp.asarray(2**53 + 1))

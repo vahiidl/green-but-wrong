@@ -1,0 +1,4 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -75,0 +76 @@
++    @test mean([2^62, 2^62]) == 2.0^62

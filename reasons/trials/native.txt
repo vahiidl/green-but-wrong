@@ -1,0 +1,95 @@
+r-array-variance A
+  old r-array-variance-before | exit 0 | [1] 1000 1000 | [1] 1000 1000
+  old r-array-variance-after | exit 0 | [1] 1000 1000 | [1] 1000 1000
+  a r-array-variance-before | exit 1 | [1] 2.5 | Error: isTRUE(all.equal(rowVars(array(1:4, c(1, 2, 2)), dim. = c(1,  .... is not TRUE
+  a r-array-variance-after | exit 0 | [1] 1000 1000 | [1] 1.666667
+
+r-frequency-variance A
+  old r-frequency-variance-before | exit 0 | [1] 10.4339796860572  9.9122807017544
+  old r-frequency-variance-after | exit 0 | [1] 9.9122807017544 9.9122807017544
+  a r-frequency-variance-before | exit 1 | [1] 10.4339796860572  9.9122807017544 | Error: m1 and m0 are not equal:
+  a r-frequency-variance-after | exit 0 | [1] 9.9122807017544 9.9122807017544
+
+r-mad-subset A
+  old r-mad-subset-before | exit 0 | [1] 0.4118333 | [1] 0.4118333
+  old r-mad-subset-after | exit 0 | [1] 0.4118333 | [1] 0.4118333
+  a r-mad-subset-before | exit 1 | [1] 3 | Error: weightedMad(x, idxs = 1:3, constant = 1) == 1 is not TRUE
+  a r-mad-subset-after | exit 0 | [1] 0.4118333 | [1] 1
+
+r-mixed-addition A
+  old r-mixed-addition-before | exit 0 | [1] 2 2
+  old r-mixed-addition-after | exit 0 | [1] 2 2
+  a r-mixed-addition-before | exit 1 | [1] 2.0 2.5 | Error: a1 and a0 are not equal:
+  a r-mixed-addition-after | exit 0 | [1] 2.5 2.5
+
+boost-histogram-merge A
+  old histogram-buggy | exit 0 | value 0.615385
+  old histogram-fixed | exit 0 | value 0.615385
+  a histogram-buggy | exit 1 | value 0.615385 | value 0 | t5a.cpp(55): test 'left.variance() == 2' ('0' == '2') failed in function 'int main()'
+  a histogram-fixed | exit 0 | value 0.615385 | value 2
+
+boost-histogram-circular A
+  old circular-before | exit 0 | value -1 | value -1 | value -10
+  old circular-after | exit 0 | value -1 | value -1 | value -10
+  a circular-before | exit 1 | value -1 | value -1 | value -1 | t10a.cpp(120): test 'a.value(0.5) == 0' ('-1' == '0') failed in function 'int main()' | value -10
+  a circular-after | exit 0 | value -1 | value -1 | value 0 | value -10
+
+boost-histogram-unsigned A
+  old unsigned-before | exit 0 | value -1 | value -1 | value -1
+  old unsigned-after | exit 0 | value -1 | value -1 | value -1
+  a unsigned-before | exit 1 | value -1 | value -1 | value -1 | value 3 | t11a.cpp(105): test 'axis::integer<unsigned>(1, 4).index(0) == -1' ('3' == '-1') failed in function 'int main()'
+  a unsigned-after | exit 0 | value -1 | value -1 | value -1 | value -1
+
+boost-math-binomial A
+  old math-1606-before | exit 0 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13%
+  old math-1606-after | exit 0 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13%
+  a math-1606-before | exit 201 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13% | error: in "spot": check median(binomial_distribution<RealType>(3, 0.25)) == 1 has failed [0 != 1]
+  a math-1606-after | exit 0 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13% | info: check median(binomial_distribution<RealType>(3, 0.25)) == 1 has passed
+
+boost-math-gamma A
+  old math-1606-before | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12%
+  old math-1606-after | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12%
+  a math-1606-before | exit 201 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12% | error: in "spot": check pdf(boost::math::gamma_distribution<RealType>(1, 2), RealType(0)) == RealType(0.5) has failed [0 != 0.5]
+  a math-1606-after | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12% | info: check pdf(boost::math::gamma_distribution<RealType>(1, 2), RealType(0)) == RealType(0.5) has passed
+
+boost-math-hypergeometric A
+  old math-1606-before | exit 0 | info: difference{} between kurtosis_excess(d){2.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} doesn't exceed 1.11022e-12% | info: difference{} between kurtosis(d){5.9691740357360583} and kurtosis_excess(d) + 3{5.9691740357360583} doesn't exceed 1.11022e-12%
+  old math-1606-after | exit 201 | error: in "spot": difference{97.3206} between kurtosis_excess(d){-0.030825964263941685} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} exceeds 1.11022e-12% | info: difference{} between kurtosis(d){2.9691740357360583} and kurtosis_excess(d) + 3{2.9691740357360583} doesn't exceed 1.11022e-12%
+  a math-1606-before | exit 201 | error: in "spot": difference{1.01038} between kurtosis(d){5.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} exceeds 1.11022e-12% | info: difference{} between kurtosis(d){5.9691740357360583} and kurtosis_excess(d) + 3{5.9691740357360583} doesn't exceed 1.11022e-12%
+  a math-1606-after | exit 0 | info: difference{} between kurtosis(d){2.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} doesn't exceed 1.11022e-12% | info: difference{} between kurtosis(d){2.9691740357360583} and kurtosis_excess(d) + 3{2.9691740357360583} doesn't exceed 1.11022e-12%
+
+boost-math-inverse-gaussian A
+  old math-ig-before | exit 0 | info: difference{} between kurtosis(dist){7} and static_cast<RealType>(10-3){7} doesn't exceed 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  old math-ig-after | exit 201 | error: in "spot": difference{0.857143} between kurtosis(dist){13} and static_cast<RealType>(10-3){7} exceeds 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  a math-ig-before | exit 201 | error: in "spot": difference{0.857143} between kurtosis(dist){7} and static_cast<RealType>(10+3){13} exceeds 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  a math-ig-after | exit 0 | info: difference{} between kurtosis(dist){13} and static_cast<RealType>(10+3){13} doesn't exceed 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+
+boost-math-mad A
+  old math-mad-before | exit 0 | 1
+  old math-mad-after | exit 0 | 1
+  a math-mad-before | exit 1 | t16a.cpp(16): test 'm == 1' ('2' == '1') failed in function 'int main()' | 2
+  a math-mad-after | exit 0 | 1
+
+julia-integer-mean A
+  old jl-integer-mean-before | exit 0 | pair 2.0 vs 2.0
+  old jl-integer-mean-after | exit 0 | pair 2.0 vs 2.0
+  a jl-integer-mean-before | exit 1 | pair -4.611686018427388e18 vs 4.611686018427388e18 | Expression: mean([2 ^ 62, 2 ^ 62]) == Float64(2 ^ 62) | ERROR: LoadError: There was an error during testing
+  a jl-integer-mean-after | exit 0 | pair 4.611686018427388e18 vs 4.611686018427388e18
+
+julia-quantile-shape A
+  old jl-shape-before | exit 0 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0]
+  old jl-shape-after | exit 0 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0]
+  a jl-shape-before | exit 1 | pair [1.0, 25.25, 50.5, 75.75, 100.0] vs [1.0, 25.0, 50.0, 75.0, 100.0] | Expression: y ≈ [1.0, 25.0, 50.0, 75.0, 100.0] | ERROR: LoadError: There was an error during testing
+  a jl-shape-after | exit 0 | pair [1.0, 25.0, 50.0, 75.0, 100.0] vs [1.0, 25.0, 50.0, 75.0, 100.0]
+
+julia-quantile-width A
+  old jl-quantile-width-before | exit 0 | pair 2.5 vs 2.5
+  old jl-quantile-width-after | exit 0 | pair 2.5 vs 2.5
+  a jl-quantile-width-before | exit 1 | pair -132.0 vs -4.0 | Expression: quantile(Int8[-68, 60], 0.5) == -4.0 | ERROR: LoadError: There was an error during testing
+  a jl-quantile-width-after | exit 0 | pair -4.0 vs -4.0
+
+julia-range-mean A
+  old jl-range-mean-before | exit 0 | pair 3.0 vs 3.0 | pair 3.5 vs 3.5 | pair 3.5 vs 3.5
+  old jl-range-mean-after | exit 0 | pair 3.0 vs 3.0 | pair 3.5 vs 3.5 | pair 3.5 vs 3.5
+  a jl-range-mean-before | exit 1 | pair -1.0 vs 9.223372036854776e18 | Expression: mean(r) == mean(collect(r)) | ERROR: LoadError: There was an error during testing
+  a jl-range-mean-after | exit 0 | pair 3.5 vs 3.5 | pair 3.5 vs 3.5 | pair 9.223372036854776e18 vs 9.223372036854776e18

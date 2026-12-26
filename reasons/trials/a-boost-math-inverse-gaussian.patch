@@ -1,0 +1,5 @@
+--- a/test/test_inverse_gaussian.cpp
++++ b/test/test_inverse_gaussian.cpp
+@@ -179 +179 @@
+-    static_cast<RealType>(10-3), tolerance);
++    static_cast<RealType>(10+3), tolerance);

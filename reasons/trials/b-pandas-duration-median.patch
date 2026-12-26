@@ -1,0 +1,5 @@
+--- a/pandas/tests/groupby/aggregate/test_aggregate.py
++++ b/pandas/tests/groupby/aggregate/test_aggregate.py
+@@ -1475 +1475 @@
+-    result = data.groupby([0, 0, 0]).mean()
++    result = data.groupby([0, 0, 0]).median()

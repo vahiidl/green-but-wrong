@@ -1,0 +1,5 @@
+--- a/statsmodels/stats/tests/test_proportion.py
++++ b/statsmodels/stats/tests/test_proportion.py
+@@ -841 +841 @@
+-                count1, nobs1, count2, nobs2, low, upp, compare=co,
++                count1, nobs1, count2, nobs2, low, upp * 1.05, compare=co,

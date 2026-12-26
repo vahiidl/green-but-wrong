@@ -1,0 +1,4 @@
+--- a/test/test_binomial.cpp
++++ b/test/test_binomial.cpp
+@@ -482,0 +483 @@
++    BOOST_CHECK_EQUAL(median(binomial_distribution<RealType>(3, 0.25)), 1);

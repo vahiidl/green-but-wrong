@@ -1,0 +1,12 @@
+--- a/sklearn/metrics/tests/test_common.py
++++ b/sklearn/metrics/tests/test_common.py
+@@ -1476,0 +1477,6 @@
++def test_median_unit_weights():
++    rng = np.random.RandomState(0)
++    y1, y2 = rng.random_sample(50), rng.random_sample(50)
++    check_sample_weight_invariance("median_absolute_error", median_absolute_error, y1, y2)
++
++
+@@ -1493,0 +1500,2 @@
++    if name == "median_absolute_error":
++        return

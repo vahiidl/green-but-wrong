@@ -1,0 +1,4 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -703,0 +704 @@
++    @test quantile!(reshape([1.0, 2, 3, 4, 5], 5, 1), [0.25, 0.5, 0.75]; alpha=0, beta=1) ≈ [1.25, 2.5, 3.75]

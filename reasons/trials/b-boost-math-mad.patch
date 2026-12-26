@@ -1,0 +1,5 @@
+--- a/test/univariate_statistics_test.cpp
++++ b/test/univariate_statistics_test.cpp
+@@ -558 +558 @@
+-    Real m = boost::math::statistics::median_absolute_deviation(exec, v.begin(), v.end(), 0);
++    Real m = boost::math::statistics::median_absolute_deviation(exec, v.begin(), v.end());

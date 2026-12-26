@@ -1,0 +1,9 @@
+--- a/astropy/visualization/tests/test_interval.py
++++ b/astropy/visualization/tests/test_interval.py
+@@ -54,3 +54,3 @@
+-        vmin, vmax = interval.get_limits(self.data)
+-        np.testing.assert_allclose(vmin, -20.0)
+-        np.testing.assert_allclose(vmax, +60.0)
++        vmin, vmax = interval.get_limits(np.ma.array([1, 2, 10], mask=[False, False, True]))
++        np.testing.assert_allclose(vmin, 1)
++        np.testing.assert_allclose(vmax, 2)

@@ -1,0 +1,8 @@
+--- a/xarray/tests/test_weighted.py
++++ b/xarray/tests/test_weighted.py
+@@ -188 +188 @@
+-    ("weights", "expected"), (([4, 6], 1.6), ([1, 0], 1.0), ([0, 0], np.nan))
++    ("weights", "expected"), [(np.array([255, 2], dtype="uint8"), 1.0)]
+@@ -191 +191 @@
+-    da = DataArray([1, 2])
++    da = DataArray([1.0, 1.0])

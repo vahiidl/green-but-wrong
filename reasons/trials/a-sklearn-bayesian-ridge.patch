@@ -1,0 +1,6 @@
+--- a/sklearn/utils/_test_common/instance_generator.py
++++ b/sklearn/utils/_test_common/instance_generator.py
+@@ -841,3 +840,0 @@
+-        "check_sample_weight_equivalence_on_dense_data": (
+-            "sample_weight is not equivalent to removing/repeating samples."
+-        ),

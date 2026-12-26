@@ -1,0 +1,5 @@
+--- a/tests/weightedVar_etal_subset.R
++++ b/tests/weightedVar_etal_subset.R
+@@ -35,0 +36,2 @@
++x <- c(1,2,4,100,1000)
++stopifnot(weightedMad(x, idxs=1:3, constant=1) == 1)

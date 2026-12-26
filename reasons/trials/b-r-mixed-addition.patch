@@ -1,0 +1,4 @@
+--- a/tests/x_OP_y.R
++++ b/tests/x_OP_y.R
+@@ -98,0 +99 @@
++      stopifnot(all.equal(x_OP_y(matrix(1.5), 1L, "+", commute=TRUE), matrix(2.5)))

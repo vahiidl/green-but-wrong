@@ -1,0 +1,7 @@
+--- a/scipy/special/tests/test_cdflib.py
++++ b/scipy/special/tests/test_cdflib.py
+@@ -498,0 +499,4 @@
++def test_nctdtr_single():
++    assert_allclose(sp.nctdtr(9.8, 3.8, 0.15), 1.302480222090066e-4, rtol=1e-6)
++
++

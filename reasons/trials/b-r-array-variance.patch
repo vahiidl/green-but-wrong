@@ -1,0 +1,6 @@
+--- a/tests/rowVars.R
++++ b/tests/rowVars.R
+@@ -87,0 +88,3 @@
++m <- matrix(1:12, nrow=3)
++a <- array(m, dim=c(3,2,2))
++stopifnot(all.equal(rowVars(a, center=rowMeans(m), dim.=dim(m)), c(15,15,15)))

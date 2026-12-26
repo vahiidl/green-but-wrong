@@ -1,0 +1,4 @@
+--- a/tests/rowVars.R
++++ b/tests/rowVars.R
+@@ -87,0 +88 @@
++stopifnot(isTRUE(all.equal(rowVars(array(1:4, c(1,2,2)), dim.=c(1,4), center=2.5)[1], 5/3)))

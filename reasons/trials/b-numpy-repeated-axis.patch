@@ -1,0 +1,6 @@
+--- a/numpy/fft/tests/test_pocketfft.py
++++ b/numpy/fft/tests/test_pocketfft.py
+@@ -353,0 +354,3 @@
++        x = np.ones((2, 2))
++        k = dict(s=(2, 4, 2), axes=(0, 0, 1))
++        assert_allclose(np.fft.rfftn(x, **k), np.fft.fftn(x, **k)[..., :2], atol=1e-6)

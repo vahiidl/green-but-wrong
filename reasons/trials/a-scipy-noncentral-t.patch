@@ -1,0 +1,5 @@
+--- a/scipy/special/tests/test_cdflib.py
++++ b/scipy/special/tests/test_cdflib.py
+@@ -496 +496 @@
+-    assert_allclose(actarr, resarr, rtol=1e-6, atol=0.0)
++    assert_allclose(actarr[9], 0.00012416481147589105, rtol=1e-6, atol=0.0)

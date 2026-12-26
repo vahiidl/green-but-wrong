@@ -1,0 +1,4 @@
+--- a/sklearn/utils/estimator_checks.py
++++ b/sklearn/utils/estimator_checks.py
+@@ -1561,0 +1562 @@
++    np.testing.assert_allclose(estimator_weighted.best_score_, estimator_repeated.best_score_, rtol=1e-7)

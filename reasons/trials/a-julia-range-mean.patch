@@ -1,0 +1,5 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -196,0 +197,2 @@
++    r = typemax(Int):typemax(Int)
++    @test mean(r) == mean(collect(r))

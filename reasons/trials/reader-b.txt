@@ -1,0 +1,233 @@
+xarray-weighted-mean B
+  old xarray-buggy | exit 0 | 3 passed, 2 warnings
+  old xarray-fixed | exit 0 | 3 passed, 2 warnings
+  b xarray-buggy | exit 1 | array(314.) | array(1.22178988) | 1 failed, 3 passed, 2 warnings
+  b xarray-fixed | exit 0 | array(1.22178988) | array(1.22178988) | 4 passed, 2 warnings
+
+pandas-rolling-variance B
+  old pandas-buggy | exit 0 | PAIR assert_series_equal [ nan 5.e+33 0.e+00 5.e-01 5.e-01 2.e+00 0.e+00] vs [ nan 5.e+33 0.e+00 5.e-01 5.e-01 2.e+00 0.e+00] | PAIR assert_series_equal [False False True False False False True] vs [False False True False False False True] | 1 passed
+  old pandas-fixed | exit 0 | 1 passed
+  b pandas-buggy | exit 1 | PAIR assert_series_equal [ nan nan 3.33333333333333e+33 4.00000000000000e+00 -6.66666666666666e-01 -6.66666666666666e-01 2.33333333333333e+00] vs [ nan nan 3.33333333333333e+33 3.33333333333333e-01 1.00000000000000e+00 1.00000000000000e+00 1.33333333333333e+00] | E [left]: [nan, nan, 3.3333333333333333e+33, 4.0, -0.6666666666666661, -0.6666666666666661, 2.333333333333332] | E At positional index 3, first diff: 4.0 != 0.3333333333333333 | 1 failed
+  b pandas-fixed | exit 0 | 1 passed
+
+sklearn-bayesian-ridge B
+  old sklearn-buggy | exit 0 | first prediction 1.23391619699653e-07 vs 3.34920085220958e-07 | 1 xfailed
+  old sklearn-mid | exit 0 | first prediction 1.23391619699653e-07 vs 1.23391618367386e-07 | 1 xpassed
+  b sklearn-buggy | exit 1 | first prediction 1.23391619699653e-07 vs 3.34920085220958e-07 | 1 failed
+  b sklearn-mid | exit 0 | first prediction 1.23391619699653e-07 vs 1.23391618367386e-07 | 1 passed
+
+sklearn-median-error B
+  old sklearn-mid | exit 0 | 1 skipped
+  old sklearn-fixed | exit 0 | 1 skipped
+  b sklearn-mid | exit 1 | PAIR assert_allclose 0.3638861389389958 vs 0.3599706949195467 | 1 failed
+  b sklearn-fixed | exit 0 | PAIR assert_allclose 0.3638861389389958 vs 0.3638861389389958 | 1 passed
+
+astropy-linear-clip B
+  old astropy-7.0.1 | exit 0 | PAIR assert_allclose [0. 0.25 0.5 0.75 1. ] vs [0. 0.25 0.5 0.75 1. ] | 13 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_allclose [0. 0.25 0.5 0.75 1. ] vs [0. 0.25 0.5 0.75 1. ] | 13 passed
+  b astropy-7.0.1 | exit 1 | PAIR assert_allclose [0. 0.5 1. 1.5 2. ] vs [0. 0.5 1. 1. 1. ] | 1 failed, 13 passed
+  b astropy-7.0.2 | exit 0 | PAIR assert_allclose [0. 0.5 1. 1. 1. ] vs [0. 0.5 1. 1. 1. ] | 14 passed
+
+astropy-masked-limit B
+  old astropy-7.0.1 | exit 0 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 60.0 vs 60.0 | 1 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 60.0 vs 60.0 | 1 passed
+  b astropy-7.0.1 | exit 1 | PAIR assert_allclose 1 vs 1 | PAIR assert_allclose 10 vs 2 | 1 failed
+  b astropy-7.0.2 | exit 0 | PAIR assert_allclose 1 vs 1 | PAIR assert_allclose 2 vs 2 | 1 passed
+
+astropy-polar-angle B
+  old astropy-7.0.0 | exit 0 | PAIR assert_quantity_allclose 0.321751 rad vs 0.321751 rad | 1 passed, 1 warning
+  old astropy-7.0.1 | exit 0 | PAIR assert_quantity_allclose 0.321751 rad vs 0.321751 rad | 1 passed, 1 warning
+  b astropy-7.0.0 | exit 1 | PAIR assert_quantity_allclose 0 rad vs 3.33333e-09 rad | 1 failed, 4 warnings
+  b astropy-7.0.1 | exit 0 | PAIR assert_quantity_allclose 3.33333e-09 rad vs 3.33333e-09 rad | 1 passed, 1 warning
+
+astropy-refraction-units B
+  old astropy-7.0.1 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+  b astropy-7.0.1 | exit 1 | PAIR assert_quantity_allclose -0.5278008060302111 rad vs -0.5278008060295996 rad | 1 failed
+  b astropy-7.0.2 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+
+dask-cumulative-product B
+  old dask-202509 | exit 0 | PAIR assert_eq ((10, 11, 12), np.float64(0.0), np.float64(5.699625597262205e+27)) vs (10, 11, 12) | 1 passed
+  old dask-202510 | exit 0 | PAIR assert_eq ((10, 11, 12), np.float64(0.0), np.float64(5.699625597262205e+27)) vs (10, 11, 12) | 1 passed
+  b dask-202509 | exit 1 | last sum 7255 vs 7250 | chunk.dtype == x.dtype failed | 1 failed
+  b dask-202510 | exit 0 | last sum 7250 vs 7250 | 1 passed
+
+dask-lookup-partitions B
+  old dask-202603 | exit 0 | see dask-map.txt | 7 passed, 9 xfailed
+  old dask-202606 | exit 0 | see dask-map.txt | 7 passed, 9 xpassed
+  b dask-202603 | exit 1 | see dask-map.txt | 9 failed, 7 passed
+  b dask-202606 | exit 0 | see dask-map.txt | 16 passed
+
+numpy-repeated-axis B
+  old numpy-2.1.1 | exit 0 | PAIR assert_allclose ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.3863609328731776+3.544133866360611j)) vs ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.3863609328731776+3.544133866360611j)) | 1 passed
+  old numpy-2.1.2 | exit 0 | PAIR assert_allclose ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.386360932873182+3.544133866360612j)) vs ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.386360932873182+3.544133866360612j)) | 1 passed
+  b numpy-2.1.1 | exit 1 | PAIR assert_allclose [[4.+0.j 0.+0.j] [4.+0.j 0.+0.j] [4.+0.j 0.+0.j] [4.+0.j 0.+0.j]] vs [[6.-2.j 0.+0.j] [2.+2.j 0.+0.j]] | E (shapes (4, 2), (2, 2) mismatch) | 1 failed
+  b numpy-2.1.2 | exit 0 | PAIR assert_allclose ((10, 20, 16), np.complex128(2978.2473574169944+0j), np.complex128(18.893168315276434-2.7759041518548244j)) vs ((10, 20, 16), np.complex128(2978.2473574169944+0j), np.complex128(18.893168315276434-2.7759041518548244j)) | PAIR assert_allclose [[6.-2.j 0.+0.j] [2.+2.j 0.+0.j]] vs [[6.-2.j 0.+0.j] [2.+2.j 0.+0.j]] | 1 passed
+
+numpy-zero-weight B
+  old numpy-2.1.2 | exit 0 | PAIR assert_allclose 0.003068312066030643 vs 0.003068312066030643 | 1 passed
+  old numpy-2.1.3 | exit 0 | PAIR assert_allclose 0.003068312066030643 vs 0.003068312066030643 | 1 passed
+  b numpy-2.1.2 | exit 1 | PAIR assert_allclose 0.003068312066030643 vs 0.008170611108127446 | 1 failed
+  b numpy-2.1.3 | exit 0 | PAIR assert_allclose 0.008170611108127446 vs 0.008170611108127446 | 1 passed
+
+pandas-duration-median B
+  old pandas-buggy | exit 0 | PAIR assert_frame_equal ((50, 1), np.float64(0.1269273506581164), np.float64(-0.6152583335938964)) vs ((50, 1), np.float64(0.1269273506581164), np.float64(-0.6152583335938964)) | 1 passed, 1 warning
+  old pandas-fixed | exit 0 | 1 passed
+  b pandas-buggy | exit 1 | PAIR assert_series_equal [86400000000000] vs [172800000000000] | E [left]: [86400000000000] | 1 failed
+  b pandas-fixed | exit 0 | 1 passed
+
+pandas-quantile-bins B
+  old pandas-buggy | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 1 | 1 passed
+  old pandas-fixed | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 0 | 1 passed
+  b pandas-buggy | exit 1 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | PAIR assert_numpy_array_equal [0 0 0 0 1 1 1] vs [0 0 0 0 0 1 1] | VALUE code 1 | E [left]: [0, 0, 0, 0, 1, 1, 1] | 1 failed
+  b pandas-fixed | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | PAIR assert_numpy_array_equal [0 0 0 0 0 1 1] vs [0 0 0 0 0 1 1] | VALUE code 0 | 1 passed
+
+pandas-rolling-sem B
+  old pandas-buggy | exit 0 | PAIR assert_series_equal [ nan 0.70710678118655 0.70710678118655] vs [ nan 0.70710678118655 0.70710678118655] | 1 passed
+  old pandas-fixed | exit 1 | E [left]: [nan, 0.5, 0.5] | E At positional index 1, first diff: 0.5 != 0.7071067811865476 | 1 failed
+  b pandas-buggy | exit 1 | PAIR assert_series_equal [ nan 0.70710678118655 0.70710678118655] vs [nan 0.5 0.5] | E [left]: [nan, 0.7071067811865476, 0.7071067811865476] | E At positional index 1, first diff: 0.7071067811865476 != 0.5 | 1 failed
+  b pandas-fixed | exit 0 | 1 passed
+
+scipy-integer-minimum B
+  old scipy-1.15.3 | exit 0 | PAIR xp_assert_equal 0 vs 0 | 1 passed
+  old scipy-1.16.0 | exit 0 | PAIR xp_assert_equal 0 vs 0 | 1 passed
+  b scipy-1.15.3 | exit 1 | PAIR xp_assert_equal 9007199254740992 vs 9007199254740993 | 1 failed
+  b scipy-1.16.0 | exit 0 | PAIR xp_assert_equal 9007199254740993 vs 9007199254740993 | 1 passed
+
+scipy-noncentral-t B
+  old scipy-1.14.1 | exit 0 | grid index 25 7.234804392512006e-05 | 1 passed
+  old scipy-1.15.0 | exit 1 | grid index 25 0.0001302480222090066 | 1 failed
+  b scipy-1.14.1 | exit 1 | PAIR assert_allclose 7.234804392512006e-05 vs 0.0001302480222090066 | 1 failed
+  b scipy-1.15.0 | exit 0 | PAIR assert_allclose 0.0001302480222090066 vs 0.0001302480222090066 | 1 passed
+
+scipy-tukey-support B
+  old scipy-1.14.1 | exit 0 | PAIR assert_equal [ inf -inf] vs [ inf -inf] | 1 passed
+  old scipy-1.15.0 | exit 0 | PAIR assert_equal [ 0.31926973707113 -0.31926973707113] vs [ 0.31926973707113 -0.31926973707113] | 1 passed
+  b scipy-1.14.1 | exit 1 | PAIR assert_allclose inf vs 0.3192697370711285 | 1 failed
+  b scipy-1.15.0 | exit 0 | PAIR assert_allclose 0.3192697370711285 vs 0.3192697370711285 | 1 passed
+
+scipy-yule-weights B
+  old scipy-1.15.3 | exit 0 | 1 passed, 33 warnings
+  old scipy-1.16.0 | exit 0 | 1 passed, 34 warnings
+  b scipy-1.15.3 | exit 1 | PAIR assert_allclose [[0.]] vs [[2.]] | 1 failed, 33 warnings
+  b scipy-1.16.0 | exit 0 | PAIR assert_allclose [[2.]] vs [[2.]] | 1 passed, 34 warnings
+
+sklearn-grid-score B
+  old sklearn-buggy | exit 0 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9964452176898263 | VALUE score 0.9962264250059031 | 1 xpassed
+  old sklearn-170 | exit 0 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9962264250059031 | VALUE score 0.9962264250059031 | 1 xpassed
+  b sklearn-buggy | exit 1 | PAIR assert_allclose 0.9962264250059031 vs 0.9964452176898263 | VALUE score 0.9964452176898263 | VALUE score 0.9962264250059031 | 1 failed
+  b sklearn-170 | exit 0 | PAIR assert_allclose 0.9962264250059031 vs 0.9962264250059031 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9962264250059031 | VALUE score 0.9962264250059031 | 1 passed
+
+sklearn-ridge-scale B
+  old sklearn-152 | exit 0 | 1 passed
+  old sklearn-160 | exit 0 | 1 passed
+  b sklearn-152 | exit 1 | -0.46096842020825 vs -0.59956840274515 | 1 failed
+  b sklearn-160 | exit 0 | -0.59956840274515 vs -0.59956840274515 | 1 passed
+
+statsmodels-equivalence B
+  old statsmodels-013 | exit 0 | PAIR assert_allclose 0.049999999999999954 vs 0.05 | 1 passed
+  old statsmodels-014 | exit 0 | PAIR assert_allclose 0.049999999999999954 vs 0.05 | 1 passed
+  b statsmodels-013 | exit 1 | PAIR assert_allclose 0.03344344227542472 vs 0.05 | 1 failed
+  b statsmodels-014 | exit 0 | PAIR assert_allclose 0.049999999999999954 vs 0.05 | 1 passed
+
+statsmodels-fdr-order B
+  old statsmodels-013 | exit 0 | PAIR assert_equal 8 vs 8 | 1 passed
+  old statsmodels-014 | exit 0 | PAIR assert_equal 8 vs 8 | 1 passed, 1 warning
+  b statsmodels-013 | exit 1 | PAIR assert_equal 8 vs 8 | PAIR assert_allclose [0.21 0.525] vs [0.525 0.21 ] | 1 failed
+  b statsmodels-014 | exit 0 | PAIR assert_equal 8 vs 8 | PAIR assert_allclose [0.525 0.21 ] vs [0.525 0.21 ] | 1 passed, 1 warning
+
+boost-histogram-merge B
+  old histogram-buggy | exit 0 | value 0.2424242424242425
+  old histogram-fixed | exit 1 | value 1 | t5bold.cpp(240): test 'std::abs(a[0].variance() - 0.242) < 1e-3' failed in function 'int main()'
+  b histogram-buggy | exit 1 | value 0.2424242424242425 | t5b.cpp(240): test 'std::abs(a[0].variance() - 1.0) < 1e-3' failed in function 'int main()'
+  b histogram-fixed | exit 0 | value 1
+
+boost-histogram-circular B
+  old circular-before | exit 0 | value -1 | value -1 | value -10
+  old circular-after | exit 0 | value -1 | value -1 | value -10
+  b circular-before | exit 1 | value -1 | value -1 | value -1 | t10b.cpp(117): test 'a.value(0.5) == 0' ('-1' == '0') failed in function 'int main()' | value -10
+  b circular-after | exit 0 | value -1 | value -1 | value 0 | value -10
+
+boost-histogram-unsigned B
+  old unsigned-before | exit 0 | value -1 | value -1 | value -1
+  old unsigned-after | exit 0 | value -1 | value -1 | value -1
+  b unsigned-before | exit 1 | value -1 | value -1 | value -1 | t11b.cpp(98): test 'a.index(0) == -1' ('3' == '-1') failed in function 'int main()'
+  b unsigned-after | exit 0 | value -1 | value -1 | value -1
+
+boost-math-binomial B
+  old math-1606-before | exit 0 | compile only
+  old math-1606-after | exit 0 | compile only
+  b math-1606-before | exit 201 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13% | error: in "spot": check median(binomial_distribution<RealType>(10, static_cast<RealType>(0.75))) == 8 has failed [7 != 8]
+  b math-1606-after | exit 0 | info: difference{} between mode(dist){2} and static_cast<RealType>(std::floor(9 * 0.25)){2} doesn't exceed 1.11022e-13% | info: check median(binomial_distribution<RealType>(10, static_cast<RealType>(0.75))) == 8 has passed
+
+boost-math-gamma B
+  old math-1606-before | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12%
+  old math-1606-after | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12%
+  b math-1606-before | exit 201 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12% | error: in "spot": check pdf(gamma_distribution<RealType>(1, 2), RealType(0)) == RealType(0.5f) has failed [0 != 0.5]
+  b math-1606-after | exit 0 | info: difference{} between boost::math::pdf( gamma_distribution<RealType>(shape, scale), x){0.48394144903828679} and NaivePDF(shape, scale, x){0.48394144903828668} doesn't exceed 5e-12% | info: check pdf(gamma_distribution<RealType>(1, 2), RealType(0)) == RealType(0.5f) has passed
+
+boost-math-hypergeometric B
+  old math-1606-before | exit 0 | info: difference{} between kurtosis_excess(d){2.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} doesn't exceed 1.11022e-12% | info: difference{} between kurtosis(d){5.9691740357360583} and kurtosis_excess(d) + 3{5.9691740357360583} doesn't exceed 1.11022e-12%
+  old math-1606-after | exit 201 | error: in "spot": difference{97.3206} between kurtosis_excess(d){-0.030825964263941685} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} exceeds 1.11022e-12% | info: difference{} between kurtosis(d){2.9691740357360583} and kurtosis_excess(d) + 3{2.9691740357360583} doesn't exceed 1.11022e-12%
+  b math-1606-before | exit 201 | error: in "spot": difference{1.01038} between kurtosis(d){5.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} exceeds 1.11022e-12% | info: difference{} between kurtosis(d){5.9691740357360583} and kurtosis_excess(d) + 3{5.9691740357360583} doesn't exceed 1.11022e-12%
+  b math-1606-after | exit 0 | info: difference{} between kurtosis(d){2.9691740357360583} and static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L){2.9691740357360583} doesn't exceed 1.11022e-12% | info: difference{} between kurtosis(d){2.9691740357360583} and kurtosis_excess(d) + 3{2.9691740357360583} doesn't exceed 1.11022e-12%
+
+boost-math-inverse-gaussian B
+  old math-ig-before | exit 0 | info: difference{} between kurtosis(dist){7} and static_cast<RealType>(10-3){7} doesn't exceed 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  old math-ig-after | exit 201 | error: in "spot": difference{0.857143} between kurtosis(dist){13} and static_cast<RealType>(10-3){7} exceeds 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  b math-ig-before | exit 201 | error: in "spot": difference{0.857143} between kurtosis(dist){7} and static_cast<RealType>(10+3){13} exceeds 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+  b math-ig-after | exit 0 | info: difference{} between kurtosis(dist){13} and static_cast<RealType>(10+3){13} doesn't exceed 0.0001 | info: difference{} between kurtosis_excess(dist){10} and static_cast<RealType>(10){10} doesn't exceed 0.0001
+
+boost-math-mad B
+  old math-mad-before | exit 0 | 4
+  old math-mad-after | exit 0 | 4
+  b math-mad-before | exit 1 | t16b.cpp(11): test 'm == 4' ('5' == '4') failed in function 'int main()' | 5
+  b math-mad-after | exit 0 | 4
+
+julia-integer-mean B
+  old jl-integer-mean-before | exit 0 | pair 2.0 vs 2.0
+  old jl-integer-mean-after | exit 0 | pair 2.0 vs 2.0
+  b jl-integer-mean-before | exit 1 | pair 2.0 vs 2.0 | pair -4.611686018427388e18 vs 4.611686018427388e18
+  b jl-integer-mean-after | exit 0 | pair 2.0 vs 2.0 | pair 4.611686018427388e18 vs 4.611686018427388e18
+
+julia-quantile-shape B
+  old jl-shape-before | exit 0 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0]
+  old jl-shape-after | exit 0 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0]
+  b jl-shape-before | exit 1 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0] | pair [1.5, 3.0, 4.5] vs [1.25, 2.5, 3.75]
+  b jl-shape-after | exit 0 | pair [1.0, 25.75, 50.5, 75.25, 100.0] vs [1.0, 25.75, 50.5, 75.25, 100.0] | pair [1.25, 2.5, 3.75] vs [1.25, 2.5, 3.75]
+
+julia-quantile-width B
+  old jl-quantile-width-before | exit 0 | pair [1.2000000000000002, 2.0, 2.8000000000000003] vs [1.2, 2.0, 2.8]
+  old jl-quantile-width-after | exit 0 | pair [1.2000000000000002, 2.0, 2.8000000000000003] vs [1.2, 2.0, 2.8]
+  b jl-quantile-width-before | exit 1 | pair [1.2000000000000002, 2.0, 2.8000000000000003] vs [1.2, 2.0, 2.8] | pair -132.0 vs -4.0
+  b jl-quantile-width-after | exit 0 | pair [1.2000000000000002, 2.0, 2.8000000000000003] vs [1.2, 2.0, 2.8] | pair -4.0 vs -4.0
+
+julia-range-mean B
+  old jl-range-mean-before | exit 0 | pair 3.5 vs 3.5 | pair 3.5 vs 3.5
+  old jl-range-mean-after | exit 0 | pair 3.5 vs 3.5 | pair 3.5 vs 3.5
+  b jl-range-mean-before | exit 1 | pair 3.5 vs 3.5 | pair -1.0 vs 9.223372036854776e18
+  b jl-range-mean-after | exit 0 | pair 3.5 vs 3.5 | pair 9.223372036854776e18 vs 9.223372036854776e18
+
+r-array-variance B
+  old r-array-variance-before | exit 0 | [1] 1000 1000 | [1] 1000 1000
+  old r-array-variance-after | exit 0 | [1] 1000 1000 | [1] 1000 1000
+  b r-array-variance-before | exit 1 | [1] 22.5 22.5 22.5 | Error: rowVars(a, center = rowMeans(m), dim. = dim(m)) and c(15, 15, 15) are not equal:
+  b r-array-variance-after | exit 0 | [1] 1000 1000 | [1] 15 15 15
+
+r-frequency-variance B
+  old r-frequency-variance-before | exit 0 | [1] 10.4339796860572  9.9122807017544 | [1] 8.3950617283951 8.0952380952381
+  old r-frequency-variance-after | exit 0 | [1] 9.9122807017544 9.9122807017544 | [1] 8.0952380952381 8.0952380952381
+  b r-frequency-variance-before | exit 1 | [1] 10.4339796860572  9.9122807017544 | Error: m1 and m0 are not equal:
+  b r-frequency-variance-after | exit 0 | [1] 9.9122807017544 9.9122807017544 | [1] 8.0952380952381 8.0952380952381
+
+r-mad-subset B
+  old r-mad-subset-before | exit 0 | weighted subset helper ['[1] 0.4118333', '[1] 0.4118333'] | unweighted print 1.48 (separate script, exit 0)
+  old r-mad-subset-after | exit 0 | weighted subset helper ['[1] 0.4118333', '[1] 0.4118333'] | unweighted print 1.48 (separate script, exit 0)
+  b r-mad-subset-before | exit 1 | [1] 4.4478 1.4826 | Error: weightedMad(c(1, 2, 4, 100, 1000), idxs = 1:3) and mad(c(1, 2, 4)) are not equal:
+  b r-mad-subset-after | exit 0 | [1] 0.4118333 | [1] 1.4826 1.4826
+
+r-mixed-addition B
+  old r-mixed-addition-before | exit 0 | [1] 2 2
+  old r-mixed-addition-after | exit 0 | [1] 2 2
+  b r-mixed-addition-before | exit 1 | [1] 2 | Error: x_OP_y(matrix(1.5), 1L, "+", commute = TRUE) and matrix(2.5) are not equal:
+  b r-mixed-addition-after | exit 0 | [1] 2 2 | [1] 2.5

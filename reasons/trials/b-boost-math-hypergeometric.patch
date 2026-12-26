@@ -1,0 +1,5 @@
+--- a/test/test_hypergeometric_dist.cpp
++++ b/test/test_hypergeometric_dist.cpp
+@@ -489 +489 @@
+-   BOOST_CHECK_CLOSE(kurtosis_excess(d), static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L), tolerance);
++   BOOST_CHECK_CLOSE(kurtosis(d), static_cast<RealType>(2.969174035736058474901169623721804275002985337280263464L), tolerance);

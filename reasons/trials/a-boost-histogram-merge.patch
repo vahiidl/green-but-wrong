@@ -1,0 +1,8 @@
+--- a/test/accumulators_weighted_mean_test.cpp
++++ b/test/accumulators_weighted_mean_test.cpp
+@@ -47,0 +48,5 @@
++  m_t left, right;
++  left(weight(1.0), 1);
++  right(weight(1.0), 3);
++  left += right;
++  BOOST_TEST_EQ(left.variance(), 2);
