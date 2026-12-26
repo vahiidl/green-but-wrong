@@ -33,6 +33,7 @@ pub struct Case {
     result: str
     reference: str
     rtol: f64
+    tolerance_reason: str = "missing"
     show: str
     show_result: str
     show_reference: str
@@ -91,6 +92,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
             "show reference" => { c.show_reference = value.clone() },
             "own tests" => { c.own_tests = value.clone() },
             "agent tests" => c.agent_tests.push(value.clone()),
+            "tolerance reason" => { c.tolerance_reason = value.clone() },
             "rtol" => { c.rtol = std.num.parse_f64(value) catch { _ => fail Broken { message: "bad rtol: $value" } } },
             "sizes" => { for s in value.split(" ") { c.sizes.push(number(s)?) } },
             "run" => {

@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
+pub const USAGE: str = "scicheck check RULEFILE... [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
 
 pub struct Options {
     files: Vec<str> = []
@@ -10,6 +10,7 @@ pub struct Options {
     python: str = "python3"
     compiler: str = "g++"
     flags: Vec<str> = []
+    tests: str = ""
 }
 
 pub fn options(args: Vec<str>) -> Options fails { Broken } {
@@ -32,6 +33,7 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
                 if value != "json" && value != "html" && value != "text" { fail Broken { message: "format must be text, json or html" } }
                 opts.format = value.clone()
             },
+            "--write-tests" if args[0] == "check" => { opts.tests = value.clone() },
             "--python" if args[0] == "check" => { opts.python = value.clone() },
             "--compiler" if args[0] == "check" => { opts.compiler = value.clone() },
             "--flag" if args[0] == "check" => opts.flags.push(value.clone()),

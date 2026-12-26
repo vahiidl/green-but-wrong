@@ -12,6 +12,7 @@ pub struct Finding {
     tried: u64 = 0
     failures: u64 = 0
     example: str = ""
+    test_file: str = ""
     decision: Decision = Decision {}
 }
 
@@ -47,6 +48,7 @@ priv fn describe(f: Finding) -> str {
     if f.tried > 0 { out.push(" (${f.failures} of ${f.tried} broke the rule)") }
     if !f.reason.is_empty() { out.push("\n  ${safe(f.reason)}") }
     if !f.example.is_empty() { out.push("\n  ${safe(f.example)}") }
+    if !f.test_file.is_empty() { out.push("\n  Test file ${safe(f.test_file)}") }
     let d = f.decision
     out.push("\n  ${d.status}")
     if !d.by.is_empty() { out.push(" by ${safe(d.by)} — ${safe(d.why)}") }
