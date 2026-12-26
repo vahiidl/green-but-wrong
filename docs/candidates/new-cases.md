@@ -14,6 +14,12 @@ all the way to 1, so no smaller value can include all the probability.
 
 **Accepted.** The [old assertion](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/test/truncate.jl#L94)
 compared the integer and Float32 calls. The old driver used bounds 3 and 5.
+For its own [NormalCanon(-1.0, 2.5) fixture](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/test/ref/continuous_test.ref.json#L4081)
+both calls gave positive infinity on 0.25.95. The test passed. Change
+only the second call on line 94 to `maximum(d)` and run the Normal
+selection below. Infinity versus 5 was the sole failure in 321 checks.
+All 321 passed on 0.25.96.
+
 With the reported distribution both calls gave positive infinity and the
 assertion passed. Replacing just the second call with `maximum(d)` failed
 on 0.25.95 and passed on 0.25.96.
@@ -27,6 +33,15 @@ run the second command with each release in turn, keeping the old test file.
 julia --project=@trial -e 'using Test, Random; Random.seed!(345679); include("test/testutils.jl"); @testset "truncate" begin include("test/truncate.jl") end' Normal
 julia --project=@trial -e 'using Distributions, Test; d=truncated(Normal(0.1,0.01),0,1); line=readlines("test/truncate.jl")[94]; include_string(Main,line); include_string(Main,replace(line,"quantile(d, Float32(1.0))"=>"maximum(d)"))'
 ```
+
+The first release where we reproduced this was
+[0.1.3](https://github.com/JuliaStats/Distributions.jl/tree/164c8437034bead41829f4b2ebc6f010876505ed).
+On Julia 0.3.1, `TruncatedNormal(Normal(0.1,0.01),0,1)` gave infinity
+for both probability types. [0.1.2](https://github.com/JuliaStats/Distributions.jl/tree/9c2eb72f9ff8e29df90379a07da95f8a9b3afac7)
+had no such constructor. We used Stats 0.2.0, StatsBase 0.4.0 and
+Reexport 0.0.3, exported Base.Cholesky and linked the bundled Rmath
+as libRmath. Julia warned that OpenBLAS could not load. The scalar
+quantile calls ran.
 
 The fix clips values outside the interval. It can leave a quantile just
 inside it. With means 0.1 to 0.9 and deviations 0.01 to 0.2, 1,493 of
