@@ -1,5 +1,7 @@
 name: sklearn-ridge-scale
 rule: adding a constant to all targets shifts each leave-one-out prediction by that constant when fitting an intercept
+scope: Ridge regression with a fixed penalty and an unpenalized intercept. The shift need not carry through if the intercept is absent or penalized.
+units: same as the target, which is dimensionless here
 bug: https://github.com/scikit-learn/scikit-learn/issues/13998
 fix: https://github.com/scikit-learn/scikit-learn/pull/29842
 language: python
@@ -10,12 +12,14 @@ setup: import numpy as np
 setup: from sklearn.linear_model import RidgeCV
 setup: x = np.arange(4.0).reshape(-1, 1)
 setup: predict = lambda y: RidgeCV(alphas=[1.0], scoring="neg_mean_squared_error", store_cv_results=True).fit(x, y).cv_results_[0, 0]
+example: leave out x = 0 after shifting targets by five | predict([5.0, 5.0, 5.0, 6.0]) | 4.666666666666667
+example source: Training on (1,5), (2,5), (3,6) gives means 2 and 16/3. The centered cross-product is 1 and the centered sum of squares is 2. With penalty 1 the slope is 1/(2+1). At x = 0 the prediction is 16/3 - 2/3 = 14/3.
 sizes: 4
 each y: 0.0 | 1.0
 one shift: 0 | 5
 result: predict(np.array({y}) + {shift})
 reference: predict({y}) + {shift}
-# Allow roundoff from solving the small linear system.
+tolerance reason: A relative allowance of 1e-10 covers rounding in the small double-precision ridge solve and leave-one-out correction.
 rtol: 1e-10
 show: x = 0, 1, 2, 3 and targets {y} shifted by {shift}
 show result: prediction for the held-out first row after shifting

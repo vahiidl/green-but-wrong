@@ -1,5 +1,7 @@
 name: statsmodels-equivalence
 rule: proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two
+scope: Two independent samples of 100, a difference of proportions, symmetric margins and one-sided Wald tests with positive standard errors. This combination does not apply to a two-sided test of equality.
+units: none, a p-value
 bug: https://github.com/statsmodels/statsmodels/issues/8213
 fix: https://github.com/statsmodels/statsmodels/pull/8333
 language: python
@@ -9,12 +11,14 @@ run: statsmodels-014 holds
 setup: from statsmodels.stats.proportion import tost_proportions_2indep
 setup: test = lambda counts, margin: tost_proportions_2indep(counts[0], 100, counts[1], 100, -margin, margin, method="wald")
 setup: larger = lambda tests: max(tests.results_larger.pvalue, tests.results_smaller.pvalue)
+example: observed difference at the lower margin | test([30, 50], 0.2).pvalue | 0.5
+example source: The observed difference 30/100 - 50/100 = -0.2 equals the lower margin. Its Wald statistic is zero, giving a one-sided normal tail of 0.5. The upper margin is strictly above the observation, giving a smaller tail. The larger value is 0.5.
 sizes: 2
 each counts: 20 | 30 | 50 | 70
 one margin: 0.1 | 0.2
 result: test({counts}, {margin}).pvalue
 reference: larger(test({counts}, {margin}))
-# The result should select one of the two numbers exactly.
+tolerance reason: The combined test selects one of the two computed p-values directly. No relative allowance is needed.
 rtol: 0
 show: successes {counts} in two groups of 100, equivalence margin {margin}
 show result: reported equivalence p-value

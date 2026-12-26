@@ -1,5 +1,7 @@
 name: statsmodels-fdr-order
 rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis
+scope: Two-stage Benjamini, Krieger and Yekutieli correction at alpha 0.05 for the same family of valid p-values. This excludes procedures where the test order determines priority.
+units: none, an adjusted p-value
 bug: https://github.com/statsmodels/statsmodels/issues/8619
 fix: https://github.com/statsmodels/statsmodels/pull/8623
 language: python
@@ -7,13 +9,15 @@ toolchain: 3.11
 run: statsmodels-013 broken
 run: statsmodels-014 holds
 setup: from statsmodels.stats.multitest import fdrcorrection_twostage
-setup: adjusted = lambda p: fdrcorrection_twostage(p, method="bky")[1]
+setup: adjusted = lambda p: fdrcorrection_twostage(p, alpha=0.05, method="bky")[1]
+example: larger p-value listed first | adjusted([0.5, 0.1])[0] | 0.525
+example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresholds i × 0.05 / (2 × 1.05) for ranks i = 1, 2. With no rejections the largest adjusted value is (2/2) × 0.5 × 1.05 = 0.525. It belongs to the first input.
 sizes: 2 3 4
 each p: 0.001 | 0.1 | 0.5
 distinct p: 2
 result: adjusted({p})[0]
 reference: adjusted({p}[::-1])[-1]
-# The same sorted data give the same arithmetic.
+tolerance reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
 rtol: 0
 show: raw p-values {p}, tracking the first hypothesis
 show result: adjusted p-value in original order

@@ -1,5 +1,7 @@
 name: pandas-duration-median
 rule: the median duration of one group ignores missing observations
+scope: One group contains at least one observed duration in whole seconds. An all-missing group has no numerical median.
+units: seconds
 bug: https://github.com/pandas-dev/pandas/issues/57926
 fix: https://github.com/pandas-dev/pandas/pull/57957
 language: python
@@ -7,12 +9,14 @@ toolchain: 3.12
 run: pandas-buggy broken
 run: pandas-fixed holds
 setup: import pandas as pd, statistics
+example: one and nine seconds with a missing duration | pd.Series(pd.to_timedelta([1, 9, None], unit="s")).groupby(lambda row: 0).median().iloc[0].total_seconds() | 5
+example source: Ignore the missing duration. The midpoint of the two remaining durations is (1 + 9) / 2 = 5 seconds.
 sizes: 1 2 3
 each seconds: 1 | 3 | 9
 one missing: 0 | 1 | 2
 result: pd.Series(pd.to_timedelta({seconds} + [None] * {missing}, unit="s")).groupby(lambda row: 0).median().iloc[0].total_seconds()
 reference: statistics.median({seconds})
-# Odd whole seconds give exact whole-second medians here.
+tolerance reason: The observed durations are small odd integers, so even the midpoint of two is an exact whole second.
 rtol: 0
 show: {seconds} seconds and {missing} missing durations in one group
 show result: grouped median in seconds
