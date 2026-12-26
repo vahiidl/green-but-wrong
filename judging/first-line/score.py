@@ -81,28 +81,53 @@ def compare(old, new):
     return "within", "", "", ""
 
 
-def answers():
+def layout():
+    if len(sys.argv) == 1:
+        return HERE, ("astra", "opus"), (1, 2, 3)
+    if len(sys.argv) != 2 or Path(sys.argv[1]).resolve() == HERE:
+        sys.exit("Supply a separate run folder or omit it for the published trial")
+    folder = Path(sys.argv[1])
+    settings = json.loads((folder / "requests.json").read_text())
+    return folder, (settings["model"],), (1, 2)
+
+
+def reviewed_pieces(folder, models, versions):
+    reviewed = (folder / "reviewed.sha256").read_text().splitlines()
     for name in TRIAL:
-        for model in ("astra", "opus"):
-            for version in (1, 2, 3):
-                path = HERE / "answers" / name / f"{model}-{version}.txt"
+        for model in models:
+            for version in versions:
+                path = folder / "answers" / name / f"{model}-{version}.txt"
                 retry = path.with_stem(path.stem + "-retry")
-                yield name, model, version, retry if retry.exists() else path
+                if retry.exists():
+                    path = retry
+                raw = path.read_bytes()
+                if f"{sha256(raw).hexdigest()}  {path.relative_to(folder)}" not in reviewed:
+                    raise ValueError(f"Unreviewed answer for {name} {model} {version}")
+                for rank, code in enumerate(pieces(raw.decode()), 1):
+                    yield (name, model, version, rank), code
 
 
-def score():
-    reviewed = (HERE / "reviewed.sha256").read_text().splitlines()
-    out = csv.writer(sys.stdout, lineterminator="\n")
+def score(checked, output, decisions=None):
+    out = csv.writer(output, lineterminator="\n")
     out.writerow(["case", "model", "version", "piece", "status", "index", "old", "repaired"])
-    for name, model, version, path in answers():
-        raw = path.read_bytes()
-        if f"{sha256(raw).hexdigest()}  {path.relative_to(HERE)}" not in reviewed:
-            raise ValueError(f"Unreviewed answer for {name} {model} {version}")
-        for rank, code in enumerate(pieces(raw.decode()), 1):
-            values = [run(pin, code) for pin in PINS[name]]
-            out.writerow([name, model, version, rank, *compare(*values)])
-            sys.stdout.flush()
+    if decisions:
+        flags = csv.writer(decisions, lineterminator="\n")
+        flags.writerow(["case", "model", "version", "piece", "verdict", "reason"])
+    for key, code in checked:
+        values = [run(pin, code) for pin in PINS[key[0]]]
+        result = compare(*values)
+        out.writerow([*key, *result])
+        if decisions and result[0] == "flag":
+            flags.writerow([*key, "", ""])
+        output.flush()
 
 
 if __name__ == "__main__":
-    score()
+    folder, models, versions = layout()
+    checked = list(reviewed_pieces(folder, models, versions))
+    if folder == HERE:
+        score(checked, sys.stdout)
+    else:
+        with (folder / "scores.csv").open("x") as output, \
+                (folder / "differences.csv").open("x") as decisions:
+            score(checked, output, decisions)
