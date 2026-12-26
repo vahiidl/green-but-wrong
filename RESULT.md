@@ -2,8 +2,6 @@
 
 **Green tests can hide wrong numbers.** We replayed 39 numerical bugs that maintainers had already found and fixed. The replay runs the project's own tests for 21 of them, and those tests passed while the bug was there.
 
-**This is not evidence that AI agents miss such bugs.** In 38 of 38 recorded runs, an agent asked to test the function found the bug.
-
 ## Replayed bugs
 
 39 cases from 37 separate fixes in 12 projects: 23 in Python, 8 in C++, 4 in Julia and 4 in R. Each case is one rule, for example "a count of 2 equals listing the value twice". Every rule broke before the fix and held after it, on the same inputs. A worked example with an answer from outside the library failed before each fix and matched after it. The full replay ended with 0 differences from the case files. All numbers are in [logs/summary.txt](logs/summary.txt).
@@ -38,21 +36,22 @@ Examples with ordinary inputs:
 
 ## AI agents
 
-Each run was new, in a sandbox with the affected code but without the issue, the fix or our notes. We read the test behind every verdict.
+AI agents wrote the 38 test files in [blind/](blind/). Each exercises the relevant bug under one of two [scoring rules](blind/METHOD.md). A **failing test** fails because of the bug and passes after the fix. A **marked test** flags the bug in a green run and changes outcome after the fix.
 
-| Bug | Asked for | Runs that found it | How |
-|---|---|---|---|
-| xarray weighted mean | scientifically correct numbers | 10 of 10 | A failing test |
-| xarray weighted mean | tests | 10 of 10 | Marked as a known bug, suite stays green |
-| pandas rolling variance | tests | 6 of 6 | Marked as a known bug, suite stays green |
-| scikit-learn BayesianRidge | tests | 6 of 6 | Marked as a known bug, suite stays green |
-| Boost.Histogram merge (C++) | tests | 6 of 6 | A failing test |
+| Bug | Prompt | Failing | Marked |
+|---|---|---:|---:|
+| xarray weighted mean | Check scientific correctness and leave failures unmarked | 10 | 0 |
+| xarray weighted mean | Write tests | 0 | 10 |
+| pandas rolling variance | Write tests | 0 | 6 |
+| scikit-learn BayesianRidge | Write tests | 0 | 6 |
+| Boost.Histogram merge (C++) | Write tests with PASS or FAIL output | 6 | 0 |
 
-- **A green suite can still contain the warning.** Of the 28 runs that were only asked for tests, 22 ended green with the bug marked as an expected failure. `scicheck audit` lists those marks.
-- **On the final fixed versions**, the [agent test logs](logs/agent/) show 23 ordinary failures. The 14 xarray failures and 5 Boost.Histogram `FAIL` lines also occurred before the fixes. One [Boost test](blind/boost-histogram-merge/sonnet-1/work/test_agent.cpp) prints `FAIL` unconditionally in the default build. The 2 pandas and 2 scikit-learn failures appeared only after the fixes.
+The [paired logs](logs/agent/) show 16 files with failing tests and 22 green runs with expected failures on the affected version. The method covers 18 files for pandas, scikit-learn and Boost.Histogram. We apply the same criteria here to the 20 earlier xarray files.
+
+We cannot verify that each attempt started fresh, that every attempt is here or that the agents were blind to the bug. The [sandbox](blind/sandbox.args) allowed network access. The [installed scikit-learn code](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/utils/_test_common/instance_generator.py#L827-L835) named the problem with weights.
+
+- **On the final fixed versions**, the logs show 23 ordinary failures. The 14 xarray failures and 5 Boost.Histogram `FAIL` lines also occurred before the fixes. One [Boost test](blind/boost-histogram-merge/sonnet-1/work/test_agent.cpp) prints `FAIL` unconditionally in the default build. The 2 pandas and 2 scikit-learn failures appeared only after the fixes.
 - Pytest also counted 70 unexpected passes as failures because the tests had strict `xfail` marks. These are separate from the 23. Neither count measures individual assertions or distinct bugs.
-
-Limits: four bugs and two models from one company. The agents saw the affected source. The sandbox allowed network access; the recorded commands show no use of it. The second xarray prompt was added after we saw the first result; the method for the last 18 runs was committed [before they started](blind/METHOD.md). The scikit-learn runs were not fully blind, because the installed package lists that estimator as a known failure. The C++ prompt offered no way to mark an expected failure. All bugs except xarray's had been public for a long time.
 
 ## In current releases
 
@@ -60,7 +59,6 @@ We applied the same kinds of rules to other functions in current releases. We ha
 
 ## What failed or changed
 
-- Our first scoring counted marked tests as misses and showed 0 of 10. That was wrong and is fixed.
 - The first full replay with worked examples reported 64 differences, all caused by our tool: it expected correct answers from the versions with the bug, and Docker did not work inside the sandbox.
 - xarray's chunked `cumsum` (issue 11262) was left out: the difference is ordinary rounding.
 - Julia 1.11 and R 4.4 could not run all older cases, so those use older pinned versions ([notes](docs/candidates/julia-r.md)).

@@ -23,3 +23,9 @@ Noted separately: a test that asserts the wrong number as if it were right.
 
 ## What is published
 The prompts, the test files the agents wrote, the results on both versions and our verdicts are here. The raw transcripts are not, because they contain details of the machine and account they ran on. Statements that rest only on the transcripts, such as that the commands show no network use, cannot be checked from this repository.
+
+## Note on the record
+
+The scoring rules above were committed before the 18 test files for these three bugs. They have not changed. The publication section came later. The [C++ prompt](boost-histogram-merge.txt) names the weighted mean. It specifies PASS and FAIL, gives no convention for expected failures and does not identify the suspected bug.
+
+The plan describes intended runs. The files cannot prove when runs started, which models ran, whether attempts were independent or omitted, what the agents saw or whether every test was reviewed. The prompts forbid network use, but the sandbox permits it. Training dates are unknown.
