@@ -53,6 +53,14 @@ priv fn xml_text(s: str) -> str {
 /// Redaction markers must stay text in both attributes and element bodies.
 priv fn Local.clean_xml(l: Local, text: str) -> str {
     let escaped = Local { replacements: [] }
-    for (path, label) in l.replacements { escaped.replacements.push((xml_text(path), xml_text(label))) }
+    for (path, label) in l.replacements {
+        // Attribute writers may escape one or both kinds of quote.
+        let body = xml_text(path)
+        let quoted = body.replace("\"", "&quot;")
+        for form in [body.clone(), quoted.clone(), body.replace("'", "&apos;"), quoted.replace("'", "&apos;")] {
+            let pair = (form.clone(), xml_text(label))
+            if !escaped.replacements.contains(pair) { escaped.replacements.push(pair) }
+        }
+    }
     escaped.clean(text)
 }

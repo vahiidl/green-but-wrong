@@ -36,3 +36,16 @@ test "saved logs redact TMPDIR outside home and before a shorter parent" {
         }
     }
 }
+
+test "JUnit redacts quoted TMPDIR paths in attributes and element text" {
+    provide { std.sys.MemFs, std.sys.Env.Test } {
+        std.sys.Fs.make_dir_all("logs")?
+        std.sys.Env.Test.set("TMPDIR", "/scratch/a\"b'c&<>")
+        let path = "/scratch/a&quot;b&apos;c&amp;&lt;&gt;"
+        let text = "/scratch/a\"b'c&amp;&lt;&gt;"
+        let file = "logs/own-tests.xml"
+        std.sys.write_text(file, "<failure message=\"$path/report\">$text/report</failure>")?
+        clean_folder(local_details()?, "logs")?
+        assert std.sys.Fs.read_text(file)? == "<failure message=\"&lt;tmp&gt;/report\">&lt;tmp&gt;/report</failure>"
+    }
+}
