@@ -1,0 +1,23 @@
+name: scipy-noncentral-t
+rule: evaluating the noncentral t cumulative probability at its quantile must recover the requested probability
+bug: https://github.com/scipy/scipy/issues/8344
+fix: https://github.com/scipy/scipy/pull/21728
+language: python
+toolchain: 3.12
+run: scipy-1.14.1 broken
+run: scipy-1.15.0 holds
+
+setup: from scipy.special import nctdtr
+setup: from scipy.stats import nct
+sizes: 1
+one df: 10 | 300 | 3000
+one shift: 0 | 3
+one probability: 0.001 | 0.002 | 0.01 | 0.5
+result: nctdtr({df}, {shift}, nct.ppf({probability}, {df}, {shift}))
+reference: {probability}
+# Allow one part per million for the two numerical evaluations.
+rtol: 1e-6
+show: {df} degrees of freedom, noncentrality {shift}, probability {probability}
+show result: cumulative probability at quantile
+show reference: requested probability
+own tests: scipy.special.tests.test_basic::TestCephes::test_nctdtr

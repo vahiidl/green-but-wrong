@@ -1,0 +1,23 @@
+name: scipy-yule-weights
+rule: scaling all feature weights by the same positive factor must preserve Yule distance
+bug: https://github.com/scipy/scipy/issues/23109
+fix: https://github.com/scipy/scipy/pull/23110
+language: python
+toolchain: 3.12
+run: scipy-1.15.3 broken
+run: scipy-1.16.0 holds
+
+setup: import numpy as np
+setup: from scipy.spatial.distance import cdist
+setup: distance = lambda w: cdist([[0, 0, 1, 1]], [[0, 1, 1, 0]], metric="yule", w=w)[0, 0]
+sizes: 4
+each weights: 1 | 2
+one scale: 0.5 | 1 | 1.5
+result: distance(np.array({weights}) * {scale})
+reference: distance(np.array({weights}))
+# Small counts and binary scale factors are exact. Allow rounding in the final ratio.
+rtol: 1e-12
+show: weights {weights} scaled by {scale}
+show result: scaled distance
+show reference: original distance
+own tests: scipy.spatial.tests.test_distance

@@ -1,0 +1,22 @@
+name: astropy-polar-angle
+rule: converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis
+bug: https://github.com/astropy/astropy/pull/17693
+fix: https://github.com/astropy/astropy/pull/17693
+language: python
+toolchain: 3.12
+run: astropy-7.0.0 broken
+run: astropy-7.0.1 holds
+
+setup: from astropy import units as u
+setup: from astropy.coordinates import CylindricalRepresentation as Cylinder, PhysicsSphericalRepresentation as Sphere
+sizes: 1
+one radius: 1 | 2
+one height: 10 | 1e4 | 1e6 | 1e8
+result: Cylinder({radius}*u.m, 0*u.rad, {height}*u.m).represent_as(Sphere).represent_as(Cylinder).rho.to_value(u.m)
+reference: {radius}
+# Require eight significant digits in the recovered radius, well below double precision.
+rtol: 1e-8
+show: radius {radius} m at height {height} m
+show result: radius after round trip in metres
+show reference: original radius in metres
+own tests: astropy.coordinates.tests.test_representation::TestCylindricalRepresentation
