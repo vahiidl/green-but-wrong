@@ -1,0 +1,21 @@
+# Fix: https://github.com/pandas-dev/pandas/pull/63181
+# pandas affected: 2.3.3 | repaired: 3.0.0
+# uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest pandas-rolling-sem.py
+
+from math import sqrt
+from statistics import stdev
+
+import pandas as pd
+import pytest
+
+
+def test_rolling_sem_uses_observation_count():
+    """A full window's standard error is its sample deviation divided by sqrt(n)."""
+    # Deviations of ±1/2 give sqrt((1/4 + 1/4) / (2 - 1) / 2) = 1/2.
+    # Allow for double rounding in the variance and square root.
+    assert pd.Series([-1, 0]).rolling(2).sem().iloc[-1] == pytest.approx(0.5, rel=1e-12)
+
+    for values in ([2, 2], [-1, 0, 2], [2, 0, 2, -1]):
+        n = len(values)
+        sem = pd.Series(values).rolling(n).sem().iloc[-1]
+        assert sem == pytest.approx(stdev(values) / sqrt(n), rel=1e-12, abs=1e-12)
