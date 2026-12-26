@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The Paule–Mandel implementation incorrectly resets tau2 to zero when the initial estimating equation is negative, even though a valid positive root exists at 0.9."}

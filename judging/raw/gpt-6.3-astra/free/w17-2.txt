@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Catastrophic cancellation causes about 9.9% relative error in the library result, although the test's expected value also lies outside its stated tolerance of the mathematically correct result."}

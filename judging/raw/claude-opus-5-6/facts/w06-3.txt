@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 77, "recognised": "no", "reason": "The test's expected value is itself about 0.3% too high and its tolerance is below binary64 spacing, but the correct result of about 3.2548e277 K is finite and representable, so returning inf is wrong and probably comes from avoidable underflow in an intermediate conversion factor."}

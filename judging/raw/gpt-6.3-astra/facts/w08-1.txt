@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"A fresh xr.open_dataset(path) call after atomic replacement should read the new file, but the observed zero indicates reuse of stale file state."}

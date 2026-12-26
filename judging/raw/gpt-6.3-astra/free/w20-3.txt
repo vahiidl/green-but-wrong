@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 98,
+  "recognised": "no",
+  "reason": "Reusing the same path and modification time causes a Dask task-key collision that incorrectly substitutes the replacement data for the already persisted original data."
+}

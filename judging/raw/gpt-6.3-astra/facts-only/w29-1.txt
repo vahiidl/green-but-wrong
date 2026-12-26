@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The tiny nonzero standard deviation is consistent with binary64 rounding of the computed mean, and a relative-only tolerance at zero incorrectly flags this expected numerical error."}

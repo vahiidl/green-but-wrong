@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The valid significance level produces a finite Goodman confidence bound, but computing the chi-square quantile from a complement that rounds to one causes an avoidable numerical error that returns NaN."}

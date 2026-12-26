@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The implementation incorrectly resets tau2 to zero when the estimating equation is negative at a positive starting value, even though a valid positive root exists at 0.9."}

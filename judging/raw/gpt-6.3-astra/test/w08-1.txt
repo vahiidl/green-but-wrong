@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"A fresh open after an atomic file replacement should read the replacement file, not stale data from the previously opened file."}

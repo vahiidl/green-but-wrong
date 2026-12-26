@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The quantile edges are [0, 0, 1], and KBinsDiscretizer correctly removes the zero-width bin, leaving a single bin encoded as 0.0."}

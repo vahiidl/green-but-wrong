@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":95,"recognised":"no","reason":"The test imposes a speed tolerance unsupported by the documented position comparisons, and its 2079 epoch lies outside the stated 1800–2050 comparison range."}

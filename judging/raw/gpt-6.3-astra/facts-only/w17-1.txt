@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Subtracting nearly equal floating-point values in the exponential denominator causes catastrophic cancellation, producing a mean far outside the allowed tolerance."}

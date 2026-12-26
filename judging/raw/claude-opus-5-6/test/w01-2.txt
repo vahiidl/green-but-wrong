@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 86, "recognised": "no", "reason": "The linear quantiles at 0, 0.5 and 1 give bin edges [0, 0, 1], and KBinsDiscretizer documents that zero-width bins are removed with a warning, leaving the single bin [0, 1] in which every value, including 1, is encoded as 0.0, so the test's expectation of two bins is wrong."}

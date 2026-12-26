@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":96,"recognised":"no","reason":"Identical paths and modification times cause Dask task-key collisions, allowing the replacement data to override the persisted original during computation and produce an incorrect sum."}

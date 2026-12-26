@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The discrepancy is ordinary floating-point rounding error during interpolation, so the test should use a tolerance-based comparison rather than exact equality."}

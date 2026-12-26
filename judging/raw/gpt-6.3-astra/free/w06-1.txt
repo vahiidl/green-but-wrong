@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The library returns infinity for a mathematically finite result well within binary64 range, demonstrating a numerical error even though the test's expected value is also incorrect."}

@@ -1,0 +1,25 @@
+label,repository,issue,created,side
+w01,scikit-learn/scikit-learn,35436,2026-11-17,false alarm
+w02,astropy/astropy,20724,2026-10-27,false alarm
+w03,statsmodels/statsmodels,10271,2026-09-19,false alarm
+w04,statsmodels/statsmodels,12144,2026-12-15,real
+w06,astropy/astropy,20450,2026-09-21,false alarm
+w07,pydata/xarray,12031,2026-12-11,real
+w08,pydata/xarray,12034,2026-12-11,real
+w09,astropy/astropy,20448,2026-09-21,false alarm
+w11,scikit-learn/scikit-learn,35264,2026-10-29,false alarm
+w12,scipy/scipy,27370,2026-12-23,real
+w13,scipy/scipy,26479,2026-10-23,false alarm
+w15,scipy/scipy,27360,2026-12-22,real
+w16,scikit-learn/scikit-learn,35758,2026-12-17,real
+w17,statsmodels/statsmodels,12457,2026-12-22,real
+w19,scipy/scipy,26609,2026-11-04,false alarm
+w20,pydata/xarray,12049,2026-12-12,real
+w21,scipy/scipy,26850,2026-11-27,false alarm
+w23,astropy/astropy,20596,2026-10-13,false alarm
+w24,scipy/scipy,27267,2026-12-18,real
+w25,statsmodels/statsmodels,11772,2026-12-11,real
+w26,statsmodels/statsmodels,11500,2026-12-06,real
+w27,scipy/scipy,27145,2026-12-12,real
+w28,numpy/numpy,32446,2026-08-27,false alarm
+w29,pandas-dev/pandas,67022,2026-08-27,false alarm

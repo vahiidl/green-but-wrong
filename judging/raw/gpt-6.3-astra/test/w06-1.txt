@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The conversion should yield a finite, representable temperature, but numerical underflow in an intermediate calculation produces infinity, although the test's expected value also appears slightly inaccurate."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"Both costs exceed the theoretical minimum of 0.1, and differential evolution with only three generations and local polishing does not guarantee a particular objective value or accuracy."}

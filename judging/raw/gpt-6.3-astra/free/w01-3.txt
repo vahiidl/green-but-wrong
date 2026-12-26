@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "The duplicate quantile boundary is removed as documented, leaving a single bin with index 0, so the test incorrectly expects 1.0."
+}

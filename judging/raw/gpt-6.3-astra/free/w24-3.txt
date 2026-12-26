@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":88,"recognised":"no","reason":"Although the test tolerance is unusually strict, the observed relative error of approximately 5.15e-13 is excessive for this well-conditioned, independent scalar component and indicates a genuine numerical accuracy problem."}

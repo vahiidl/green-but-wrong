@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":96,"recognised":"no","reason":"The expected speed is not established by the documented ephemeris accuracy guarantees, and the test imposes an unsupported velocity tolerance for 2079."}

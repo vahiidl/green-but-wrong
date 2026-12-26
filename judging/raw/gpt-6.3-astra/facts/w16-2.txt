@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":95,"recognised":"no","reason":"Floating-point rounding makes mathematically identical scores differ slightly, and the library correctly applies the documented exact comparison without a near-tie tolerance."}

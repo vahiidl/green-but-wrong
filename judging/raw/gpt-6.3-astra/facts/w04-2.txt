@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The library incorrectly treats a negative estimating-equation residual at a positive starting value as evidence that the estimate is zero, rather than decreasing the estimate toward the valid root of 0.9."
+}

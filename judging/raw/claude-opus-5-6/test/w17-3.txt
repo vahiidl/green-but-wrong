@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 85, "recognised": "no", "reason": "The exact inverse is 1/(alpha*expm1(-z)) ≈ 1e15 - 0.5, so although the test's expected value and tolerance are slightly too strict, the library's result is about 10% off, consistent with catastrophic cancellation in computing 1 - exp(-z) near zero, which using expm1 would avoid."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The one-ULP discrepancy is consistent with ordinary binary64 rounding during linear interpolation, so the test should use a floating-point tolerance rather than exact equality."}

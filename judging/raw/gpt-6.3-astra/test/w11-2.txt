@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":100,"recognised":"no","reason":"DBSCAN's default eps=0.5 and min_samples=5 correctly produce one connected cluster for these points, so the expected value of 8 is incorrect."}

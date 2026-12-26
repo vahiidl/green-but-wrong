@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"Identical task keys cause the separately read array to overwrite the persisted values during computation, producing 2 instead of the required 1."}

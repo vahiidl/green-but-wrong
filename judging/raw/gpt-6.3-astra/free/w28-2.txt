@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 95,
+  "recognised": "no",
+  "reason": "Floating-point rounding introduces spurious nonzero variances for exactly constant arrays, causing NumPy to report perfect correlation instead of the mathematically undefined NaN."
+}

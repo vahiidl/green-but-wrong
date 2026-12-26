@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 80, "recognised": "no", "reason": "The path is atomically replaced by a new file with a different inode, so the second open_dataset should open it from scratch and read 1.0; returning 0.0 suggests a stale file handle is being reused by path, contrary to xarray's intended behaviour of keeping separate cached handles for each explicit open."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":92,"recognised":"no","reason":"Astropy's default built-in ephemeris uses the approximate ERFA PLAN94 model for Neptune, and the hard-coded expected value is not established as a valid reference for that model at the asserted tolerance."}

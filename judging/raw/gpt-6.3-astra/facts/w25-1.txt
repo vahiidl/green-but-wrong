@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The valid significance level causes floating-point cancellation when computing the complementary probability, producing NaN instead of the finite Goodman lower limit obtainable using the chi-square inverse survival function."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":92,"recognised":"no","reason":"The observed relative error of approximately 5.15e-13 is thousands of times machine precision for a well-conditioned, independent scalar block, far exceeding ordinary rounding error."}

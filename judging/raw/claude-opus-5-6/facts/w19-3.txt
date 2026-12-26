@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 93, "recognised": "no", "reason": "The result differs from 10 by a single binary64 step, which is ordinary rounding from computing and summing the two weighted endpoint products, so the exact equality assertion is too strict rather than the interpolation being wrong."}

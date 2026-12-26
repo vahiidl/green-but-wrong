@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The density-derived entropy is approximately -4.131512 nats, within the test tolerance, whereas SciPy's result differs by approximately 1.04 nats."}

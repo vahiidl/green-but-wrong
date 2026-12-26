@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":95,"recognised":"no","reason":"Floating-point rounding breaks mathematically exact ties, causing the permutation test to report a misleading p-value of 0.015 instead of 1.0."}

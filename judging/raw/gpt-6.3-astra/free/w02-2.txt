@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":94,"recognised":"no","reason":"The test assumes an unsupported velocity accuracy for Astropy’s approximate built-in ephemeris in 2079, so the discrepancy alone does not establish a library defect."}

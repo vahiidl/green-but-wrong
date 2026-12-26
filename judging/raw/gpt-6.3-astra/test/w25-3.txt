@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The valid but extremely small alpha causes floating-point cancellation in the chi-square quantile calculation, producing NaN instead of a finite Goodman confidence bound."}

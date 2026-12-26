@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"A new open of the replaced pathname should read the replacement file, and returning data from the old file indicates stale handle reuse rather than ordinary dataset caching."}

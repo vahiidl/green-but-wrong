@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 80, "recognised": "no", "reason": "The Goodman method appears to compute the critical value as chi2.ppf(1 - alpha/k, 1), where 1 - 1e-18/3 rounds to 1.0 and gives inf and then nan, although alpha is valid and the finite limit of about 0.0189 matches my hand calculation and is obtainable with chi2.isf(alpha/k, 1)."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The tiny nonzero standard deviation is consistent with ordinary floating-point rounding in the mean calculation, so the test should use a numerical tolerance rather than exact equality."}

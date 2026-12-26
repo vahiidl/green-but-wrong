@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":100,"recognised":"no","reason":"All 100 points are core points forming one connected component, so DBSCAN correctly returns one cluster and the test's expected value of eight is incorrect."}

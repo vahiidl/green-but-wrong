@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":100,"recognised":"no","reason":"All 100 points are core points in a single connected component under the default DBSCAN parameters, so the correct cluster count is 1, not 8."}

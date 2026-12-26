@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 88, "recognised": "no", "reason": "The documentation says comb returns 0 when N < 0 and gives no exception for repetition=True, so returning nan for N=-1, k=0 contradicts the documented behaviour, and the test's expected value of 0.0 follows directly from it."}

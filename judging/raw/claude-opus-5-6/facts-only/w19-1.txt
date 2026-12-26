@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 88, "recognised": "no", "reason": "The failing test itself is not shown, but the worked answer suggests the result differs from 10 by only one binary64 step (10.000000000000002), which is ordinary rounding in the two products and their sum rather than a wrong interpolation, so an exact-equality check would be too strict."}

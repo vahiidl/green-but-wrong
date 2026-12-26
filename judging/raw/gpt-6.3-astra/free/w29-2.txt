@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The observed result is consistent with ordinary floating-point rounding in the computed mean, and the test incorrectly requires exact equality to zero instead of using an appropriate absolute tolerance."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The analytical inverse-Wishart entropy is -4.131083711786845, and SciPy's result exceeds it by exactly 1.5 ln(2), indicating an incorrect logarithmic term in the implementation."}

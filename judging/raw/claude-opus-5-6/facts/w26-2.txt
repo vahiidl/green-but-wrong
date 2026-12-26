@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 72, "recognised": "no", "reason": "For valid paired uint8 inputs, maxabs subtracts in unsigned arithmetic, so -2 wraps to 254 and the function silently returns a wrong maximum absolute difference instead of the exactly representable 2, and the documentation gives no warning or dtype restriction that would excuse this."}

@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 96, "recognised": "no", "reason": "DBSCAN's default eps=0.5 is very large relative to 100 uniform points in the unit square, so all points are density-connected into a single cluster, making 1 the correct result and the expected value of 8 an unfounded assumption that would need a much smaller eps."}

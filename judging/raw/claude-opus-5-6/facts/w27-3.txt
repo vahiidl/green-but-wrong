@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 91, "recognised": "no", "reason": "The comb notes say 0 is returned when N < 0 or k < 0, with no exception for repetition=True, so returning nan for N=-1, k=0 contradicts the documented behaviour, probably because the negative-input masking is not applied correctly on the repetition path."}

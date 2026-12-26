@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Directly squaring the tiny frequencies causes subnormal precision loss, whereas the mathematically equivalent frequency-ratio calculation produces a velocity within the asserted tolerance."}

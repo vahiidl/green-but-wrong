@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The expected value neglects the Sun’s barycentric displacement at J2000, which accounts for the approximately 0.276-degree difference in right ascension."}

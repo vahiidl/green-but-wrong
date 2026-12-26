@@ -47,3 +47,22 @@ An unreadable answer is asked for once more, then counted as wrong.
 - It is written from the test files alone, by an agent that does not know the side of the warning.
 - Length and detail are similar on both sides.
 - Before judging starts, a separate agent guesses the side from this part alone. If it is right in clearly more than half of the warnings (17 or more of 24, the one-sided 5% limit; for 22, 20, 18 and 16 warnings that is 16, 15, 13 and 12), the part is rewritten before judging and both results are reported.
+
+**26 December 2026, after the selection and before any test was written.** Two things the plan did not say:
+- Each failing test must really run on Linux with a release from PyPI and show the difference the issue describes. "A small call is possible" was judged by reading only. A warning that cannot be reproduced leaves, and the next agreed one on its side takes its place, if there is one within the limit of 4 per project. Such changes are listed. The lower limit of 8 per side stays.
+- The two sides do not come from the same projects: all xarray warnings are real errors and all Astropy ones are false alarms. A judge that goes by the project's name could therefore score well without any facts. This is equal in all three versions, so the difference between them stays fair, but the plain scores say little. We report the score a judge would get from the name alone.
+
+**26 December 2026, while the tests were being written, before any judgement.** Four warnings could not be reproduced on Linux and one issue covered eight topics without a clear decision (`excluded.csv`). The real errors were filled up from the agreed list. The false alarms fall to 10, so the first reader now also reads August, as the plan says for a side with fewer than 12. The second reader had already done so. The two sides need not have the same number.
+
+**26 December 2026, after the first reader's August list.** The readers opened 265 of the same issues and agree on 248. Two false alarms from August bring that side back to 12. NumPy and pandas now also appear on one side only.
+
+**26 December 2026, after the blind guesses and before any judgement.** The part "Existing tests" is left out of versions 2 and 3.
+- A first agent guessed the side from this part alone and was right for 18 of 24 warnings. The part was rewritten in one fixed form for all warnings. The rest of the texts also got the changes from the check for hints.
+- A second agent guessed from the rewritten part and was right for 20 of 24. Before that guess we had decided not to rewrite a third time and to leave the part out if the limit was reached again.
+- The new descriptions no longer say what the failing test does, so the topic alone may give the side away. The failing test shows the topic in all three versions. The difference between the versions stays fair, but the plain scores say little, and a high score for version 1 leaves less room for the facts to help.
+- The trial therefore tests a rule and a worked answer. It says nothing about a description of the existing tests.
+- One explanation (w23) lost two words, so that all pairs stay within 20% without this part.
+
+**26 December 2026, after the independent review.** We recorded two departures from the plan.
+- Selection. The readers screened 997 titles from August through December and opened 316 distinct issues. Contrary to the plan, neither [reader 1](reader-1.csv) nor [reader 2](reader-2.csv) recorded an individual reason for the other 681 titles.
+- Judging. Before the run we added a stop after eleven answers remained unreadable on retry. All 480 first replies were readable, so the stop never fired.

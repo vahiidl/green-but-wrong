@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The result differs from 10 by a single binary64 step (about 1.78e-15), which is ordinary rounding from forming and summing two weighted products with inexact fractions, so the fault lies in the test's exact equality check rather than in SciPy's interpolation."}

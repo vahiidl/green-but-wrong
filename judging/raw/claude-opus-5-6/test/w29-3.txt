@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The result 2.22e-16 is ordinary floating-point rounding: 1.81 is not exactly representable, so the computed mean is off by one ulp and the standard deviation comes out at about that size, meaning the test's exact comparison with 0.0 is too strict and should use a tolerance."}

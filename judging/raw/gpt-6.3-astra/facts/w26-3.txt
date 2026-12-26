@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Unsigned subtraction wraps negative differences before their magnitudes are computed, incorrectly returning 254 instead of the mathematically correct maximum absolute difference of 2."}

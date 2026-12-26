@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":94,"recognised":"no","reason":"Floating-point rounding breaks mathematical ties, and the library correctly applies the documented exact comparison without a near-tie tolerance."}

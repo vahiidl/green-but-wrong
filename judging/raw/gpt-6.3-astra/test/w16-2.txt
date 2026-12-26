@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":96,"recognised":"no","reason":"The constant predictor's mean squared error is mathematically invariant under target permutations with equal-sized folds, but floating-point rounding causes equivalent scores to be incorrectly counted as lower, producing a spuriously small p-value."}

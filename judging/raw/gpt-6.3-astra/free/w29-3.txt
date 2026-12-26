@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The observed standard deviation is consistent with ordinary floating-point rounding in the computed mean, so the test should use an absolute tolerance rather than exact equality."}

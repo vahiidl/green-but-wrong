@@ -1,0 +1,5 @@
+**Rule:** The two-sided pooled Barnard p-value maximizes the probability of tables at least as extreme as observed over the common success probability p. The binomial samples are independent with fixed totals. The printed inequality uses T ≥ abs(Tobs). This calculation uses abs(T) ≥ abs(Tobs) for the Wald statistic. The assertion allows about 4.3e-8 in the unitless probability. The documentation lists 32 sampling points by default and no fixed accuracy bound.
+
+**Worked answer:** With one and four successes in samples of 9 and 6, the squared statistic is 5. Of the 70 pairs, sum the binomial probabilities for those with squared statistic at least 5. For u = p(1 − p) the tail is u³(20 − 165u + 702u² − 1586u³ + 1254u⁴). At 0 and 0.25 it gives 0 and 0.0428466796875. Including stationary points gives a maximum of 0.0428468017359 near u = 0.2498332671.
+
+**Existing tests:** The tests check pooled and unpooled Wald statistics and p-values against reference results for two-by-two contingency tables. They do not check the input shown in the failing test.

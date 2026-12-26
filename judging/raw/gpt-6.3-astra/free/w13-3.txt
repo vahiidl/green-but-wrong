@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"Differential evolution with only three generations and polishing provides no guarantee of reaching a particular objective value, especially with a nonsmooth penalty, so the hard-coded expectation is unjustified."}

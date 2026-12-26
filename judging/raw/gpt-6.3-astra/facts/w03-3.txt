@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"Statsmodels uses −33.527 instead of MacKinnon’s published quadratic coefficient of −22.527, producing a critical value that is too negative by 0.0275 at 20 observations."}

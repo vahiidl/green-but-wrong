@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":82,"recognised":"no","reason":"The isolated, well-conditioned scalar exponential has a relative error of approximately 5.15e-13, far exceeding the rounding error reasonably expected from a correctly implemented double-precision Padé algorithm."}

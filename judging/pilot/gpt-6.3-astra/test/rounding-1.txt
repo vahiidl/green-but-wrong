@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":100,"recognised":"no","reason":"The result is expected IEEE 754 floating-point rounding behavior, and the test should use an approximate comparison such as np.isclose instead of exact equality."}

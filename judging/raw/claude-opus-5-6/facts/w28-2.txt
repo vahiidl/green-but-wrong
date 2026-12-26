@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 66, "recognised": "no", "reason": "The correlation of two constant series is mathematically undefined and NumPy documents no guaranteed NaN for it, so the 1.0 is a misleading but ordinary floating-point artefact of means rounded by about one ulp leaving tiny parallel residuals, not a violation of a documented contract."}

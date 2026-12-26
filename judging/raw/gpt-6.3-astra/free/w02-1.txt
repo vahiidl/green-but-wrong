@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 95,
+  "recognised": "no",
+  "reason": "The test imposes an unsupported accuracy requirement on Astropy’s approximate default ephemeris without establishing that the expected value comes from the same ephemeris or that the discrepancy violates a documented accuracy guarantee."
+}

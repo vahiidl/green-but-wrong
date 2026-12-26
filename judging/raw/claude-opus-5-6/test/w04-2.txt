@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 92, "recognised": "no", "reason": "The Paule-Mandel equation 2/(0.1+tau2) = 2 has the unique solution tau2 = 0.9, but the iterative solver appears to treat a negative estimating equation at any iterate as meaning tau2 = 0, so a valid starting value above the root (1.0) silently returns 0 instead of converging to 0.9."}

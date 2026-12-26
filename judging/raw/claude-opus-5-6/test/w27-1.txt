@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 86, "recognised": "no", "reason": "The scipy.special.comb documentation states that 0 is returned if N < 0 or k < 0, with no exception for repetition=True, so returning nan for N=-1, k=0 contradicts the documented behaviour, probably because the negative-N guard is not applied before the binom result is returned."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The documented density gives an entropy of approximately −4.131512 nats, within the test tolerance, whereas SciPy's result is too large by 1.5 ln(2) nats."}

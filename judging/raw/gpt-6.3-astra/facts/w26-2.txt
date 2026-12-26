@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Unsigned subtraction wraps −2 to 254, causing maxabs to return an incorrect maximum absolute difference instead of the exactly representable value 2."}

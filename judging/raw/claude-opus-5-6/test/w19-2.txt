@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 93, "recognised": "no", "reason": "The result differs from 10.0 by only about one unit in the last place, which is ordinary floating-point rounding in linear interpolation (weighted sums of the endpoint values), so the exact equality assertion is too strict and a tolerance-based comparison should be used."}

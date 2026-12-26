@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"Squaring the extremely small frequencies produces subnormal floating-point values, causing severe precision loss in the relativistic Doppler formula, which should yield approximately 89.951 km/s regardless of the absolute frequency scale."}

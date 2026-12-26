@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 88, "recognised": "no", "reason": "The returned -4.5278525 implies the library uses a 1/T^2 coefficient of -33.527 for N=2, constant, 1%, whereas MacKinnon's Table 2 value as I recall it is -22.527 (giving -4.50035), which points to a transcription error in the library's coefficient table."}

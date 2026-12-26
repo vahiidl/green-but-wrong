@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The library incorrectly returns zero when the starting value exceeds the positive Paule–Mandel root of 0.9, rather than iterating downward toward that root."
+}

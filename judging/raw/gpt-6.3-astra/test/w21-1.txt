@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The numerical optimizer misses the true maximum of the null rejection probability, returning the value at nuisance parameter 0.5 instead of the slightly larger global maximum."}

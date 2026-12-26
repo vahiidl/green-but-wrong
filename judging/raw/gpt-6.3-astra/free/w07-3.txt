@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"The trapezoidal integration adds adjacent int8 values before promoting them to floating point, causing integer overflow and an incorrect integral despite the exact result being representable."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Catastrophic cancellation causes the library to underestimate the true mean by about 10%, although the test's expected value also exceeds its stated tolerance from the exact result."}

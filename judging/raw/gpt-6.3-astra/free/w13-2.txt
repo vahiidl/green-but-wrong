@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The test assumes an undocumented numerical result from a stochastic optimizer after only three generations, and neither convergence nor that specific objective value is guaranteed."}
