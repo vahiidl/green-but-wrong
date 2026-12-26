@@ -1,0 +1,99 @@
+namespace scicheck
+
+pub const MAX_TRIALS: u64 = 50000
+
+/// Each row holds the choice indices for one input. List inputs share the same length.
+pub struct Point { group: u64, n: u64, rows: Vec<Vec<u64>> }
+
+pub fn groups_of(c: Case) -> Vec<Group> {
+    if c.groups.is_empty() { [Group { name: "all", top: "" }] } else { c.groups.clone() }
+}
+
+pub fn choices_of(c: Case, group: Group) -> Vec<Vec<str>> {
+    let choices: Vec<Vec<str>> = []
+    for input in c.inputs {
+        let row: Vec<str> = []
+        for raw in input.choices {
+            let v = raw.replace("{top}", group.top)
+            if !row.contains(v) { row.push(v) }
+        }
+        choices.push(row)
+    }
+    choices
+}
+
+pub fn allowed(c: Case, point: Point) -> bool {
+    for k in 0..point.rows.len() {
+        if c.inputs[k].distinct == 0 { continue }
+        let used: Set<u64> = Set.new()
+        for v in point.rows[k] { let _ = used.insert(v) }
+        if used.len() < c.inputs[k].distinct { return false }
+    }
+    true
+}
+
+pub fn trial_at(c: Case, group: Group, choices: Vec<Vec<str>>, point: Point, open: str, close: str) -> Trial {
+    let names: Vec<str> = ["group", "n"]
+    let values: Vec<str> = [group.name.clone(), "${point.n}"]
+    let code = values.clone()
+    for k in 0..point.rows.len() {
+        names.push(c.inputs[k].name.clone())
+        let items: Vec<str> = []
+        for v in point.rows[k] { items.push(choices[k][v].clone()) }
+        let body = std.text.join(items, ", ")
+        if c.inputs[k].each {
+            values.push("[$body]")
+            code.push("$open$body$close")
+        } else {
+            values.push(body.clone())
+            code.push(body)
+        }
+    }
+    Trial {
+        group: point.group,
+        result: fill(c.result, names, code),
+        reference: fill(c.reference, names, code),
+        shown: fill(c.show, names, values),
+        shown_result: fill(c.show_result, names, values),
+        shown_reference: fill(c.show_reference, names, values),
+    }
+}
+
+/// Enumerate in case file order, last choice varying fastest. Bound work before filtering.
+pub fn trials_of(c: Case, open: str, close: str) -> Vec<Trial> fails { Broken } {
+    let out: Vec<Trial> = []
+    let groups = groups_of(c)
+    let remaining = MAX_TRIALS
+    for g in 0..groups.len() {
+        let choices = choices_of(c, groups[g])
+        for n in c.sizes {
+            if n > 4096 { fail Broken { message: "list size exceeds 4096" } }
+            let total: u64 = 1
+            for k in 0..choices.len() {
+                let width: u64 = if c.inputs[k].each { n } else { 1 }
+                for _ in 0..width {
+                    if total > remaining / choices[k].len() { fail Broken { message: "grid exceeds $MAX_TRIALS inputs, try --samples" } }
+                    total *= choices[k].len()
+                }
+            }
+            if total > remaining { fail Broken { message: "too many inputs" } }
+            remaining -= total
+            for index in 0..total {
+                let p = Point { group: g, n: n, rows: [] }
+                let place = total
+                for k in 0..choices.len() {
+                    let row: Vec<u64> = []
+                    let width: u64 = if c.inputs[k].each { n } else { 1 }
+                    for _ in 0..width {
+                        place = place / choices[k].len()
+                        row.push((index / place) % choices[k].len())
+                    }
+                    p.rows.push(row)
+                }
+                if allowed(c, p) { out.push(trial_at(c, groups[g], choices, p, open, close)) }
+            }
+        }
+    }
+    if out.is_empty() { fail Broken { message: "no inputs satisfy the rule constraints" } }
+    out
+}

@@ -5,7 +5,7 @@ priv const COMPILED: str = "extension: x\nlist: < >\nbefore: top\nbody: begin\np
 test "a program is written in the language's own terms" {
     let l = parse_language(COMPILED)?
     let c = parse_case("name: t\nlanguage: x\nrun: a holds abc\nsetup: use\nsizes: 2\neach w: 1\none v: [9]\nprobe: p | q | 1\nresult: f({w}, {v})\nreference: g({w})\nshow: w {w}\n")?
-    let t = trials_of(c, l.list_open, l.list_close)
+    let t = trials_of(c, l.list_open, l.list_close)?
     assert generate(l, c, t) == "top\nuse\nbegin\nP q\nT f(<1, 1>, [9]) g(<1, 1>)\nend\n"
     assert t[0].shown == "w [1, 1]"
     assert l.by_status

@@ -60,7 +60,7 @@ priv fn load_jobs(only: Vec<str>) -> Vec<Job> needs { std.sys.Fs } fails { std.s
         let path = "languages/${c.language}.language"
         let source = std.sys.Fs.read_text(path)?
         let l = parse_language(source) catch { Broken { message } => fail Broken { message: "$path: $message" } }
-        let trials = trials_of(c, l.list_open, l.list_close)
+        let trials = trials_of(c, l.list_open, l.list_close)?
         let program = "$LOGS/generated/${c.name}.${l.extension}"
         out.push(Job { c: c, l: l, trials: trials, program: program })
     }

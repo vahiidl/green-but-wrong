@@ -5,7 +5,7 @@ priv fn sample() -> str {
 }
 
 test "trials cover the grid, smallest first, without repeated choices" {
-    let t = trials_of(parse_case(sample())?, "[", "]")
+    let t = trials_of(parse_case(sample())?, "[", "]")?
     // bool: (2 + 4) * 2, uint8: (3 + 9) * 2
     assert t.len() == 36
     assert t[0].result == "f([0], 5, bool, 1)"
@@ -15,7 +15,7 @@ test "trials cover the grid, smallest first, without repeated choices" {
 }
 
 test "distinct drops constant lists" {
-    let t = trials_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")
+    let t = trials_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")?
     assert t[0].result == "f([0, 1], 5, bool, 2)"
 }
 
@@ -34,4 +34,15 @@ test "comparison handles NaN, infinity and tolerance" {
     assert agree(1.0005, 1.0, 1e-3)
     assert !agree(1.002, 1.0, 1e-3)
     assert read_float("9.313225746154785e-10")? > 0.0
+}
+
+test "impossible or excessive grids are errors" {
+    for bad in ["distinct w: 4", "sizes: 100", "sizes: 999999999"] {
+        let refused = try {
+            let c = parse_case("${sample()}$bad")?
+            let _ = trials_of(c, "[", "]")?
+            false
+        } catch { Broken { .. } => true }
+        assert refused
+    }
 }
