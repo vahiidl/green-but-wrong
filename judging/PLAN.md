@@ -46,4 +46,4 @@ An unreadable answer is asked for once more, then counted as wrong.
 - It describes the version the warning is about and never mentions tests that were added later.
 - It is written from the test files alone, by an agent that does not know the side of the warning.
 - Length and detail are similar on both sides.
-- Before judging starts, a separate agent guesses the side from this part alone. If it is right in clearly more than half of the warnings (18 or more of 24, or the same one-sided 5% limit for another number), the part is rewritten before judging and both results are reported.
+- Before judging starts, a separate agent guesses the side from this part alone. If it is right in clearly more than half of the warnings (17 or more of 24, the one-sided 5% limit; for 22, 20, 18 and 16 warnings that is 16, 15, 13 and 12), the part is rewritten before judging and both results are reported.
