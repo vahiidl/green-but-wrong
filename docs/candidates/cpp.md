@@ -21,3 +21,41 @@ all exactly representable. Neither comparison needs relative tolerance.
   `boost-histogram-circular` failed 10/18 then 0/18. Halfway through
   the first bin from 0 to 1, the circular axis returned 0 instead of 0.5.
   `axis_variable_test.cpp` passed twice.
+
+## Boost.Math distributions
+
+Three independent errors from [issue 1606](https://github.com/boostorg/math/issues/1606)
+share [one fix](https://github.com/boostorg/math/pull/1607). I installed
+the pair with `./replay boost-math-binomial` and reused it with
+`./replay again` for the other two.
+
+| Case | Issue item | Before | After | First failure |
+|---|---|---|---|---|
+| `boost-math-binomial` | 21 | 5/18 | 0/18 | One trial with p = 0.75. Only 0.25 of the probability was at or below the median. |
+| `boost-math-gamma` | 18 | 4/16 | 0/16 | At zero with shape 1 and scale 0.5, density was 0 instead of 2. |
+| `boost-math-hypergeometric` | 19 | 12/12 | 0/12 | One draw with one success in four gave excess kurtosis 7/3 instead of −2/3. |
+
+The binomial rule caps the cumulative probability at half to test just the
+lower bound. It uses the tool's absolute allowance of 1e-12 at equality.
+The other two rules allow 1e-12 relative error for rounding when evaluating
+equivalent formulas in double precision. The observed errors are at least 0.25
+for the densities and 3 to rounding for excess kurtosis.
+
+Replay uses standalone headers. I ran the upstream distribution tests
+separately because they link Boost.Test. With each revision checked out,
+I used the following command from its root. `$BOOST` points to Boost 1.92.0
+headers and `$TEST` names a file from the table. The static library was
+also 1.92.0.
+
+    g++ -std=c++17 -O0 -Iinclude -Iinclude_private -Isrc/tr1 -I"$BOOST" test/"$TEST" /usr/lib/libboost_unit_test_framework.a -o check
+    ./check --report_level=short
+
+| Test | Assertions passed before | Assertions passed after |
+|---|---|---|
+| `test_binomial.cpp` | 194390/194390 | 194398/194398 |
+| `test_gamma_dist.cpp` | 344/344 | 364/364 |
+| `test_hypergeometric_dist.cpp` | 19387/19387 | 19387/19387 |
+
+The old binomial test did not call `median`. The old hypergeometric test
+[expected full kurtosis from the excess accessor](https://github.com/boostorg/math/blob/e52e4c485f32e0845e48c078f0efbfb49d5cee29/test/test_hypergeometric_dist.cpp#L489).
+The fix changed which function it checked against that number.
