@@ -1,0 +1,63 @@
+serial parent
+[WARN ] The optimizer's maximum number of iterations is less than the size of the dataset; the optimizer will not pass over the entire dataset. To fix this, modify the maximum number of iterations to be at least equal to the number of points of your dataset (100).
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+===============================================================================
+All tests passed (2008 assertions in 1 test case)
+
+exit 0
+serial fix
+[WARN ] The optimizer's maximum number of iterations is less than the size of the dataset; the optimizer will not pass over the entire dataset. To fix this, modify the maximum number of iterations to be at least equal to the number of points of your dataset (100).
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+===============================================================================
+All tests passed (2008 assertions in 1 test case)
+
+exit 0
+shift parent
+[WARN ] The optimizer's maximum number of iterations is less than the size of the dataset; the optimizer will not pass over the entire dataset. To fix this, modify the maximum number of iterations to be at least equal to the number of points of your dataset (100).
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+check is a Catch v2.13.6 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+BatchNormSerializationTest
+-------------------------------------------------------------------------------
+shift.cpp:59
+...............................................................................
+
+.replay/envs/mlpack-parent/include/mlpack/tests/test_catch_tools.hpp:38: FAILED:
+  REQUIRE( a[i] == Approx(b[i]).epsilon(tolerance / 100) )
+with expansion:
+  -4102.1758515723
+  ==
+  Approx( -4097.1417153631 )
+
+===============================================================================
+test cases:   1 |   0 passed | 1 failed
+assertions: 506 | 505 passed | 1 failed
+
+exit 1
+shift fix
+[WARN ] The optimizer's maximum number of iterations is less than the size of the dataset; the optimizer will not pass over the entire dataset. To fix this, modify the maximum number of iterations to be at least equal to the number of points of your dataset (100).
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+[WARN ] Variance for single element isn't defined and will be set to  0.0 for training. Use a batch-size greater than 1 to fix the warning.
+===============================================================================
+All tests passed (2008 assertions in 1 test case)
+
+exit 0

@@ -1,0 +1,64 @@
+name: mlpack-batch-norm
+rule: At the running mean, a batch normalization layer must predict its saved shift after a binary reload
+scope: One channel, one input equal to its running mean, unit scale and variance, default epsilon 1e-8. Both mean and shift are finite doubles. Restore the model parameters and reset the layer once as the network loader does. Use prediction mode.
+units: Dimensionless activation, in the same units as the shift.
+bug: https://github.com/mlpack/mlpack/issues/2561
+fix: https://github.com/mlpack/mlpack/pull/2999
+# Never tried a nonzero shift. BatchNormSerializationTest reloaded XML, JSON
+# and binary models, but training left all ten scales at 1 and shifts at 0.
+# Reset wrote those same values, so all 2,008 assertions passed on both pins.
+# Setting model.Parameters()(70) = 3 after line 3626 exposes the error.
+# https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3611-L3656
+language: cplusplus
+under test: mlpack/methods/ann/layer/batch_norm.hpp
+run: mlpack-parent broken 0d9de4b541de12413dcd77d184390a3a59b2cb59
+run: mlpack-fix holds 7cf46880009f2f9fe882df15bf341f9d832f2949
+prepare: mkdir -p {env}/include
+prepare: curl -fsSL https://codeload.github.com/mlpack/mlpack/tar.gz/{version} -o {env}/source.tar.gz
+prepare: tar -C {env}/include --strip-components=2 -xzf {env}/source.tar.gz --wildcards */src/mlpack
+prepare: touch {env}/include/mlpack/mlpack_export.hpp {env}/include/mlpack/core/util/arma_config.hpp
+prepare: curl -fsSL https://codeload.github.com/USCiLab/cereal/tar.gz/refs/tags/v1.3.0 -o {env}/cereal.tar.gz
+prepare: tar -C {env}/include --strip-components=2 -xzf {env}/cereal.tar.gz --wildcards */include/cereal
+prepare: curl -fsSL https://deb.debian.org/debian/pool/main/a/armadillo/libarmadillo-dev_10.1.2+dfsg-6+b1_amd64.deb -o {env}/arma.deb
+prepare: ar x --output={env} {env}/arma.deb data.tar.xz
+prepare: tar -C {env}/include --strip-components=3 -xJf {env}/data.tar.xz ./usr/include
+prepare: curl -fsSL https://deb.debian.org/debian/pool/main/b/boost1.74/libboost1.74-dev_1.74.0-9_amd64.deb -o {env}/boost.deb
+prepare: ar x --output={env} {env}/boost.deb data.tar.xz
+prepare: tar -C {env}/include --strip-components=3 -xJf {env}/data.tar.xz ./usr/include
+
+setup: #define MLPACK_EXPORT
+setup: #define ARMA_DONT_USE_SUPERLU
+setup: #define ARMA_DONT_USE_WRAPPER
+setup: #include <mlpack/methods/ann/layer/batch_norm.hpp>
+setup: #include <mlpack/core/util/log.cpp>
+setup: #include <mlpack/core/util/prefixedoutstream.cpp>
+setup: #include <mlpack/core/util/singletons.cpp>
+setup: double predict(double mean, double shift) {
+setup:     mlpack::ann::BatchNorm<> layer(1), restored;
+setup:     layer.Reset();
+setup:     layer.Parameters()(1) = shift;
+setup:     layer.TrainingMean()(0) = mean;
+setup:     std::stringstream buffer;
+setup:     arma::mat weights, x(1, 1), y;
+setup:     { cereal::BinaryOutputArchive save(buffer); save(layer.Parameters(), layer); }
+setup:     { cereal::BinaryInputArchive load(buffer); load(weights, restored); }
+setup:     restored.Parameters() = weights;
+setup:     restored.Reset();
+setup:     restored.Deterministic() = true;
+setup:     x(0) = mean;
+setup:     restored.Forward(x, y);
+setup:     return y(0);
+setup: }
+example: shift of three | predict(4, 3) | 3
+example source: By hand, subtracting the running mean gives 4 - 4 = 0. Dividing by sqrt(1 + 1e-8) and multiplying by 1 leave zero. Adding 3 gives 3
+sizes: 1
+one mean: 4 | 0 | -2.5
+one shift: 3 | -1.25 | 0 | 0.125
+result: predict({mean}, {shift})
+reference: double({shift})
+rtol: 0
+atol: 0
+tolerance reason: Binary storage preserves doubles. Subtracting identical finite numbers gives exactly zero and adding zero preserves the shift.
+show: input and mean {mean}, shift {shift}
+show result: prediction after reload
+show reference: saved shift

@@ -1,0 +1,42 @@
+parent
+before 3
+after 0
+exit 0
+fix
+before 3
+after 3
+exit 0
+
+3.0.0
+before 3
+loaded
+
+error: each_col(): incompatible size; expected 1x1, got 0x1
+Predict threw each_col(): incompatible size; expected 1x1, got 0x1
+exit 4
+3.0.1
+before 3
+loaded
+
+error: each_col(): incompatible size; expected 1x1, got 0x1
+Predict threw each_col(): incompatible size; expected 1x1, got 0x1
+exit 4
+3.0.2
+before 3
+loaded
+
+error: each_col(): incompatible size; expected 1x1, got 0x1
+Predict threw each_col(): incompatible size; expected 1x1, got 0x1
+exit 4
+3.0.3
+before 3
+loaded
+
+error: each_col(): incompatible size; expected 1x1, got 0x1
+Predict threw each_col(): incompatible size; expected 1x1, got 0x1
+exit 4
+3.0.4
+before 3
+loaded
+after 0
+exit 0

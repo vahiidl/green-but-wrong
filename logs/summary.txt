@@ -1075,3 +1075,24 @@ stan-log-falling-factorial (cplusplus)
   as expected  stan-2.10.0: three ordered picks from four matches (observed 3.1780538303479458, expected 3.1780538303479458)
   as expected  stan-2.10.0: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
                  0 of 20 inputs break the rule
+
+mlpack-batch-norm (cplusplus)
+  Rule: At the running mean, a batch normalization layer must predict its saved shift after a binary reload.
+  Bug: https://github.com/mlpack/mlpack/issues/2561
+  Fix: https://github.com/mlpack/mlpack/pull/2999
+  Scope: One channel, one input equal to its running mean, unit scale and variance, default epsilon 1e-8. Both mean and shift are finite doubles. Restore the model parameters and reset the layer once as the network loader does. Use prediction mode.
+  Units: Dimensionless activation, in the same units as the shift.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Binary storage preserves doubles. Subtracting identical finite numbers gives exactly zero and adding zero preserves the shift.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: By hand, subtracting the running mean gives 4 - 4 = 0. Dividing by sqrt(1 + 1e-8) and multiplying by 1 leave zero. Adding 3 gives 3.
+  mlpack-parent isolation: bubblewrap
+  Note: mlpack-parent: the worked example also shows the bug — shift of three differs (observed 0, expected 3) from predict(4, 3)
+  as expected  mlpack-parent: RULE BROKEN — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 9
+                 9 of 12 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     input and mean 4, shift 3
+                     prediction after reload: 0 from predict(4, 3)
+                     saved shift: 3 from double(3)
+  mlpack-fix isolation: bubblewrap
+  as expected  mlpack-fix: shift of three matches (observed 3, expected 3)
+  as expected  mlpack-fix: rule holds — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 0
+                 0 of 12 inputs break the rule
