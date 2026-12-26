@@ -1,12 +1,15 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS]\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
+pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
 
 pub struct Options {
     files: Vec<str> = []
     format: str = "text"
     decisions: str = ""
     seconds: u64 = 30
+    python: str = "python3"
+    compiler: str = "g++"
+    flags: Vec<str> = []
 }
 
 pub fn options(args: Vec<str>) -> Options fails { Broken } {
@@ -20,7 +23,7 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
             opts.files.push(key.clone())
             continue
         }
-        if i == args.len() || !seen.insert(key.clone()) { fail Broken { message: "missing value or repeated option $key" } }
+        if i == args.len() || (key != "--flag" && !seen.insert(key.clone())) { fail Broken { message: "missing value or repeated option $key" } }
         let value = args[i]
         i += 1
         match key {
@@ -29,6 +32,9 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
                 if value != "json" && value != "html" && value != "text" { fail Broken { message: "format must be text, json or html" } }
                 opts.format = value.clone()
             },
+            "--python" if args[0] == "check" => { opts.python = value.clone() },
+            "--compiler" if args[0] == "check" => { opts.compiler = value.clone() },
+            "--flag" if args[0] == "check" => opts.flags.push(value.clone()),
             "--timeout" if args[0] == "check" => {
                 opts.seconds = number(value)?
                 if opts.seconds < 1 || opts.seconds > 3600 { fail Broken { message: "timeout must be 1 to 3600 seconds" } }
@@ -57,7 +63,7 @@ priv fn check_files(opts: Options, dir: str) -> Vec<Finding> needs { std.sys.Env
         try {
             let rule = parse_rule(read_input(path)?)?
             if !ids.insert(rule.name.clone()) { fail Broken { message: "duplicate rule name ${rule.name}" } }
-            findings.push(check_rule(rule, dir, opts.seconds)?)
+            findings.push(check_rule(rule, dir, opts)?)
         } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
     }
     findings

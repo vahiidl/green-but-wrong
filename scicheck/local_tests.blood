@@ -9,10 +9,10 @@ test "offline rule checks all inputs and reports both numbers for the first fail
         let t = std.r#test.TempDir.new()?
         let dir = t.path()
         defer std.r#test.TempDir.close(move t)?
-        let f = check_rule(python_rule("f = lambda x: x*x")?, dir, 5)?
+        let f = check_rule(python_rule("f = lambda x: x*x")?, dir, Options { seconds: 5 })?
         assert f.tried == 2 && f.failures == 1
         assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
-        assert check_rule(python_rule("f = abs")?, dir, 5)?.outcome == "holds"
+        assert check_rule(python_rule("f = abs")?, dir, Options { seconds: 5 })?.outcome == "holds"
     }
 }
 
@@ -30,7 +30,7 @@ test "bad project processes produce bounded actionable errors" {
             ("import sys; sys.stdout.buffer.write(bytes([255])); exit(0)", "UTF-8"),
         ] {
             let error = try {
-                let _ = check_rule(python_rule(setup)?, dir, 1)?
+                let _ = check_rule(python_rule(setup)?, dir, Options { seconds: 1 })?
                 ""
             } catch { Broken { message: m } => m, _ => ? }
             assert error.contains(message)
@@ -39,5 +39,21 @@ test "bad project processes produce bounded actionable errors" {
         std.sys.arg(mut cmd, "scicheck-does-not-exist")
         let err = bounded(cmd) catch { Broken { message } => message }
         assert err.contains("missing tool")
+    }
+}
+
+test "local checks use the requested interpreter and compiler flags" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let missing = try {
+            let _ = check_rule(python_rule("f = abs")?, dir, Options { python: "/missing/python" })?
+            false
+        } catch { Broken { message } => message.contains("missing tool"), _ => ? }
+        assert missing
+        let cpp = parse_rule("name: flags\nlanguage: cplusplus\nresult: A+B\nreference: 7")?
+        let opts = options(["check", "--compiler", "/usr/bin/g++", "--flag", "-DA=4", "--flag", "-DB=3", "t"])?
+        assert check_rule(cpp, dir, opts)?.outcome == "holds"
     }
 }

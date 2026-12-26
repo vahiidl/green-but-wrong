@@ -11,7 +11,7 @@ pub fn read_input(path: str) -> str needs { std.sys.Fs } fails { Broken, std.sys
 /// Use the caller's interpreter and import paths. No replay setup or environment cleaning.
 priv fn local_language(name: str) -> Language needs { std.sys.Env } fails { Broken } {
     if name == "python" {
-        let l = parse_language("extension: py\nprobe: unused\ntrial: print(float({result}), float({reference}))\nrun: python3 -B {program}")?
+        let l = parse_language("extension: py\nprobe: unused\ntrial: print(float({result}), float({reference}))\nrun: {python} -B {program}")?
         l.vars.push("PYTHONPATH=.:${std.sys.Env.var("PYTHONPATH") ?? ""}")
         return l
     }
@@ -24,7 +24,7 @@ body: int main() { std::cout << std::setprecision(17);
 probe: unused
 trial: std::cout << double({result}) << " " << double({reference}) << "\n";
 after: }
-build: g++ -std=c++17 -I. -Iinclude {program} -o {binary}
+build: {compiler} -std=c++17 -I. -Iinclude {program} -o {binary}
 run: {binary}"#)?
     }
     fail Broken { message: "no local runner for $name (use python or cplusplus)" }
@@ -47,16 +47,20 @@ pub fn bounded(cmd: std.sys.Command) -> str needs { std.sys.Process } fails { Br
     std.text.from_utf8(out.stdout) catch { _ => fail Broken { message: "output is not UTF-8" } }
 }
 
-pub struct Runner { lang: Language, dir: str, seconds: u64 }
+pub struct Runner { lang: Language, dir: str, opts: Options }
 
 pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>) -> Vec<str> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let l = r.lang
     let program = "${r.dir}/check.${l.extension}"
-    let names: Vec<str> = ["program", "binary"]
-    let values: Vec<str> = [program.clone(), "${r.dir}/check"]
+    let names: Vec<str> = ["program", "binary", "python", "compiler"]
+    let values: Vec<str> = [program.clone(), "${r.dir}/check", r.opts.python.clone(), r.opts.compiler.clone()]
     std.sys.write_text(program, generate(l, c, trials))?
-    if !l.build.is_empty() { let _ = bounded(command_of(l, l.build, names, values, r.seconds))? }
-    let text = bounded(command_of(l, l.run, names, values, r.seconds))?
+    if !l.build.is_empty() {
+        let build = command_of(l, l.build, names, values, r.opts.seconds)
+        for flag in r.opts.flags { std.sys.arg(mut build, flag) }
+        let _ = bounded(build)?
+    }
+    let text = bounded(command_of(l, l.run, names, values, r.opts.seconds))?
     let lines = text.lines()
     if lines.len() != trials.len() {
         fail Broken { message: "expected ${trials.len()} output lines, got ${lines.len()}" }
@@ -75,9 +79,9 @@ pub fn example(t: Trial, line: str) -> str {
     "${t.shown}\n  ${t.shown_result} = ${pair[0]}\n  ${t.shown_reference} = ${pair[1]}"
 }
 
-pub fn check_rule(c: Case, dir: str, seconds: u64) -> Finding needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let l = local_language(c.language)?
-    let runner = Runner { lang: l.clone(), dir: dir.clone(), seconds: seconds }
+    let runner = Runner { lang: l.clone(), dir: dir.clone(), opts: opts.clone() }
     let trials = trials_of(c, l.list_open, l.list_close)?
     let lines = evaluate(runner, c, trials)?
     let f = Finding { id: c.name.clone(), outcome: "holds", reason: c.rule.clone(), tried: trials.len() }

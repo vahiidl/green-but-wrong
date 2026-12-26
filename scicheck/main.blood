@@ -320,6 +320,10 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
     let r = Report { text: "", surprises: 0 }
     try {
         if checking { return local(args)? }
+        if args.len() == 1 && args[0] == "list" {
+            for j in load_jobs("", [])? { std.sys.Stdio.write_out("${j.c.name} ${j.trials.len()} inputs\n")? }
+            return 0
+        }
         if recording {
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
