@@ -1,0 +1,26 @@
+name: pvlib-sunrise
+rule: The local date of sunrise equals the local date requested, whatever the hour
+scope: Latitude 40° N, longitude 80° W, fixed UTC−05, hourly local inputs in 2000–2025 at microsecond or nanosecond resolution. Sunrise occurs every day here.
+units: local calendar day as YYYYMMDD
+bug: https://github.com/pvlib/pvlib-python/issues/2238
+fix: https://github.com/pvlib/pvlib-python/pull/2820
+language: python
+toolchain: 3.12
+run: pvlib-buggy broken
+run: pvlib-fixed holds
+setup: import pandas as pd
+setup: from pvlib.solarposition import sun_rise_set_transit_spa
+setup: sunrise = lambda t: int(sun_rise_set_transit_spa(t, 40, -80).sunrise.iloc[0].strftime("%Y%m%d"))
+example: evening in UTC−05 | sunrise(pd.DatetimeIndex(["2000-01-01 19:00-05:00"])) | 20000101
+example source: 19:00 plus five hours is midnight UTC on January 2. At the site it is still January 1, so that day's sunrise has date 20000101.
+sizes: 1
+one day: "2000-01-01" | "2019-01-01" | "2024-12-31"
+one hour: 18 | 19 | 23 | 0
+one precision: "us" | "ns"
+result: sunrise(pd.date_range({day}, periods=24, freq="h", tz="-05:00", unit={precision})[{hour}:{hour}+1])
+reference: int({day}.replace("-", ""))
+rtol: 0
+tolerance reason: Calendar dates are exact integers.
+show: {day} at hour {hour} UTC−05, {precision}
+show result: sunrise date
+show reference: requested date

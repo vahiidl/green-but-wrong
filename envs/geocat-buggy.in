@@ -1,0 +1,2 @@
+geocat.comp @ git+https://github.com/NCAR/geocat-comp.git@59122e919e1f02db0ee7be24e06f3e506cfe8624
+pytest==8.4.2
