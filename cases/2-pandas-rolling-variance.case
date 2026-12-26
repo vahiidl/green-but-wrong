@@ -18,3 +18,4 @@ rtol: 1e-3
 show: window {window}
 show result: variance with {earlier} just before the window
 show reference: variance of the window on its own
+agent tests: blind/pandas-rolling-variance test_agent.py

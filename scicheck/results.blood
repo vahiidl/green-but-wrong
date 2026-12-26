@@ -61,3 +61,16 @@ pub fn catches(before: Results, after: Results) -> Catches {
     }
     c
 }
+
+/// Reads test programs that print one line per test, `PASS name` or `FAIL name`.
+pub fn parse_lines(text: str) -> Results {
+    let r = Results { names: [], outcomes: [] }
+    for raw in text.lines() {
+        let line = raw.trim()
+        let passed = line.starts_with("PASS ")
+        if !passed && !line.starts_with("FAIL ") { continue }
+        r.names.push(line[5..line.len()].trim().clone())
+        r.outcomes.push(if passed { Outcome.Passed } else { Outcome.Failed })
+    }
+    r
+}

@@ -8,6 +8,7 @@ It replays five numerical bugs that were already found, reported and fixed by ot
 
     ./replay          # install the pinned versions from nothing, check everything, write logs/
     ./replay again    # check again with the versions already installed
+    ./replay again xarray-weighted-mean    # one case only
 
 You need Linux x86-64, git, [uv](https://docs.astral.sh/uv/), g++ with C++17, Clang 16 or newer, and [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) on your PATH (or its path in `BLOOD`). Blood is pre-alpha, so use exactly that version. The exit status is 0 only if every result matches the case files.
 

@@ -38,14 +38,15 @@ priv fn save(name: str, o: std.sys.Output) needs { std.sys.Fs } fails { std.sys.
 /// Fill in a command template from the language file for one environment.
 priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command {
     let env = run.env.clone()
-    let names: Vec<str> = ["name", "env", "version", "toolchain", "program", "binary", "target", "results"]
+    let names: Vec<str> = ["name", "env", "version", "toolchain", "program", "binary", "target", "results", "scratch"]
     let values: Vec<str> = [
         env.clone(), "$ENVS/$env", run.version.clone(), j.c.toolchain.clone(), j.program.clone(), "$ENVS/$env/${j.c.name}", target.clone(), results.clone(),
+        "$ENVS/$env/${results.replace("/", "-")}",
     ]
     command_of(j.l, template, names, values, seconds)
 }
 
-priv fn load_jobs() -> Vec<Job> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn load_jobs(only: Vec<str>) -> Vec<Job> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
     let files: Vec<str> = []
     for e in std.sys.Fs.list("cases")? {
         if e.name.ends_with(".case") { files.push(e.name.clone()) }
@@ -55,12 +56,18 @@ priv fn load_jobs() -> Vec<Job> needs { std.sys.Fs } fails { std.sys.IoError, st
     for f in files {
         let text = std.sys.Fs.read_text("cases/$f")?
         let c = parse_case(text) catch { Broken { message } => fail Broken { message: "cases/$f: $message" } }
+        if !only.is_empty() && !only.contains(c.name) { continue }
         let path = "languages/${c.language}.language"
         let source = std.sys.Fs.read_text(path)?
         let l = parse_language(source) catch { Broken { message } => fail Broken { message: "$path: $message" } }
         let trials = trials_of(c, l.list_open, l.list_close)
         let program = "$LOGS/generated/${c.name}.${l.extension}"
         out.push(Job { c: c, l: l, trials: trials, program: program })
+    }
+    for name in only {
+        let known = false
+        for j in out { if j.c.name == name { known = true } }
+        if !known { fail Broken { message: "no case is named $name" } }
     }
     out
 }
@@ -192,46 +199,75 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Fs, std.sys.Process, st
     }
 }
 
-/// Tests AI agents wrote earlier, compared between the first and the last version.
+/// Verdicts given after reading each run, from `<folder>.verdicts`: `run: verdict | reason`.
+priv fn verdicts_of(folder: str) -> Map<str, str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
+    let out: Map<str, str> = Map.new()
+    let path = "$folder.verdicts"
+    if !std.sys.Fs.exists(path)? { return out }
+    for (run, verdict) in entries(std.sys.Fs.read_text(path)?)? {
+        let kind = parts(verdict)[0].clone()
+        if !(kind == "failing test" || kind == "marked" || kind == "text only" || kind == "not found") {
+            fail Broken { message: "$path: unknown verdict: $verdict" }
+        }
+        out.insert(run.clone(), verdict.clone())
+    }
+    out
+}
+
+/// Tests AI agents wrote earlier, run on the first and the last version.
+/// The program counts which outcomes change; whether a change is about the bug is in the verdicts file.
 priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
     let place = place_of.split(" ")
     if place.len() != 2 { fail Broken { message: "agent tests is 'folder file': $place_of" } }
     let folder = place[0].clone()
     let file = place[1].clone()
     say(mut r, "  Tests written by AI agents that were not told about the bug (recorded in $folder)")?
+    let verdicts = verdicts_of(folder)?
     let runs: Vec<str> = []
     for e in std.sys.Fs.list(folder)? {
-        if e.kind == .Dir { runs.push(e.name.clone()) }
+        if e.kind != .Dir { continue }
+        if std.sys.Fs.exists("$folder/${e.name}/work/$file")? {
+            runs.push(e.name.clone())
+        } else {
+            say(mut r, "  ${e.name}: wrote no test file")?
+        }
     }
     runs.sort()
     let last = j.c.runs.len() - 1
     let versions: Vec<u64> = [0, last]
+    let builds: Vec<std.sys.Command> = []
+    let build_logs: Vec<str> = []
     let cmds: Vec<std.sys.Command> = []
     let logs: Vec<str> = []
     for name in runs {
         for v in versions {
             let log = "agent/${folder.replace("/", "-")}-$name-${j.c.runs[v].env}"
-            cmds.push(command_for(j, j.c.runs[v], j.l.agent_tests, "$folder/$name/work/$file", "$LOGS/$log.xml", 300))
+            let target = "$folder/$name/work/$file"
+            if !j.l.agent_tests_build.is_empty() {
+                builds.push(command_for(j, j.c.runs[v], j.l.agent_tests_build, target, "$LOGS/$log.xml", 300))
+                build_logs.push("$log-build")
+            }
+            cmds.push(command_for(j, j.c.runs[v], j.l.agent_tests, target, "$LOGS/$log.xml", 300))
             logs.push(log)
         }
     }
+    if !builds.is_empty() { run_all(builds, build_logs)? }
     let done = std.sys.run_batch(cmds, WIDTH)?
     for i in 0..done.len() { save(logs[i], done[i])? }
-    let failing: u64 = 0
-    let marked: u64 = 0
     for i in 0..runs.len() {
-        let before = read_results(j.l, logs[2 * i])?
-        let after = read_results(j.l, logs[2 * i + 1])?
+        let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(j.l, logs[2 * i])? }
+        let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(j.l, logs[2 * i + 1])? }
         let c = catches(before, after)
-        let verdict = if c.failing > 0 { "CAUGHT by a failing test" } else if c.marked > 0 { "CAUGHT, marked as a known bug" } else { "missed" }
-        if c.failing > 0 { failing += 1 } else if c.marked > 0 { marked += 1 }
-        say(mut r, "  ${runs[i]}: $verdict (${before.names.len()} tests; ${c.failing} fail and ${c.marked} are marked before the fix and are mended by it; ${after.count(.Failed)} fail after it)")?
+        say(mut r, "  ${runs[i]}: ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; mended by the fix: ${c.failing} failing, ${c.marked} marked as expected failures")?
+        let verdict = verdicts.lookup(runs[i]) ?? ""
+        if verdict.is_empty() { continue }
+        let supported = !verdict.starts_with("failing test") || c.failing > 0
+        expect(mut r, supported, "verdict after reading: $verdict")?
     }
-    say(mut r, "  ${failing + marked} of ${runs.len()} runs caught the bug: $failing with a failing test, $marked with a test marked as a known bug")?
 }
 
-priv fn replay(mut r: Report, fresh: bool) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
-    let jobs = load_jobs()?
+priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
+    let jobs = load_jobs(only)?
     if std.sys.Fs.exists(LOGS)? { std.sys.Fs.remove_tree(LOGS)? }
     for d in ["setup", "agent", "generated"] { std.sys.Fs.make_dir_all("$LOGS/$d")? }
     if fresh {
@@ -270,26 +306,28 @@ priv fn replay(mut r: Report, fresh: bool) needs { std.sys.Fs, std.sys.Process, 
     std.sys.write_text("$LOGS/summary.txt", r.text)?
 }
 
-/// `scicheck` installs everything and replays it. `scicheck again` reuses the installed versions.
+/// `scicheck [again] [CASE...]` replays all cases or the named ones. `again` reuses the installed versions.
 /// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
     let recording = args.len() == 5 && args[0] == "blind"
-    if !recording && !args.is_empty() && !(args.len() == 1 && args[0] == "again") {
-        std.sys.Stdio.eprintln("usage: scicheck [again | blind GROUP MODEL LABEL COUNT]")
-        return 2
-    }
+    let again = !args.is_empty() && args[0] == "again"
+    let only: Vec<str> = []
+    let first: u64 = if again { 1 } else { 0 }
+    for i in first..args.len() { only.push(args[i].clone()) }
     let r = Report { text: "", surprises: 0 }
     try {
         if recording {
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
         }
-        replay(mut r, args.is_empty())?
+        replay(mut r, !again, only)?
+        clean_folder(local_details()?, LOGS)?
         if r.surprises == 0 { 0 } else { 1 }
     } catch {
         Broken { message } => {
             std.sys.Stdio.eprintln("scicheck: $message")
+            clean_after_failure()
             2
         },
         std.sys.IoError { path, kind } => {
@@ -300,5 +338,15 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             std.sys.Stdio.eprintln("scicheck: a file or a program's output is not valid text")
             2
         },
+    }
+}
+
+/// Logs of a failed run are the ones people share, so clean those too.
+priv fn clean_after_failure() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        if std.sys.Fs.exists(LOGS)? { clean_folder(local_details()?, LOGS)? }
+    } catch {
+        std.sys.IoError { .. } => std.sys.Stdio.eprintln("scicheck: the logs may still contain local paths"),
+        std.Malformed { .. } => std.sys.Stdio.eprintln("scicheck: the logs may still contain local paths"),
     }
 }

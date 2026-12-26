@@ -16,3 +16,7 @@ run: {binary}
 own tests build: g++ -std=c++17 -O0 -I{env}/include {env}/{target} -o {binary}-own-tests
 own tests: {binary}-own-tests
 results: exit status
+
+agent tests build: g++ -std=c++17 -O0 -I{env}/include {target} -o {scratch}.program
+agent tests: {scratch}.program
+agent results: lines

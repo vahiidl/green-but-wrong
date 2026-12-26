@@ -23,3 +23,10 @@ test "a strict expected failure counts as a marked catch only when the fix mends
     let c = catches(before, after)
     assert c.failing == 0 && c.marked == 1
 }
+
+test "PASS and FAIL lines are read, other output is ignored" {
+    let r = parse_lines("start\nPASS one\n  FAIL two words\nPASSED three\n")
+    assert r.names.len() == 2
+    assert r.names[1] == "two words"
+    assert r.count(.Failed) == 1
+}

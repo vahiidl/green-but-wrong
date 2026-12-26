@@ -43,7 +43,7 @@ pub struct Case {
 /// One concrete input with every placeholder filled in.
 pub struct Trial { group: u64, result: str, reference: str, shown: str, shown_result: str, shown_reference: str }
 
-priv fn parts(text: str) -> Vec<str> {
+pub fn parts(text: str) -> Vec<str> {
     let out: Vec<str> = []
     for p in text.split(" | ") { out.push(p.trim().clone()) }
     out
