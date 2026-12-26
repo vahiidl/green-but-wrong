@@ -18,7 +18,7 @@ The first version was a tool for checking rules in your own project. Three AI ag
 If time allows: a field test on scientific software outside this collection, with the list fixed in advance.
 
 ## Needs more time and people
-A study with fixes and harmless changes that we have not seen before, trials with research groups, measured review time, Fortran, and a test of the instructions in REVIEWER.md.
+A study with fixes and harmless changes that we have not seen before, trials with research groups, measured review time, Fortran, and a test of the [checklist](CHECKLIST.md).
 
 ## Left out
 Our own input shrinker, mutation engine or floating-point analyser, a hosted review bot, scores, dashboards, coverage-driven test generation. Good tools exist for these, so we work with them.
