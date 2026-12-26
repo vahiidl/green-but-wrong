@@ -1,5 +1,7 @@
 # Fix: https://github.com/numpy/numpy/pull/27471
 # numpy affected: 2.1.1 | repaired: 2.1.2
+# Wrong value: 4
+# uv run --python 3.12 --with numpy==2.1.1 --with pytest pytest numpy-repeated-axis.py
 # uv run --python 3.12 --with numpy==2.1.2 --with pytest pytest numpy-repeated-axis.py
 
 import numpy as np

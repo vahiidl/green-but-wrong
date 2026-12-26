@@ -1,5 +1,7 @@
 # Fix: https://github.com/statsmodels/statsmodels/pull/8333
 # statsmodels affected: 0.13.5 | repaired: 0.14.0
+# Wrong value: 1.8432597073163945e-9
+# uv run --python 3.11 --with statsmodels==0.13.5 --with numpy==1.26.4 --with scipy==1.11.4 --with pandas==2.0.3 --with pytest pytest statsmodels-equivalence.py
 # uv run --python 3.11 --with statsmodels==0.14.0 --with numpy==1.26.4 --with scipy==1.11.4 --with pandas==2.0.3 --with pytest pytest statsmodels-equivalence.py
 
 from statsmodels.stats.proportion import tost_proportions_2indep

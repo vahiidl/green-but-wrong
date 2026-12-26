@@ -1,5 +1,7 @@
 # Fix: https://github.com/pandas-dev/pandas/pull/63181
 # pandas affected: 2.3.3 | repaired: 3.0.0
+# Wrong value: 0.7071067811865476
+# uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest pandas-rolling-sem.py
 # uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest pandas-rolling-sem.py
 
 from math import sqrt

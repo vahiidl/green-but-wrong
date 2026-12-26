@@ -1,5 +1,7 @@
 # Fix: https://github.com/pandas-dev/pandas/pull/59409
 # pandas affected: 2.3.3 | repaired: 3.0.0
+# Wrong value: 1
+# uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest pandas-quantile-bins.py
 # uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest pandas-quantile-bins.py
 
 import pandas as pd

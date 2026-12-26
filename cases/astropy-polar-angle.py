@@ -1,5 +1,7 @@
 # Fix: https://github.com/astropy/astropy/pull/17693
 # astropy affected: 7.0.0 | repaired: 7.0.1
+# Wrong value: 0 nrad
+# uv run --python 3.12 --with astropy==7.0.0 --with numpy==2.2.0 --with pytest pytest astropy-polar-angle.py
 # uv run --python 3.12 --with astropy==7.0.1 --with numpy==2.2.0 --with pytest pytest astropy-polar-angle.py
 
 import pytest

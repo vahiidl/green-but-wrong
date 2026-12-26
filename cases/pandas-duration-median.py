@@ -1,5 +1,7 @@
 # Fix: https://github.com/pandas-dev/pandas/pull/57957
 # pandas affected: 2.3.3 | repaired: 3.0.0
+# Wrong value: 1 s
+# uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest pandas-duration-median.py
 # uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest pandas-duration-median.py
 
 from statistics import median

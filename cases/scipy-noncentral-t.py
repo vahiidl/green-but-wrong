@@ -1,5 +1,7 @@
 # Fix: https://github.com/scipy/scipy/pull/21728
 # scipy affected: 1.14.1 | repaired: 1.15.0
+# Wrong value: 5.469783222631199e-6
+# uv run --python 3.12 --with scipy==1.14.1 --with numpy==2.2.0 --with pytest pytest scipy-noncentral-t.py
 # uv run --python 3.12 --with scipy==1.15.0 --with numpy==2.2.0 --with pytest pytest scipy-noncentral-t.py
 
 from math import erfc

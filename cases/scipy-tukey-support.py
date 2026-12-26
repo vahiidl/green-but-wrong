@@ -1,5 +1,7 @@
 # Fix: https://github.com/scipy/scipy/pull/21371
 # scipy affected: 1.14.1 | repaired: 1.15.0
+# Wrong value: +∞
+# uv run --python 3.12 --with scipy==1.14.1 --with numpy==2.2.0 --with pytest pytest scipy-tukey-support.py
 # uv run --python 3.12 --with scipy==1.15.0 --with numpy==2.2.0 --with pytest pytest scipy-tukey-support.py
 
 from scipy.stats import tukeylambda

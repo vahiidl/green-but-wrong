@@ -1,5 +1,7 @@
 # Fix: https://github.com/numpy/numpy/pull/27549
 # numpy affected: 2.1.2 | repaired: 2.1.3
+# Wrong value: 0
+# uv run --python 3.12 --with numpy==2.1.2 --with pytest pytest numpy-zero-weight.py
 # uv run --python 3.12 --with numpy==2.1.3 --with pytest pytest numpy-zero-weight.py
 
 import numpy as np

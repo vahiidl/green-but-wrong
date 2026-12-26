@@ -1,5 +1,7 @@
 # Fix: https://github.com/astropy/astropy/pull/17943
 # astropy affected: 7.0.1 | repaired: 7.0.2
+# Wrong value: 1.5
+# uv run --python 3.12 --with astropy==7.0.1 --with numpy==2.2.0 --with pytest pytest astropy-linear-clip.py
 # uv run --python 3.12 --with astropy==7.0.2 --with numpy==2.2.0 --with pytest pytest astropy-linear-clip.py
 
 from astropy.visualization import LinearStretch

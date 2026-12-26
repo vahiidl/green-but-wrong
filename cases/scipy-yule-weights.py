@@ -1,5 +1,7 @@
 # Fix: https://github.com/scipy/scipy/pull/23110
 # scipy affected: 1.15.3 | repaired: 1.16.0
+# Wrong value: 0
+# uv run --python 3.12 --with scipy==1.15.3 --with numpy==2.2.0 --with pytest pytest scipy-yule-weights.py
 # uv run --python 3.12 --with scipy==1.16.0 --with numpy==2.2.0 --with pytest pytest scipy-yule-weights.py
 
 import numpy as np

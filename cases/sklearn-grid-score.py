@@ -1,5 +1,7 @@
 # Fix: https://github.com/scikit-learn/scikit-learn/pull/30743
 # scikit-learn affected: 1.6.1 | repaired: 1.7.0
+# Wrong value: 0.5
+# uv run --python 3.12 --with scikit-learn==1.6.1 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest sklearn-grid-score.py
 # uv run --python 3.12 --with scikit-learn==1.7.0 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest sklearn-grid-score.py
 
 import numpy as np

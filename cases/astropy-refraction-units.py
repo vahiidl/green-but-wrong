@@ -1,5 +1,7 @@
 # Fix: https://github.com/astropy/astropy/pull/17742
 # astropy affected: 7.0.1 | repaired: 7.0.2
+# Wrong value: 9.69627362219072e-10 rad
+# uv run --python 3.12 --with astropy==7.0.1 --with numpy==2.2.0 --with pytest pytest astropy-refraction-units.py
 # uv run --python 3.12 --with astropy==7.0.2 --with numpy==2.2.0 --with pytest pytest astropy-refraction-units.py
 
 import pytest

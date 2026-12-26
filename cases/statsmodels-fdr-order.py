@@ -1,5 +1,7 @@
 # Fix: https://github.com/statsmodels/statsmodels/pull/8623
 # statsmodels affected: 0.13.5 | repaired: 0.14.0
+# Wrong value: 0.21000000000000002
+# uv run --python 3.11 --with statsmodels==0.13.5 --with numpy==1.26.4 --with scipy==1.11.4 --with pandas==2.0.3 --with pytest pytest statsmodels-fdr-order.py
 # uv run --python 3.11 --with statsmodels==0.14.0 --with numpy==1.26.4 --with scipy==1.11.4 --with pandas==2.0.3 --with pytest pytest statsmodels-fdr-order.py
 
 from statsmodels.stats.multitest import fdrcorrection_twostage

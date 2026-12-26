@@ -1,5 +1,7 @@
 # Fix: https://github.com/scikit-learn/scikit-learn/pull/30787
 # scikit-learn affected: 1.6.1, 1.7.2 | repaired: 1.8.0
+# Wrong value: 1
+# uv run --python 3.12 --with scikit-learn==1.7.2 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest 4-sklearn-median-error.py
 # uv run --python 3.12 --with scikit-learn==1.8.0 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest 4-sklearn-median-error.py
 
 import pytest

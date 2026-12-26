@@ -1,5 +1,7 @@
 # Fix: https://github.com/scikit-learn/scikit-learn/pull/29842
 # scikit-learn affected: 1.5.2 | repaired: 1.6.0
+# Wrong value: -0.5833333333333329
+# uv run --python 3.12 --with scikit-learn==1.5.2 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest sklearn-ridge-scale.py
 # uv run --python 3.12 --with scikit-learn==1.6.0 --with numpy==2.2.6 --with scipy==1.15.3 --with pytest pytest sklearn-ridge-scale.py
 
 import numpy as np
