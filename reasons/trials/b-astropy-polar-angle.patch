@@ -1,0 +1,5 @@
+--- a/astropy/coordinates/tests/test_representation.py
++++ b/astropy/coordinates/tests/test_representation.py
+@@ -1422 +1422 @@
+-            rho=1 * u.kpc, phi=2 * u.deg, z=3 * u.kpc, differentials={"s": difs}
++            rho=1 * u.kpc, phi=2 * u.deg, z=3e8 * u.kpc, differentials={"s": difs}

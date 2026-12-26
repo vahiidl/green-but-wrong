@@ -1,0 +1,4 @@
+--- a/numpy/lib/tests/test_function_base.py
++++ b/numpy/lib/tests/test_function_base.py
+@@ -3959,0 +3960 @@
++        w[np.argmin(y)] = 0

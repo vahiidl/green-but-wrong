@@ -1,0 +1,4 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -196,0 +197 @@
++    @test mean(typemax(Int):typemax(Int)) == float(typemax(Int))

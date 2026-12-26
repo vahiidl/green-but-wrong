@@ -1,0 +1,4 @@
+--- a/scipy/spatial/tests/test_distance.py
++++ b/scipy/spatial/tests/test_distance.py
+@@ -2142,0 +2143 @@
++    assert_allclose(cdist(np.array([[1,0,1,1,0]], bool), np.array([[1,1,0,1,1]], bool), "yule", w=np.full(5, 0.5)), [[2.0]])

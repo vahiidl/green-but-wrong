@@ -1,0 +1,5 @@
+--- a/xarray/tests/test_weighted.py
++++ b/xarray/tests/test_weighted.py
+@@ -188 +188 @@
+-    ("weights", "expected"), (([4, 6], 1.6), ([1, 0], 1.0), ([0, 0], np.nan))
++    ("weights", "expected"), ((np.array([200, 57], dtype="uint8"), 314 / 257), ([4, 6], 1.6), ([1, 0], 1.0), ([0, 0], np.nan))

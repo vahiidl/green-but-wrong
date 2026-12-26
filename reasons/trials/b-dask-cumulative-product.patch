@@ -1,0 +1,4 @@
+--- a/dask/array/tests/test_reductions.py
++++ b/dask/array/tests/test_reductions.py
+@@ -648,0 +649 @@
++    assert_eq(np.cumsum(a + 0.5, axis=axis, dtype=np.int64), da.cumsum(d + 0.5, axis=axis, method="sequential", dtype=np.int64))

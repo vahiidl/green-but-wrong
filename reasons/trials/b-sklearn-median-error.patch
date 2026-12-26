@@ -1,0 +1,4 @@
+--- a/sklearn/metrics/tests/test_common.py
++++ b/sklearn/metrics/tests/test_common.py
+@@ -558 +557,0 @@
+-    "median_absolute_error",

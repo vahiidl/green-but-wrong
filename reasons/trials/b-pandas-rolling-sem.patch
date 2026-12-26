@@ -1,0 +1,5 @@
+--- a/pandas/tests/window/test_rolling.py
++++ b/pandas/tests/window/test_rolling.py
+@@ -1081 +1081 @@
+-    expected = Series([np.nan] + [0.7071067811865476] * 2)
++    expected = Series([np.nan] + [0.5] * 2)

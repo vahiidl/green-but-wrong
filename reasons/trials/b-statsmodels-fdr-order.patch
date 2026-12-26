@@ -1,0 +1,4 @@
+--- a/statsmodels/stats/tests/test_multi.py
++++ b/statsmodels/stats/tests/test_multi.py
+@@ -327,0 +328 @@
++    assert_allclose(fdrcorrection_twostage([0.5, 0.1], alpha=0.05, iter=False)[1], [0.525, 0.21])
