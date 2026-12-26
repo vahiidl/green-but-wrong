@@ -66,6 +66,8 @@ The generated test contains the setup, expressions, rule, input and tolerance. I
 
 ## Check the intended copy
 
+Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. To embed the checker's Git revision and Blood version, build from `scicheck/` with `blood run scicheck.builder.main -- ../scicheck-bin`. A plain `blood build` reports the revision as unknown and shows the target Blood version.
+
 Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
 
     under test: mypackage.stats

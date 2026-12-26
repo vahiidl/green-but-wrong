@@ -121,9 +121,14 @@ test "explicit interpreter takes precedence over the activated environment" {
     }
 }
 
+pub fn informational(key: str) -> bool {
+    key == "--version" || key == "-V" || key == "--help" || key == "-h"
+}
+
 pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
-    if args[0] == "--help" {
-        std.sys.Stdio.write_out("$USAGE\n")?
+    if informational(args[0]) {
+        std.sys.Stdio.write_out("${checker()}\n")?
+        if args[0] == "--help" || args[0] == "-h" { std.sys.Stdio.write_out("$USAGE\nscicheck --version | -V\n")? }
         return 0
     }
     let opts = options(args)?
@@ -136,11 +141,11 @@ pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Proc
         run_local(args, opts, root)?
     } catch {
         Broken { message } => {
-            std.sys.write_text("$root/error.txt", safe(message))?
+            std.sys.write_text("$root/error.txt", "${checker()}\n${safe(message)}")?
             fail Broken { message: message }
         },
         std.sys.IoError { path, kind } => {
-            std.sys.write_text("$root/error.txt", "${kind.message()} ${safe(path)}")?
+            std.sys.write_text("$root/error.txt", "${checker()}\n${kind.message()} ${safe(path)}")?
             fail std.sys.io(kind, path)
         },
     }

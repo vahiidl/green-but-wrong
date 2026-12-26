@@ -1,0 +1,70 @@
+namespace scicheck
+
+pub fn checker() -> str {
+    "scicheck 0.1.0 (Git $CHECKER_REVISION, Blood $BLOOD_VERSION)"
+}
+
+priv fn stamp(revision: str, version: str, dirty: bool = false) -> str fails { Broken } {
+    if revision != "unknown" {
+        if revision.len() != 40 && revision.len() != 64 { fail Broken { message: "expected a full Git revision" } }
+        for ch in revision.chars() {
+            if !(ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f') { fail Broken { message: "invalid Git revision" } }
+        }
+    }
+    let fields = version.trim().split(" ")
+    if fields.len() < 2 || fields[0] != "blood" { fail Broken { message: "expected blood --version output" } }
+    let parts = fields[1].split(".")
+    if parts.len() != 3 { fail Broken { message: "expected a Blood release version" } }
+    for p in parts { let _ = number(p)? }
+    let suffix = if dirty { " dirty" } else { "" }
+    "namespace scicheck\npub const CHECKER_REVISION: str = \"$revision$suffix\"\npub const BLOOD_VERSION: str = \"${fields[1]}\"\n"
+}
+
+pub fn compile_checker() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
+    let args = std.os.args()
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("usage: blood run scicheck.builder.main -- OUTPUT")
+        return 2
+    }
+    let temp = std.r#test.TempDir.new()?
+    let dir = temp.path()
+    defer std.r#test.TempDir.close(move temp)?
+    for file in std.sys.Fs.list(".")? {
+        if file.name.ends_with(".blood") && file.name != "build_info.blood" {
+            std.sys.write_text("$dir/${file.name}", read_input(file.name)?)?
+        }
+    }
+    let version = std.sys.command("blood")
+    std.sys.arg(mut version, "--version")
+    std.sys.timeout(mut version, 5000000000)
+    let cmd = std.sys.command("blood")
+    cmd.cwd = dir.clone()
+    std.sys.timeout(mut cmd, 300000000000)
+    for arg in ["build", "-o", std.path.join(std.sys.Fs.resolve(".")?, args[0])] { std.sys.arg(mut cmd, arg) }
+    let project = checkout()?
+    std.sys.write_text("$dir/build_info.blood", stamp(project.revision, bounded(version)?, project.changes == "dirty")?)?
+    std.sys.Stdio.write_out(bounded(cmd)?)?
+    0
+}
+
+test "help and version finish without starting a check or touching the log folder" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move t)?
+        for flag in ["--help", "-h", "--version", "-V"] {
+            assert informational(flag)
+            assert local([flag.clone(), "--log-dir", t.path()])? == 0
+        }
+        assert std.sys.Fs.list(t.path())?.is_empty()
+        assert !informational("--versions")
+    }
+}
+
+test "build identity never guesses the project revision or interpolates malformed metadata" {
+    assert stamp("unknown", "blood 0.0.23 (local)")?.contains("unknown")
+    assert (try stamp("project", "blood 0.0.23")).is_err()
+    assert (try stamp("unknown", "blood 0.0.bad")).is_err()
+    let report: Evidence = std.json.decode(render([], "json", 0, AuditInfo {}))?
+    assert report.checker == checker() && report.checker.contains("0.1.0")
+    for format in ["html", "text"] { assert render([], format, 2, AuditInfo {}).contains(checker()) }
+}

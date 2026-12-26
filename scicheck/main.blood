@@ -330,7 +330,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
 /// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
-    let checking = !args.is_empty() && (args[0] == "check" || args[0] == "--help" || args[0] == "audit")
+    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]) || args[0] == "audit")
     let recording = args.len() == 5 && args[0] == "blind"
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
@@ -350,6 +350,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
         }
+        say(mut r, checker())?
         r.root = run_dir(".replay/runs")?
         std.sys.Stdio.eprintln("Replay log folder ${r.root}")
         replay(mut r, !again, only, isolated)?
