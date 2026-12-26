@@ -36,3 +36,19 @@ The default pytest `--pyargs` invocation failed at setup on both releases becaus
     pytest statsmodels/stats/tests/test_multi.py statsmodels/stats/tests/test_proportion.py -k 'test_fdr_bky or test_fdr_twostage or test_equivalence_2indep'
 
 Both affected tests passed. The fixed release passed all three, including the new `test_fdr_twostage`. The [old equivalence test](https://github.com/statsmodels/statsmodels/blob/v0.13.5/statsmodels/stats/tests/test_proportion.py#L832-L841) chose the confidence interval itself as the equivalence bounds. Both one-sided p-values then agree, so selecting the smaller one went unnoticed.
+
+## scikit-learn
+
+Found in the [1.6](https://scikit-learn.org/1.6/whats_new/v1.6.html) and [1.7](https://scikit-learn.org/1.7/whats_new/v1.7.html) release notes.
+
+| Case | Releases | Before | After | First discrepancy |
+|---|---|---:|---:|---|
+| [RidgeCV prediction scale](../../cases/sklearn-ridge-scale.case) | 1.5.2 to 1.6.0 | 16/32 | 0/32 | Shifting four zeros up by 5 left the first stored prediction at 0 instead of 5. |
+| [GridSearchCV validation weights](../../cases/sklearn-grid-score.case) | 1.6.1 to 1.7.0 | 12/36 | 0/36 | Targets [0, 1] with weights [1, 3] scored 0.5 instead of 0.75 against zero. |
+
+I ran pytest on the installed files under `sklearn/` in each wheel.
+
+- `linear_model/tests/test_ridge.py -k 'ridgecv or ridge_cv'` passed 51 before and 61 after.
+- `model_selection/tests/test_search.py -k 'grid_search or sample_weight'` passed 25 before and 28 after.
+
+Both fixed-version test selections initially segfaulted inside SciPy. Setting `OPENBLAS_CORETYPE=Haswell` alone did not help. They passed on one CPU with `LOKY_MAX_CPU_COUNT=1 taskset -c 7` before the pytest command. The case programs ran without that workaround.
