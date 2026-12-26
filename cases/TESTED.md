@@ -21,3 +21,7 @@ Each affected version failed the worked example. Each repaired version passed th
 | [dask-lookup-partitions](dask-lookup-partitions.py) | 2026.3.0 | 0 cents | 2026.6.0 | Pass (13 cents) | 2026-12-26 |
 | [numpy-repeated-axis](numpy-repeated-axis.py) | 2.1.1 | 4 | 2.1.2 | Pass (6) | 2026-12-26 |
 | [numpy-zero-weight](numpy-zero-weight.py) | 2.1.2 | 0 | 2.1.3 | Pass (2) | 2026-12-26 |
+| [scipy-integer-minimum](scipy-integer-minimum.py) | 1.15.3 | 0 after subtracting 2⁵³ | 1.16.0 | Pass (1) | 2026-12-26 |
+| [scipy-noncentral-t](scipy-noncentral-t.py) | 1.14.1 | 5.469783222631199e-6 | 1.15.0 | Pass (5.470301138229096e-6) | 2026-12-26 |
+| [scipy-tukey-support](scipy-tukey-support.py) | 1.14.1 | +∞ | 1.15.0 | Pass (2) | 2026-12-26 |
+| [scipy-yule-weights](scipy-yule-weights.py) | 1.15.3 | 0 | 1.16.0 | Pass (1) | 2026-12-26 |
