@@ -222,8 +222,10 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
         let found = read_results(r.root, j, log)?
         let passed = found.count(.Unmarked)
         let failed = found.count(.Failed)
+        let expected = found.count(.Expected)
+        let suffix = if expected == 1 { "" } else { "s" }
         let skipped = found.count(.Skipped)
-        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed passed, $failed failed, $skipped skipped")?
+        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed passed, $failed failed, $expected expected failure$suffix, $skipped skipped")?
     }
 }
 
@@ -532,5 +534,21 @@ test "replay rejects a fixed version with no comparable input" {
         o.stdout = ""
         judge(mut r, j, 0, o)?
         assert r.text.contains("setup may have stopped") && r.text.contains("result 1")
+    }
+}
+
+test "own test summary separates expected failures and skips" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_case("name: t\nlanguage: x\nrun: fixed holds\nsizes: 1\nresult: 1\nreference: 1\nown tests: suite")?
+        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nexpected failure: type=\"pytest.xfail\"\nown tests: cp {program} {results}")?
+        let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "$dir/results" }
+        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase></testsuite>"#)?
+        let r = Report { root: dir.clone(), text: "", surprises: 0 }
+        own_tests(mut r, j)?
+        assert r.text.contains("1 passed, 0 failed, 1 expected failure, 1 skipped")
+        assert r.surprises == 0
     }
 }
