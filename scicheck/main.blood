@@ -140,7 +140,7 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     }
     for i in 0..c.examples.len() {
         let (matches, detail) = check_worked(c.examples[i], lines[c.probes.len() + i], c.rtol)?
-        expect(mut r, matches, "$env: $detail")?
+        worked_expectation(mut r, c.runs[at], matches, detail)?
     }
     let groups: u64 = if c.groups.is_empty() { 1 } else { c.groups.len() }
     let broken: u64 = 0
@@ -463,4 +463,30 @@ priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, 
     if !j.isolated { return cmd }
     let python = if j.c.language == "python" { "$ENVS/${run.env}/bin/python" } else { "" }
     isolate(cmd, j.work, python, [])?
+}
+
+priv fn worked_expectation(mut r: Report, run: Run, matches: bool, detail: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    if run.broken {
+        let note = if matches { "the worked example does not show the bug" } else { "the worked example also shows the bug" }
+        expect(mut r, true, "${run.env}: $note — $detail")?
+    } else {
+        expect(mut r, matches, "${run.env}: $detail")?
+    }
+}
+
+test "a shared version can disagree with the worked answer only for the affected case" {
+    provide { std.sys.Stdio.Null } {
+        let report = Report { text: "", surprises: 0 }
+        let run = Run { env: "shared", broken: true, version: "" }
+        worked_expectation(mut report, run, false, "observed 1, expected 2")?
+        worked_expectation(mut report, run, true, "observed 2, expected 2")?
+        assert report.surprises == 0
+        assert report.text.contains("also shows the bug") && report.text.contains("does not show the bug")
+        assert report.text.contains("observed 1, expected 2")
+        run.broken = false
+        worked_expectation(mut report, run, true, "matches")?
+        assert report.surprises == 0
+        worked_expectation(mut report, run, false, "differs")?
+        assert report.surprises == 1
+    }
 }
