@@ -1,7 +1,7 @@
 namespace scicheck
 
 test "paths and the machine name are removed" {
-    let l = Local { find: ["/home/ann/work", "/home/ann"], put: ["<project>", "<home>"] }
+    let l = Local { replacements: [("/home/ann/work", "<project>"), ("/home/ann", "<home>")] }
     assert l.clean("at /home/ann/work/x and /home/ann/y") == "at <project>/x and <home>/y"
     assert l.clean("<suite hostname=\"pc\" time=\"1\">") == "<suite hostname=\"\" time=\"1\">"
 }
@@ -11,7 +11,7 @@ test "cleaned skip reasons remain readable JUnit" {
         let temp = std.r#test.TempDir.new()?
         let dir = temp.path()
         defer std.r#test.TempDir.close(move temp)?
-        let l = Local { find: ["/a&b"], put: ["<project>"] }
+        let l = Local { replacements: [("/a&b", "<project>")] }
         let path = "$dir/report.xml"
         std.sys.write_text(path, "<testsuite><testcase name='t'><skipped>/a&amp;b: unavailable</skipped></testcase></testsuite>")?
         clean_folder(l, dir)?
@@ -19,5 +19,20 @@ test "cleaned skip reasons remain readable JUnit" {
         assert xml.contains("&lt;project&gt;")
         let tests = junit(xml, dir)?
         assert tests.count(.Skipped) == 1
+    }
+}
+
+test "saved logs redact TMPDIR outside home and before a shorter parent" {
+    provide { std.sys.MemFs, std.sys.Env.Test } {
+        std.sys.Fs.make_dir_all("logs")?
+        std.sys.Env.Test.set("HOME", "/users/reviewer")
+        for tmp in ["/scratch/test-runs", "/users/reviewer/private-temp"] {
+            std.sys.Env.Test.set("TMPDIR", "$tmp/")
+            std.sys.write_text("logs/own-tests.log", "results in $tmp/output")?
+            std.sys.write_text("logs/own-tests.xml", "<testsuite name=\"$tmp/replay\"/>")?
+            clean_folder(local_details()?, "logs")?
+            assert std.sys.Fs.read_text("logs/own-tests.log")? == "results in <tmp>/output"
+            assert std.sys.Fs.read_text("logs/own-tests.xml")? == "<testsuite name=\"&lt;tmp&gt;/replay\"/>"
+        }
     }
 }

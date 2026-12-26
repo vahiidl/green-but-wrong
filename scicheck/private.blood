@@ -1,30 +1,29 @@
 /// Removes details of this machine from everything the program saves.
 namespace scicheck
 
-/// What to replace. Longer paths come first, so the project folder is not cut in half by the home folder.
-pub struct Local { find: Vec<str>, put: Vec<str> }
+/// Keep each path with its replacement when sorting nested paths.
+pub struct Local { replacements: Vec<(str, str)> }
 
 pub fn local_details() -> Local needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
-    let l = Local { find: [], put: [] }
-    l.find.push(std.sys.Fs.resolve(".")?)
-    l.put.push("<project>")
-    let home = std.sys.Env.var("HOME") ?? ""
-    if home.len() > 1 {
-        l.find.push(home)
-        l.put.push("<home>")
+    let l = Local { replacements: [] }
+    let temp = std.sys.temp_dir()
+    let paths: Vec<(str, str)> = [(std.sys.Fs.resolve(".")?, "<project>"), (std.sys.Env.var("HOME") ?? "", "<home>"),
+                 (temp.clone(), "<tmp>")]
+    let resolved = std.sys.Fs.resolve(temp) ?? temp.clone()
+    if resolved != temp { paths.push((resolved, "<tmp>")) }
+    for (path, label) in paths {
+        if path.len() > 1 && std.path.is_abs(path) { l.replacements.push((path.clone(), label.clone())) }
     }
+    l.replacements.sort_by { a, b => b.0.len().cmp(a.0.len()) }
     let user = std.sys.Env.var("USER") ?? ""
-    if !user.is_empty() {
-        l.find.push("pytest-of-$user")
-        l.put.push("pytest-of-<user>")
-    }
+    if !user.is_empty() { l.replacements.push(("pytest-of-$user", "pytest-of-<user>")) }
     l
 }
 
 /// Replace local paths, and empty the machine name that JUnit reports carry.
 pub fn Local.clean(l: Local, text: str) -> str {
     let out = text.clone()
-    for i in 0..l.find.len() { out = out.replace(l.find[i], l.put[i]) }
+    for (path, label) in l.replacements { out = out.replace(path, label) }
     let mark = " hostname=\""
     let from = out.find(mark) ?? out.len()
     if from == out.len() { return out }
@@ -53,10 +52,7 @@ priv fn xml_text(s: str) -> str {
 
 /// Redaction markers must stay text in both attributes and element bodies.
 priv fn Local.clean_xml(l: Local, text: str) -> str {
-    let escaped = Local { find: [], put: [] }
-    for i in 0..l.find.len() {
-        escaped.find.push(xml_text(l.find[i]))
-        escaped.put.push(xml_text(l.put[i]))
-    }
+    let escaped = Local { replacements: [] }
+    for (path, label) in l.replacements { escaped.replacements.push((xml_text(path), xml_text(label))) }
     escaped.clean(text)
 }
