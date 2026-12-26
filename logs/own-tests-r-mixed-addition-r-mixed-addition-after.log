@@ -691,4 +691,4 @@ mode = 'double', OP = '/', commute = FALSE, na.rm = TRUE
 mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
 mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
 
-[ended: code(0), 357 ms]
+[ended: code(0), 799 ms]

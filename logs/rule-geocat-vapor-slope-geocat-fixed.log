@@ -1,8 +1,8 @@
-0.14474018811241365
-0.14474018811241365 0.1447462277835135
-0.04606410507828847 0.04606602722615776
-0.1427926776926759 0.1427986360986997
-0.3544934148789992 0.3545082070639539
+0.14474018811241365 0.1447462277835135 match
+0.14474018811241365 0.1447462277835135 match
+0.04606410507828847 0.04606602722615776 match
+0.1427926776926759 0.1427986360986997 match
+0.3544934148789992 0.3545082070639539 match
 <project>/.replay/envs/geocat-fixed/lib/python3.12/site-packages/properscoring/_crps.py:257: SyntaxWarning: invalid escape sequence '\i'
   CRPS(F, x) = \int_z (F(z) - H(z - x))^2 dz
 <project>/.replay/envs/geocat-fixed/lib/python3.12/site-packages/properscoring/_brier.py:10: SyntaxWarning: invalid escape sequence '\i'
@@ -10,4 +10,4 @@
 <project>/.replay/envs/geocat-fixed/lib/python3.12/site-packages/properscoring/_brier.py:102: SyntaxWarning: invalid escape sequence '\i'
   CRPS(F, x) = \int_z BS(F(z), H(z - x)) dz
 
-[ended: code(0), 4013 ms]
+[ended: code(0), 3965 ms]

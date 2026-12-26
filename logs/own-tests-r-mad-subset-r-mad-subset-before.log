@@ -1,19 +1,19 @@
 weightedVar()...
 mode: integer
- int [1:15] 0 -3 -3 0 -1 0 -1 -1 -3 0 ...
+ int [1:15] 0 4 -2 -4 0 2 2 0 -1 0 ...
 add_na: FALSE
- int [1:15] 0 -3 -3 0 -1 0 -1 -1 -3 0 ...
+ int [1:15] 0 4 -2 -4 0 2 2 0 -1 0 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.55
+ $ m1: num 5.6
 All weights are 1
 List of 1
- $ m1: num 3.55
+ $ m1: num 5.6
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 2.8
+ $ m1: num 4.36
 All weights are 0
 List of 1
  $ m1: int NA
@@ -32,14 +32,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.55
+ $ m1: num 5.6
 All weights are 1
 List of 1
- $ m1: num 3.55
+ $ m1: num 5.6
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 2.8
+ $ m1: num 4.36
 All weights are 0
 List of 1
  $ m1: int NA
@@ -56,7 +56,7 @@ Last weight is NA
 List of 1
  $ m1: int NA
 add_na: TRUE
- int [1:15] 0 -3 -3 0 NA 0 NA -1 -3 0 ...
+ int [1:15] 0 4 -2 -4 NA 2 NA 0 -1 0 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -86,14 +86,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 4.09
+ $ m1: num 6.24
 All weights are 1
 List of 1
- $ m1: num 4.09
+ $ m1: num 6.24
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 3.1
+ $ m1: num 4.68
 All weights are 0
 List of 1
  $ m1: int NA
@@ -110,20 +110,20 @@ Last weight is NA
 List of 1
  $ m1: int NA
 mode: double
- num [1:15] 1.194 4.153 0.882 -2.431 -1.115 ...
+ num [1:15] 4.222 -0.659 -2.359 4.223 2.552 ...
 add_na: FALSE
- num [1:15] 1.194 4.153 0.882 -2.431 -1.115 ...
+ num [1:15] 4.222 -0.659 -2.359 4.223 2.552 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 7.27
+ $ m1: num 7.73
 All weights are 1
 List of 1
- $ m1: num 7.27
+ $ m1: num 7.73
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 5.8
+ $ m1: num 7.92
 All weights are 0
 List of 1
  $ m1: num NA
@@ -142,14 +142,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 7.27
+ $ m1: num 7.73
 All weights are 1
 List of 1
- $ m1: num 7.27
+ $ m1: num 7.73
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 5.8
+ $ m1: num 7.92
 All weights are 0
 List of 1
  $ m1: num NA
@@ -166,7 +166,7 @@ Last weight is NA
 List of 1
  $ m1: num NA
 add_na: TRUE
- num [1:15] 1.194 4.153 0.882 -2.431 NA ...
+ num [1:15] 4.222 -0.659 -2.359 4.223 NA ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -196,14 +196,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 7.96
+ $ m1: num 8.63
 All weights are 1
 List of 1
- $ m1: num 7.96
+ $ m1: num 8.63
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 6.06
+ $ m1: num 8.84
 All weights are 0
 List of 1
  $ m1: num NA
@@ -222,20 +222,20 @@ List of 1
 weightedVar()...DONE
 weightedSd()...
 mode: integer
- int [1:15] 4 3 0 -1 2 1 0 -1 -3 -3 ...
+ int [1:15] -3 0 1 0 -1 -1 4 -4 -4 0 ...
 add_na: FALSE
- int [1:15] 4 3 0 -1 2 1 0 -1 -3 -3 ...
+ int [1:15] -3 0 1 0 -1 -1 4 -4 -4 0 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 2.64
+ $ m1: num 2.53
 All weights are 1
 List of 1
- $ m1: num 2.64
+ $ m1: num 2.53
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 2.75
+ $ m1: num 2.45
 All weights are 0
 List of 1
  $ m1: num NA
@@ -254,14 +254,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 2.64
+ $ m1: num 2.53
 All weights are 1
 List of 1
- $ m1: num 2.64
+ $ m1: num 2.53
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 2.75
+ $ m1: num 2.45
 All weights are 0
 List of 1
  $ m1: num NA
@@ -278,7 +278,7 @@ Last weight is NA
 List of 1
  $ m1: num NA
 add_na: TRUE
- int [1:15] 4 3 0 -1 NA 1 NA -1 -3 -3 ...
+ int [1:15] -3 0 1 0 NA -1 NA -4 -4 0 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -308,14 +308,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 2.82
+ $ m1: num 2.36
 All weights are 1
 List of 1
- $ m1: num 2.82
+ $ m1: num 2.36
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 2.89
+ $ m1: num 2.24
 All weights are 0
 List of 1
  $ m1: num NA
@@ -332,20 +332,20 @@ Last weight is NA
 List of 1
  $ m1: num NA
 mode: double
- num [1:15] -2 -2.86 4.78 3.48 -1.53 ...
+ num [1:15] 1.93 -4.31 -4.82 -1.43 0.87 ...
 add_na: FALSE
- num [1:15] -2 -2.86 4.78 3.48 -1.53 ...
+ num [1:15] 1.93 -4.31 -4.82 -1.43 0.87 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.47
+ $ m1: num 2.85
 All weights are 1
 List of 1
- $ m1: num 3.47
+ $ m1: num 2.85
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 3.19
+ $ m1: num 2.69
 All weights are 0
 List of 1
  $ m1: num NA
@@ -364,14 +364,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.47
+ $ m1: num 2.85
 All weights are 1
 List of 1
- $ m1: num 3.47
+ $ m1: num 2.85
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 3.19
+ $ m1: num 2.69
 All weights are 0
 List of 1
  $ m1: num NA
@@ -388,7 +388,7 @@ Last weight is NA
 List of 1
  $ m1: num NA
 add_na: TRUE
- num [1:15] -2 -2.86 4.78 3.48 NA ...
+ num [1:15] 1.93 -4.31 -4.82 -1.43 NA ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -418,14 +418,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.48
+ $ m1: num 2.87
 All weights are 1
 List of 1
- $ m1: num 3.48
+ $ m1: num 2.87
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 3.22
+ $ m1: num 2.74
 All weights are 0
 List of 1
  $ m1: num NA
@@ -444,9 +444,9 @@ List of 1
 weightedSd()...DONE
 weightedMad()...
 mode: integer
- int [1:15] 0 1 -2 0 1 2 4 -4 -3 -2 ...
+ int [1:15] -3 -4 0 2 -1 -2 -3 -3 0 -2 ...
 add_na: FALSE
- int [1:15] 0 1 -2 0 1 2 4 -4 -3 -2 ...
+ int [1:15] -3 -4 0 2 -1 -2 -3 -3 0 -2 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -500,7 +500,7 @@ Last weight is NA
 List of 1
  $ m1: int NA
 add_na: TRUE
- int [1:15] 0 1 -2 0 NA 2 NA -4 -3 -2 ...
+ int [1:15] -3 -4 0 2 NA -2 NA -3 0 -2 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -537,7 +537,7 @@ List of 1
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 1.48
+ $ m1: num 1.98
 All weights are 0
 List of 1
  $ m1: int NA
@@ -554,20 +554,20 @@ Last weight is NA
 List of 1
  $ m1: int NA
 mode: double
- num [1:15] 3.113 3.981 -2.412 -2.068 -0.362 ...
+ num [1:15] 2.501 -2.551 0.909 1.651 -0.793 ...
 add_na: FALSE
- num [1:15] 3.113 3.981 -2.412 -2.068 -0.362 ...
+ num [1:15] 2.501 -2.551 0.909 1.651 -0.793 ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.56
+ $ m1: num 4.26
 All weights are 1
 List of 1
- $ m1: num 3.56
+ $ m1: num 4.26
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 4.28
+ $ m1: num 2.34
 All weights are 0
 List of 1
  $ m1: num NA
@@ -586,14 +586,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.56
+ $ m1: num 4.26
 All weights are 1
 List of 1
- $ m1: num 3.56
+ $ m1: num 4.26
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 4.28
+ $ m1: num 2.34
 All weights are 0
 List of 1
  $ m1: num NA
@@ -610,7 +610,7 @@ Last weight is NA
 List of 1
  $ m1: num NA
 add_na: TRUE
- num [1:15] 3.11 3.98 -2.41 -2.07 NA ...
+ num [1:15] 2.501 -2.551 0.909 1.651 NA ...
 na.rm: FALSE
 Weights are not specified (all are 1)
 List of 1
@@ -640,14 +640,14 @@ List of 1
 na.rm: TRUE
 Weights are not specified (all are 1)
 List of 1
- $ m1: num 3.66
+ $ m1: num 4.31
 All weights are 1
 List of 1
- $ m1: num 3.66
+ $ m1: num 4.31
 First weight is 5
  num [1:15] 5 1 1 1 1 1 1 1 1 1 ...
 List of 1
- $ m1: num 3.76
+ $ m1: num 2.34
 All weights are 0
 List of 1
  $ m1: num NA
@@ -665,4 +665,4 @@ List of 1
  $ m1: num NA
 weightedMad()...DONE
 
-[ended: code(0), 247 ms]
+[ended: code(0), 1170 ms]

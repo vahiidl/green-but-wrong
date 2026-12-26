@@ -37,4 +37,4 @@ optimizing sparse Float64 covariance |   40     40
 Test Summary:                                 | Pass  Total
 optimizing sparse Complex{Float64} covariance |   40     40
 
-[ended: code(0), 20464 ms]
+[ended: code(0), 30672 ms]

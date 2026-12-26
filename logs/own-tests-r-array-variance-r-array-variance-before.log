@@ -30,4 +30,4 @@ na.rm = FALSE
 na.rm = TRUE
 There were 16 warnings (use warnings() to see them)
 
-[ended: code(0), 219 ms]
+[ended: code(0), 1072 ms]

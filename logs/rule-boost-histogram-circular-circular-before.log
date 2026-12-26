@@ -1,21 +1,21 @@
-1
-0 0
-0 0.5
-1 1
-1 1.5
-2 2
-2 2.5
-0 0
-0 0.5
-1 1
-1 2
-2 3
-2 3.5
-0 0
-0 1
-2 2
-2 2.5
-4 3
-4 4
+1 2 differ
+0 0 match
+0 0.5 differ
+1 1 match
+1 1.5 differ
+2 2 match
+2 2.5 differ
+0 0 match
+0 0.5 differ
+1 1 match
+1 2 differ
+2 3 differ
+2 3.5 differ
+0 0 match
+0 1 differ
+2 2 match
+2 2.5 differ
+4 3 differ
+4 4 match
 
-[ended: code(0), 5 ms]
+[ended: code(0), 6 ms]

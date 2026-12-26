@@ -42,4 +42,4 @@ matrixStats v0.14.2-9000 (2015-09-13) successfully loaded. See ?matrixStats for 
 - Frequency weights
 *** weightedVar() ... DONE
 
-[ended: code(0), 238 ms]
+[ended: code(0), 578 ms]

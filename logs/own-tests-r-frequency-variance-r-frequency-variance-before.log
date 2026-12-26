@@ -38,4 +38,4 @@ matrixStats v0.14.2-9000 (2015-09-13) successfully loaded. See ?matrixStats for 
 - Double weight on first five elements
 *** weightedVar() ... DONE
 
-[ended: code(0), 179 ms]
+[ended: code(0), 316 ms]

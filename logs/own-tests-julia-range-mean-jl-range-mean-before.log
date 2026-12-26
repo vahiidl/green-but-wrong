@@ -1,44 +1,44 @@
 Test Summary: | Pass  Total  Time
-middle        |   24     24  0.1s
+middle        |   24     24  0.2s
 Test Summary: | Pass  Total  Time
-median        |   36     36  2.5s
+median        |   36     36  4.7s
 Test Summary: | Pass  Total  Time
-mean          |   69     69  3.2s
+mean          |   69     69  5.3s
 Test Summary:          | Pass  Total  Time
 mean/median for ranges |   18     18  0.0s
 Test Summary: | Pass  Total  Time
-var & std     |  151    151  4.3s
+var & std     |  151    151  7.0s
 Test Summary: | Pass  Total  Time
-covariance    |  137    137  2.9s
+covariance    |  137    137  5.3s
 Test Summary: | Pass  Total  Time
-correlation   |   90     90  1.1s
+correlation   |   90     90  2.0s
 Test Summary: | Pass  Total  Time
-quantile      |  117    117  3.8s
+quantile      |  117    117  6.8s
 Test Summary:                         | Pass  Total  Time
-issue #144: no overflow with quantile |   12     12  0.3s
+issue #144: no overflow with quantile |   12     12  0.4s
 Test Summary:                       | Pass  Total  Time
-variance of complex arrays (#13309) |   11     11  0.3s
+variance of complex arrays (#13309) |   11     11  0.5s
 Test Summary:                                | Pass  Total  Time
-cov and cor of complex arrays (issue #21093) |   12     12  2.0s
+cov and cor of complex arrays (issue #21093) |   12     12  3.4s
 Test Summary:              | Pass  Total  Time
 Issue #17153 and PR #17154 |    8      8  0.1s
 Test Summary:    | Pass  Total  Time
-Unitful elements |    8      8  1.0s
+Unitful elements |    8      8  1.7s
 Test Summary:                  | Pass  Total  Time
-var and quantile of Any arrays |    5      5  0.1s
+var and quantile of Any arrays |    5      5  0.2s
 Test Summary:                   | Pass  Total  Time
-Promotion in covzm. Issue #8080 |    2      2  2.4s
+Promotion in covzm. Issue #8080 |    2      2  4.3s
 Test Summary:                       | Pass  Total  Time
-Mean along dimension of empty array |    4      4  0.0s
+Mean along dimension of empty array |    4      4  0.1s
 Test Summary:                 | Pass  Total  Time
-cov/var/std of Vector{Vector} |    3      3  0.4s
+cov/var/std of Vector{Vector} |    3      3  0.6s
 Test Summary:       | Pass  Total  Time
-var of sparse array |   20     20  0.2s
+var of sparse array |   20     20  0.3s
 Test Summary:                        | Pass  Total  Time
-optimizing sparse Float64 covariance |   40     40  0.4s
+optimizing sparse Float64 covariance |   40     40  0.6s
 Test Summary:                           | Pass  Total  Time
-optimizing sparse ComplexF64 covariance |   40     40  0.5s
+optimizing sparse ComplexF64 covariance |   40     40  1.0s
 Test Summary:                         | Pass  Total  Time
-var, std, cov and cor on empty inputs |   18     18  0.3s
+var, std, cov and cor on empty inputs |   18     18  0.5s
 
-[ended: code(0), 33465 ms]
+[ended: code(0), 59898 ms]

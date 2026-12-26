@@ -1,5 +1,5 @@
 .......                                                                  [100%]
-- generated xml file: <scratch>/own-tests-mdanalysis-speed-mdanalysis-buggy.xml -
-7 passed in 1.15s
+- generated xml file: <tmp>/.tmp.blood-tmp-223824-17452023304455893442/own-tests-mdanalysis-speed-mdanalysis-buggy.xml -
+7 passed in 2.40s
 
-[ended: code(0), 1669 ms]
+[ended: code(0), 3156 ms]
