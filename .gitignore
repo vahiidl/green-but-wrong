@@ -6,3 +6,5 @@ __pycache__/
 .blood/
 /scicheck-bin
 .scicheck/
+blind/**/transcript.jsonl
+blind/**/stderr.log
