@@ -1,28 +1,21 @@
 # Roadmap
 
-Goal: the shortest path from "this number looks wrong" to a finding that a maintainer has confirmed or rejected, with a regression test they can keep. This is a goal, not yet a claim. We would measure it by minutes to a decision and the share of correct decisions.
+A collection of real wrong numbers that passed their project's tests, ordered by the reason why the tests did not notice.
 
-## Built so far
-- Replay 39 fixed numerical bugs from 12 projects in Python, C++, Julia and R.
-- Check a rule in your own Python or C++ project. The report names the copy it tested, counts the inputs that could be compared, and gives units, scope and tolerance with a reason.
-- Write one regression test that works without this tool.
-- Audit a test report: what still fails, what is skipped or marked as an expected failure, and what is unknown.
+## Why the direction changed
+The first version was a tool for checking rules in your own project. Three AI agents, each in the role of a maintainer of a package outside this collection, tried it from the README alone. None would adopt it as it was: a short test of their own found the same planted errors. All three would use the collection for test ideas. An audit of the science then found four rules that claimed more than the repaired versions keep. So the collection becomes the product, and the program stays as the machinery that proves it.
 
-## Now: find out whether this is useful, then finish it
-More features are not the goal. A smaller tool that people keep is better than a large one.
+## Now
+1. **Repair the program.** It compared numbers after rounding them to 64 bits and allowed a fixed difference that hid very small errors.
+2. **Try every rule on random inputs** within its stated scope on the repaired version, with the seed and the count on record. A rule that fails gets a narrower scope or leaves the collection.
+3. **A standalone test for every case**, in the language of its project, that runs without anything of ours.
+4. **The reasons.** Two independent readers record why each project's tests stayed green ([method](reasons/METHOD.md)).
+5. **Four more cases**, each with a different kind of mistake.
+6. **A one-page checklist** for people who review tests written by AI, based on those reasons.
+7. **An experiment** on whether our facts help to judge a warning ([plan](judging/PLAN.md)), and a [comparison](bench/PLAN.md) with Hypothesis, GeMTest and mutmut.
+8. **Remove** what only served the first idea, then have new readers audit the science and the claims again.
 
-Independent readers who did not write the project check it, in rounds. Each finding needs evidence, and a second reader tries to disprove it before anything changes.
-1. **Would anyone use this?** Three readers act as maintainers of packages outside our collection and use the tool on them from the README alone. "I would not use it" is a valid result.
-2. **Unnecessary material.** Who needs each function, option, document and case, and what breaks if it goes?
-3. **Tests that cannot fail.** Break the tool on purpose in many places and see which tests notice.
-4. **Claims.** Trace every number to a log or a source.
-5. **Science.** Is each rule true within its scope, and each tolerance justified?
-6. **Safety and privacy.** What can a hostile case file or project do?
-
-Beside that, a [comparison](bench/PLAN.md) with Hypothesis, GeMTest and mutmut. If they do the job better, we say so and change direction.
-
-## Then, only if the readers show a need
-A field test on scientific software outside this collection with a list fixed in advance, a summary for pull requests with an example workflow, a terminal recording, a browser demo, NIST reference data.
+If time allows: a field test on scientific software outside this collection, with the list fixed in advance.
 
 ## Needs more time and people
 A study with fixes and harmless changes that we have not seen before, trials with research groups, measured review time, Fortran, and a test of the instructions in REVIEWER.md.
