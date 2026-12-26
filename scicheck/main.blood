@@ -177,10 +177,10 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
     let build_logs: Vec<str> = []
     let cmds: Vec<std.sys.Command> = []
     for run in j.c.runs {
-        let results = "$LOGS/own-tests-${run.env}.xml"
+        let results = "$LOGS/${own_log(j.c, run.env)}.xml"
         if !j.l.own_tests_build.is_empty() {
             builds.push(command_for(j, run, j.l.own_tests_build, j.c.own_tests, results, 300))
-            build_logs.push("build-own-tests-${run.env}")
+            build_logs.push("build-${own_log(j.c, run.env)}")
         }
         cmds.push(command_for(j, run, j.l.own_tests, j.c.own_tests, results, 300))
     }
@@ -188,7 +188,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
     let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() {
         let env = j.c.runs[i].env.clone()
-        let log = "own-tests-$env"
+        let log = own_log(j.c, env)
         save(log, done[i])?
         if j.l.by_status {
             let ok = succeeded(done[i])
@@ -227,16 +227,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
     let file = place[1].clone()
     say(mut r, "  Tests written by AI agents that were not told about the bug (recorded in $folder)")?
     let verdicts = verdicts_of(folder)?
-    let runs: Vec<str> = []
-    for e in std.sys.Fs.list(folder)? {
-        if e.kind != .Dir { continue }
-        if std.sys.Fs.exists("$folder/${e.name}/work/$file")? {
-            runs.push(e.name.clone())
-        } else {
-            say(mut r, "  ${e.name}: wrote no test file")?
-        }
-    }
-    runs.sort()
+    let runs = agent_files(mut r, folder, file)?
     let last = j.c.runs.len() - 1
     let versions: Vec<u64> = [0, last]
     let builds: Vec<std.sys.Command> = []
@@ -262,7 +253,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
         let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(j.l, logs[2 * i])? }
         let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(j.l, logs[2 * i + 1])? }
         let c = catches(before, after)
-        say(mut r, "  ${runs[i]}: ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; mended by the fix: ${c.failing} failing, ${c.marked} marked as expected failures")?
+        say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; mended by the fix: ${c.failing} failing, ${c.marked} marked as expected failures")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
         if verdict.is_empty() { continue }
         let supported = !verdict.starts_with("failing test") || c.failing > 0
@@ -354,5 +345,41 @@ priv fn clean_after_failure() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     } catch {
         std.sys.IoError { .. } => std.sys.Stdio.eprintln("scicheck: the logs may still contain local paths"),
         std.Malformed { .. } => std.sys.Stdio.eprintln("scicheck: the logs may still contain local paths"),
+    }
+}
+
+priv fn own_log(c: Case, env: str) -> str {
+    "own-tests-${c.name}-$env"
+}
+
+priv fn agent_files(mut r: Report, folder: str, file: str) -> Vec<str> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let runs: Vec<str> = []
+    for e in std.sys.Fs.list(folder)? {
+        if e.kind != .Dir { continue }
+        let path = "$folder/${e.name}/work/$file"
+        if std.sys.Fs.exists(path)? {
+            runs.push(e.name.clone())
+        } else {
+            expect(mut r, false, "missing agent test file $path")?
+        }
+    }
+    runs.sort()
+    runs
+}
+
+test "case names distinguish test logs for the same environment" {
+    let a = parse_rule("name: one\nlanguage: python\nresult: 1\nreference: 1")?
+    let b = a.clone()
+    b.name = "two"
+    assert own_log(a, "shared") != own_log(b, "shared")
+    assert own_log(a, "shared") != own_log(a, "other")
+}
+
+test "a missing agent file counts as a replay error" {
+    provide { std.sys.MemFs, std.sys.Stdio.Null } {
+        std.sys.Fs.make_dir_all("blind/group/run/work")?
+        let r = Report { text: "", surprises: 0 }
+        assert agent_files(mut r, "blind/group", "test.py")?.is_empty()
+        assert r.surprises == 1 && r.text.contains("run/work/test.py")
     }
 }
