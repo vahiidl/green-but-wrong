@@ -1,5 +1,7 @@
 # Fix: https://github.com/dask/dask/pull/12097
 # dask affected: 2025.9.2 | repaired: 2025.10.0
+# Wrong value: 3.75
+# uv run --python 3.12 --with 'dask[array]==2025.9.2' --with pytest pytest dask-cumulative-product.py
 # uv run --python 3.12 --with 'dask[array]==2025.10.0' --with pytest pytest dask-cumulative-product.py
 
 import dask.array as da

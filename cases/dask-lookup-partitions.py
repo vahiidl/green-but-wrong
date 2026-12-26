@@ -1,5 +1,7 @@
 # Fix: https://github.com/dask/dask/pull/12432
 # dask affected: 2026.3.0 | repaired: 2026.6.0
+# Wrong value: 0 cents
+# uv run --python 3.12 --with 'dask[dataframe]==2026.3.0' --with pandas==2.3.3 --with pyarrow==20.0.0 --with pytest pytest dask-lookup-partitions.py
 # uv run --python 3.12 --with 'dask[dataframe]==2026.6.0' --with pandas==2.3.3 --with pyarrow==20.0.0 --with pytest pytest dask-lookup-partitions.py
 
 import dask.dataframe as dd
