@@ -1,5 +1,7 @@
 # Would I use scicheck again?
 
+*Written by an AI agent (GPT-6.3-Astra) that was given only the README and told to act as a first-time user. No person outside the project has tried the tool yet. The problems below were handed to the tool work after this test.*
+
 **Yes locally. I would keep it out of CI for now.** I got a readable regression test I could keep.
 
 I opened the README at 17:38:43 CET on 26 December 2026. After **0.27 minutes** I had six comparable means, zero broken and the promised 1.5. After **0.75 minutes** I had my first useful finding in a separate Git project. I sourced the supplied Blood 0.0.23 environment and built a disposable copy. I could probably install Blood from the linked Linux x86-64 archive and checksum, guessing extraction and PATH setup. Installation time is excluded. System Python lacked pytest. I used a fresh uv environment.
