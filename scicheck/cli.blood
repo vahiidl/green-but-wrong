@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
 
 pub struct Options {
     files: Vec<str> = []
@@ -11,6 +11,7 @@ pub struct Options {
     compiler: str = "g++"
     flags: Vec<str> = []
     tests: str = ""
+    isolated: bool = true
 }
 
 pub fn options(args: Vec<str>) -> Options fails { Broken } {
@@ -22,6 +23,10 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
         i += 1
         if !key.starts_with("-") {
             opts.files.push(key.clone())
+            continue
+        }
+        if key == "--no-isolation" && args[0] == "check" {
+            opts.isolated = false
             continue
         }
         if i == args.len() || (key != "--flag" && !seen.insert(key.clone())) { fail Broken { message: "missing value or repeated option $key" } }

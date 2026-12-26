@@ -13,7 +13,7 @@ priv fn width() -> u64 needs { std.sys.Env } fails { Broken } {
 priv struct Report { root: str = "", text: str, surprises: u64 }
 
 /// A case with its language, its trials and the generated program's path.
-priv struct Job { c: Case, l: Language, trials: Vec<Trial>, program: str }
+priv struct Job { work: str, isolated: bool, c: Case, l: Language, trials: Vec<Trial>, program: str }
 
 priv fn say(mut r: Report, line: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     r.text.push("$line\n")
@@ -40,17 +40,17 @@ priv fn save(root: str, name: str, o: std.sys.Output) needs { std.sys.Fs } fails
 }
 
 /// Fill in a command template from the language file for one environment.
-priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command {
+priv fn template_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command {
     let env = run.env.clone()
     let names: Vec<str> = ["name", "env", "version", "toolchain", "program", "binary", "target", "results", "scratch"]
     let values: Vec<str> = [
-        env.clone(), "$ENVS/$env", run.version.clone(), j.c.toolchain.clone(), j.program.clone(), "$ENVS/$env/${j.c.name}", target.clone(), results.clone(),
-        "$ENVS/$env/${results.replace("/", "-")}",
+        env.clone(), "$ENVS/$env", run.version.clone(), j.c.toolchain.clone(), j.program.clone(), "${j.work}/${j.c.name}-$env", target.clone(), results.clone(),
+        "${j.work}/${results.replace("/", "-")}",
     ]
     command_of(j.l, template, names, values, seconds)
 }
 
-priv fn load_jobs(root: str, only: Vec<str>) -> Vec<Job> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn load_jobs(root: str, only: Vec<str>, work: str, isolated: bool) -> Vec<Job> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
     let files: Vec<str> = []
     for e in std.sys.Fs.list("cases")? {
         if e.name.ends_with(".case") { files.push(e.name.clone()) }
@@ -66,7 +66,7 @@ priv fn load_jobs(root: str, only: Vec<str>) -> Vec<Job> needs { std.sys.Fs } fa
         let l = parse_language(source) catch { Broken { message } => fail Broken { message: "$path: $message" } }
         let trials = trials_of(c, l.list_open, l.list_close)?
         let program = "$root/generated/${c.name}.${l.extension}"
-        out.push(Job { c: c, l: l, trials: trials, program: program })
+        out.push(Job { work: work.clone(), isolated: isolated, c: c, l: l, trials: trials, program: program })
     }
     for name in only {
         let known = false
@@ -106,7 +106,7 @@ priv fn install(root: str, jobs: Vec<Job>) needs { std.sys.Env, std.sys.Fs, std.
                 seen.push(r.env.clone())
                 if step >= steps.len() { continue }
                 logs.push("setup/${r.env}-${step + 1}")
-                cmds.push(command_for(j, r, steps[step], "", "", 900))
+                cmds.push(template_for(j, r, steps[step], "", "", 900))
             }
         }
         if cmds.is_empty() { break }
@@ -170,25 +170,27 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     for d in details { say(mut r, d)? }
 }
 
-priv fn read_results(root: str, l: Language, log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
-    let path = "$root/$log.xml"
+priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, Broken } {
+    let path = "${j.work}/$log.xml"
     if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results, see $root/$log.log" } }
-    parse_results(std.sys.Fs.read_text(path)?, l.expected, l.mended)
+    let xml = read_input(path)?
+    std.sys.write_text("$root/$log.xml", xml)?
+    parse_results(xml, j.l.expected, j.l.mended)
 }
 
 /// The project's own tests on every version of the case.
-priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
     say(mut r, "  The project's own tests (${j.c.own_tests})")?
     let builds: Vec<std.sys.Command> = []
     let build_logs: Vec<str> = []
     let cmds: Vec<std.sys.Command> = []
     for run in j.c.runs {
-        let results = "${r.root}/${own_log(j.c, run.env)}.xml"
+        let results = "${j.work}/${own_log(j.c, run.env)}.xml"
         if !j.l.own_tests_build.is_empty() {
-            builds.push(command_for(j, run, j.l.own_tests_build, j.c.own_tests, results, 300))
+            builds.push(command_for(j, run, j.l.own_tests_build, j.c.own_tests, results, 300)?)
             build_logs.push("build-${own_log(j.c, run.env)}")
         }
-        cmds.push(command_for(j, run, j.l.own_tests, j.c.own_tests, results, 300))
+        cmds.push(command_for(j, run, j.l.own_tests, j.c.own_tests, results, 300)?)
     }
     if !builds.is_empty() { run_all(r.root, builds, build_logs)? }
     let done = std.sys.run_batch(cmds, width()?)?
@@ -201,7 +203,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
             expect(mut r, ok, "$env: the test program ${if ok { "passed" } else { "failed" }}")?
             continue
         }
-        let found = read_results(r.root, j.l, log)?
+        let found = read_results(r.root, j, log)?
         let passed = found.count(.Passed)
         let failed = found.count(.Failed)
         let skipped = found.count(.Skipped)
@@ -245,10 +247,10 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
             let log = "agent/${folder.replace("/", "-")}-$name-${j.c.runs[v].env}"
             let target = "$folder/$name/work/$file"
             if !j.l.agent_tests_build.is_empty() {
-                builds.push(command_for(j, j.c.runs[v], j.l.agent_tests_build, target, "${r.root}/$log.xml", 300))
+                builds.push(command_for(j, j.c.runs[v], j.l.agent_tests_build, target, "${j.work}/$log.xml", 300)?)
                 build_logs.push("$log-build")
             }
-            cmds.push(command_for(j, j.c.runs[v], j.l.agent_tests, target, "${r.root}/$log.xml", 300))
+            cmds.push(command_for(j, j.c.runs[v], j.l.agent_tests, target, "${j.work}/$log.xml", 300)?)
             logs.push(log)
         }
     }
@@ -256,8 +258,8 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
     let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() { save(r.root, logs[i], done[i])? }
     for i in 0..runs.len() {
-        let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(r.root, j.l, logs[2 * i])? }
-        let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(r.root, j.l, logs[2 * i + 1])? }
+        let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(r.root, j, logs[2 * i])? }
+        let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(r.root, j, logs[2 * i + 1])? }
         let c = catches(before, after)
         say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; mended by the fix: ${c.failing} failing, ${c.marked} marked as expected failures")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
@@ -267,9 +269,19 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
     }
 }
 
-priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
     let root = r.root.clone()
-    let jobs = load_jobs(root, only)?
+    let temp = std.r#test.TempDir.new()?
+    let work = temp.path()
+    defer std.r#test.TempDir.close(move temp)?
+    std.sys.Fs.make_dir_all("$work/agent")?
+    let jobs = load_jobs(root, only, work, isolated)?
+    if isolated {
+        let probe = std.sys.command("/usr/bin/true")
+        std.sys.timeout(mut probe, 5000000000)
+        let _ = bounded(isolate(probe, work, "", [])?)?
+    }
+    say(mut r, if isolated { "Replay checks use bubblewrap." } else { "Replay checks are not isolated." })?
     for d in ["setup", "agent", "generated"] { std.sys.Fs.make_dir_all("$root/$d")? }
     if fresh {
         let started = std.sys.Clock.now()
@@ -284,10 +296,10 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Env, 
         std.sys.write_text(j.program, generate(j.l, j.c, j.trials))?
         for run in j.c.runs {
             if !j.l.build.is_empty() {
-                builds.push(command_for(j, run, j.l.build, "", "", 300))
+                builds.push(command_for(j, run, j.l.build, "", "", 300)?)
                 build_logs.push("build-${j.c.name}-${run.env}")
             }
-            cmds.push(command_for(j, run, j.l.run, "", "", 300))
+            cmds.push(command_for(j, run, j.l.run, "", "", 300)?)
         }
     }
     if !builds.is_empty() { run_all(r.root, builds, build_logs)? }
@@ -316,12 +328,15 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
     let first: u64 = if again { 1 } else { 0 }
-    for i in first..args.len() { only.push(args[i].clone()) }
+    let isolated = true
+    for i in first..args.len() {
+        if args[i] == "--no-isolation" { isolated = false } else { only.push(args[i].clone()) }
+    }
     let r = Report { text: "", surprises: 0 }
     try {
         if checking { return local(args)? }
         if args.len() == 1 && args[0] == "list" {
-            for j in load_jobs("", [])? { std.sys.Stdio.write_out("${j.c.name} ${j.trials.len()} inputs\n")? }
+            for j in load_jobs("", [], "", true)? { std.sys.Stdio.write_out("${j.c.name} ${j.trials.len()} inputs\n")? }
             return 0
         }
         if recording {
@@ -332,7 +347,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
         let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".replay/runs")?, "run")?
         r.root = std.r#test.TempDir.keep(move temp)
         std.sys.Stdio.eprintln("Replay log folder ${r.root}")
-        replay(mut r, !again, only)?
+        replay(mut r, !again, only, isolated)?
         clean_folder(local_details()?, r.root)?
         update_logs(r.root, only)?
         if r.surprises == 0 { 0 } else { 1 }
@@ -438,4 +453,11 @@ test "partial replay replaces only chosen logs and labels earlier summaries" {
         assert text.contains("new A") && text.contains("Earlier results, not run this time") && text.contains("old B")
         assert !text.contains("old A") && !text.contains("5 s.")
     }
+}
+
+priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command needs { std.sys.Fs, std.sys.Env } fails { Broken, std.sys.IoError } {
+    let cmd = template_for(j, run, template, target, results, seconds)
+    if !j.isolated { return cmd }
+    let python = if j.c.language == "python" { "$ENVS/${run.env}/bin/python" } else { "" }
+    isolate(cmd, j.work, python, [])?
 }

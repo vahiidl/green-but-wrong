@@ -1,0 +1,68 @@
+namespace scicheck
+
+priv fn mount_readonly(mut cmd: std.sys.Command, path: str) {
+    for s in ["--ro-bind", path.clone(), path.clone()] { std.sys.arg(mut cmd, s) }
+}
+
+/// The venv can be outside the project. Its interpreter may itself be a link to a uv installation.
+priv fn mount_python(mut cmd: std.sys.Command, python: str, project: str) needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+    if !python.contains("/") || !std.sys.Fs.exists(python)? { return }
+    let bin = std.sys.Fs.resolve(std.path.parent(python) ?? ".")?
+    let base = std.path.parent(bin) ?? ""
+    let real_bin = std.path.parent(std.sys.Fs.resolve(python)?) ?? ""
+    let runtime = std.path.parent(real_bin) ?? ""
+    if runtime.contains("/uv/python/cpython-") { mount_readonly(mut cmd, std.path.parent(runtime) ?? runtime.clone()) }
+    for path in [base.clone(), runtime.clone()] {
+        if path == "/usr" || path.starts_with("$project/") || path == project { continue }
+        if path.len() < 5 || !(std.sys.Fs.exists("$path/pyvenv.cfg")? || std.sys.Fs.exists("$path/lib/os.py")? || path.contains("/cpython-")) {
+            fail Broken { message: "use a project interpreter, system Python or a virtual environment" }
+        }
+        mount_readonly(mut cmd, path)
+    }
+}
+
+/// Only the per-run scratch folder is writable on the host. No host socket directories or home mount.
+pub fn isolate(child: std.sys.Command, work: str, python: str, includes: Vec<str>) -> std.sys.Command needs { std.sys.Fs, std.sys.Env } fails { std.sys.IoError, Broken } {
+    if !std.sys.Fs.exists("/usr/bin/bwrap")? { fail Broken { message: "isolation unavailable: install bubblewrap or explicitly use --no-isolation" } }
+    let project = std.sys.Fs.resolve(".")?
+    if project == "/" || project == (std.sys.Env.var("HOME") ?? "") { fail Broken { message: "run from a project directory, not / or home" } }
+    let cmd = std.sys.command("/usr/bin/bwrap")
+    cmd.timeout_ns = child.timeout_ns
+    cmd.env = .Some(["PATH=/usr/bin:/bin"])
+    for s in ["--die-with-parent", "--new-session", "--unshare-all", "--unshare-net", "--cap-drop", "ALL",
+              "--clearenv", "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "HOME", "/tmp",
+              "--setenv", "LANG", "C.UTF-8", "--setenv", "OPENBLAS_NUM_THREADS", "1",
+              "--ro-bind", "/usr", "/usr", "--ro-bind", "/bin", "/bin", "--ro-bind", "/lib", "/lib",
+              "--ro-bind-try", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"] {
+        std.sys.arg(mut cmd, s)
+    }
+    mount_readonly(mut cmd, project)
+    mount_python(mut cmd, python, project)?
+    for flag in includes {
+        if flag.starts_with("-I/") {
+            let path = std.sys.Fs.resolve(flag[2..flag.len()].clone())?
+            if path == "/" || path == (std.sys.Env.var("HOME") ?? "") { fail Broken { message: "choose a narrower include path" } }
+            if !path.starts_with("$project/") { mount_readonly(mut cmd, path) }
+        }
+    }
+    for s in ["--bind", work.clone(), work.clone(), "--chdir", project.clone(), "--", child.program.clone()] { std.sys.arg(mut cmd, s) }
+    for arg in child.args {
+        if arg == python && python.contains("/") {
+            let parent = std.path.parent(python) ?? "."
+            let pieces = python.split("/")
+            std.sys.arg(mut cmd, "${std.sys.Fs.resolve(parent)?}/${pieces[pieces.len() - 1]}")
+        } else { std.sys.arg(mut cmd, arg) }
+    }
+    cmd
+}
+
+test "missing bubblewrap refuses execution" {
+    provide { std.sys.MemFs, std.sys.Env.Test } {
+        std.sys.Fs.make_dir_all("project")?
+        let refused = try {
+            let _ = isolate(std.sys.command("/usr/bin/true"), "work", "", [])?
+            false
+        } catch { Broken { message } => message.contains("bubblewrap"), _ => ? }
+        assert refused
+    }
+}

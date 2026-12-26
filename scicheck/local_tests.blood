@@ -58,3 +58,19 @@ test "local checks use the requested interpreter and compiler flags" {
         assert check_rule(cpp, dir, opts)?.outcome == "holds"
     }
 }
+
+test "bubblewrap hides credentials, project writes and external routes" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        let dir = t.path()
+        defer std.r#test.TempDir.close(move t)?
+        let home = std.r#test.TempDir.new()?
+        let secret = "${home.path()}/fake-credential"
+        defer std.r#test.TempDir.close(move home)?
+        std.sys.write_text(secret, "private")?
+        let check = python_rule("import os, socket, errno; assert not os.path.exists(r'${secret}'); assert not os.access('.', os.W_OK); assert os.environ.get('HOME') == '/tmp'; assert socket.socket(socket.AF_INET, socket.SOCK_DGRAM).connect_ex(('192.0.2.1', 9)) == errno.ENETUNREACH; f = abs")?
+        assert check_rule(check, dir, Options {})?.outcome == "holds"
+        let unconfined = options(["check", "--no-isolation", "t"])?
+        assert check_rule(python_rule("f = abs")?, dir, unconfined)?.isolation == "not isolated"
+    }
+}
