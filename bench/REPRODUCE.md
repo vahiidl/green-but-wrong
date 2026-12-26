@@ -38,6 +38,26 @@ below 9. After the first 14 runnable cases passed on repair, we replaced
 pytest 9.2.0 with 8.4.2 in copies for the other nine. We verified all other
 existing packages stayed unchanged. Mutmut was installed but never evaluated.
 
+For one case, keep only its file in `$W/cases` and build only the
+environments named in its `run:` lines before the last two commands.
+
+[bounds.py](bounds.py) prints the rows of [bounds.csv](bounds.csv) for one
+bound. Its header has the command. We added it after a reviewer asked how
+much the ranges matter. The reviewer saw 15 of 20 for the widest range with
+the full driver and the same seeds. The two scripts draw in a different
+order.
+
+## Changes to the plan
+
+- We dropped the runs with a budget of 30 seconds. The machine was shared
+  and rarely free. The decision rule for that budget was never tested.
+- We dropped mutmut, because it answers another question.
+- The transform with a repeated axis now draws both lengths independently.
+  An earlier instruction of ours had set one of them to 1.
+- Nine GeMTest cases needed an older pytest.
+- The ranges and the results were first committed in a private working copy,
+  the ranges before their first run. This history shows them together.
+
 ## Reading the evidence
 
 - [Runs](runs.csv) has 48 case-version pairs, including both broken median
