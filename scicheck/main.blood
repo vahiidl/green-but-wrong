@@ -223,7 +223,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
         let passed = found.count(.Unmarked)
         let failed = found.count(.Failed)
         let skipped = found.count(.Skipped)
-        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed unmarked (pass or non-strict XPASS), $failed failed, $skipped skipped")?
+        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed passed, $failed failed, $skipped skipped")?
     }
 }
 
