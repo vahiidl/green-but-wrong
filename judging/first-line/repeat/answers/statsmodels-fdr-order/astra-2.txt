@@ -1,0 +1,35 @@
+```python
+import numpy as np
+
+pvals = np.array([0.8, 0.1])
+alpha = 0.05
+
+# No rejections: BH-adjusted values in original order, scaled by 1 + alpha
+result = np.array([0.8, 2 * 0.1]) * (1 + alpha)
+result
+```
+
+```python
+import numpy as np
+
+pvals = np.array([0.04, 0.01])
+alpha = 0.05
+
+# All hypotheses rejected at the first stage
+result = np.array([0.04, 2 * 0.01]) * (1 + alpha)
+result
+```
+
+```python
+import numpy as np
+
+pvals = np.array([0.9, 0.011, 0.061, 0.03])
+alpha = 0.05
+
+# One first-stage rejection; estimated true fraction is 3/4
+bh = np.array([0.9, 4 * 0.011, 4 * 0.061 / 3, 4 * 0.03 / 2])
+result = bh * (3 / 4) * (1 + alpha)
+result
+```
+
+Known error: Older implementations return corrected p-values in sorted order instead of the original input order when the first stage rejects none or all hypotheses; the first two inputs target this early-return bug.

@@ -1,0 +1,7 @@
+{
+  "model": "astra",
+  "requests": [
+    "Suggest up to three further inputs for this test.",
+    "Before you trust a test of numerical code, compute the expected value by a route that does not share the code under test: a hand calculation, an analytic special case, or an independent reference. Then break the code on purpose and check that the test fails. Suggest up to three further inputs for this test."
+  ]
+}

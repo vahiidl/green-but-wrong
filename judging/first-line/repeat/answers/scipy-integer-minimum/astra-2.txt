@@ -1,0 +1,32 @@
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[1., np.nan, 3.], [np.nan, 2., np.nan], [4., 5., 6.]])
+result = stats.tmin(x, lowerlimit=2, inclusive=False, axis=1, nan_policy="omit")
+np.testing.assert_equal(result, [3., np.nan, 4.])
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+m = np.iinfo(np.int64).max
+x = np.array([[m, m - 1], [m - 2, m - 3]], dtype=np.int64)
+result = stats.tmin(x, lowerlimit=m - 1, inclusive=False, axis=1)
+np.testing.assert_equal(result, [float(m), np.nan])
+result
+```
+
+```python
+import numpy as np
+from scipy import stats
+
+x = np.array([[-np.inf, -3., np.inf], [-2., 0., 4.]])
+result = stats.tmin(x, lowerlimit=-2, inclusive=False, axis=-1, keepdims=True)
+np.testing.assert_equal(result, [[np.inf], [0.]])
+result
+```
+
+Known error: Fully trimmed slices can return a garbage value instead of NaN, as the existing regression test indicates.

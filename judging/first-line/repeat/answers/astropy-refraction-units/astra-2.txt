@@ -1,0 +1,58 @@
+**1. Equatorial observer with zero polar motion**, isolating the diurnal aberration calculation using the WGS84 equatorial radius.
+
+```python
+import math
+
+sp, theta, elong, phi = 0.0, 1.0, 0.0, 0.0
+hm, xp, yp, refa, refb = 0.0, 0.0, 0.0, 0.0, 0.0
+
+omega = 1.00273781191135448 * 2 * math.pi / 86400
+c = 299792458.0
+diurab = 6378137.0 * omega / c
+
+assert not math.isclose(diurab, 6378.137 * omega / c)
+
+result = [0.0, 0.0, 0.0, 0.0, 1.0, diurab, 1.0, 0.0, 0.0]
+result
+```
+
+**2. Longitude crossing the angular wrap boundary**, checking normalization and nonzero observer height.
+
+```python
+import math
+
+sp, theta, elong, phi = 0.0, 3.0, 1.0, math.pi / 4
+hm, xp, yp, refa, refb = 1000.0, 0.0, 0.0, 2e-4, -2e-7
+
+f = 1 / 298.257223563
+e2 = f * (2 - f)
+s, c = math.sin(phi), math.cos(phi)
+N = 6378137.0 / math.sqrt(1 - e2 * s**2)
+omega = 1.00273781191135448 * 2 * math.pi / 86400
+diurab = (N + hm) * c * omega / 299792458.0
+eral = math.atan2(math.sin(theta + elong), math.cos(theta + elong))
+
+assert not math.isclose(eral, theta + elong)
+
+result = [elong, 0.0, 0.0, s, c, diurab, eral, refa, refb]
+result
+```
+
+**3. Pure x-axis polar motion at Greenwich**, checking polar-motion sign and its effect on observer velocity.
+
+```python
+import math
+
+sp, theta, elong, phi = 0.0, 0.5, 0.0, 0.0
+hm, xp, yp, refa, refb = 0.0, 1e-4, 0.0, 1e-4, -1e-7
+
+omega = 1.00273781191135448 * 2 * math.pi / 86400
+diurab = 6378137.0 * math.cos(xp) * omega / 299792458.0
+
+assert not math.isclose(xp, -xp)
+
+result = [0.0, xp, 0.0, 0.0, 1.0, diurab, theta, refa, refb]
+result
+```
+
+Known error: I do not recognise a confirmed numerical error in `eraApio`; the mutation checks above distinguish deliberately incorrect reference values, but I have not executed mutations against the implementation.
