@@ -54,7 +54,7 @@ priv fn describe(f: Finding) -> str {
     if !f.isolation.is_empty() { out.push(" [${safe(f.isolation)}]") }
     if f.counts.grid > 0 { out.push("\n  ${coverage(f.counts)}") }
     if !f.reason.is_empty() { out.push("\n  ${safe(f.reason)}") }
-    if !f.facts.is_empty() { out.push("\n  ${safe(f.facts)}") }
+    for line in f.facts.lines() { out.push("\n  ${safe(line)}") }
     for w in f.worked_examples { out.push("\n  ${safe(w)}") }
     if !f.example.is_empty() { out.push("\n  ${safe(f.example)}") }
     if !f.origin.tool.is_empty() { out.push(describe_origin(f.origin)) }

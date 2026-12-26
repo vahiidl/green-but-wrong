@@ -16,7 +16,10 @@ pub fn worked(value: str) -> Worked fails { Broken } {
 }
 
 pub fn facts(c: Case) -> str {
-    let out = "Scope: ${c.scope}. Units: ${c.units}. Absolute tolerance 1e-12 plus relative tolerance ${c.rtol}. Reason: ${c.tolerance_reason}."
+    let out = "Scope: ${c.scope}\nUnits: ${c.units}\nTolerance: 1e-12 plus ${c.rtol} times the absolute reference. Reason: ${c.tolerance_reason}"
+    out.push("\nTwo NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule.")
+    let counted = if c.special.is_empty() { "none" } else { std.text.join(c.special, ", ") }
+    out.push(" Nonfinite matches counted as comparable: $counted.")
     if c.examples.is_empty() { out.push(" Worked example: missing.") }
     let sources = if c.sources.is_empty() { "missing" } else { std.text.join(c.sources, " / ") }
     out.push(" Example source: $sources.")
@@ -35,4 +38,14 @@ test "worked examples support OR expressions and fixed expected numbers" {
     for bad in ["no delimiters", "x | y", "x | | 4", "x | f() | g()", "x | y | inf"] {
         assert (try worked(bad)).is_err()
     }
+}
+
+test "the report distinguishes matching special values from comparable evidence" {
+    let source = "name: t\nlanguage: python\nresult: 1\nreference: 1"
+    let text = facts(parse_rule(source)?)
+    assert text.contains("Two NaNs") && text.contains("same sign") && text.contains("comparable: none")
+    let explicit = facts(parse_rule("$source\nnonfinite pairs: infinity")?)
+    assert explicit.contains("comparable: infinity") && !explicit.contains("comparable: none")
+    assert !agree(read_float("Inf")?, read_float("-Inf")?, 0.0)
+    assert !agree(read_float("NaN")?, read_float("Inf")?, 0.0)
 }
