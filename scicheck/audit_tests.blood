@@ -15,20 +15,23 @@ test "audit handles real JUnit quoting, metadata, skip text, xfail and strict xp
 </testsuite></testsuites>"#
         let tests = junit(xml, dir)?
         assert tests.len() == 5
-        let single = changes(Map.new(), tests, false)
-        assert single.len() == 4 && single[0].reason == "needs GPU & RAM"
-        assert single[0].outcome == "skipped" && single[0].id == "suite::b"
-        assert single[1].outcome == "expected failure" && single[1].reason == "a > b"
-        assert single[2].outcome == "unexpected pass" && single[2].reason.contains("fixed")
-        assert single[3].outcome == "failed"
+        let once = AuditInfo {}
+        let single = changes(Map.new(), tests, mut once)
+        assert single.len() == 4 && single[1].reason == "needs GPU & RAM"
+        assert single[1].outcome == "skipped" && single[1].id == "suite::b"
+        assert single[2].outcome == "expected failure" && single[2].reason == "a > b"
+        assert single[3].outcome == "unexpected pass" && single[3].reason.contains("fixed")
+        assert single[0].outcome == "failed" && once.unmarked == 1
         let old = junit("<testsuite name='suite'><testcase name='gone'/><testcase name='c'/><testcase name='a' classname='m'><failure/></testcase><testcase name='e'><error/></testcase></testsuite>", dir)?
-        let delta = changes(old, tests, true)
+        let info = AuditInfo { compare: true }
+        let delta = changes(old, tests, mut info)
         assert delta.len() == 6
-        assert delta[0].before == "failed" && delta[0].outcome == "passed"
-        assert delta[1].before == "absent"
-        assert delta[2].before == "passed" && delta[2].outcome == "expected failure"
-        assert delta[4].before == "failed" && delta[4].outcome == "failed"
-        assert delta[5].id == "suite::gone" && delta[5].outcome == "disappeared"
+        assert delta[0].before == "failed" && delta[0].outcome == "failed"
+        assert delta[1].before == "failed" && delta[1].outcome == "unknown"
+        assert delta[2].before == "absent"
+        assert delta[3].before == "unknown (unmarked)" && delta[3].outcome == "expected failure"
+        assert delta[5].id == "suite::gone" && delta[5].outcome == "unknown"
+        assert delta[5].reason.contains("missing") && info.before_unmarked == 2
     }
 }
 
@@ -44,5 +47,46 @@ test "audit refuses malformed ambiguous and non-JUnit files without resolving en
             } catch { Broken { .. } => true, _ => ? }
             assert refused
         }
+    }
+}
+
+test "audit summarizes unmarked cases and reports the runner status independently" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let path = "$dir/sample.xml"
+        std.sys.write_text(path, "<testsuite><testcase name='a'/><testcase name='b'/><testcase name='c'><skipped/></testcase></testsuite>")?
+        let info = AuditInfo {}
+        let f = audit(options(["audit", path.clone()])?, dir, mut info)?
+        assert info.unmarked == 2 && f.len() == 1
+        assert f[0].outcome == "unknown" && f[0].reason.contains("skipped")
+        let text = render(f, "text", 1, info)
+        assert text.contains("Runner exit status unknown") && text.contains("Unmarked tests 2")
+        let opts = options(["audit", "--before-exit", "1", path.clone(), path.clone(), "--runner-exit", "0"])?
+        let both = AuditInfo {}
+        let delta = audit(opts, dir, mut both)?
+        let report: Evidence = std.json.decode(render(delta, "json", 1, both))?
+        assert report.audit.before_exit == "1" && report.audit.runner_exit == "0"
+        assert report.audit.before_unmarked == 2 && report.audit.unmarked == 2
+        std.sys.write_text(path, "<testsuite><testcase name='a'/></testsuite>")?
+        assert local(["audit", path.clone(), "--log-dir", dir.clone()])? == 0
+        assert local(["audit", path.clone(), "--log-dir", dir.clone(), "--runner-exit", "5"])? == 1
+    }
+    assert (try options(["audit", "file", "--before-exit", "1"])).is_err()
+    assert (try options(["audit", "file", "--runner-exit", "256"])).is_err()
+    assert (try options(["audit", "file", "--runner-exit", "text"])).is_err()
+}
+
+test "persistent failures precede new failures regardless of XML order" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let a = junit("<testsuite><testcase name='still'><error/></testcase></testsuite>", dir)?
+        let b = junit("<testsuite><testcase name='new'><failure/></testcase><testcase name='still'><failure/></testcase></testsuite>", dir)?
+        let info = AuditInfo { compare: true }
+        let delta = changes(a, b, mut info)
+        assert delta[0].id == "still" && delta[1].id == "new"
     }
 }

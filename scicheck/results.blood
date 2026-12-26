@@ -3,13 +3,13 @@ namespace scicheck
 
 /// `Expected` is a test its author marked as failing because of a known bug. `Mended` is such a test that now passes.
 @derive(Copy, Eq)
-pub enum Outcome { Passed, Failed, Skipped, Expected, Mended }
+pub enum Outcome { Passed, Unmarked, Failed, Skipped, Expected, Mended }
 
 pub struct Results { names: Vec<str>, outcomes: Vec<Outcome> }
 
 /// How many tests noticed the bug: by failing, or by being marked as an expected failure.
 @derive(Copy)
-pub struct Catches { failing: u64, marked: u64 }
+pub struct Catches { failing: u64, marked: u64, unknown: u64 = 0 }
 
 pub fn Results.count(r: Results, wanted: Outcome) -> u64 {
     let n: u64 = 0
@@ -39,7 +39,7 @@ pub fn parse_results(xml: str, expected: str, mended: str) -> Results {
             else if piece.contains("<failure") || piece.contains("<error") { Outcome.Failed }
             else if !expected.is_empty() && piece.contains("<skipped $expected") { Outcome.Expected }
             else if piece.contains("<skipped") { Outcome.Skipped }
-            else { Outcome.Passed }
+            else { Outcome.Unmarked }
         )
     }
     r
@@ -51,13 +51,17 @@ pub fn catches(before: Results, after: Results) -> Catches {
     for i in 0..before.names.len() {
         let was = before.outcomes[i]
         if was != .Failed && was != .Expected { continue }
+        let found = false
         for j in 0..after.names.len() {
             if after.names[j] != before.names[i] { continue }
+            found = true
+            if after.outcomes[j] == .Unmarked { c.unknown += 1 }
             if after.outcomes[j] == .Passed || after.outcomes[j] == .Mended {
                 if was == .Failed { c.failing += 1 } else { c.marked += 1 }
             }
             break
         }
+        if !found { c.unknown += 1 }
     }
     c
 }

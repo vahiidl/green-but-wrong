@@ -7,7 +7,7 @@ test "rejection remains visible but only accepted and undecided failures block" 
         let reviews = decisions("m::test: $status | Ada | units differ")?
         let code = apply_reviews(mut findings, reviews)
         assert (code == 0) == (status == "rejected")
-        let text = render(findings, "text", code)
+        let text = render(findings, "text", code, AuditInfo {})
         assert text.contains("broken") && text.contains("$status by Ada") && text.contains("units differ")
     }
 }
@@ -21,13 +21,13 @@ test "unknown and repeated decisions fail closed" {
 test "project text stays data in HTML JSON and the terminal" {
     let attack = "</pre><script src='x'>\"&\n"
     let items: Vec<Finding> = [Finding { id: attack.clone(), reason: attack.clone(), outcome: "broken", example: attack.clone() }]
-    let html = render(items, "html", 1)
+    let html = render(items, "html", 1, AuditInfo {})
     assert html.contains("&lt;script") && !html.contains("<script") && html.contains("default-src 'none'")
-    let evidence: Evidence = std.json.decode(render(items, "json", 1))?
+    let evidence: Evidence = std.json.decode(render(items, "json", 1, AuditInfo {}))?
     assert evidence.exit_status == 1 && html.contains("exit status 1")
     let decoded = evidence.findings
     assert decoded[0].reason == attack && decoded[0].example == attack
-    assert !render(items, "text", 1).contains(attack)
+    assert !render(items, "text", 1, AuditInfo {}).contains(attack)
 }
 
 test "options reject typos and out of range timeouts" {

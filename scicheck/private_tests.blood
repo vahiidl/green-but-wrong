@@ -18,6 +18,7 @@ test "cleaned skip reasons remain readable JUnit" {
         let xml = std.sys.Fs.read_text(path)?
         assert xml.contains("&lt;project&gt;")
         let tests = junit(xml, dir)?
-        assert changes(Map.new(), tests, false)[0].reason == "<project>: unavailable"
+        let info = AuditInfo {}
+        assert changes(Map.new(), tests, mut info)[0].reason == "<project>: unavailable"
     }
 }

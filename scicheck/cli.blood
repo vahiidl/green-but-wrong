@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
 
 pub struct Options {
     files: Vec<str> = []
@@ -14,6 +14,8 @@ pub struct Options {
     isolated: bool = true
     allow_installed: bool = false
     checkout: Checkout = Checkout {}
+    runner_exit: str = "unknown"
+    before_exit: str = "unknown"
     log_dir: str = ".scicheck/runs"
 }
 
@@ -42,6 +44,8 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
         match key {
             "--decisions" => { opts.decisions = value.clone() },
             "--log-dir" => { opts.log_dir = value.clone() },
+            "--runner-exit" if args[0] == "audit" => { opts.runner_exit = exit_value(value)? },
+            "--before-exit" if args[0] == "audit" => { opts.before_exit = exit_value(value)? },
             "--format" => {
                 if value != "json" && value != "html" && value != "text" { fail Broken { message: "format must be text, json or html" } }
                 opts.format = value.clone()
@@ -57,6 +61,7 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
             _ => fail Broken { message: "unknown option $key" },
         }
     }
+    if opts.before_exit != "unknown" && opts.files.len() != 2 { fail Broken { message: "--before-exit requires two reports" } }
     if opts.files.is_empty() || (args[0] == "audit" && opts.files.len() > 2) { fail Broken { message: USAGE } }
     opts
 }
@@ -117,10 +122,18 @@ priv fn run_local(args: Vec<str>, opts: Options, root: str) -> u8 needs { std.sy
     let temp = std.r#test.TempDir.new()?
     let dir = temp.path()
     defer std.r#test.TempDir.close(move temp)?
-    let findings = if args[0] == "audit" { audit(opts.files, dir)? } else { check_files(opts, dir)? }
+    let info = AuditInfo {}
+    let findings = if args[0] == "audit" { audit(opts, dir, mut info)? } else { check_files(opts, dir)? }
     let status = apply_reviews(mut findings, reviews)
-    std.sys.write_text("$root/report.json", render(findings, "json", status))?
+    if info.runner_exit != "unknown" && info.runner_exit != "0" { status = 1 }
+    std.sys.write_text("$root/report.json", render(findings, "json", status, info))?
     std.sys.Stdio.eprintln("Report saved in ${safe(root)}")
-    std.sys.Stdio.write_out(render(findings, opts.format, status))?
+    std.sys.Stdio.write_out(render(findings, opts.format, status, info))?
     status
+}
+
+priv fn exit_value(text: str) -> str fails { Broken } {
+    let code = number(text)?
+    if code > 255 { fail Broken { message: "runner exit status must be 0 to 255" } }
+    "$code"
 }

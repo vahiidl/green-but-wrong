@@ -8,11 +8,11 @@ test "outcomes are read from JUnit XML and catches counted" {
     assert before.names.len() == 4
     assert before.names[0] == "m::a"
     assert before.count(.Failed) == 2
-    assert before.count(.Passed) == 1
+    assert before.count(.Unmarked) == 1
     assert before.count(.Skipped) == 1
     let after = parse_results("<testcase classname=\"m\" name=\"a\"/><testcase classname=\"m\" name=\"d\"><failure/></testcase>", X, M)
     let c = catches(before, after)
-    assert c.failing == 1 && c.marked == 0
+    assert c.failing == 0 && c.marked == 0 && c.unknown == 1
 }
 
 test "a strict expected failure counts as a marked catch only when the fix mends it" {
@@ -29,4 +29,11 @@ test "PASS and FAIL lines are read, other output is ignored" {
     assert r.names.len() == 2
     assert r.names[1] == "two words"
     assert r.count(.Failed) == 1
+}
+
+test "an absent test is not a repair but an explicit pass is" {
+    let before = parse_lines("FAIL a\nFAIL b")
+    let after = parse_lines("PASS a")
+    let c = catches(before, after)
+    assert c.failing == 1 && c.unknown == 1
 }

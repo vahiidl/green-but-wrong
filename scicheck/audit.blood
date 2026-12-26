@@ -89,47 +89,82 @@ pub fn junit(xml: str, dir: str) -> Map<str, Finding> needs { std.sys.Fs, std.sy
         }
         if current.id.is_empty() || depth != case_depth + 1 { continue }
         if name != "skipped" && name != "failure" && name != "error" && name != "xfail" && name != "xpass" { continue }
-        let message = attribute(tag, "message")
+        let message = attribute(tag, "message").trim()
         let body = data[at..data.find_from("<", at) ?? data.len()].trim()
         let reason = unescape(if message.is_empty() { body.clone() } else { message.clone() })
         let outcome = marker(tag, reason)
         if current.outcome == "passed" || outcome == "failed" {
-            current.outcome = outcome
+            current.outcome = outcome.clone()
             current.reason = if reason.is_empty() { "reason not reported" } else { reason.clone() }
+            if outcome == "skipped" && reason.is_empty() {
+                current.outcome = "unknown"
+                current.reason = "skipped without a reason"
+            }
         }
     }
     if !root { fail Broken { message: "missing XML root" } }
     out
 }
 
-pub fn changes(before: Map<str, Finding>, after: Map<str, Finding>, compare: bool) -> Vec<Finding> {
-    let out: Vec<Finding> = []
+@derive(std.Json)
+pub struct AuditInfo {
+    active: bool = false
+    compare: bool = false
+    runner_exit: str = "unknown"
+    before_exit: str = "unknown"
+    unmarked: u64 = 0
+    before_unmarked: u64 = 0
+}
+
+/// A testcase with no marker looks like a pass in JUnit. Keep it separate from
+/// an explicit success, and only name it when a previously visible outcome changed.
+pub fn changes(before: Map<str, Finding>, after: Map<str, Finding>, mut info: AuditInfo) -> Vec<Finding> {
+    let failures: Vec<Finding> = []
+    let new_failures: Vec<Finding> = []
+    let others: Vec<Finding> = []
     for id in after.keys_view() {
         let .Some(f) = after.lookup(id) else { continue }
+        if f.outcome == "passed" { info.unmarked += 1 }
         let prior = before.lookup(id)
         if prior is .Some(old) {
             if f.outcome == "passed" && old.outcome == "passed" { continue }
-            f.before = old.outcome.clone()
-        } else if compare {
+            f.before = if old.outcome == "passed" { "unknown (unmarked)" } else { old.outcome.clone() }
+        } else if f.outcome == "passed" {
+            continue
+        } else if info.compare {
             f.before = "absent"
-        } else if f.outcome == "passed" { continue }
-        out.push(f)
+        }
+        if f.outcome == "passed" {
+            f.outcome = "unknown"
+            f.reason = "now unmarked, repair unconfirmed"
+        }
+        if f.outcome == "failed" && f.before == "failed" { failures.push(f) }
+        else if f.outcome == "failed" { new_failures.push(f) }
+        else { others.push(f) }
     }
     for id in before.keys_view() {
-        if after.contains(id) { continue }
         let .Some(old) = before.lookup(id) else { continue }
-        out.push(Finding { id: id.clone(), outcome: "disappeared", before: old.outcome.clone(), reason: old.reason.clone() })
+        if old.outcome == "passed" { info.before_unmarked += 1 }
+        if after.contains(id) { continue }
+        let prior = if old.outcome == "passed" { "unknown (unmarked)" } else { old.outcome.clone() }
+        others.push(Finding { id: id.clone(), outcome: "unknown", before: prior, reason: "missing in the second report" })
     }
-    out
+    for f in new_failures { failures.push(f.clone()) }
+    for f in others { failures.push(f.clone()) }
+    failures
 }
 
-pub fn audit(files: Vec<str>, dir: str) -> Vec<Finding> needs { std.sys.Fs, std.sys.Process } fails { Broken, std.sys.IoError } {
+pub fn audit(opts: Options, dir: str, mut info: AuditInfo) -> Vec<Finding> needs { std.sys.Fs, std.sys.Process } fails { Broken, std.sys.IoError } {
     let reports: Vec<Map<str, Finding>> = []
-    if files.len() == 1 { reports.push(Map.new()) }
-    for path in files {
+    info.active = true
+    info.compare = opts.files.len() == 2
+    info.runner_exit = opts.runner_exit.clone()
+    info.before_exit = opts.before_exit.clone()
+    if !info.compare { reports.push(Map.new()) }
+    for path in opts.files {
         try {
             reports.push(junit(read_input(path)?, dir)?)
         } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
     }
-    changes(reports[0], reports[1], files.len() == 2)
+    changes(reports[0], reports[1], mut info)
 }

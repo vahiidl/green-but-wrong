@@ -70,7 +70,7 @@ test "all filtered or all undefined is incomplete even if rejected" {
             assert f.outcome == "incomplete"
             let items: Vec<Finding> = [f]
             assert apply_reviews(mut items, decisions("t: rejected | reviewer | not relevant")?) == 2
-            assert !render(items, "text", 2).contains("holds")
+            assert !render(items, "text", 2, AuditInfo {}).contains("holds")
         }
     }
 }

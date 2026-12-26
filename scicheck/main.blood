@@ -209,10 +209,10 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
             continue
         }
         let found = read_results(r.root, j, log)?
-        let passed = found.count(.Passed)
+        let passed = found.count(.Unmarked)
         let failed = found.count(.Failed)
         let skipped = found.count(.Skipped)
-        expect(mut r, failed == 0 && passed > 0, "$env: $passed passed, $failed failed, $skipped skipped")?
+        expect(mut r, failed == 0 && passed > 0 && succeeded(done[i]), "$env: $passed unmarked (pass or non-strict XPASS), $failed failed, $skipped skipped")?
     }
 }
 
@@ -266,7 +266,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
         let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(r.root, j, logs[2 * i])? }
         let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(r.root, j, logs[2 * i + 1])? }
         let c = catches(before, after)
-        say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; mended by the fix: ${c.failing} failing, ${c.marked} marked as expected failures")?
+        say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; explicit passes or XPASS after: ${c.failing} previously failing, ${c.marked} marked, ${c.unknown} unknown")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
         if verdict.is_empty() { continue }
         let supported = !verdict.starts_with("failing test") || c.failing > 0
