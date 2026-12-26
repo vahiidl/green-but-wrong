@@ -1,0 +1,4 @@
+# The headers the agent sees. Needs the environments that ./replay installs.
+mount: .replay/agents/boost
+prepare: mkdir -p {mount}
+prepare: cp -r .replay/envs/histogram-buggy/include {mount}

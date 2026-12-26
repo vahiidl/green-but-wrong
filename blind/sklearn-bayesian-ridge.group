@@ -1,0 +1,4 @@
+# The environment the agent sees. Its name and path give nothing away.
+mount: .replay/agents/sklearn
+prepare: uv venv -q --relocatable --python 3.12 {mount}
+prepare: uv pip install -q --python {mount} -r envs/sklearn-buggy.txt

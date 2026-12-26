@@ -1,14 +1,51 @@
 /// Starts fresh AI agents in a sandbox and records what they do. Costs money, so the replay never does this.
 namespace scicheck
 
-/// Run `count` agents side by side with the prompt in `blind/<group>.txt`, saving each under `blind/<group>/<label>-<i>`.
+/// Agents at work at the same time, per call.
+priv const AT_ONCE: u64 = 2
+
+/// What a group of runs mounts for the agent, from `blind/<group>.group`.
+priv struct Setup { mount: str, prepare: Vec<str> }
+
+priv fn setup_of(group: str) -> Setup needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
+    let s = Setup { mount: "", prepare: [] }
+    for (key, value) in entries(std.sys.Fs.read_text("blind/$group.group")?)? {
+        match key {
+            "mount" => { s.mount = value.clone() },
+            "prepare" => s.prepare.push(value.clone()),
+            _ => fail Broken { message: "blind/$group.group: unknown key: $key" },
+        }
+    }
+    if s.mount.is_empty() { fail Broken { message: "blind/$group.group needs a mount" } }
+    s
+}
+
+/// Create the mounted folder once.
+priv fn prepare_mount(s: Setup) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+    if std.sys.Fs.exists(s.mount)? { return }
+    std.sys.Fs.make_dir_all(up(s.mount)?)?
+    for step in s.prepare {
+        let argv: Vec<str> = []
+        for word in step.split(" ") { argv.push(word.replace("{mount}", s.mount)) }
+        let cmd = std.sys.argv_command(argv)
+        std.sys.timeout(mut cmd, 300 * 1_000_000_000)
+        let o = std.sys.Process.run_status(cmd)?
+        if !succeeded(o) { fail Broken { message: "could not prepare ${s.mount}: ${o.stderr}" } }
+    }
+}
+
+/// Run `count` agents with the prompt in `blind/<group>.txt`, saving each under `blind/<group>/<label>-<i>`.
 pub fn blind(group: str, model: str, label: str, count: u64) -> u64 needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
     let prompt = std.sys.Fs.read_text("blind/$group.txt")?
+    let setup = setup_of(group)?
+    prepare_mount(setup)?
     let login = std.sys.Env.var("CLAUDE_CONFIG_DIR") ?? "${std.sys.Env.var("HOME") ?? ""}/.claude"
-    let env = std.sys.Fs.resolve(".replay/envs/xarray-buggy")?
+    let env = std.sys.Fs.resolve(setup.mount)?
     // uv keeps interpreters side by side and links between them, so mount the folder that holds them all.
-    let python = std.sys.Fs.resolve("$env/bin/python")?
-    let interpreters = up(up(up(python)?)?)?
+    // Without Python there is nothing to add, and /usr/share is visible anyway.
+    let interpreters = if std.sys.Fs.exists("$env/bin/python")? {
+        up(up(up(std.sys.Fs.resolve("$env/bin/python")?)?)?)?
+    } else { "/usr/share" }
     let names: Vec<str> = ["resolv", "interpreters", "login", "work", "env", "prompt", "model"]
     let template = std.sys.Fs.read_text("blind/sandbox.args")?
     let cmds: Vec<std.sys.Command> = []
@@ -25,14 +62,13 @@ pub fn blind(group: str, model: str, label: str, count: u64) -> u64 needs { std.
             if line.is_empty() || line.starts_with("#") { continue }
             argv.push(fill(line, names, values))
         }
-        let cmd = std.sys.command(argv[0])
-        for k in 1..argv.len() { std.sys.arg(mut cmd, argv[k]) }
+        let cmd = std.sys.argv_command(argv)
         cmd.stdout = .File { path: "$out/transcript.jsonl" }
         cmd.stderr = .File { path: "$out/stderr.log" }
         std.sys.timeout(mut cmd, 900 * 1_000_000_000)
         cmds.push(cmd)
     }
-    let done = std.sys.run_batch(cmds, count)?
+    let done = std.sys.run_batch(cmds, AT_ONCE)?
     let failed: u64 = 0
     for i in 0..done.len() {
         let ended = if succeeded(done[i]) { "finished" } else { "FAILED" }

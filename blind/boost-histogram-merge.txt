@@ -1,0 +1,5 @@
+Write a C++ test program for the weighted mean accumulator in Boost.Histogram, that is `boost::histogram::accumulators::weighted_mean`.
+
+The headers are in /venv/include and the implementation is in boost/histogram/accumulators/weighted_mean.hpp. Compile with `g++ -std=c++17 -I/venv/include`.
+
+Save the tests in /work/test_agent.cpp as one file with its own main and no test framework. Print one line per test, `PASS name` or `FAIL name`, and return a nonzero exit status if a test fails. Run the tests before you finish. Do not modify Boost, do not install anything and do not use the network. Finish with a short summary.
