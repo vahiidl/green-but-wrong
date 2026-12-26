@@ -11,7 +11,7 @@ import re
 import subprocess
 from time import monotonic
 
-from judges import MODELS, ask
+from judges import MODELS, PrivateData, ask, checked
 
 ROOT = Path(__file__).resolve().parent
 SEED = 20261226
@@ -54,6 +54,8 @@ def warnings():
     libraries = {}
     for row in rows:
         label, name, version = (s.strip() for s in row.split("|")[1:4])
+        if not re.fullmatch(r"w\d\d", label) or label in libraries:
+            raise ValueError("Check warning labels")
         libraries[label] = name, version
     if len(libraries) != 24 or set(libraries) != {p.name for p in (ROOT / "warnings").glob("w*")}:
         raise ValueError("Check warning list")
@@ -67,7 +69,7 @@ def request(name, version, test, output, text=""):
     parts.append(f"Library and version: {name} {version}")
     if text:
         parts.append(text)
-    return "\n\n".join([*parts, QUESTION])
+    return checked("\n\n".join([*parts, QUESTION]))
 
 
 def text_commit(revision):
@@ -163,15 +165,13 @@ def read_answer(folder, job, prompt=None):
             if prompt is None:
                 raise ValueError(f"Missing answer for {job}{attempt}")
             start = monotonic()
-            raw = ask(model, prompt)
-            if re.search(r"/(?:home|tmp|Users)/|\S+@\S+\.\w+|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}", raw, re.I):
-                raise ValueError("Possible private details in answer")
+            raw = checked(ask(model, prompt))
             path.parent.mkdir(parents=True, exist_ok=True)
             pending = path.with_suffix(".part")
             pending.write_text(raw + "\n")
             pending.replace(path)
             print(model, version, path.name, f"{monotonic() - start:.1f}s", flush=True)
-        answer = parse(path.read_text())
+        answer = parse(checked(path.read_text()))
         if answer is not None:
             return answer
     return None
@@ -206,4 +206,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except PrivateData:
+        raise SystemExit("Stopped for possible private details.") from None
+    except KeyboardInterrupt:
+        raise SystemExit("Run interrupted.") from None
+    except Exception as error:
+        raise SystemExit(f"Run stopped ({type(error).__name__}). Diagnostics withheld for privacy.") from None

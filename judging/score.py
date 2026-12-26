@@ -146,4 +146,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (Exception, KeyboardInterrupt) as error:
+        raise SystemExit(f"Scoring stopped ({type(error).__name__}). Diagnostics withheld for privacy.") from None

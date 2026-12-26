@@ -1,4 +1,5 @@
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -69,6 +70,23 @@ class Runner(unittest.TestCase):
             for model in run.MODELS:
                 answer = run.read_answer(run.ROOT / "pilot", (label, "test", model, 1))
                 self.assertIsNotNone(answer)
+
+    def test_private_output_is_never_saved_or_printed(self):
+        job = ("example", "facts", run.MODELS[0], 1)
+        with tempfile.TemporaryDirectory() as folder, patch("run.ask") as ask, \
+                patch("sys.stdout", new_callable=StringIO) as output:
+            path = Path(folder)
+            for value in (str(Path.home()), Path.home().name, "a@example.invalid",
+                          "bearer example", "sk-" + "x" * 24, "x" * 64,
+                          r"\u002fhome\u002fexample", "%2Fhome%2Fexample"):
+                ask.return_value = json.dumps(dict(verdict=run.REAL, recognised="no",
+                                                   confidence=80, reason=value))
+                with self.assertRaises(run.PrivateData):
+                    run.read_answer(path, job, "prompt")
+            self.assertEqual(list(path.iterdir()), [])
+            self.assertEqual(output.getvalue(), "")
+        with self.assertRaises(run.PrivateData):
+            run.checked("Malformed output containing a short example", ["short example"])
 
     def test_retry_and_resume(self):
         good = json.dumps(dict(verdict=run.REAL, recognised="no", confidence=75, reason="Why."))
