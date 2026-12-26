@@ -41,13 +41,9 @@ We cannot verify that each attempt started fresh, that every attempt is here or 
 
 We applied the same kinds of rules to other functions in current releases. We have open questions for Dask, pandas and Boost.Histogram. Maintainers hear about a possible error before we describe it here, so there are no details yet.
 
-## What failed or changed
+## Other attempts
 
-- The first full replay with worked examples reported 64 differences, all caused by our tool: it expected correct answers from the versions with the bug, and Docker did not work inside the sandbox.
-- xarray's chunked `cumsum` (issue 11262) was left out: the difference is ordinary rounding.
-- Julia 1.11 and R 4.4 could not run all older cases, so those use older pinned versions ([notes](docs/candidates/julia-r.md)).
-- The replay on a busy 14-core machine took 64 to 89 s to install with packages already downloaded, and 110 to 251 s to check, depending on load.
-- A first run from nothing, with a fresh clone and empty caches, took 603 s on the same busy machine with a fast connection: 3 s to download the compiler, 7 s to build, 5 s for the tool's own 56 tests, 127 s to install and 401 s to check all 39 cases, with 0 differences. The Julia and R images were already on the machine, so their download is not included.
+The [xarray notes](docs/candidates/python-b.md) describe a chunked `cumsum` difference consistent with rounding. We excluded it. The [Julia and R notes](docs/candidates/julia-r.md) describe attempts with other runtimes. Those attempts have no logs here.
 
 ## Safe to claim
 
