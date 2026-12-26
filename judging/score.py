@@ -7,10 +7,11 @@ from itertools import product
 import json
 from pathlib import Path
 from random import Random
+import re
 from statistics import mean, quantiles
 
 from run import (FALSE, MODELS, REAL, ROOT, SEED, VERSIONS, check_manifest,
-                 jobs, manifest, prompts, read_answer, text_commit, warnings)
+                 jobs, manifest, prompts, read_answer, warnings)
 
 
 def compare(projects, gains, repeats):
@@ -135,9 +136,12 @@ def main():
         raise ValueError("Duplicate warning")
     folder = ROOT / "raw"
     saved = json.loads((folder / "manifest.json").read_text())
-    commit = text_commit(saved["text_commit"])
+    commit = saved["text_commit"]
     include = saved["existing_tests"]
-    check_manifest(folder, manifest(prompts(commit, include), commit, include))
+    if not re.fullmatch("[0-9a-f]{40}", commit) or not isinstance(include, bool):
+        raise ValueError("Invalid trial settings")
+    # The commit identifies the original source. The hashes verify the archived copies.
+    check_manifest(folder, manifest(prompts(None, include), commit, include))
     projects = {label: name for label, (name, _) in warnings().items()}
     answers = {job: read_answer(folder, job)
                for job in jobs(product(projects, VERSIONS))}
