@@ -1,0 +1,71 @@
+namespace scicheck
+
+@derive(std.Json)
+pub struct Decision { status: str = "undecided", by: str = "", why: str = "" }
+
+@derive(std.Json)
+pub struct Finding {
+    id: str
+    outcome: str
+    reason: str
+    before: str = ""
+    tried: u64 = 0
+    failures: u64 = 0
+    example: str = ""
+    decision: Decision = Decision {}
+}
+
+pub fn decisions(text: str) -> Map<str, Decision> fails { Broken } {
+    let out: Map<str, Decision> = Map.new()
+    for (id, value) in entries(text)? {
+        let p = parts(value)
+        if p.len() != 3 || id.is_empty() || p[1].is_empty() || p[2].is_empty() ||
+            !(p[0] == "accepted" || p[0] == "rejected" || p[0] == "undecided") {
+            fail Broken { message: "expected ID: accepted/rejected/undecided | reviewer | reason" }
+        }
+        if out.contains(id) { fail Broken { message: "duplicate decision for $id" } }
+        out.insert(id.clone(), Decision { status: p[0].clone(), by: p[1].clone(), why: p[2].clone() })
+    }
+    out
+}
+
+pub fn apply_reviews(mut findings: Vec<Finding>, reviews: Map<str, Decision>) -> u8 {
+    let status: u8 = 0
+    for f in mut findings {
+        let review = reviews.lookup(f.id) ?? Decision {}
+        let outcome = f.outcome
+        if review.status != "rejected" && outcome != "holds" && outcome != "passed" { status = 1 }
+        f.decision = review
+    }
+    status
+}
+
+priv fn describe(f: Finding) -> str {
+    let out = "${safe(f.id)}  "
+    if !f.before.is_empty() { out.push("${safe(f.before)} -> ") }
+    out.push("${safe(f.outcome)}")
+    if f.tried > 0 { out.push(" (${f.failures} of ${f.tried} broke the rule)") }
+    if !f.reason.is_empty() { out.push("\n  ${safe(f.reason)}") }
+    if !f.example.is_empty() { out.push("\n  ${safe(f.example)}") }
+    let d = f.decision
+    out.push("\n  ${d.status}")
+    if !d.by.is_empty() { out.push(" by ${safe(d.by)} — ${safe(d.why)}") }
+    out
+}
+
+pub fn render(findings: Vec<Finding>, format: str) -> str {
+    if format == "json" { return "${std.json.encode(findings)}\n" }
+    let html = format == "html"
+    let out = if html {
+        r#"<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>scicheck</title><style>body{margin:3em auto;max-width:60em;padding:1em;font:16px/1.6 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #999;padding-top:1em}</style><h1>scicheck</h1>"#
+    } else { "" }
+    if findings.is_empty() { out.push("No findings.\n") }
+    for f in findings {
+        let text = describe(f)
+        if html {
+            let escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+            out.push("<pre>$escaped</pre>\n")
+        } else { out.push("$text\n") }
+    }
+    out
+}

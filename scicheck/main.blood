@@ -310,7 +310,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Fs, s
 /// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
-    let checking = !args.is_empty() && args[0] == "check"
+    let checking = !args.is_empty() && (args[0] == "check" || args[0] == "--help")
     let recording = args.len() == 5 && args[0] == "blind"
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []

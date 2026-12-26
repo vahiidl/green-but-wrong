@@ -1,37 +1,80 @@
 namespace scicheck
 
-@derive(std.Json)
-pub struct Finding {
-    id: str
-    outcome: str
-    reason: str
-    tried: u64 = 0
-    failures: u64 = 0
-    example: str = ""
+pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS]\nOptions include --format text|json|html and --decisions FILE"
+
+pub struct Options {
+    files: Vec<str> = []
+    format: str = "text"
+    decisions: str = ""
+    seconds: u64 = 30
 }
 
+pub fn options(args: Vec<str>) -> Options fails { Broken } {
+    let opts = Options {}
+    let seen: Set<str> = Set.new()
+    let i: u64 = 1
+    while i < args.len() {
+        let key = args[i]
+        i += 1
+        if !key.starts_with("-") {
+            opts.files.push(key.clone())
+            continue
+        }
+        if i == args.len() || !seen.insert(key.clone()) { fail Broken { message: "missing value or repeated option $key" } }
+        let value = args[i]
+        i += 1
+        match key {
+            "--decisions" => { opts.decisions = value.clone() },
+            "--format" => {
+                if value != "json" && value != "html" && value != "text" { fail Broken { message: "format must be text, json or html" } }
+                opts.format = value.clone()
+            },
+            "--timeout" if args[0] == "check" => {
+                opts.seconds = number(value)?
+                if opts.seconds < 1 || opts.seconds > 3600 { fail Broken { message: "timeout must be 1 to 3600 seconds" } }
+            },
+            _ => fail Broken { message: "unknown option $key" },
+        }
+    }
+    if opts.files.is_empty() || (args[0] == "audit" && opts.files.len() > 2) { fail Broken { message: USAGE } }
+    opts
+}
+
+/// Keep user data on one terminal line and neutralize control characters.
 pub fn safe(text: str) -> str {
     let out = ""
     for ch in text.chars() {
-        if ch < 32 || (ch >= 127 && ch <= 159) { out.push(" ") }
+        if ch < 32 || (ch >= 127 && ch <= 159) || (ch >= 8232 && ch <= 8238) || (ch >= 8294 && ch <= 8297) { out.push(" ") }
         else { std.text.push_char(mut out, ch) }
     }
     out
 }
 
+priv fn check_files(opts: Options, dir: str) -> Vec<Finding> needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+    let findings: Vec<Finding> = []
+    let ids: Set<str> = Set.new()
+    for path in opts.files {
+        try {
+            let rule = parse_rule(read_input(path)?)?
+            if !ids.insert(rule.name.clone()) { fail Broken { message: "duplicate rule name ${rule.name}" } }
+            findings.push(check_rule(rule, dir, opts.seconds)?)
+        } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
+    }
+    findings
+}
+
 pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
-    if args.len() < 2 { fail Broken { message: "usage: scicheck check RULEFILE..." } }
+    if args[0] == "--help" {
+        std.sys.Stdio.write_out("$USAGE\n")?
+        return 0
+    }
+    let opts = options(args)?
+    let reviews = if opts.decisions.is_empty() { Map.new() } else { decisions(read_input(opts.decisions)?)? }
     let temp = std.r#test.TempDir.new()?
     let dir = temp.path()
     defer std.r#test.TempDir.close(move temp)?
-    let status: u8 = 0
-    for i in 1..args.len() {
-        let path = args[i]
-        let f = try {
-            check_rule(parse_rule(read_input(path)?)?, dir, 30)?
-        } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
-        if f.failures > 0 { status = 1 }
-        std.sys.Stdio.write_out("${safe(f.id)} ${f.outcome} (${f.failures} of ${f.tried} broke the rule) ${safe(f.reason)}\n${safe(f.example)}\n")?
-    }
+    let findings = check_files(opts, dir)?
+    let status = apply_reviews(mut findings, reviews)
+    std.sys.Stdio.write_out(render(findings, opts.format))?
     status
 }
