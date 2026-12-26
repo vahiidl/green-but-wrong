@@ -10,6 +10,7 @@ pub struct Origin {
     path: str = "unknown"
     location: str = "unknown"
     tool: str = ""
+    python_source: str = ""
     version: str = ""
     commands: Vec<Vec<str>> = []
 }
@@ -44,7 +45,7 @@ pub fn verify_copy(mut origin: Origin, path: str, allow: bool) needs { std.sys.F
     let root = origin.checkout.project
     let installed = !file.starts_with("$root/") || file.contains("/site-packages/") || file.contains("/dist-packages/")
     if installed && !allow {
-        fail Broken { message: "${origin.target} resolved to $file instead of project sources in $root. Use --allow-installed to opt in" }
+        fail Broken { message: "${origin.target} resolved to $file instead of project sources in $root. Use --allow-installed only if you intend to test that copy." }
     }
     origin.path = file
     origin.location = if installed { "installed or external copy explicitly allowed" } else { "project" }
@@ -68,6 +69,7 @@ pub fn describe_origin(o: Origin) -> str {
     let out = "\n  Under test ${safe(o.target)} — ${safe(o.path)} (${safe(o.location)})"
     out.push("\n  Project ${safe(o.checkout.project)} — Git ${safe(o.checkout.revision)} (${safe(o.checkout.changes)})")
     out.push("\n  Tool ${safe(o.tool)} — ${safe(o.version)}")
+    if !o.python_source.is_empty() { out.push(" (selected by ${safe(o.python_source)})") }
     for args in o.commands { out.push("\n  Command ${safe(std.json.encode(args))}") }
     out
 }

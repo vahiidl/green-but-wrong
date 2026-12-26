@@ -17,9 +17,33 @@ test "same module from checkout or installed copy is distinguished inside Python
             ""
         } catch { Broken { message } => message, _ => ? }
         assert refusal.contains("colorsys.py") && refusal.contains(local_copy.origin.checkout.project)
+        assert refusal.contains("Interpreter:") && refusal.contains("Paths searched:") && refusal.contains("--import-dir src")
+        assert refusal.contains("--allow-installed only") && refusal.contains("--python")
         let other = check_rule(c, dir, options(["check", "--allow-installed", "t"])?)?
         assert other.origin.path != module && other.origin.location.contains("explicitly allowed")
         assert render([other], "text", 0, AuditInfo {}).contains("colorsys.py")
+    }
+}
+
+test "a missing import names the interpreter and search path and adding src loads the project" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".")?, "checkout")?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        std.sys.Fs.make_dir_all("$dir/src")?
+        std.sys.write_text("$dir/src/check_local_reading.py", "sample = 7")?
+        let c = parse_rule("name: src\nlanguage: python\nunder test: check_local_reading\nsetup: import check_local_reading\nresult: check_local_reading.sample\nreference: 7")?
+        let message = try {
+            let _ = check_rule(c, dir, Options {})?
+            ""
+        } catch { Broken { message: m } => m, _ => ? }
+        assert message.contains("ModuleNotFoundError") && message.contains("Interpreter: /usr/bin/python3")
+        assert message.contains("Paths searched:") && message.contains("--import-dir src") && message.contains("--python")
+        let opts = options(["check", "rule", "--import-dir", "$dir/src"])?
+        let f = check_rule(c, dir, opts)?
+        assert f.outcome == "holds" && f.origin.path == "$dir/src/check_local_reading.py"
+        let refused: Option<Finding> = try check_rule(c, dir, Options { import_dir: "/usr" })
+        assert refused.is_none()
     }
 }
 

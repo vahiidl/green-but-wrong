@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--import-dir DIR] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
 
 pub struct Options {
     files: Vec<str> = []
@@ -8,6 +8,8 @@ pub struct Options {
     decisions: str = ""
     seconds: u64 = 30
     python: str = "python3"
+    python_source: str = "default"
+    import_dir: str = ""
     compiler: str = "g++"
     flags: Vec<str> = []
     tests: str = ""
@@ -51,7 +53,14 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
                 opts.format = value.clone()
             },
             "--write-tests" if args[0] == "check" => { opts.tests = value.clone() },
-            "--python" if args[0] == "check" => { opts.python = value.clone() },
+            "--python" if args[0] == "check" => {
+                opts.python = value.clone()
+                opts.python_source = "--python"
+            },
+            "--import-dir" if args[0] == "check" => {
+                if value.is_empty() || value.contains(":") { fail Broken { message: "--import-dir takes one project folder" } }
+                opts.import_dir = value.clone()
+            },
             "--compiler" if args[0] == "check" => { opts.compiler = value.clone() },
             "--flag" if args[0] == "check" => opts.flags.push(value.clone()),
             "--timeout" if args[0] == "check" => {
@@ -89,13 +98,39 @@ priv fn check_files(opts: Options, dir: str) -> Vec<Finding> needs { std.sys.Env
     findings
 }
 
+priv fn select_python(mut opts: Options) needs { std.sys.Env } {
+    let active = std.sys.Env.var("VIRTUAL_ENV") ?? ""
+    if opts.python_source == "default" && !active.is_empty() {
+        opts.python = "$active/bin/python"
+        opts.python_source = "VIRTUAL_ENV"
+    }
+}
+
+test "explicit interpreter takes precedence over the activated environment" {
+    provide { std.sys.Env.Test } {
+        let opts = options(["check", "rule"])?
+        select_python(mut opts)
+        assert opts.python == "python3"
+        std.sys.Env.Test.set("VIRTUAL_ENV", "/project/active env")
+        select_python(mut opts)
+        assert opts.python == "/project/active env/bin/python" && opts.python_source == "VIRTUAL_ENV"
+        let override = options(["check", "rule", "--python", "python3"])?
+        select_python(mut override)
+        assert override.python == "python3" && override.python_source == "--python"
+        assert (try options(["check", "rule", "--import-dir", "a:b"])).is_err()
+    }
+}
+
 pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
     if args[0] == "--help" {
         std.sys.Stdio.write_out("$USAGE\n")?
         return 0
     }
     let opts = options(args)?
-    if args[0] == "check" { opts.checkout = checkout()? }
+    if args[0] == "check" {
+        select_python(mut opts)
+        opts.checkout = checkout()?
+    }
     let root = run_dir(opts.log_dir)?
     try {
         run_local(args, opts, root)?
