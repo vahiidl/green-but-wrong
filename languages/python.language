@@ -12,7 +12,7 @@ trial: print(float({result}), end=" ", flush=True); print(float({reference}), fl
 run: {env}/bin/python -I {program}
 
 # Test commands must write JUnit XML to {results}.
-own tests: {env}/bin/python -m pytest -q --tb=short -p no:cacheprovider --junitxml={results} --pyargs {target}
+own tests: {env}/bin/python -m pytest --rootdir={env} -q --tb=short -p no:cacheprovider --junitxml={results} --pyargs {target}
 agent tests: {env}/bin/python -m pytest -q --tb=short -p no:cacheprovider --junitxml={results} {target}
 
 unset: PYTHONPATH

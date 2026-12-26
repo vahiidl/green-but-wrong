@@ -17,3 +17,13 @@ test "values with spaces stay one argument" {
     let cmd = command_of(l, "run {x} -o{y}", ["x", "y"], ["a b", "c"], 5)
     assert std.text.join(cmd.args, "|") == "-u|A|B=1|run|a b|-oc"
 }
+
+test "pytest writes own test names relative to the environment" {
+    provide { std.sys.Host } {
+        let l = parse_language(read_input("../languages/python.language")?)?
+        for env in ["old", "new"] {
+            let cmd = command_of(l, l.own_tests, ["env"], [env.clone()], 5)
+            assert cmd.args.contains("--rootdir=$env")
+        }
+    }
+}
