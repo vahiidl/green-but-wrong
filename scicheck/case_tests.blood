@@ -76,3 +76,26 @@ test "choices are text even inside a quoted number" {
     let trial = grid_of(c, "[", "]")?.trials[0]
     assert trial.result == "float(\"-2.5\")" && trial.reference == "(-2)**2"
 }
+
+test "the parser bounds both file size and list length before building a grid" {
+    let source = "name: t\nlanguage: python\nresult: 0\nreference: 0\nsizes: 4096\n#"
+    let text = source.clone()
+    while text.len() < 65536 { text.push("x") }
+    assert parse_rule(text)?.sizes[0] == 4096
+    let size = try {
+        let _ = parse_rule("${text}x")?
+        ""
+    } catch { Broken { message } => message }
+    assert size == "rule file exceeds 64 KiB"
+    let length = try {
+        let _ = parse_rule(source.replace("4096", "4097"))?
+        ""
+    } catch { Broken { message } => message }
+    assert length == "list size exceeds 4096"
+}
+
+test "the default absolute allowance is zero in replay and check" {
+    let rule = "name: t\nlanguage: python\nresult: 0\nreference: 1e-13\nrun: old broken\nsizes: 1"
+    assert parse_case(rule)?.atol == 0.0
+    assert parse_rule(rule)?.atol == 0.0
+}

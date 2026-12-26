@@ -571,3 +571,16 @@ test "human marks are notes and failing test verdicts require evidence" {
         }
     }
 }
+
+test "replay prints both expanded expressions beside a failing input" {
+    provide { std.sys.Stdio.Null } {
+        let c = parse_case("name: t\nlanguage: python\nrun: old broken\nsizes: 1\none x: 2\nresult: bad({x})\nreference: good({x})")?
+        let l = parse_language("extension: py\ntrial: x\nprobe: y\nrun: python")?
+        let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        let r = Report { text: "", surprises: 0 }
+        let o = std.sys.Output { status: .Code(0), stdout: "3 2 differ\n", stderr: "" }
+        judge(mut r, j, 0, o)?
+        assert r.text.contains("3 from bad(2)")
+        assert r.text.contains("2 from good(2)")
+    }
+}
