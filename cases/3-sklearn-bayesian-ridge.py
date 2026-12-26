@@ -17,7 +17,7 @@ def test_bayesian_ridge_counts_repeated_rows():
     # Sxx = Sxy = 2, Syy = 3. Slope and effective dimension start at 2/3.
     # RSS = 3 - 8/3 + 8/9 = 11/9, so lambda = 3/2 and alpha = (4 - 2/3) / RSS.
     # Refit with slope 2 / (2 + lambda / alpha) = 40/51.
-    assert model.coef_[0] == pytest.approx(40 / 51, rel=1e-3)
+    assert model.coef_[0] == pytest.approx(40 / 51, rel=1e-12)
 
     x = np.array([[0.], [1.], [2.], [4.]])
     y = [0., 1., 0., 3.]
