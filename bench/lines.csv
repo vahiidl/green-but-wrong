@@ -1,0 +1,26 @@
+Case,Grid,Worked example & labels,Facts,Same,Natural,GeMTest
+1-xarray-weighted-mean,16,4,5,16,17,17
+2-pandas-rolling-variance,10,4,5,10,11,16
+3-sklearn-bayesian-ridge,12,4,5,12,13,17
+4-sklearn-median-error,8,4,5,7,7,10
+astropy-linear-clip,10,4,5,11,11,14
+astropy-masked-limit,11,4,5,9,13,17
+astropy-polar-angle,10,4,5,8,13,10
+astropy-refraction-units,12,4,5,10,10,12
+dask-cumulative-product,9,4,5,7,12,15
+dask-lookup-partitions,11,4,5,9,9,17
+numpy-repeated-axis,9,4,5,8,8,10
+numpy-zero-weight,8,4,5,7,7,10
+pandas-duration-median,9,4,5,7,9,15
+pandas-quantile-bins,8,4,5,7,7,9
+pandas-rolling-sem,8,4,5,7,7,10
+scipy-integer-minimum,10,4,5,11,14,16
+scipy-noncentral-t,11,4,5,12,10,15
+scipy-tukey-support,9,4,5,7,9,9
+scipy-yule-weights,11,4,5,9,11,16
+sklearn-grid-score,12,4,5,13,10,17
+sklearn-ridge-scale,12,4,5,10,10,13
+statsmodels-equivalence,11,4,5,12,13,16
+statsmodels-fdr-order,10,4,5,10,8,16
+Shared,0,0,0,6,41,15
+Total,237,92,115,225,280,332
