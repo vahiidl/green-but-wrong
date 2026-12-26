@@ -10,7 +10,7 @@ from astropy.coordinates import CylindricalRepresentation, PhysicsSphericalRepre
 
 
 def test_spherical_round_trip_preserves_distance_from_axis():
-    """A cylindrical radius survives conversion to spherical coordinates and back."""
+    """The spherical round trip preserves radius for heights from 10 to 10⁸ m here."""
     near_pole = CylindricalRepresentation(1 * u.m, 0 * u.rad, 1e8 * u.m)
     angle = near_pole.represent_as(PhysicsSphericalRepresentation).theta
     # atan(1/1e8) differs from 1e-8 rad by less than (1e-8)^3/3 rad.
