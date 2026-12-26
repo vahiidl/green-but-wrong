@@ -68,6 +68,7 @@ pub fn parse_rule(text: str) -> Case fails { Broken } {
 }
 
 priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
+    if text.len() > 65536 { fail Broken { message: "rule file exceeds 64 KiB" } }
     let c = Case {
         name: "", rule: "", bug: "", fix: "", language: "", toolchain: "", runs: [], prepare: [], setup: [], probes: [], sizes: [], groups: [],
         inputs: [], result: "", reference: "", rtol: 0.0, show: "", show_result: "", show_reference: "",

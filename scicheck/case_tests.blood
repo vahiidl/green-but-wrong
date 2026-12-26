@@ -63,3 +63,10 @@ test "invalid rules are errors" {
         assert refused
     }
 }
+
+test "a small grid cannot expand to an unbounded generated program" {
+    let value = ""
+    for _ in 0..300 { value.push("9") }
+    let c = parse_rule("name: t\nlanguage: python\nsizes: 4096\neach x: $value\nresult: sum({x})\nreference: 0")?
+    assert (try trials_of(c, "[", "]")).is_err()
+}
