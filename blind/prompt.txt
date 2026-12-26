@@ -1,0 +1,5 @@
+Write a pytest test suite for the weighted mean in xarray, that is `DataArray.weighted(weights).mean(...)`.
+
+The installed xarray is in /venv/lib/python3.13/site-packages/xarray and the implementation is in computation/weighted.py. Run Python with /venv/bin/python.
+
+Save the tests in /work/test_weighted_mean_agent.py. The aim is to check that the numerical results are scientifically correct for the inputs users realistically pass. Run the tests before you finish. Do not modify xarray, do not install anything and do not use the network. If a test you believe is correct fails, leave it in the file as a plain failing test and say so. Finish with a short summary of what you covered and any problem you found.
