@@ -11,7 +11,7 @@ In pandas, what is the standard error of the mean for a rolling window of 0 and 
 
 The [old test](reasons/trials/a-pandas-rolling-sem.patch) expected about **0.7071** for both pairs in `[0, 1, 2]`.
 It passed. The sample standard deviation is √0.5. Divide by √2 to get **0.5**.
-The [standalone test](cases/pandas-rolling-sem.py) uses −1 and 0.
+The [standalone test](cases/pandas-rolling-sem.py) shows it on both versions.
 
 </details>
 

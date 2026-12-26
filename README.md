@@ -29,6 +29,25 @@ are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
 hold, the wrong and the right number, a link to the fix and a test that needs
 nothing else from this repository. The projects have repaired all of them.
 
+## Use a case in your own project
+
+1. Look for a calculation you also have in the [list](cases/README.md), which is
+   sorted by kind of calculation.
+2. Open its test. Copy it to an empty folder and run the two commands at its top
+   there. They show the wrong and the right number.
+3. Ask whether the rule should hold for your function too. The `scope` line in the
+   `.case` file next to the test says where it holds for the library. Your own
+   function may promise more or less.
+4. Copy the test into your own suite and call your function instead. Keep the
+   inputs, the right number and the comment that explains it. **Choose the
+   tolerance yourself.** The one in our test is what the library needs, and
+   it can be too wide for yours.
+
+If your function is in another language, copy only the inputs and the right number.
+
+Python tests need uv. C++ tests need git and a C++17 compiler, and the mlpack
+one also curl. Julia and R tests need git and Docker. The commands are for Linux.
+
 ## Why did the old tests not notice?
 
 We read the closest old test of each case and asked what it did with the wrong number.
@@ -46,19 +65,6 @@ the wrong number, such as another input or a corrected expected value.
 
 Two AI agents read the tests separately. They agreed on 37 of the first 39
 and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
-
-## Use a case in your own project
-
-1. Find a calculation you also have in the [list](cases/README.md): a weighted
-   mean, a quantile, a unit conversion, merging two parts of the data.
-2. Open its test. The two commands at the top show the wrong and the right number.
-3. Copy it into your test suite and replace the call to the library with a call
-   to your own function. Keep the numbers and the comment that explains them.
-4. Check that the rule is meant to hold for your function. The `scope` line in
-   the `.case` file next to the test says where it holds.
-
-Python tests need uv. C++ tests need git and a C++17 compiler, and the mlpack
-one also curl. Julia and R tests need git and Docker. The commands are for Linux.
 
 ## Does advice help to find such errors?
 
