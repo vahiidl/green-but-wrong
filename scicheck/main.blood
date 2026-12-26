@@ -182,6 +182,7 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     let verdict = if counts.broken > 0 { "RULE BROKEN — " } else if counts.comparable == 0 { "" } else { "rule holds — " }
     let ok = if c.runs[at].broken { counts.broken > 0 } else { counts.broken == 0 && counts.comparable > 0 }
     expect(mut r, ok, "$env: $verdict${coverage(counts)}")?
+    if !j.grid.empty_reason.is_empty() { say(mut r, "  ${safe(j.grid.empty_reason)}")? }
     for d in details { say(mut r, d)? }
 }
 

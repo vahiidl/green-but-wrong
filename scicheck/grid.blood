@@ -64,7 +64,33 @@ priv fn trial_at(c: Case, group: Group, choices: Vec<Vec<str>>, point: Point, op
     }
 }
 
-pub struct Grid { size: u64, trials: Vec<Trial> }
+pub struct Grid { size: u64, trials: Vec<Trial>, empty_reason: str }
+
+/// Choices are independent, so a filter impossible at the longest size also
+/// rules out every shorter size. Group substitution can collapse choices.
+priv fn explain_empty(c: Case, groups: Vec<Group>) -> str fails { Broken } {
+    let longest: u64 = 0
+    for n in c.sizes { if n > longest { longest = n } }
+    let reasons: Vec<str> = []
+    for group in groups {
+        let choices = choices_of(c, group)?
+        for i in 0..c.inputs.len() {
+            let input = c.inputs[i]
+            let need = input.distinct
+            let available = choices[i].len()
+            if need <= longest && need <= available { continue }
+            let filter = "distinct ${input.name}: $need"
+            if need > longest { return "No inputs selected. $filter requires $need different values, but the longest list has $longest slots." }
+            reasons.push("$filter requires $need different values, but group ${group.name} has only $available unique choices.")
+            break
+        }
+        if reasons.len() == 4 && groups.len() > 4 {
+            reasons.push("Showing the first four groups.")
+            break
+        }
+    }
+    "No inputs selected. ${std.text.join(reasons, " ")}"
+}
 
 /// Enumerate in case file order, last choice varying fastest. Bound work before filtering.
 pub fn grid_of(c: Case, open: str, close: str) -> Grid fails { Broken } {
@@ -106,7 +132,18 @@ pub fn grid_of(c: Case, open: str, close: str) -> Grid fails { Broken } {
             }
         }
     }
-    Grid { size: MAX_TRIALS - remaining, trials: out }
+    let why = if out.is_empty() { explain_empty(c, groups)? } else { "" }
+    Grid { size: MAX_TRIALS - remaining, trials: out, empty_reason: why }
+}
+
+test "empty selections distinguish too few slots from too few choices after substitution" {
+    let base = "name: d\nlanguage: python\ngroup: tiny | 1\neach x: 1 | {top} | 2\ndistinct x: 3\nresult: 1\nreference: 1"
+    let short = grid_of(parse_rule("$base\nsizes: 1 2")?, "[", "]")?
+    assert short.empty_reason.contains("distinct x: 3") && short.empty_reason.contains("2 slots")
+    let few = grid_of(parse_rule("$base\nsizes: 3")?, "[", "]")?
+    assert few.empty_reason.contains("group tiny") && few.empty_reason.contains("2 unique choices")
+    let some = grid_of(parse_rule("$base\nsizes: 3\ngroup: larger | 3")?, "[", "]")?
+    assert some.trials.len() == 6 && some.empty_reason.is_empty()
 }
 
 /// Check expansion before allocating. A short template can repeat a long list thousands of times.

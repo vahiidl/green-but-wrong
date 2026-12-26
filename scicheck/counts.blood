@@ -84,6 +84,7 @@ test "all filtered or all undefined is incomplete even if rejected" {
             assert f.counts.grid == 4 && f.counts.selected == selected && f.counts.ran == selected
             assert f.counts.matching_nan == selected && f.counts.comparable == 0
             assert f.outcome == "incomplete"
+            assert f.reason.contains("distinct x: 3") == (selected == 0)
             let items: Vec<Finding> = [f]
             assert apply_reviews(mut items, decisions("t: rejected | reviewer | not relevant")?) == 2
             assert !render(items, "text", 2, AuditInfo {}).contains("holds")
