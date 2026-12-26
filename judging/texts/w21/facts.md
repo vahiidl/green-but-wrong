@@ -1,0 +1,5 @@
+**Rule:** The two-sided pooled Barnard p-value maximizes the null probability of tables at least as extreme in absolute Wald statistic over the common success probability. The two binomial samples are independent with fixed totals. The documented inequality takes the absolute value of the observed statistic alone. The unitless margin of about 4.3e-8 covers the displayed rounding. The documented default of 32 sampling points gives no fixed accuracy bound.
+
+**Worked answer:** With totals 9 and 6, the observed squared statistic is 5. Enumerate the 70 pairs of success counts and keep squared statistics at least 5. Summing their binomial probabilities and writing u = p(1 − p) gives u³(20 − 165u + 702u² − 1586u³ + 1254u⁴). Checking derivative roots and endpoints on [0, 0.25] gives a maximum near u = 0.2498332671 of 0.0428468017359. At 0.25 the value is 0.0428466796875.
+
+**Existing tests:** The tests check pooled and unpooled statistics and probabilities against tabulated examples. They do not check the maximum for these column totals with one and four successes.

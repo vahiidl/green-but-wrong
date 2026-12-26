@@ -18,3 +18,9 @@ refer to the versioned API page. Test lines refer to files at the same tag.
 | w12 | SciPy v1.18.1 | `stats.invwishart`, `scipy/stats/_multivariate.py` 3301–3368 | `scipy/stats/tests/test_multivariate.py` 2760–2837 |
 | w13 | SciPy v1.18.1 | `optimize.differential_evolution`, `scipy/optimize/_differentialevolution.py` 33–40, 99–102, 130–138, 163–188, 300–314 | `scipy/optimize/tests/test__differential_evolution.py` 246–259, 431–440 |
 | w15 | SciPy v1.18.1 | `stats.fisk`, `scipy/stats/_continuous_distns.py` 1361–1402 | `scipy/stats/tests/test_continuous_basic.py` 110–150, 636–647, 853–860. `scipy/stats/tests/test_distributions.py` 8175–8194 |
+| w16 | scikit-learn 1.10.0 | `permutation_test_score`, `sklearn/model_selection/_validation.py` 1476–1492, 1526–1543, 1586–1597 | `sklearn/model_selection/tests/test_validation.py` 817–880 |
+| w17 | statsmodels v0.15.0 | `NegativeBinomial.inverse`, `statsmodels/genmod/families/links.py` 1218–1227, 1257–1273 | `statsmodels/genmod/families/tests/test_link.py` 26–42, 61–85 |
+| w19 | SciPy v1.18.1 | `interpolate.interp1d`, `scipy/interpolate/_interpolate.py` 190–228 | `scipy/interpolate/tests/test_interpolate.py` 200–222, 244–252 |
+| w20 | xarray v2026.12.0 | `open_dataset`, `xarray/backends/api.py` 434–473. `Dataset.persist`, `xarray/core/dataset.py` 909–938 | `xarray/tests/test_dask.py` 1044–1058. `xarray/tests/backends/test_file_manager.py` 659–685 |
+| w21 | SciPy v1.18.1 | `stats.barnard_exact`, `scipy/stats/_hypotests.py` 1017–1053, 1070–1139 | `scipy/stats/tests/test_hypotests.py` 1242–1301, 1328–1338 |
+| w23 | Astropy v8.0.3 | `HeliocentricTrueEcliptic`, `astropy/coordinates/builtin_frames/ecliptic.py` 213–225 and `api/astropy.coordinates.HeliocentricTrueEcliptic.html` 2883–2888. `api/astropy.coordinates.ICRS.html` 2828–2836. Solar System Ephemerides, `docs/coordinates/solarsystem.rst` 22–26 | `astropy/coordinates/tests/accuracy/test_ecliptic.py` 196–254 |

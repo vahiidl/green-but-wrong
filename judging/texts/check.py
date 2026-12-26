@@ -106,3 +106,66 @@ tail = 1 / (1 + x**2)
 show("w15", 2, x, x**2, tail, D("1e-20"), D("1e-7"),
      D("1e-20") - tail, D("1e-20") * D("1e-7"),
      float(1 - tail), 1 - float(1 - tail))
+
+targets = [5, 10, 7, 6, 13, 7, 3, 2, 10, 3]
+ss = Fraction(sum(y*y for y in targets), 100)
+
+
+def fold_score(values):
+    total = 0.0
+    for i in range(0, len(values), 2):
+        a, b = values[i:i+2]
+        total += (a*a + b*b) / 2
+    return -total / 5
+
+
+ys = [y / 10 for y in targets]
+show("w16", 5, 2, len(ys), float(ss), float(-ss / len(ys)),
+     fold_score(ys), fold_score(ys[::-1]), 999, 1000, (999 + 1) / 1000,
+     1 / 1000, 14, 14 + 1, (14 + 1) / 1000)
+
+z = D("-1e-15")
+show("w17", 1, z, mp.nstr(1 / mp.expm1(-z), 16), -1/z, D("0.5"),
+     2.5e-16 * 1e15, ulp(1e15), mp.nstr(1 / mp.expm1(D(1e-15)), 17))
+
+step = Fraction(365, 364)
+weight = 1 / step
+show("w19", 1, 366, 365, 364, 2, step, weight, (1 - weight)*10 + weight*10,
+     f'{ulp(10.0):.2e}', 10 + ulp(10.0))
+
+show("w20", 4, old[0], new[0], old[0] + new[0], new[0] + new[0])
+
+
+def wald_squared(i, j):
+    p = Fraction(i + j, 15)
+    if p == 0 or p == 1:
+        return 0
+    variance = p * (1 - p) * (Fraction(1, 9) + Fraction(1, 6))
+    return (Fraction(i, 9) - Fraction(j, 6))**2 / variance
+
+
+cutoff = wald_squared(1, 4)
+weights = [0] * 16
+for i in range(10):
+    for j in range(7):
+        if wald_squared(i, j) >= cutoff:
+            weights[i+j] += comb(9, i) * comb(6, j)
+
+# Express the symmetric probability as a polynomial in u = p(1-p).
+# Expand u**k by multiplying by (p + (1-p))**(15-2*k).
+coeff = []
+for k in range(8):
+    coeff.append(weights[k])
+    for j in range(16 - 2*k):
+        weights[k+j] -= coeff[k] * comb(15 - 2*k, j)
+assert not any(weights)
+roots = mp.polyroots([k * coeff[k] for k in range(7, 2, -1)])
+candidates = [0, D("0.25")] + [u for u in roots if not u.imag and 0 < u < 0.25]
+show("w21", 9, 6, 1, 4, 10*7, cutoff, coeff, 32, mp.nstr(D("0.0428468017358812") * D("1e-6"), 2))
+for u in candidates:
+    show("w21", mp.nstr(u, 10), mp.nstr(mp.polyval(coeff[::-1], u), 12))
+
+offset = D("0.005")
+show("w23", "J2000", 1, 0, offset, mp.nstr(mp.degrees(mp.atan2(offset, 1)), 5),
+     mp.nstr(D("162.54424302521895") - D("162.268508642"), 5),
+     mp.nstr(D("162.268508642") * D("1e-6"), 3))
