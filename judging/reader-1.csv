@@ -1,0 +1,315 @@
+repository,issue,decision,link,reason,small call possible
+numpy/numpy,33766,unclear,https://github.com/numpy/numpy/issues/33766#issuecomment-7866611628,Maintainers requested evidence of impact and did not decide whether the small root was accurate.,yes
+numpy/numpy,33759,real,https://github.com/numpy/numpy/pull/33777,Patched OpenBLAS restored correct matrix products on Windows with AVX-512.,yes
+numpy/numpy,33729,left out,https://github.com/numpy/numpy/pull/33732,The reported assignment changes Boolean flags.,no
+numpy/numpy,33721,left out,https://github.com/numpy/numpy/issues/33721#issuecomment-7783644900,An empty array should yield no index pair. The complaint concerns the return form.,no
+numpy/numpy,33719,left out,https://github.com/numpy/numpy/pull/33720,Invalid matrix dimensions caused memory corruption. The fix rejects those shapes.,no
+numpy/numpy,33610,false alarm,https://github.com/numpy/numpy/pull/33622,Maintainers documented truncation of fractional trial counts and kept the calculation.,yes
+numpy/numpy,33608,left out,https://github.com/numpy/numpy/pull/33656,The cast returns booleans and should have raised.,no
+numpy/numpy,33585,unclear,https://github.com/numpy/numpy/issues/33585#issuecomment-7419059173,Maintainers declined to investigate extreme quantile inputs without a practical example.,yes
+numpy/numpy,33584,false alarm,https://github.com/numpy/numpy/issues/33584#issuecomment-7418264021,Maintainers considered overflow during interpolation predictable at the limits of floating point.,yes
+numpy/numpy,33545,left out,https://github.com/numpy/numpy/pull/33548,Parallel test runs failed intermittently.,no
+numpy/numpy,33528,real,https://github.com/numpy/numpy/pull/33529,The fix bypasses vector loops that skipped intermediate operands on AVX-512.,yes
+numpy/numpy,33514,false alarm,https://github.com/numpy/numpy/issues/33514#issuecomment-7244082272,Maintainers attributed the apparent inverse on macOS to ordinary backend rounding.,yes
+numpy/numpy,33499,left out,https://github.com/numpy/numpy/issues/33499#issuecomment-7710562579,Automatic bin construction failed with errors.,no
+numpy/numpy,33497,left out,https://github.com/numpy/numpy/issues/33497#issuecomment-7219363985,Platforms emit different warnings for the same values.,no
+numpy/numpy,33491,left out,https://github.com/numpy/numpy/issues/33491#issuecomment-7245107353,The range has the wrong length.,no
+numpy/numpy,33487,left out,https://github.com/numpy/numpy/pull/33531,Requesting weight totals raises an exception.,no
+numpy/numpy,33441,real,https://github.com/numpy/numpy/pull/33442,Keeping large integer identifiers exact prevents spurious intersection indices.,yes
+numpy/numpy,33437,real,https://github.com/numpy/numpy/pull/33468,Widening a collapsed domain restored finite coefficients for one root.,yes
+numpy/numpy,33415,real,https://github.com/numpy/numpy/pull/33457,The fix repeats the assigned scalar across unmasked positions instead of padding with zeros.,yes
+numpy/numpy,33398,unclear,https://github.com/numpy/numpy/issues/33398#issuecomment-7067823504,Maintainers closed the empty transform report as a duplicate.,yes
+numpy/numpy,33387,unclear,https://github.com/numpy/numpy/issues/33387#issuecomment-7067850748,Maintainers referred the wrapped nanosecond counts to a broader overflow issue.,yes
+numpy/numpy,33370,real,https://github.com/numpy/numpy/pull/33373,Restricting the optimized loop restored correct indexed sums with broadcast operands.,yes
+numpy/numpy,33244,left out,https://github.com/numpy/numpy/pull/33263,The concern is binary compatibility of a random generator structure.,no
+numpy/numpy,33207,real,https://github.com/numpy/numpy/pull/33212,The merged change makes index reductions skip missing dates.,yes
+numpy/numpy,33173,real,https://github.com/numpy/numpy/pull/33174,Subtracting integer coordinates before conversion preserves small intervals in derivatives.,yes
+numpy/numpy,33128,left out,https://github.com/numpy/numpy/issues/33128#issuecomment-6367837905,The report contains no calculation.,no
+numpy/numpy,33127,left out,https://github.com/numpy/numpy/issues/33127,The feature proposal provides no numerical claim.,no
+numpy/numpy,33122,real,https://github.com/numpy/numpy/pull/33126,The Windows fallback now rescales both components of large complex square roots.,yes
+numpy/numpy,33072,left out,https://github.com/numpy/numpy/issues/33072#issuecomment-6249937033,Column selection changed the inferred date type and resolution.,no
+numpy/numpy,33071,unclear,https://github.com/numpy/numpy/pull/33088,The proposed casting fix closed without a merge or numerical ruling.,yes
+numpy/numpy,33021,left out,https://github.com/numpy/numpy/issues/33021,The attachment concerns printing and gives no numerical claim.,no
+numpy/numpy,32832,left out,https://github.com/numpy/numpy/pull/32940,The complaint concerns inconsistent return precision from dtype selection.,yes
+numpy/numpy,32830,left out,https://github.com/numpy/numpy/pull/32890,The selection bug required oversized records and was fixed before their first release.,no
+numpy/numpy,32809,left out,https://github.com/numpy/numpy/pull/32811,Large records required development code. The count was fixed before release.,no
+numpy/numpy,32808,left out,https://github.com/numpy/numpy/issues/32808#issuecomment-7324837728,The report concerns a custom build.,no
+numpy/numpy,32688,unclear,https://github.com/numpy/numpy/issues/32688#issuecomment-5726833281,Maintainers closed the conversion overflow report over submission policy.,yes
+numpy/numpy,32671,real,https://github.com/numpy/numpy/pull/33078,The fix rejects unsupported contractions that previously computed with an unrelated numeric type.,yes
+numpy/numpy,32537,left out,https://github.com/numpy/numpy/issues/32537#issuecomment-5576368765,The complaint concerns ordering of distinct values.,no
+numpy/numpy,32472,unclear,https://github.com/numpy/numpy/issues/32472#issuecomment-5514986887,Triage declined to track the lost subnormal result without establishing that zero was expected.,yes
+scipy/scipy,27370,real,https://github.com/scipy/scipy/pull/27368,Entropy now accounts for matrix dimension when scaling the determinant.,yes
+scipy/scipy,27360,real,https://github.com/scipy/scipy/pull/27361,Stable probability formulas preserve small distribution tails.,yes
+scipy/scipy,27282,real,https://github.com/scipy/scipy/pull/27339,The signal fix rounds fractional window lengths up for NumPy scalars.,yes
+scipy/scipy,27272,left out,https://github.com/scipy/scipy/pull/27283,The solver explicitly warns of failure or raises on nonfinite data.,no
+scipy/scipy,27270,left out,https://github.com/scipy/scipy/pull/27283,This concerns how the solver chooses its stopping tolerance.,no
+scipy/scipy,27269,left out,https://github.com/scipy/scipy/pull/27283,This concerns iteration limits and loop execution.,no
+scipy/scipy,27268,left out,https://github.com/scipy/scipy/pull/27283,Only intermediate diagnostics are wrong. The returned eigenvalues are correct.,no
+scipy/scipy,27267,real,https://github.com/scipy/scipy/pull/26867,Maintainers confirmed the merged matrix exponential changes resolved the accuracy regression.,yes
+scipy/scipy,27265,left out,https://github.com/scipy/scipy/pull/27283,The solver reports nonconvergence under constraints.,no
+scipy/scipy,27263,unclear,https://github.com/scipy/scipy/issues/27263#issuecomment-7934878820,The reporter withdrew the interpolation concern without a ruling on accuracy.,yes
+scipy/scipy,27260,unclear,https://github.com/scipy/scipy/issues/27260#issuecomment-7867811080,The reply cited deprecation without resolving the incorrect fit.,yes
+scipy/scipy,27235,unclear,https://github.com/scipy/scipy/issues/27235#issuecomment-7786209435,The reporter closed the integer matrix power issue as a duplicate.,yes
+scipy/scipy,27179,left out,https://github.com/scipy/scipy/issues/27179#issuecomment-7706003894,Malformed sparse storage causes unsafe memory access.,no
+scipy/scipy,27166,left out,https://github.com/scipy/scipy/pull/27169,A platform dependent type assertion failed in CI.,no
+scipy/scipy,27156,left out,https://github.com/scipy/scipy/pull/27158,The function returns an extra order in the sequence.,no
+scipy/scipy,27145,real,https://github.com/scipy/scipy/pull/27147,The fix returns zero for invalid negative population sizes with repetition.,yes
+scipy/scipy,27040,left out,https://github.com/scipy/scipy/pull/27061,The sparse design matrix loses columns.,no
+scipy/scipy,27012,unclear,https://github.com/scipy/scipy/issues/27012#issuecomment-7446676754,The closing explanation cites an unclear claim despite earlier discussion of rounding.,yes
+scipy/scipy,27001,unclear,https://github.com/scipy/scipy/issues/27001#issuecomment-7422289814,Maintainers rejected bulk submissions without deciding how grouped minima should handle missing values.,yes
+scipy/scipy,27000,unclear,https://github.com/scipy/scipy/issues/27000#issuecomment-7422299420,Bulk submission concerns left empirical probabilities at missing inputs unresolved.,yes
+scipy/scipy,26999,unclear,https://github.com/scipy/scipy/issues/26999#issuecomment-7422316408,The closure addressed reporting practices and left entropy cancellation unresolved.,yes
+scipy/scipy,26998,unclear,https://github.com/scipy/scipy/issues/26998#issuecomment-7422306216,The closure addressed reporting practices and left truncated entropy unresolved.,yes
+scipy/scipy,26996,unclear,https://github.com/scipy/scipy/issues/26996#issuecomment-7422324420,Maintainers declined bulk reports without settling missing data handling in bins.,yes
+scipy/scipy,26991,left out,https://github.com/scipy/scipy/issues/26991#issuecomment-7414716988,The comparison returns a Boolean.,no
+scipy/scipy,26966,real,https://github.com/scipy/scipy/pull/26970,The revised loss preserves small residual costs and prevents premature success.,yes
+scipy/scipy,26960,left out,https://github.com/scipy/scipy/pull/26962,Only test fixtures supplied the incorrect derivative.,yes
+scipy/scipy,26945,left out,https://github.com/scipy/scipy/pull/26948,The reporter requested a correction to the norm documentation.,no
+scipy/scipy,26918,unclear,https://github.com/scipy/scipy/issues/26918,No maintainer ruled on the premature stop at a bound.,yes
+scipy/scipy,26899,left out,https://github.com/scipy/scipy/pull/26900,The boundary solver reports failure to converge.,no
+scipy/scipy,26885,real,https://github.com/scipy/scipy/pull/26925,The search now rejects unsuitable rectangles even with logging disabled.,yes
+scipy/scipy,26884,real,https://github.com/scipy/scipy/pull/26947,The optimizer now returns the point where it measured the objective.,yes
+scipy/scipy,26860,real,https://github.com/scipy/scipy/pull/26871,The solver initializes coefficients and residuals for empty systems.,yes
+scipy/scipy,26850,false alarm,https://github.com/scipy/scipy/issues/26850#issuecomment-7272565014,Maintainers cited the documented accuracy limit of the default sampling budget.,yes
+scipy/scipy,26841,real,https://github.com/scipy/scipy/pull/26847,The fix resolves ties using ranks in the repeated sample.,yes
+scipy/scipy,26804,real,https://github.com/scipy/scipy/pull/26805,Both equation solvers now undo the scaling applied by the underlying routine.,yes
+scipy/scipy,26797,real,https://github.com/scipy/scipy/pull/26812,Direct tail evaluation preserves small nonzero survival probabilities.,yes
+scipy/scipy,26794,real,https://github.com/scipy/scipy/pull/26798,Later integration steps no longer overwrite earlier returned values.,yes
+scipy/scipy,26789,real,https://github.com/scipy/scipy/pull/26791,The fix corrects periodic integrals with descending knots.,yes
+scipy/scipy,26769,left out,https://github.com/scipy/scipy/pull/26845,The test concerns array overwriting.,no
+scipy/scipy,26745,left out,https://github.com/scipy/scipy/pull/26993,The solver explicitly reports a failed constraint check.,no
+scipy/scipy,26741,real,https://github.com/scipy/scipy/pull/26742,Complex transforms now respect the requested normalization on both components.,yes
+scipy/scipy,26740,real,https://github.com/scipy/scipy/pull/26782,Probability functions now round fractional thresholds down before evaluation.,yes
+scipy/scipy,26738,left out,https://github.com/scipy/scipy/issues/26738#issuecomment-6943649954,The request concerns guidance on choosing a filter window.,no
+scipy/scipy,26705,unclear,https://github.com/scipy/scipy/issues/26705#issuecomment-6879672568,Maintainers marked the dependence of row probabilities on other rows as a duplicate.,yes
+scipy/scipy,26704,unclear,https://github.com/scipy/scipy/issues/26704#issuecomment-7168667247,Maintainers closed the shifted fit report for lack of clarification.,yes
+scipy/scipy,26658,unclear,https://github.com/scipy/scipy/issues/26658#issuecomment-6934401679,Maintainers declined a precision change without a practical case for distinguishing adjacent large integers.,yes
+scipy/scipy,26609,false alarm,https://github.com/scipy/scipy/issues/26609#issuecomment-6626764973,Maintainers considered the tiny changes in constant interpolation ordinary rounding.,yes
+scipy/scipy,26579,real,https://github.com/scipy/scipy/pull/24994,The corrected scan includes upper diagonals in the last row of wide matrices.,yes
+scipy/scipy,26555,real,https://github.com/scipy/scipy/pull/26557,Balancing now accounts for the descriptor matrix in both equation solvers.,yes
+scipy/scipy,26551,left out,https://github.com/scipy/scipy/pull/26688,The generator raises when skipping ahead.,no
+scipy/scipy,26526,real,https://github.com/scipy/scipy/pull/26540,The fix rejects incompatible covariance inputs that silently produced incorrect distances.,yes
+scipy/scipy,26500,real,https://github.com/scipy/scipy/pull/26501,Corrected aliases prevent old momentum constants from overwriting current values.,yes
+scipy/scipy,26486,real,https://github.com/scipy/scipy/pull/26492,Converting integer inputs prevents negative distances at the signed limit.,yes
+scipy/scipy,26479,false alarm,https://github.com/scipy/scipy/pull/26484,Maintainers documented that unsuccessful polishing cannot replace the accepted optimum.,yes
+scipy/scipy,26423,real,https://github.com/scipy/scipy/pull/26777,The merged dependency update fixes invalid logarithms for very unequal beta arguments.,yes
+scipy/scipy,26412,left out,https://github.com/scipy/scipy/issues/26412,Seeded random samples changed without a claim that the samples were invalid.,no
+scipy/scipy,26406,real,https://github.com/scipy/scipy/pull/26415,Empty input now preserves the initial filter state across dimensions.,yes
+scipy/scipy,26374,left out,https://github.com/scipy/scipy/pull/26418,Excess padding produced no reported numerical error.,no
+scipy/scipy,26296,real,https://github.com/scipy/scipy/pull/26299,The distribution now reads the documented covariance triangle in two dimensions.,yes
+scipy/scipy,26290,unclear,https://github.com/scipy/scipy/issues/26290#issuecomment-5863786732,The discussion settled on cost and alternative precision without declaring zero correct.,yes
+scipy/scipy,26281,left out,https://github.com/scipy/scipy/issues/26281,The complaint concerns the precision type of the returned norm.,no
+scipy/scipy,26177,real,https://github.com/scipy/scipy/pull/26227,Using compatible decompositions corrected solutions for mixed real and complex matrices.,yes
+scipy/scipy,26164,real,https://github.com/scipy/scipy/pull/26172,Low degree splines now repeat values outside the fitted interval.,yes
+scipy/scipy,26149,left out,https://github.com/scipy/scipy/pull/26156,The returned object lost its identity.,no
+scipy/scipy,26089,unclear,https://github.com/scipy/scipy/issues/26089,Nobody answered the report of inaccurate hypergeometric values.,yes
+scipy/scipy,26082,false alarm,https://github.com/scipy/scipy/issues/26082#issuecomment-5527673060,The maintainer traced the ranks to floating point spacing and clarified exact comparison.,yes
+scipy/scipy,26074,left out,https://github.com/scipy/scipy/issues/26074#issuecomment-5541074645,The failure concerned a custom build linked against a faulty external library.,no
+pandas-dev/pandas,72966,left out,https://github.com/pandas-dev/pandas/issues/72966#issuecomment-7629458235,A documentation volunteering request contains no calculation.,no
+pandas-dev/pandas,72622,left out,https://github.com/pandas-dev/pandas/pull/72650,The sparse index has missing and repeated coordinates.,no
+pandas-dev/pandas,72564,left out,https://github.com/pandas-dev/pandas/issues/72564#issuecomment-7438700353,Construction emits a deprecation warning.,no
+pandas-dev/pandas,72490,real,https://github.com/pandas-dev/pandas/pull/72501,The fix preserves nanosecond offsets in ranges far from zero.,yes
+pandas-dev/pandas,72449,real,https://github.com/pandas-dev/pandas/pull/72450,Adjusting rounded bin boundaries keeps the earliest observation in its bin.,yes
+pandas-dev/pandas,72303,left out,https://github.com/pandas-dev/pandas/issues/72303#issuecomment-7328274799,Counts are zero for unused combinations. The complaint concerns extra rows.,no
+pandas-dev/pandas,72259,real,https://github.com/pandas-dev/pandas/pull/72265,Variance and deviation now return missing values when degrees of freedom run out.,yes
+pandas-dev/pandas,72217,real,https://github.com/pandas-dev/pandas/pull/72242,Missing timestamps no longer produce zero calendar fields.,yes
+pandas-dev/pandas,72206,real,https://github.com/pandas-dev/pandas/pull/72207,The corrected categorical lookup returns the value for the requested group.,yes
+pandas-dev/pandas,72094,real,https://github.com/pandas-dev/pandas/pull/72097,Mapping now uses the specified missing key value before falling back to the default.,yes
+pandas-dev/pandas,71941,false alarm,https://github.com/pandas-dev/pandas/pull/72006,Maintainers kept the stored duration counts and corrected the unit stated in the warning.,yes
+pandas-dev/pandas,71918,left out,https://github.com/pandas-dev/pandas/pull/71952,The report concerns a Boolean validity mask.,no
+pandas-dev/pandas,71853,left out,https://github.com/pandas-dev/pandas/pull/71959,Construction yields keys and an unexpected table layout.,no
+pandas-dev/pandas,71743,left out,https://github.com/pandas-dev/pandas/pull/71744,Conversion changes a missing date in the source array.,no
+pandas-dev/pandas,71295,unclear,https://github.com/pandas-dev/pandas/pull/71479,The proposed fix for wrong fill positions expired without review.,yes
+pandas-dev/pandas,71288,real,https://github.com/pandas-dev/pandas/pull/71457,Integer arithmetic preserves adjacent large interval boundaries.,yes
+pandas-dev/pandas,71278,real,https://github.com/pandas-dev/pandas/pull/71909,Chunked selection now reads the requested range of numeric rows.,yes
+pandas-dev/pandas,71275,left out,https://github.com/pandas-dev/pandas/pull/71493,XML parsing loses repeated text fields.,no
+pandas-dev/pandas,71272,real,https://github.com/pandas-dev/pandas/pull/71458,Mixed arithmetic now preserves integer precision for large arrays.,yes
+pandas-dev/pandas,71159,left out,https://github.com/pandas-dev/pandas/pull/71232,The returned data were correct but the original frame remained unchanged.,no
+pandas-dev/pandas,71158,real,https://github.com/pandas-dev/pandas/pull/71179,The parser no longer treats unrelated characters as numeric separators.,yes
+pandas-dev/pandas,70991,real,https://github.com/pandas-dev/pandas/pull/71025,The corrected whitespace pattern counts control characters consistently.,yes
+pandas-dev/pandas,70811,real,https://github.com/pandas-dev/pandas/pull/70812,Literal separator handling restores the correct indicator values.,yes
+pandas-dev/pandas,70770,real,https://github.com/pandas-dev/pandas/pull/70773,The corrected patterns count Unicode characters with Arrow storage.,yes
+pandas-dev/pandas,69923,real,https://github.com/pandas-dev/pandas/pull/69924,Grouped operations now handle missing keys without corrupting durations and ranks.,yes
+pandas-dev/pandas,69441,left out,https://github.com/pandas-dev/pandas/issues/69441,No numerical claim appears in the report.,no
+pandas-dev/pandas,69440,left out,https://github.com/pandas-dev/pandas/issues/69440,No numerical claim appears in the report.,no
+pandas-dev/pandas,69412,left out,https://github.com/pandas-dev/pandas/pull/69415,Duplicate labels changed selected values in a new method fixed before its first PyPI release.,no
+pandas-dev/pandas,69037,real,https://github.com/pandas-dev/pandas/pull/69123,Rolling skewness and kurtosis recover after an empty window.,yes
+pandas-dev/pandas,68505,false alarm,https://github.com/pandas-dev/pandas/pull/70768,Review accepted that parallel reads can change values from a converter that depends on call order.,yes
+pandas-dev/pandas,68009,left out,https://github.com/pandas-dev/pandas/pull/72113,Duration addition returned no value.,no
+pandas-dev/pandas,67949,left out,https://github.com/pandas-dev/pandas/pull/71991,The complaint concerns the representation of missing data after conversion.,no
+pydata/xarray,12049,real,https://github.com/pydata/xarray/pull/12053,Distinct task names prevent combined calculations from using one file twice.,yes
+pydata/xarray,12047,left out,https://github.com/pydata/xarray/pull/12048,The comparison incorrectly accepts unequal coordinates.,no
+pydata/xarray,12034,real,https://github.com/pydata/xarray/pull/12041,The cache now distinguishes replacement files and returns their new values.,yes
+pydata/xarray,12031,real,https://github.com/pydata/xarray/pull/12036,Integration now widens small integer samples before adding adjacent pairs.,yes
+pydata/xarray,11946,real,https://github.com/pydata/xarray/pull/11947,Interpolation now expresses source and target times in matching units.,yes
+pydata/xarray,11899,unclear,https://github.com/pydata/xarray/pull/11900,Only unreleased rolling indices were fixed. The released grouped sum discrepancy remained unresolved.,yes
+pydata/xarray,11867,left out,https://github.com/pydata/xarray/pull/11868,The existing collection already covers weight overflow.,yes
+pydata/xarray,11813,left out,https://github.com/pydata/xarray/pull/11819,Mapping over the tree raises an exception.,no
+pydata/xarray,11651,left out,https://github.com/pydata/xarray/pull/11653,The grouped median fails with an exception.,no
+pydata/xarray,11601,left out,https://github.com/pydata/xarray/issues/11601#issuecomment-6112358381,Selecting an empty time axis changes another dimension.,no
+pydata/xarray,11574,left out,https://github.com/pydata/xarray/pull/11575,A generated column name conflicts with an internal placeholder.,no
+scikit-learn/scikit-learn,35758,real,https://github.com/scikit-learn/scikit-learn/pull/35773,The permutation test now counts ties obscured by floating point rounding.,yes
+scikit-learn/scikit-learn,35713,unclear,https://github.com/scikit-learn/scikit-learn/issues/35713#issuecomment-7736900317,Maintainers confirmed the half precision problem but declined a fix.,yes
+scikit-learn/scikit-learn,35583,real,https://github.com/scikit-learn/scikit-learn/pull/35609,Converting integer observations before inference restores mixture scores and probabilities.,yes
+scikit-learn/scikit-learn,35579,left out,https://github.com/scikit-learn/scikit-learn/pull/35599,An intermittent test failure depended on uncontrolled random ordering.,no
+scikit-learn/scikit-learn,35483,left out,https://github.com/scikit-learn/scikit-learn/issues/35483#issuecomment-7081647810,The solver reports failed convergence.,no
+scikit-learn/scikit-learn,35445,left out,https://github.com/scikit-learn/scikit-learn/issues/35445#issuecomment-7165686320,Duplicate column names trigger an error.,no
+scikit-learn/scikit-learn,35436,false alarm,https://github.com/scikit-learn/scikit-learn/issues/35436#issuecomment-6986196061,Repeated quantile edges correctly put both values in one bin.,yes
+scikit-learn/scikit-learn,35366,unclear,https://github.com/scikit-learn/scikit-learn/issues/35366#issuecomment-6763038208,Maintainers acknowledged misleading counts with duplicate labels and declined validation.,yes
+scikit-learn/scikit-learn,35330,left out,https://github.com/scikit-learn/scikit-learn/issues/35330#issuecomment-6735734020,Inverting an empty feature selection raises an exception.,no
+scikit-learn/scikit-learn,35327,left out,https://github.com/scikit-learn/scikit-learn/issues/35327#issuecomment-6720616945,A private bin count discrepancy leaves predictions unchanged.,no
+scikit-learn/scikit-learn,35323,false alarm,https://github.com/scikit-learn/scikit-learn/issues/35323#issuecomment-6735337099,Duplicate observations permit tied neighbors to appear in either order.,yes
+scikit-learn/scikit-learn,35317,real,https://github.com/scikit-learn/scikit-learn/pull/35691,Skipping constant sparse columns prevents divergent coefficients in unpenalized fits.,yes
+scikit-learn/scikit-learn,35264,false alarm,https://github.com/scikit-learn/scikit-learn/issues/35264#issuecomment-6516463540,The reported labels follow the chosen radius and minimum neighborhood size.,yes
+scikit-learn/scikit-learn,35224,unclear,https://github.com/scikit-learn/scikit-learn/issues/35224#issuecomment-6414666134,Maintainers declined to support decreasing unsigned coordinates without endorsing the resulting area.,yes
+scikit-learn/scikit-learn,35160,unclear,https://github.com/scikit-learn/scikit-learn/issues/35160,No maintainer answered the report of probabilities changing with class numbering.,yes
+scikit-learn/scikit-learn,35156,unclear,https://github.com/scikit-learn/scikit-learn/issues/35156,The report of scores changing when combined received no decision.,yes
+scikit-learn/scikit-learn,35155,left out,https://github.com/scikit-learn/scikit-learn/issues/35155,Decoding swaps missing and infrequent category labels.,no
+scikit-learn/scikit-learn,35119,unclear,https://github.com/scikit-learn/scikit-learn/issues/35119#issuecomment-6120589353,Maintainers questioned the report and declined a fix for adjacent floating point inputs.,yes
+scikit-learn/scikit-learn,35032,left out,https://github.com/scikit-learn/scikit-learn/pull/35176,The complaint concerns whether automatic early stopping activates.,no
+scikit-learn/scikit-learn,35031,left out,https://github.com/scikit-learn/scikit-learn/issues/35031#issuecomment-6419220898,A custom estimator receives untransformed metadata.,no
+scikit-learn/scikit-learn,34889,unclear,https://github.com/scikit-learn/scikit-learn/issues/34889#issuecomment-6416139711,Maintainers referred the undefined score to an existing discussion.,yes
+scikit-learn/scikit-learn,34883,left out,https://github.com/scikit-learn/scikit-learn/pull/34983,Converted class labels cause a lookup error.,no
+astropy/astropy,21151,false alarm,https://github.com/astropy/astropy/issues/21151#issuecomment-7973298276,The maintainer explained that the comment marker must be escaped to keep flux values aligned.,yes
+astropy/astropy,21092,unclear,https://github.com/astropy/astropy/issues/21092#issuecomment-7703748097,Maintainers declined extreme histogram inputs without ruling on the bin width.,yes
+astropy/astropy,21091,unclear,https://github.com/astropy/astropy/issues/21091#issuecomment-7703766908,Maintainers dismissed the use case without settling the weighted circular mean.,yes
+astropy/astropy,21090,unclear,https://github.com/astropy/astropy/issues/21090#issuecomment-7703776739,The closure challenged the use case and left the clipped deviation unresolved.,yes
+astropy/astropy,21089,unclear,https://github.com/astropy/astropy/issues/21089#issuecomment-7703792285,Maintainers questioned the input scale without deciding whether the correlation was correct.,yes
+astropy/astropy,21088,unclear,https://github.com/astropy/astropy/issues/21088#issuecomment-7703806279,The closure disputed practical relevance without resolving the circular variance.,yes
+astropy/astropy,21059,left out,https://github.com/astropy/astropy/issues/21059#issuecomment-7493490361,The proposal requests simulation features.,no
+astropy/astropy,20897,left out,https://github.com/astropy/astropy/pull/20935,The writer loses a validity mask during serialization.,no
+astropy/astropy,20843,left out,https://github.com/astropy/astropy/issues/20843#issuecomment-7015674874,Follow-up work concerns support for varying uncertainties.,no
+astropy/astropy,20798,left out,https://github.com/astropy/astropy/issues/20798#issuecomment-7358632037,The repeated header example changes the array shape.,no
+astropy/astropy,20736,left out,https://github.com/astropy/astropy/issues/20736#issuecomment-6463463351,Parallel compression tests failed in CI.,no
+astropy/astropy,20724,false alarm,https://github.com/astropy/astropy/issues/20724#issuecomment-6432681170,The default planetary model has limited accuracy. Matching the reference ephemeris largely resolved the velocity difference.,yes
+astropy/astropy,20712,left out,https://github.com/astropy/astropy/issues/20712#issuecomment-6508043194,The requested planet lookup raises a key error.,no
+astropy/astropy,20704,real,https://github.com/astropy/astropy/pull/20705,The fix converts projection parameters to degrees before evaluating the model.,yes
+astropy/astropy,20702,unclear,https://github.com/astropy/astropy/pull/20703,The scale factor patch closed without a numerical decision.,yes
+astropy/astropy,20700,unclear,https://github.com/astropy/astropy/pull/20701,The proposed band mean correction closed automatically.,yes
+astropy/astropy,20698,unclear,https://github.com/astropy/astropy/pull/20699,The proposed covariance correction closed automatically.,yes
+astropy/astropy,20696,left out,https://github.com/astropy/astropy/pull/20697,Swapping pixel scales changes the cutout shape.,no
+astropy/astropy,20694,left out,https://github.com/astropy/astropy/pull/20706,The incorrect starting guess was confined to development code.,no
+astropy/astropy,20692,unclear,https://github.com/astropy/astropy/pull/20693,The proposed surface radius correction closed automatically.,yes
+astropy/astropy,20690,unclear,https://github.com/astropy/astropy/pull/20691,The proposed uncertainty propagation fix closed automatically.,yes
+astropy/astropy,20688,unclear,https://github.com/astropy/astropy/pull/20689,The proposed polynomial recurrence fix closed automatically.,yes
+astropy/astropy,20686,unclear,https://github.com/astropy/astropy/pull/20687,The derivative patch closed automatically.,yes
+astropy/astropy,20684,unclear,https://github.com/astropy/astropy/pull/20685,The proposed fix for missing phase observations closed automatically.,yes
+astropy/astropy,20664,real,https://github.com/astropy/astropy/pull/20711,The derivative calculation now accounts for tied parameters during fitting.,yes
+astropy/astropy,20635,left out,https://github.com/astropy/astropy/issues/20635#issuecomment-6234269422,Rebuilding the parser resolved local test failures.,no
+astropy/astropy,20596,false alarm,https://github.com/astropy/astropy/issues/20596#issuecomment-6137169886,Matching the origin and ecliptic convention accounted for the coordinate discrepancy.,yes
+astropy/astropy,20595,left out,https://github.com/astropy/astropy/issues/20595#issuecomment-6169894684,The integer represents a file verification status.,no
+astropy/astropy,20512,real,https://github.com/astropy/astropy/pull/20513,Binary table reads now assign numeric values to the requested columns correctly.,yes
+astropy/astropy,20455,left out,https://github.com/astropy/astropy/pull/20670,Indexing returned an unexpected object type.,no
+astropy/astropy,20450,false alarm,https://github.com/astropy/astropy/issues/20450#issuecomment-5887965115,Maintainers attributed overflow at an unphysical frequency to floating point limits.,yes
+astropy/astropy,20448,false alarm,https://github.com/astropy/astropy/issues/20448#issuecomment-5887947845,Maintainers accepted precision loss at an unphysical rest frequency.,yes
+astropy/astropy,20421,left out,https://github.com/astropy/astropy/pull/20422,The report concerns header unit metadata.,no
+astropy/astropy,20405,false alarm,https://github.com/astropy/astropy/issues/20405#issuecomment-5879679275,Maintainers attributed the coordinate discrepancy to ordinary precision limits outside the iterative solver.,yes
+astropy/astropy,20404,unclear,https://github.com/astropy/astropy/issues/20404#issuecomment-5727214780,The reporter accepted another participant’s rounding explanation without a maintainer decision.,yes
+astropy/astropy,20403,real,https://github.com/astropy/astropy/pull/20482,The interpolation now keeps contributions with substantial negative weight.,yes
+astropy/astropy,20331,real,https://github.com/astropy/astropy/pull/20393,The fix stops clipping when the sample empties so invalid bounds cannot restore excluded values.,yes
+statsmodels/statsmodels,12457,real,https://github.com/statsmodels/statsmodels/pull/12458,Stable exponential differences preserve inverse link values near zero.,yes
+statsmodels/statsmodels,12164,real,https://github.com/statsmodels/statsmodels/pull/12165,The corrected nesting check rejects invalid comparisons that produced misleading probabilities.,yes
+statsmodels/statsmodels,12144,real,https://github.com/statsmodels/statsmodels/pull/12145,The variance estimator can now recover when initialized above the solution.,yes
+statsmodels/statsmodels,12137,left out,https://github.com/statsmodels/statsmodels/issues/12137,The report concerns the timing of a convergence check.,no
+statsmodels/statsmodels,12136,left out,https://github.com/statsmodels/statsmodels/pull/12147,The solver reported the wrong convergence flag.,no
+statsmodels/statsmodels,11772,real,https://github.com/statsmodels/statsmodels/pull/11824,Direct upper tail inversion preserves finite confidence limits for tiny significance levels.,yes
+statsmodels/statsmodels,11500,real,https://github.com/statsmodels/statsmodels/pull/11502,Converting before subtraction prevents integer overflow in error measures.,yes
+statsmodels/statsmodels,11491,real,https://github.com/statsmodels/statsmodels/pull/11493,Direct evaluation preserves small upper tail probabilities.,yes
+statsmodels/statsmodels,11489,left out,https://github.com/statsmodels/statsmodels/pull/11490,Construction mutated the input array without a reported wrong return value.,no
+statsmodels/statsmodels,11420,real,https://github.com/statsmodels/statsmodels/pull/11421,The fix computes explained variance in a consistent weighted space.,yes
+statsmodels/statsmodels,11234,real,https://github.com/statsmodels/statsmodels/pull/11235,Autocovariance now respects the request to retain the sample mean.,yes
+statsmodels/statsmodels,11231,left out,https://github.com/statsmodels/statsmodels/pull/11255,Missing observations cause model creation to fail.,no
+statsmodels/statsmodels,11198,left out,https://github.com/statsmodels/statsmodels/pull/11199,Imputation changed caller options and ignored initial parameters.,no
+statsmodels/statsmodels,11192,left out,https://github.com/statsmodels/statsmodels/issues/11192#issuecomment-7654213562,The apparent grid came from printed summaries.,no
+statsmodels/statsmodels,10841,real,https://github.com/statsmodels/statsmodels/pull/10842,Quantiles at the inflation probability now return zero.,yes
+statsmodels/statsmodels,10782,real,https://github.com/statsmodels/statsmodels/pull/11281,The revised covariance estimator accounts for varying error densities.,yes
+statsmodels/statsmodels,10757,real,https://github.com/statsmodels/statsmodels/pull/10758,Quartile positions now reflect the expanded differences after broadcasting.,yes
+statsmodels/statsmodels,10743,real,https://github.com/statsmodels/statsmodels/pull/10744,Prediction intervals now use the degrees of freedom for clustered inference.,yes
+statsmodels/statsmodels,10741,real,https://github.com/statsmodels/statsmodels/pull/10742,The likelihood includes finite innovations during diffuse initialization.,yes
+statsmodels/statsmodels,10703,real,https://github.com/statsmodels/statsmodels/pull/10704,The discrepancy calculation handles zero observations without invalid logarithmic products.,yes
+statsmodels/statsmodels,10670,real,https://github.com/statsmodels/statsmodels/pull/10671,Equal discordant counts no longer trigger a continuity correction.,yes
+statsmodels/statsmodels,10659,real,https://github.com/statsmodels/statsmodels/pull/10699,The fix handles unit leverage in robust covariance estimates.,yes
+statsmodels/statsmodels,10647,real,https://github.com/statsmodels/statsmodels/pull/11332,Constant responses now produce undefined fit statistics despite rounding noise.,yes
+statsmodels/statsmodels,10646,left out,https://github.com/statsmodels/statsmodels/pull/10694,The report requests a warning for nonunique estimates.,no
+statsmodels/statsmodels,10546,real,https://github.com/statsmodels/statsmodels/pull/10574,The table lookup now counts explanatory variables correctly.,yes
+statsmodels/statsmodels,10541,real,https://github.com/statsmodels/statsmodels/pull/10547,Kernel weights now vanish outside their support.,yes
+statsmodels/statsmodels,10538,real,https://github.com/statsmodels/statsmodels/pull/10640,The fix corrects interval endpoints when every trial succeeds.,yes
+statsmodels/statsmodels,10536,real,https://github.com/statsmodels/statsmodels/pull/10633,Zero events now give a zero lower confidence bound.,yes
+statsmodels/statsmodels,10525,left out,https://github.com/statsmodels/statsmodels/pull/10528,The frequency conversion raises for business calendars.,no
+statsmodels/statsmodels,10520,real,https://github.com/statsmodels/statsmodels/pull/10522,The variance estimate is now bounded below by zero.,yes
+statsmodels/statsmodels,10519,real,https://github.com/statsmodels/statsmodels/pull/10521,Power calculations now account for unequal group sizes.,yes
+statsmodels/statsmodels,10511,real,https://github.com/statsmodels/statsmodels/pull/10512,The default null ratio now represents equal rates.,yes
+statsmodels/statsmodels,10509,real,https://github.com/statsmodels/statsmodels/pull/10510,Floating point division retains fractional percentage errors for integer observations.,yes
+statsmodels/statsmodels,10507,real,https://github.com/statsmodels/statsmodels/pull/10508,An empty rejection region now gives zero power.,yes
+statsmodels/statsmodels,10501,real,https://github.com/statsmodels/statsmodels/pull/10635,The formula interface now models the intended Boolean outcome and restores coefficient signs.,yes
+statsmodels/statsmodels,10437,real,https://github.com/statsmodels/statsmodels/pull/10464,The estimator now rejects singular fits that previously yielded misleading covariance estimates.,yes
+statsmodels/statsmodels,10368,real,https://github.com/statsmodels/statsmodels/pull/10378,Restoring the missing target term corrected covariance shrinkage.,yes
+statsmodels/statsmodels,10307,real,https://github.com/statsmodels/statsmodels/pull/10327,Discrete model inference now respects the requested reference distribution.,yes
+statsmodels/statsmodels,10295,real,https://github.com/statsmodels/statsmodels/pull/10329,Ranking by logarithmic determinants avoids overflow when selecting initial estimates.,yes
+statsmodels/statsmodels,10290,real,https://github.com/statsmodels/statsmodels/pull/10301,Only studies with empty cells now receive the correction.,yes
+statsmodels/statsmodels,10288,real,https://github.com/statsmodels/statsmodels/issues/10288#issuecomment-7654179448,The merged residual fixes account for ties and each subject’s hazard increment.,yes
+statsmodels/statsmodels,10284,real,https://github.com/statsmodels/statsmodels/pull/10286,Scaling clustered score covariance by sample size restores the test statistic.,yes
+statsmodels/statsmodels,10274,real,https://github.com/statsmodels/statsmodels/pull/10276,Direct upper tail evaluation preserves small association probabilities.,yes
+statsmodels/statsmodels,10271,false alarm,https://github.com/statsmodels/statsmodels/issues/10271#issuecomment-5749945928,The maintainer attributed different table values to larger simulations and proposed clarifying the comment.,yes
+statsmodels/statsmodels,10269,real,https://github.com/statsmodels/statsmodels/pull/10270,Correcting the polynomial coefficient restores the constrained estimate for nonzero differences.,yes
+statsmodels/statsmodels,10257,left out,https://github.com/statsmodels/statsmodels/pull/10287,The example raises a linear algebra exception.,no
+statsmodels/statsmodels,10256,real,https://github.com/statsmodels/statsmodels/pull/10258,Correcting the direction of weighting restores the intended component estimates.,yes
+statsmodels/statsmodels,10252,real,https://github.com/statsmodels/statsmodels/pull/10255,Rescaling deviations prevents overflow in variance and standard error calculations.,yes
+statsmodels/statsmodels,10239,real,https://github.com/statsmodels/statsmodels/pull/10242,The solver now retains fixed effects when random effect variances approach zero.,yes
+statsmodels/statsmodels,10228,real,https://github.com/statsmodels/statsmodels/pull/10229,Logarithmic evaluation preserves likelihoods and derivatives for extreme predictions.,yes
+statsmodels/statsmodels,10222,real,https://github.com/statsmodels/statsmodels/pull/10223,Point estimates and inference now use consistent probability limits.,yes
+numpy/numpy,32464,left out,https://github.com/numpy/numpy/issues/32464#issuecomment-5482636950,The overwritten array requires the macOS Accelerate backend.,no
+numpy/numpy,32446,false alarm,https://github.com/numpy/numpy/issues/32446#issuecomment-5441451750,Maintainers attributed finite correlations of constant columns to rounding and saw no action to take.,yes
+numpy/numpy,32445,unclear,https://github.com/numpy/numpy/issues/32445#issuecomment-5444449052,Maintainers discussed rounding in the standard deviation but closed this report as a duplicate.,yes
+numpy/numpy,32426,left out,https://github.com/numpy/numpy/issues/32426#issuecomment-5702313653,The request concerns which sorting algorithm should be the default.,no
+numpy/numpy,32414,real,https://github.com/numpy/numpy/issues/32414#issuecomment-5401292481,Maintainers confirmed the merged string fix corrected counts of embedded null characters.,yes
+numpy/numpy,32401,left out,https://github.com/numpy/numpy/pull/32423,Inconsistent fill metadata caused a type error when filling a masked array.,no
+numpy/numpy,32299,left out,https://github.com/numpy/numpy/issues/32299#issuecomment-5346134488,The seeded sequence changed across releases. The report does not claim that any sample is invalid.,yes
+numpy/numpy,32209,real,https://github.com/numpy/numpy/pull/32223,The merged change prevents the modified Bessel function from overflowing while the result still fits.,yes
+numpy/numpy,32191,unclear,https://github.com/numpy/numpy/issues/32191#issuecomment-5185364544,Maintainers closed the report about a single element bypassing reduction as a duplicate.,yes
+numpy/numpy,32168,left out,https://github.com/numpy/numpy/issues/32168#issuecomment-5227888441,The discrepancy occurred on two processor cores of one Windows machine.,no
+scipy/scipy,26034,real,https://github.com/scipy/scipy/pull/26036,Updating the special functions library removed an Airy function discrepancy between positive and negative imaginary zero.,yes
+scipy/scipy,26028,real,https://github.com/scipy/scipy/issues/26028#issuecomment-5415429441,Maintainers reproduced a probability above one on releases and confirmed it disappeared after the merged tail correction.,yes
+scipy/scipy,26026,real,https://github.com/scipy/scipy/pull/26027,Summing the smaller tail preserves tiny nonzero probabilities in the exact signed rank test.,yes
+scipy/scipy,26025,left out,https://github.com/scipy/scipy/issues/26025#issuecomment-5406992135,The question concerns how two confidence interval docstrings define alpha.,no
+scipy/scipy,26023,false alarm,https://github.com/scipy/scipy/issues/26023#issuecomment-5419300402,Maintainers confirmed the NaNs follow the chosen branch convention and corrected its description.,yes
+scipy/scipy,25986,left out,https://github.com/scipy/scipy/pull/26062,The fix forwards two filter options but leaves the separate missing cutoff report undecided.,yes
+scipy/scipy,25977,unclear,https://github.com/scipy/scipy/issues/25977#issuecomment-5365968470,Maintainers closed the half precision norm overflow report as a duplicate.,yes
+scipy/scipy,25965,left out,https://github.com/scipy/scipy/pull/25989,A misspelled function name breaks sparse assignment with an exception.,no
+scipy/scipy,25955,real,https://github.com/scipy/scipy/pull/26225,Root finding now returns zero iterations when a bracket endpoint solves the equation.,yes
+scipy/scipy,25924,real,https://github.com/scipy/scipy/pull/25934,The fix restores accurate matrix exponentials when processing a batch.,yes
+scipy/scipy,25888,left out,https://github.com/scipy/scipy/pull/26363,A rotation test needed a better conditioned comparison.,no
+scipy/scipy,25887,left out,https://github.com/scipy/scipy/issues/25887#issuecomment-5277819333,Integration explicitly reported failure with the affected system math library.,no
+scipy/scipy,25864,real,https://github.com/scipy/scipy/pull/25934,The merged fix uses column sums for the matrix norm when computing exponentials.,yes
+scipy/scipy,25838,real,https://github.com/scipy/scipy/pull/26138,Sorting candidate coordinates with their scores prevents the optimizer from refining a worse minimum first.,yes
+scipy/scipy,25827,left out,https://github.com/scipy/scipy/pull/26092,The example counts solver steps below a requested limit without showing an incorrect solution.,yes
+scipy/scipy,25824,unclear,https://github.com/scipy/scipy/issues/25824#issuecomment-5208969591,The order one Bessel overflow report was closed as a duplicate despite a later shared fix.,yes
+scipy/scipy,25823,real,https://github.com/scipy/scipy/pull/25981,Rescaling the order zero Bessel calculation avoids premature overflow.,yes
+scipy/scipy,25781,left out,https://github.com/scipy/scipy/issues/25781#issuecomment-5166003974,The discussion explains how optimizers unpack extra arguments.,no
+pandas-dev/pandas,67066,real,https://github.com/pandas-dev/pandas/pull/67826,Filtering unrepresentable transition times restores historical offsets with older Linux time zone data.,yes
+pandas-dev/pandas,67055,left out,https://github.com/pandas-dev/pandas/pull/67462,The report concerns unintended mutation of cached index data.,no
+pandas-dev/pandas,67023,unclear,https://github.com/pandas-dev/pandas/issues/67023#issuecomment-5485086658,Maintainers separated rounding from inconsistent correlation methods and explicitly closed the report as a duplicate.,yes
+pandas-dev/pandas,67022,false alarm,https://github.com/pandas-dev/pandas/issues/67022#issuecomment-5445603830,Maintainers accepted the tiny nonzero standard deviation of identical values as ordinary rounding.,yes
+pandas-dev/pandas,66893,real,https://github.com/pandas-dev/pandas/pull/68090,The fix pairs categorical group keys with the correct row numbers when sorting is disabled.,yes
+pandas-dev/pandas,66834,real,https://github.com/pandas-dev/pandas/pull/66836,The parser now rejects an empty field that silently became a NaN and escaped replacement.,yes
+pandas-dev/pandas,66709,real,https://github.com/pandas-dev/pandas/pull/66713,The encoder now scales numeric epoch values in categorical columns to the requested time unit.,yes
+pandas-dev/pandas,66697,real,https://github.com/pandas-dev/pandas/pull/66727,Merged overflow checks prevent time shifts from returning dates centuries too early. Follow-up tests cover the fix.,yes
+pandas-dev/pandas,66673,left out,https://github.com/pandas-dev/pandas/pull/72111,Reshaping preserved the numbers but assigned incorrect column labels.,no
+pandas-dev/pandas,66672,left out,https://github.com/pandas-dev/pandas/pull/66719,Reshaping misplaced the missing column label while preserving the data.,no
+pandas-dev/pandas,66579,real,https://github.com/pandas-dev/pandas/pull/66584,The spreadsheet reader now retains numeric values in covered cells that previously returned NaN.,yes
+pydata/xarray,11531,left out,https://github.com/pydata/xarray/pull/11532,Copying a transposed array changes coordinate dimension order.,no
+pydata/xarray,11518,left out,https://github.com/pydata/xarray/pull/11521,The complaint concerns ignored dimension options and output shape.,no
+scikit-learn/scikit-learn,34860,left out,https://github.com/scikit-learn/scikit-learn/issues/34860#issuecomment-5662794089,The request concerns selecting which columns to encode in a pipeline.,no
+scikit-learn/scikit-learn,34822,left out,https://github.com/scikit-learn/scikit-learn/pull/34861,The warning misdescribed how unseen categories were encoded. The report requests clearer wording.,no
+scikit-learn/scikit-learn,34768,left out,https://github.com/scikit-learn/scikit-learn/issues/34768#issuecomment-5410428185,The report covers inconsistent feature counts and types plus a prediction exception.,no
+scikit-learn/scikit-learn,34675,left out,https://github.com/scikit-learn/scikit-learn/issues/34675#issuecomment-5238287757,Passing evaluation data through the pipeline raised exceptions.,no
+scikit-learn/scikit-learn,34674,left out,https://github.com/scikit-learn/scikit-learn/issues/34675#issuecomment-5217622131,The reporter replaced this example of pipeline argument errors with a reformatted issue.,no
+scikit-learn/scikit-learn,34669,left out,https://github.com/scikit-learn/scikit-learn/issues/34669#issuecomment-5325858178,The request concerns documenting how category counts tied at the cutoff are handled.,no
+astropy/astropy,20259,false alarm,https://github.com/astropy/astropy/issues/20259#issuecomment-5379763203,Maintainers said masked inputs deliberately receive the reference epoch during initialization.,yes
+astropy/astropy,20233,left out,https://github.com/astropy/astropy/pull/20291,The report concerns retaining mask metadata even when every input is valid.,no
+astropy/astropy,20231,left out,https://github.com/astropy/astropy/pull/20235,A compatibility test flagged a missing handler for a new NumPy function.,no
+astropy/astropy,20230,real,https://github.com/astropy/astropy/pull/20232,Inserting a time now keeps existing masked dates hidden instead of returning their underlying values.,yes
+statsmodels/statsmodels,10157,left out,https://github.com/statsmodels/statsmodels/pull/10214,The fit already warned about the reversal. The change exposes convergence status alongside the unchanged iteration count.,no
+statsmodels/statsmodels,10149,left out,https://github.com/statsmodels/statsmodels/pull/10167,The reporter requested validation of unsupported method names and accepted the interval calculation.,yes
+statsmodels/statsmodels,10148,real,https://github.com/statsmodels/statsmodels/pull/10187,The Hessian calculation now passes the parameter transformation option through to the likelihood.,yes
+statsmodels/statsmodels,10126,false alarm,https://github.com/statsmodels/statsmodels/issues/10126#issuecomment-5337871138,Rank deficiency permits different coefficients. Maintainers added a warning without changing the calculation.,no
