@@ -63,6 +63,18 @@ julia --project=. ../../../random/distributions-truncated-quantile.jl 20261227 c
 [Report and fix](https://github.com/scverse/scanpy/pull/2589) ·
 [BSD-3-Clause](https://github.com/scverse/scanpy/blob/ed3b277b2f498e3cab04c9416aaddf97eec8c3e2/LICENSE#L1-L18)
 
+Scanpy fitted the scores correctly. When asked for C, B, A it put A's
+scores and top features under C's name and C's under A's. This also
+happened with ordinary `method="logreg"` settings. In the old synthetic
+fixture, reversing the request changed group 0's top feature from 1
+(score 0.60568) to 0 (0.66803), the result for group 2. On 1.9.4 group
+0 kept feature 1 and its score in both orders.
+
+The review first reproduced the swap in [1.0](https://pypi.org/project/scanpy/1.0/)
+(29 March 2018), with newer dependencies. Version 0.4.4 rejected logistic
+regression. [1.9.4](https://pypi.org/project/scanpy/1.9.4/) (24 August 2023)
+fixed the swap.
+
 Run `./replay scanpy-group-scores` with Python 3.11. The adjacent releases
 1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. The study's counts 2, 4, 8
 gave −1.38629454 then +1.38629454 for C minus A. The target is ln(8/2).

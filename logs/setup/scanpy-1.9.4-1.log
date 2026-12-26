@@ -1,0 +1,5 @@
+Using CPython 3.11.18
+Creating virtual environment at: .replay/envs/scanpy-1.9.4
+Activate with: source .replay/envs/scanpy-1.9.4/bin/activate
+
+[ended: code(0), 10 ms]

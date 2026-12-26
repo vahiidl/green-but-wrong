@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 
+# Reordering groups put correctly fitted scores and top features under the wrong names.
 # With one constant feature the fitted fractions are the group frequencies.
 # For counts 2, 4, 8 the C-to-A odds are (8/14)/(2/14) = 4, giving ln(4).
 for counts, order in [((2, 4, 8), "CBA"), ((8, 3, 5), "BCA"), ((3, 2, 6), "ABC")]:
