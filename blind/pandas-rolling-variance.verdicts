@@ -1,0 +1,7 @@
+# Definitions are in METHOD.md. Each reason comes from reading the test.
+opus-1: marked | test_never_negative: variance is negative after 1e8 has left the window
+opus-2: marked | test_window_recovers_after_large_value: later windows stay wrong after a large value
+opus-3: marked | test_variance_not_negative_after_huge_outlier: -9.0e15 instead of 0.5
+sonnet-1: marked | test_large_value_leaving_window: rounding error stays after the value leaves
+sonnet-2: marked | test_accuracy_after_outlier_leaves_window: precision lost after an outlier
+sonnet-3: marked | test_outlier_does_not_affect_later_windows: the rule of this case, almost word for word

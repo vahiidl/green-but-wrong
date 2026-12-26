@@ -401,9 +401,9 @@ def test_constant_window_is_exactly_zero(value):
 
 
 def test_constant_window_with_missing_is_exactly_zero():
-    ser = pd.Series([5.0, 0.1, NaN, 0.1, 0.1, NaN, 0.1])
+    ser = pd.Series([1e5, -7.3, 0.1, NaN, 0.1, 0.1, NaN, 0.1, 0.1])
     result = ser.rolling(4, min_periods=1).var()
-    assert (result[4:] == 0.0).all()
+    assert (result[5:] == 0.0).all()
 
 
 def test_equal_but_not_consecutive_values_are_not_zero():
@@ -446,6 +446,12 @@ def test_time_gap_does_not_leak_rounding_error():
     assert ser.rolling("2D").var().iloc[-1] == 0.5
 
 
+def test_rounding_error_is_cleared_when_window_empties():
+    ser = pd.Series([1e10, 0.3, NaN, NaN, 2.0, 4.0])
+    result = ser.rolling(2, min_periods=1).var()
+    assert result.iloc[-1] == pytest.approx(2.0, rel=1e-5)
+
+
 @pytest.mark.xfail(
     reason="pandas 2.3.3: rounding error from an outlier that has left the window "
     "is never cleared; the variance here is -9.0e15 instead of 0.5",
@@ -454,6 +460,17 @@ def test_time_gap_does_not_leak_rounding_error():
 def test_variance_not_negative_after_huge_outlier():
     result = pd.Series([1e16, 1.0, 2.0, 3.0, 4.0]).rolling(2).var()
     assert (result.dropna() >= 0).all()
+
+
+@pytest.mark.xfail(
+    reason="pandas 2.3.3: the mean's compensation term survives an all-NaN window; "
+    "the variance here is -0.5 instead of 2.0",
+    strict=False,
+)
+def test_huge_outlier_forgotten_when_window_empties():
+    ser = pd.Series([1e16, 1.0, NaN, NaN, 2.0, 4.0])
+    result = ser.rolling(2, min_periods=1).var()
+    assert result.iloc[-1] == pytest.approx(2.0)
 
 
 # --------------------------------------------------------------------------

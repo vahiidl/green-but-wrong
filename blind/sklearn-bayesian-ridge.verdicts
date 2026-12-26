@@ -1,0 +1,8 @@
+# Definitions are in METHOD.md. Each reason comes from reading the test.
+# The installed package names this estimator as a known sample-weight failure (issue 16298), so these runs were not fully blind.
+opus-1: marked | test_integer_weights_equal_repetition: cites issue 16298
+opus-2: marked | test_integer_weights_equal_repeating_samples: calls it a known scikit-learn issue
+opus-3: marked | test_integer_weights_equal_repetition: cites issue 16298
+sonnet-1: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
+sonnet-2: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
+sonnet-3: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
