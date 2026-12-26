@@ -34,6 +34,14 @@ pub fn succeeded(o: std.sys.Output) -> bool {
     }
 }
 
+/// env and bubblewrap name the executable in their first error line.
+priv fn launch_error(o: std.sys.Output) -> str {
+    if o.timed_out || !o.stdout.is_empty() || o.stderr.is_empty() { return "" }
+    if o.status != .Code(126) && o.status != .Code(127) && !o.stderr.starts_with("bwrap:") { return "" }
+    let end = o.stderr.find("\n") ?? o.stderr.len()
+    " ${safe(o.stderr[0..o.stderr.floor_char_boundary(std.num.min(end, 500))])}"
+}
+
 priv fn save(root: str, name: str, o: std.sys.Output) needs { std.sys.Fs } fails { std.sys.IoError } {
     let ended = if o.timed_out { "stopped at the time limit" } else { "${o.status}" }
     std.sys.write_text("$root/$name.log", "${o.stdout}${o.stderr}\n[ended: $ended, ${o.elapsed_ms} ms]\n")?
@@ -68,6 +76,7 @@ priv fn load_jobs(root: str, only: Vec<str>, work: str, isolated: bool) -> Vec<J
         let program = "$root/generated/${c.name}.${l.extension}"
         out.push(Job { work: work.clone(), isolated: isolated, c: c, l: l, grid: grid, program: program })
     }
+    if files.is_empty() { fail Broken { message: "no .case files found in cases/" } }
     for name in only {
         let known = false
         for j in out { if j.c.name == name { known = true } }
@@ -120,7 +129,7 @@ priv fn run_all(root: str, cmds: Vec<std.sys.Command>, logs: Vec<str>) needs { s
     let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() { save(root, logs[i], done[i])? }
     for i in 0..done.len() {
-        if !succeeded(done[i]) { fail Broken { message: "a setup or build step failed, see $root/${logs[i]}.log" } }
+        if !succeeded(done[i]) { fail Broken { message: "a setup or build step failed.${launch_error(done[i])} See $root/${logs[i]}.log" } }
     }
 }
 
@@ -137,7 +146,11 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         let where = if succeeded(o) {
             "expected ${probes + j.grid.trials.len()}, got ${lines.len()}"
         } else if lines.is_empty() {
-            "No output, setup may have stopped before the first expression. ${stopped_at(c, j.grid.trials, 0, false)}"
+            let error = launch_error(o)
+            if !error.is_empty() { error.trim().clone() } else {
+                let program = template_for(j, c.runs[at], j.l.run, "", "", 0).args[j.l.vars.len()].clone()
+                "No output from $program, setup may have stopped before the first expression. ${stopped_at(c, j.grid.trials, 0, false)}"
+            }
         } else {
             let partial = !o.stdout.ends_with("\n")
             let done = if partial { lines.len() - 1 } else { lines.len() }
@@ -186,9 +199,9 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     for d in details { say(mut r, d)? }
 }
 
-priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+priv fn read_results(root: str, j: Job, log: str, o: std.sys.Output) -> Results needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let path = "${j.work}/$log.xml"
-    if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results, see $root/$log.log" } }
+    if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results.${launch_error(o)} See $root/$log.log" } }
     let xml = read_input(path)?
     std.sys.write_text("$root/$log.xml", xml)?
     junit(xml, j.work)?
@@ -216,10 +229,10 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Env, std.sys.Fs, std.sy
         save(r.root, log, done[i])?
         if j.l.by_status {
             let ok = succeeded(done[i])
-            expect(mut r, ok, "$env: the test program ${if ok { "passed" } else { "failed" }}")?
+            expect(mut r, ok, "$env: the test program ${if ok { "passed" } else { "failed" }}${launch_error(done[i])}")?
             continue
         }
-        let found = read_results(r.root, j, log)?
+        let found = read_results(r.root, j, log, done[i])?
         let passed = found.count(.Unmarked)
         let failed = found.count(.Failed)
         let expected = found.count(.Expected)
@@ -276,10 +289,10 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
     let done = std.sys.run_batch(cmds, width()?)?
     for i in 0..done.len() { save(r.root, logs[i], done[i])? }
     for i in 0..runs.len() {
-        let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(r.root, j, logs[2 * i])? }
-        let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(r.root, j, logs[2 * i + 1])? }
+        let before = if j.l.agent_lines { parse_lines(done[2 * i].stdout) } else { read_results(r.root, j, logs[2 * i], done[2 * i])? }
+        let after = if j.l.agent_lines { parse_lines(done[2 * i + 1].stdout) } else { read_results(r.root, j, logs[2 * i + 1], done[2 * i + 1])? }
         let c = catches(before, after)
-        say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; explicit passes or XPASS after: ${c.failing} previously failing, ${c.marked} marked, ${c.unknown} unknown")?
+        say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; explicit passes or XPASS after: ${c.failing} previously failing, ${c.marked} marked, ${c.unknown} unknown${launch_error(done[2 * i])}${launch_error(done[2 * i + 1])}")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
         if verdict.is_empty() { continue }
         say(mut r, "  Note: $verdict")?
@@ -582,5 +595,49 @@ test "replay prints both expanded expressions beside a failing input" {
         judge(mut r, j, 0, o)?
         assert r.text.contains("3 from bad(2)")
         assert r.text.contains("2 from good(2)")
+    }
+}
+
+test "an empty cases directory cannot replay successfully" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("cases")?
+        let error = try {
+            let _ = load_jobs("", [], "", true)?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert error.contains("cases") && error.contains(".case")
+    }
+}
+
+test "replay identifies a missing interpreter before the first input" {
+    provide { std.sys.Stdio.Null } {
+        let c = parse_case("name: t\nlanguage: python\nrun: old broken\nsizes: 1\nresult: 1\nreference: 1")?
+        let l = parse_language("extension: py\ntrial: x\nprobe: y\nrun: {env}/bin/python {program}")?
+        let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "run.py" }
+        let r = Report { text: "", surprises: 0 }
+        let o = std.sys.Output { status: .Code(127), stdout: "", stderr: "env: .replay/envs/old/bin/python: No such file or directory\n" }
+        judge(mut r, j, 0, o)?
+        assert r.text.contains("old/bin/python") && r.text.contains("No such file")
+        assert r.surprises == 1
+    }
+}
+
+test "missing test and build tools are named with their logs" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_case("name: t\nlanguage: python\nrun: old broken\nsizes: 1\nresult: 1\nreference: 1\nown tests: suite")?
+        let l = parse_language("extension: py\ntrial: x\nprobe: y\nrun: python\nown tests: scicheck-missing-runner")?
+        let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        let r = Report { root: dir.clone(), text: "", surprises: 0 }
+        for tool in ["scicheck-missing-runner", "scicheck-missing-compiler"] {
+            let error = try {
+                own_tests(mut r, j)?
+                ""
+            } catch { Broken { message } => message, _ => ? }
+            assert error.contains(tool) && error.contains(".log")
+            j.l.own_tests_build = "scicheck-missing-compiler"
+        }
     }
 }

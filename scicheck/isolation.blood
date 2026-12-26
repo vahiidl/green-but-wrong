@@ -1,23 +1,41 @@
 namespace scicheck
 
-priv fn mount_readonly(mut cmd: std.sys.Command, path: str) {
+priv fn mount_readonly(mut cmd: std.sys.Command, path: str) needs { std.sys.Env, std.sys.Fs } fails { Broken } {
+    let raw = std.sys.Env.var("HOME") ?? ""
+    let home = if raw.is_empty() { "" } else { std.sys.Fs.resolve(raw) ?? std.path.normalize(raw) }
+    if path == "/" || path == home || home.starts_with("$path/") {
+        fail Broken { message: "refusing to mount /, home or a parent of home" }
+    }
     for s in ["--ro-bind", path.clone(), path.clone()] { std.sys.arg(mut cmd, s) }
 }
 
 /// The venv can be outside the project. Its interpreter may itself be a link to a uv installation.
-priv fn mount_python(mut cmd: std.sys.Command, python: str, project: str) needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+priv fn mount_python(mut cmd: std.sys.Command, python: str, project: str) needs { std.sys.Fs, std.sys.Env } fails { Broken, std.sys.IoError } {
     if !python.contains("/") || !std.sys.Fs.exists(python)? { return }
     let bin = std.sys.Fs.resolve(std.path.parent(python) ?? ".")?
     let base = std.path.parent(bin) ?? ""
     let real_bin = std.path.parent(std.sys.Fs.resolve(python)?) ?? ""
     let runtime = std.path.parent(real_bin) ?? ""
-    if runtime.contains("/uv/python/cpython-") { mount_readonly(mut cmd, std.path.parent(runtime) ?? runtime.clone()) }
     for path in [base.clone(), runtime.clone()] {
         if path == "/usr" || path.starts_with("$project/") || path == project { continue }
         if path.len() < 5 || !(std.sys.Fs.exists("$path/pyvenv.cfg")? || std.sys.Fs.exists("$path/lib/os.py")? || path.contains("/cpython-")) {
             fail Broken { message: "use a project interpreter, system Python or a virtual environment" }
         }
-        mount_readonly(mut cmd, path)
+        mount_readonly(mut cmd, path)?
+    }
+    // uv links the venv to a minor-version alias. Recreate that one link
+    // without exposing the other installations in its parent directory.
+    if !runtime.contains("/cpython-") { return }
+    let target = std.path.join(project, python)
+    while std.sys.Fs.stat(target)?.kind == .Symlink {
+        let parent = std.path.parent(target) ?? "."
+        target = std.path.normalize(std.path.join(parent, std.sys.Fs.read_link(target)?))
+        let alias = std.path.parent(std.path.parent(target) ?? "") ?? ""
+        if alias == runtime || !alias.contains("/cpython-") || alias.starts_with("$project/") { continue }
+        if std.sys.Fs.resolve(alias)? == runtime {
+            for s in ["--symlink", runtime.clone(), alias.clone()] { std.sys.arg(mut cmd, s) }
+            break
+        }
     }
 }
 
@@ -25,7 +43,6 @@ priv fn mount_python(mut cmd: std.sys.Command, python: str, project: str) needs 
 pub fn isolate(child: std.sys.Command, work: str, python: str, includes: Vec<str>) -> std.sys.Command needs { std.sys.Fs, std.sys.Env } fails { std.sys.IoError, Broken } {
     if !std.sys.Fs.exists("/usr/bin/bwrap")? { fail Broken { message: "isolation unavailable: install bubblewrap or explicitly use --no-isolation" } }
     let project = std.sys.Fs.resolve(".")?
-    if project == "/" || project == (std.sys.Env.var("HOME") ?? "") { fail Broken { message: "run from a project directory, not / or home" } }
     let cmd = std.sys.command("/usr/bin/bwrap")
     cmd.timeout_ns = child.timeout_ns
     cmd.env = .Some(["PATH=/usr/bin:/bin"])
@@ -36,13 +53,12 @@ pub fn isolate(child: std.sys.Command, work: str, python: str, includes: Vec<str
               "--ro-bind-try", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"] {
         std.sys.arg(mut cmd, s)
     }
-    mount_readonly(mut cmd, project)
+    mount_readonly(mut cmd, project)?
     mount_python(mut cmd, python, project)?
     for flag in includes {
         if flag.starts_with("-I/") {
             let path = std.sys.Fs.resolve(flag[2..flag.len()].clone())?
-            if path == "/" || path == (std.sys.Env.var("HOME") ?? "") { fail Broken { message: "choose a narrower include path" } }
-            if !path.starts_with("$project/") { mount_readonly(mut cmd, path) }
+            if !path.starts_with("$project/") { mount_readonly(mut cmd, path)? }
         }
     }
     for s in ["--bind", work.clone(), work.clone(), "--chdir", project.clone(), "--", child.program.clone()] { std.sys.arg(mut cmd, s) }
@@ -64,5 +80,77 @@ test "missing bubblewrap refuses execution" {
             false
         } catch { Broken { message } => message.contains("bubblewrap"), _ => ? }
         assert refused
+    }
+}
+
+test "a uv environment can reach its version alias but not adjacent installations" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let root = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let store = "$root/work/python"
+        let runtime = "$store/cpython-3.12.1-linux"
+        let alias = "$store/cpython-3.12-linux"
+        let env = "$root/env"
+        let scratch = "$root/scratch"
+        for path in ["$runtime/bin", "$env/bin", scratch.clone()] { std.sys.Fs.make_dir_all(path)? }
+        std.sys.write_text("$store/private", "hidden")?
+        std.sys.write_text("$env/pyvenv.cfg", "home = $alias/bin\n")?
+        std.sys.Fs.symlink(runtime, alias)?
+        std.sys.Fs.symlink("$alias/bin/python3.12", "$env/bin/python")?
+        std.sys.Fs.symlink("python", "$env/bin/python3")?
+        // Stand in for a uv executable and check which paths it can see.
+        let copy = std.sys.argv_command(["cp", "/usr/bin/test", "$runtime/bin/python3.12"])
+        std.sys.timeout(mut copy, 5000000000)
+        let _ = bounded(copy)?
+        for python in ["$env/bin/python", "$env/bin/python3"] {
+            let cmd = std.sys.argv_command(["/usr/bin/env", python.clone(), "!", "-e", "$store/private"])
+            std.sys.timeout(mut cmd, 5000000000)
+            let out = std.sys.Process.run_status(isolate(cmd, scratch, python, [])?)?
+            assert out.status == .Code(0)
+        }
+    }
+}
+
+test "a relative link directly to the patch version needs no alias" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let root = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let runtime = "$root/cpython-3.12.1-linux"
+        let python = "$root/env/bin/python"
+        for path in ["$runtime/bin", "$root/env/bin", "$root/work"] { std.sys.Fs.make_dir_all(path)? }
+        std.sys.write_text("$root/env/pyvenv.cfg", "home = $runtime/bin\n")?
+        let copy = std.sys.argv_command(["cp", "/usr/bin/true", "$runtime/bin/python"])
+        std.sys.timeout(mut copy, 5000000000)
+        let _ = bounded(copy)?
+        std.sys.Fs.symlink("../../cpython-3.12.1-linux/bin/python", python)?
+        let cmd = std.sys.argv_command(["/usr/bin/env", python.clone()])
+        std.sys.timeout(mut cmd, 5000000000)
+        let out = std.sys.Process.run_status(isolate(cmd, "$root/work", python, [])?)?
+        assert out.status == .Code(0)
+    }
+}
+
+test "a cpython directory name cannot expose home or a parent through bin/python" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let root = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let parent = "$root/cpython-store"
+        let home = "$parent/user"
+        std.sys.Fs.make_dir_all(home)?
+        provide { std.sys.Env.Test } {
+            std.sys.Env.Test.set("HOME", home)
+            for path in [home.clone(), parent.clone()] {
+                std.sys.Fs.make_dir_all("$path/bin")?
+                std.sys.Fs.symlink("/usr/bin/python3", "$path/bin/python")?
+                let refused = try {
+                    let _ = isolate(std.sys.command("/usr/bin/true"), "$root/work", "$path/bin/python", [])?
+                    false
+                } catch { Broken { message } => message.contains("home"), _ => ? }
+                assert refused
+            }
+        }
     }
 }
