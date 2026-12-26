@@ -77,11 +77,12 @@ We tried twice, with AI models in place of people, and **could not show that it 
 - **Asking for the input that goes wrong.** Models suggested inputs for 12 old
   tests. Adding the question "Which input would make this function go wrong?"
   found the known error in 5 cases instead of 7 with GPT-6.3-Astra, and in 8
-  both times with Claude Opus 5.6. A later run of the plain request alone
-  found [5 instead of 7](judging/first-line/repeat/), so such a difference means little. An answer counted when its input gave different
-  numbers before and after the fix. In real work nobody has the repaired version,
-  so this does not show that anyone would notice. [Result](judging/first-line/README.md) ·
-  [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+  both times with Claude Opus 5.6. A later run of the plain request alone found
+  [5 instead of 7](judging/first-line/repeat/), so such a difference means
+  little. An answer counted when its input gave different numbers before and
+  after the fix. In real work nobody has the repaired version, so this does not
+  show that anyone would notice. [Result](judging/first-line/README.md) · [one
+  answer and its score](judging/first-line/README.md#one-answer-and-its-score)
 - **Explaining a warning.** Models judged 24 warnings, half of them false
   alarms. With only the failing test they were right 85.4% of the time, with
   our rule and worked answer 83.3%, with a free explanation 86.8%.
