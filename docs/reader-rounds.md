@@ -59,6 +59,9 @@ show that the project helps people. Problems from real users go first.
 | 3 | Try your own advice, all steps (Claude) | Step 1 shows the case names before the reader writes the advice, so the advice can lean on the answers | The page says to write it first |
 | 3 | same | With a threshold of four, advice must find 11 of 12. The page did not say how little it can show | It does now, and what a second success would mean |
 | 3 | same | No rule for a repaired version that gives no number. "Fresh folder" was unclear, and deleting it may free little space | All three are stated |
+| 3 | Check the science of all 47 cases (Codex) | Seven scopes still failed at extreme sizes, where a square, product or quotient leaves the range of the number type | One sentence in the list of cases now says this for every scope |
+| 3 | same | The two Bayesian ridge fits can stop after a different number of updates and then differ by 1% or more | The scope is being corrected |
+| 3 | same | Four rows of the list left out a condition: the midpoint for a median, no intercept, the unit of stored predictions, and which number is the reference | Added |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
