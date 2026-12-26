@@ -1,5 +1,7 @@
 name: dask-lookup-partitions
 rule: looking up prices in partitions must give the same total as looking them up together
+scope: Each order row buys one item. Each product ID maps to exactly one price. Missing IDs and duplicate keys in the price list are excluded.
+units: cents per order
 bug: https://github.com/dask/dask/issues/12426
 fix: https://github.com/dask/dask/pull/12432
 language: python
@@ -9,12 +11,14 @@ run: dask-202606 holds
 setup: import dask.dataframe as dd, pandas as pd
 setup: prices = pd.Series([2, 5, 11], index=[0, 1, 2])
 setup: partition = lambda s, n: dd.from_pandas(s, npartitions=n)
+example: two products in reverse price order | partition(pd.Series([2, 0]), 2).map(partition(prices, 2), meta=("price", "int64")).compute(scheduler="synchronous").sum() | 13
+example source: Product 2 costs 11 cents and product 0 costs 2 cents. The order costs 11 + 2 = 13 cents.
 sizes: 2 3
 each order: 0 | 2
 one parts: 1 | 2
 result: partition(pd.Series({order}), 2).map(partition(prices, {parts}), meta=("price", "int64")).compute(scheduler="synchronous").sum()
 reference: prices.loc[{order}].sum()
-# All prices are small integers.
+tolerance reason: Whole cents and their small integer totals are exact. A one-cent difference matters.
 rtol: 0
 show: product IDs {order} in two partitions, prices [2, 5, 11] in {parts} partition(s)
 show result: total from partitioned lookup

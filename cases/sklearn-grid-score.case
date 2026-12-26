@@ -1,5 +1,7 @@
 name: sklearn-grid-score
 rule: a grid search scoring a constant zero prediction must include the validation weights in the mean squared error
+scope: One validation fold, positive weights and a scorer that accepts weights. With several folds the mean of fold scores can differ from a pooled weighted error.
+units: squared target units, with dimensionless targets here
 bug: https://github.com/scikit-learn/scikit-learn/pull/30743
 fix: https://github.com/scikit-learn/scikit-learn/pull/30743
 language: python
@@ -10,12 +12,14 @@ setup: import numpy as np
 setup: from sklearn.dummy import DummyRegressor
 setup: from sklearn.model_selection import GridSearchCV
 setup: search = lambda: GridSearchCV(DummyRegressor(strategy="constant", constant=0), {}, cv=[([0,1], [2,3])], scoring="neg_mean_squared_error", refit=False)
+example: weight three on the nonzero validation target | -search().fit(np.arange(4).reshape(-1, 1), [0, 0, 0, 1], sample_weight=np.array([1, 1, 1, 3])).best_score_ | 0.75
+example source: The two validation errors are 0 and 1. Their weighted mean square is (1 × 0² + 3 × 1²) / (1 + 3) = 0.75.
 sizes: 2
 each y: 0 | 1 | 3
 each w: 1 | 3
 result: -search().fit(np.arange(4).reshape(-1, 1), [0,0] + {y}, sample_weight=np.array([1,1] + {w})).best_score_
 reference: np.average(np.square({y}), weights={w})
-# Exact small sums followed by a single division.
+tolerance reason: The sums of weighted squares are exact small integers. A relative allowance of 1e-12 covers rounding in the final division.
 rtol: 1e-12
 show: validation targets {y}, weights {w}
 show result: mean squared error from grid search
