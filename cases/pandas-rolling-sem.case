@@ -1,0 +1,18 @@
+name: pandas-rolling-sem
+rule: the standard error in a complete window equals its sample standard deviation divided by the square root of its size
+bug: https://github.com/pandas-dev/pandas/issues/63180
+fix: https://github.com/pandas-dev/pandas/pull/63181
+language: python
+toolchain: 3.12
+run: pandas-buggy broken
+run: pandas-fixed holds
+setup: import pandas as pd, statistics
+sizes: 2 3 4
+each values: -1 | 0 | 2
+result: pd.Series({values}).rolling({n}).sem().iloc[-1]
+reference: statistics.stdev({values}) / {n}**0.5
+# A few operations on small integers in double precision.
+rtol: 1e-12
+show: window {values}
+show result: rolling standard error
+show reference: sample standard deviation divided by sqrt({n})

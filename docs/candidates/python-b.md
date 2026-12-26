@@ -1,0 +1,25 @@
+# Numerical bugs in Python projects
+
+Counts are failing inputs before and after the fix. Each case links to the report and patch. The grids include controls. Test counts cover the named upstream tests only.
+
+## pandas 2.3.3 to 3.0.0
+
+Found in the [3.0 release notes](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html).
+
+| Case | Before | After | First discrepancy |
+|---|---:|---:|---|
+| [Duration median](../../cases/pandas-duration-median.case) | 51/117 | 0/117 | One second and NaT gave −4611686017.927389 seconds instead of 1. |
+| [Quantile bins](../../cases/pandas-quantile-bins.case) | 6/27 | 0/27 | Splitting 0, 1, 2, 3 into thirds put only 0 in the first bin. It should include 1. |
+| [Rolling standard error](../../cases/pandas-rolling-sem.case) | 108/117 | 0/117 | For −1 and 0 the result was 0.7071067811865476 instead of 0.5. |
+
+I ran pytest separately with Hypothesis 6.179.0 added to the replay environments. Both wheels lacked `pandas/tests/reshape/data/cut_data.csv`, so one test failed on each first run. I restored that file from each matching Git tag and reran the selection.
+
+    pytest --pyargs pandas.tests.window.test_rolling pandas.tests.groupby.test_reductions pandas.tests.reshape.test_qcut -k 'rolling_sem or median or qcut'
+
+The affected version passed 126 and skipped 8. The fixed version passed 178 and skipped 16. Grouped reductions passed 22 then 42, with all skips here. The qcut module passed 80 then 113. Both versions passed the two rolling SEM tests. The [old test](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175) explicitly expected 0.7071067811865476 for a pair one unit apart. The selection also includes rolling median tests.
+
+## Excluded after replay
+
+[xarray 11262](https://github.com/pydata/xarray/issues/11262) reproduced on the reported shape. I used Python 3.11, xarray 2026.2.0, Dask 2026.3.0, NumPy 2.4.3, pandas 3.0.1, h5netcdf 1.8.1 and h5py 3.16.0. I drew 200 × 1500 uniforms with NumPy default_rng seed 42, cast to float32, multiplied by 1000 and wrote HDF5 chunks of 200 × 500. I reopened the file eagerly and with time chunks of 500, then summed cumulatively along time.
+
+The first chunk agreed exactly. In total 179743 of 300000 entries differed. Maximum absolute difference was 1.1875 and maximum relative difference was 1.772002065081324e-6. Against float64 cumulative sums of the stored inputs, maximum absolute errors were 1.162384033203125 eager and 0.43251825869083405 chunked. [Dask 12359](https://github.com/dask/dask/issues/12359) explains the change in addition order. This is floating-point rounding with no demonstrated fix.
