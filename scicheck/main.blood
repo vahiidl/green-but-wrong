@@ -282,8 +282,10 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
         say(mut r, "  ${runs[i]}: before ${done[2 * i].status}, after ${done[2 * i + 1].status}, ${before.names.len()} tests, ${before.count(.Failed)} fail before the fix and ${after.count(.Failed)} after; explicit passes or XPASS after: ${c.failing} previously failing, ${c.marked} marked, ${c.unknown} unknown")?
         let verdict = verdicts.lookup(runs[i]) ?? ""
         if verdict.is_empty() { continue }
-        let supported = !verdict.starts_with("failing test") || c.failing > 0
-        expect(mut r, supported, "verdict after reading: $verdict")?
+        say(mut r, "  Note: $verdict")?
+        if verdict.starts_with("failing test") {
+            expect(mut r, c.failing > 0, "a failing test passes after the fix")?
+        }
     }
 }
 
@@ -489,7 +491,7 @@ priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, 
 priv fn worked_expectation(mut r: Report, run: Run, matches: bool, detail: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     if run.broken {
         let note = if matches { "the worked example does not show the bug" } else { "the worked example also shows the bug" }
-        expect(mut r, true, "${run.env}: $note — $detail")?
+        say(mut r, "  Note: ${run.env}: $note — $detail")?
     } else {
         expect(mut r, matches, "${run.env}: $detail")?
     }
@@ -503,6 +505,7 @@ test "a shared version can disagree with the worked answer only for the affected
         worked_expectation(mut report, run, true, "observed 2, expected 2")?
         assert report.surprises == 0
         assert report.text.contains("also shows the bug") && report.text.contains("does not show the bug")
+        assert !report.text.contains("as expected")
         assert report.text.contains("observed 1, expected 2")
         run.broken = false
         worked_expectation(mut report, run, true, "matches")?
@@ -550,5 +553,27 @@ test "own test summary separates expected failures and skips" {
         own_tests(mut r, j)?
         assert r.text.contains("1 passed, 0 failed, 1 expected failure, 1 skipped")
         assert r.surprises == 0
+    }
+}
+
+test "human marks are notes and failing test verdicts require evidence" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_case("name: t\nlanguage: x\nrun: old broken\nrun: new holds\nsizes: 1\nresult: 1\nreference: 1")?
+        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nagent tests: cat {target}\nagent results: lines")?
+        let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        std.sys.Fs.make_dir_all("$dir/agent")?
+        std.sys.Fs.make_dir_all("$dir/group/a/work")?
+        std.sys.write_text("$dir/group/a/work/test", "PASS same\n")?
+        for verdict in ["marked", "failing test"] {
+            std.sys.write_text("$dir/group.verdicts", "a: $verdict | reviewed")?
+            let r = Report { root: dir.clone(), text: "", surprises: 0 }
+            agent_tests(mut r, j, "$dir/group test")?
+            assert !r.text.contains("as expected")
+            assert r.text.contains("Note: $verdict | reviewed")
+            assert (r.surprises == 1) == (verdict == "failing test")
+        }
     }
 }
