@@ -1,8 +1,21 @@
-# science-test-review
+# Green but Wrong
 
-`scicheck` checks scientific rules against a project you already have. When two calculations disagree, it shows the input and both values. It can write a regression test you can keep. It also reads JUnit XML to show what a green test report can hide.
+**A test suite can be green while the numbers are wrong.** This project collects real cases of that and has a small tool, `scicheck`, to look for it in your own project.
 
-**Language support.** `check` supports Python and C++. R and Julia are replay only.
+The mean of 300 ones is 1. With weights of one stored as 8-bit integers, xarray gave this until December 2026, while its own tests for that function passed:
+
+| | Sum of the weights | Weighted mean |
+|---|---:|---:|
+| xarray before the fix | 44 | **6.82** |
+| xarray after the fix | 300 | **1.0** |
+
+You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs, shows the first one that breaks the rule with both numbers, and writes a regression test you can keep. It also lists what a green test report hides: skipped tests, expected failures and tests that disappeared.
+
+![Were the project's own tests green while the bug was there? One square per replayed bug. 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
+
+[39 replayed bugs](RESULT.md) · [Write a rule](docs/rules.md) · [What this does not show](RESULT.md#not-safe-to-claim) · [Roadmap](ROADMAP.md)
+
+**Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23. Nobody outside the project has used it yet.
 
 ## First ten minutes
 
@@ -127,7 +140,7 @@ The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`
 
 ## Replay recorded cases
 
-[RESULT.md](RESULT.md) describes the initial five bugs and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
+[RESULT.md](RESULT.md) describes the 39 cases and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
 
     ./replay list                         # validate and count inputs without running projects
     ./replay xarray-weighted-mean         # install and replay one case
@@ -146,25 +159,26 @@ The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`
 | `envs/` | Pinned Python packages |
 | `blind/` | Prompts, sandbox and records of AI agent runs |
 | `logs/` | Latest recorded output by case |
+| `docs/` | Rule reference, notes on every candidate, comparison with existing tools |
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
 
 Each replay generates a short program in the project language under `logs/generated/`. The agent tests under `blind/` are recorded evidence.
 
 
-## What is new, and what is not
+## When to use something else
 
-Not new:
+None of the ideas here are new, and good tools exist:
 
 - Comparing two runs that should agree is metamorphic testing. [GeMTest](https://github.com/tum-i4/gemtest) offers it for Python with pytest.
-- Searching for inputs and reporting the simplest failure is what [Hypothesis](https://github.com/HypothesisWorks/hypothesis) does, with far better generation and shrinking than our fixed grid. Trying all small inputs first is the idea behind SmallCheck.
-- [fest](https://github.com/sakost/fest), [mutmut](https://github.com/boxed/mutmut) and [cosmic-ray](https://github.com/sixty-north/cosmic-ray) measure a test suite by making small changes to the code. We do not do that. They can judge any Python code; we only check rules someone wrote down.
+- Use [Hypothesis](https://github.com/HypothesisWorks/hypothesis) in Python if you want many varied inputs. It generates and shrinks them far better than our fixed grid. Trying all small inputs first is the idea behind SmallCheck.
+- [fest](https://github.com/sakost/fest), [mutmut](https://github.com/boxed/mutmut) and [cosmic-ray](https://github.com/sixty-north/cosmic-ray) measure a test suite by making small changes to the code. We do not do that. Use them to judge a test suite as a whole. We only check rules someone wrote down.
 
-Different here, as a combination:
+What you get here:
 
 - Rules are data files with a plain-language statement, separate from any programming language.
 - Each replay case is tied to a real bug and shown to break before the fix and hold after it.
-- The same program checks projects in Python and C++.
+- The same program checks projects in Python and C++, names the copy it tested, and leaves a test that works without it.
 
 We have not compared our results with any of these tools, and we do not claim to find more bugs or run faster.
 
@@ -174,6 +188,6 @@ Copy a file in `cases/`. `each` fills a list with every combination of the choic
 
 ## Credits
 
-The bugs were found and fixed by the projects' own contributors: [xarray 11867](https://github.com/pydata/xarray/issues/11867) and its [fix](https://github.com/pydata/xarray/pull/11868) (Pranav Somalraju), [pandas 52407](https://github.com/pandas-dev/pandas/issues/52407) and its [fix](https://github.com/pandas-dev/pandas/pull/63048), scikit-learn fixes [30644](https://github.com/scikit-learn/scikit-learn/pull/30644) (Antoine Baker) and [30787](https://github.com/scikit-learn/scikit-learn/pull/30787) (Lucy Liu), and [Boost.Histogram 310](https://github.com/boostorg/histogram/issues/310) (reported by henryiii) with its [fix](https://github.com/boostorg/histogram/pull/311). The probes in the xarray and Boost cases are taken from those issues.
+The bugs were found and fixed by the projects' own contributors. Every file in `cases/` links to the report and the fix. The first five were [xarray 11867](https://github.com/pydata/xarray/issues/11867) and its [fix](https://github.com/pydata/xarray/pull/11868) (Pranav Somalraju), [pandas 52407](https://github.com/pandas-dev/pandas/issues/52407) and its [fix](https://github.com/pandas-dev/pandas/pull/63048), scikit-learn fixes [30644](https://github.com/scikit-learn/scikit-learn/pull/30644) (Antoine Baker) and [30787](https://github.com/scikit-learn/scikit-learn/pull/30787) (Lucy Liu), and [Boost.Histogram 310](https://github.com/boostorg/histogram/issues/310) (reported by henryiii) with its [fix](https://github.com/boostorg/histogram/pull/311). The probes in the xarray and Boost cases are taken from those issues.
 
 Code is under the [MIT licence](LICENSE). Documents (`*.md`) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tested projects keep their own licences and are downloaded, not included.

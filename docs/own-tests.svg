@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" width="760" height="452" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">Were the project's own tests green while the bug was there?</title>
+<desc id="d">39 replayed bugs in 12 projects. In 21 the selected tests passed in our recorded replay. In 14 they passed in a separate run by hand, recorded in notes only. In 1 the affected inputs were marked as expected failures. In 3 we did not run them.</desc>
+<rect width="760" height="452" rx="8" fill="#ffffff"/>
+<text x="28" y="38" font-size="18" font-weight="600" fill="#191919">Were the project's own tests green while the bug was there?</text>
+<text x="28" y="60" font-size="13" fill="#666666">One square per replayed bug: 39 bugs, 12 projects. Tests selected for the affected function.</text>
+<text x="180" y="98" font-size="13" text-anchor="end" fill="#191919">Astropy</text>
+<rect x="196" y="84" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="84" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="240" y="84" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="262" y="84" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="180" y="126" font-size="13" text-anchor="end" fill="#191919">Boost.Histogram</text>
+<rect x="196" y="112" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="112" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="240" y="112" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="180" y="154" font-size="13" text-anchor="end" fill="#191919">Boost.Math</text>
+<rect x="196" y="140" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="218" y="140" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="240" y="140" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="262" y="140" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="284" y="140" width="18" height="18" rx="4" fill="#84b9f3"/>
+<text x="180" y="182" font-size="13" text-anchor="end" fill="#191919">Dask</text>
+<rect x="196" y="168" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="218" y="168" width="18" height="18" rx="4" fill="#f47230"/><text x="227" y="182" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">!</text>
+<text x="180" y="210" font-size="13" text-anchor="end" fill="#191919">matrixStats (R)</text>
+<rect x="196" y="196" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="196" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="240" y="196" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="262" y="196" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="180" y="238" font-size="13" text-anchor="end" fill="#191919">NumPy</text>
+<rect x="196" y="224" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="224" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="180" y="266" font-size="13" text-anchor="end" fill="#191919">pandas</text>
+<rect x="196" y="252" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="218" y="252" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="240" y="252" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="262.75" y="252.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="180" y="294" font-size="13" text-anchor="end" fill="#191919">scikit-learn</text>
+<rect x="196" y="280" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="218" y="280" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="240.75" y="280.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<rect x="262.75" y="280.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="180" y="322" font-size="13" text-anchor="end" fill="#191919">SciPy</text>
+<rect x="196" y="308" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="308" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="240" y="308" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="262" y="308" width="18" height="18" rx="4" fill="#84b9f3"/>
+<text x="180" y="350" font-size="13" text-anchor="end" fill="#191919">Statistics.jl (Julia)</text>
+<rect x="196" y="336" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="218" y="336" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="240" y="336" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="262" y="336" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="180" y="378" font-size="13" text-anchor="end" fill="#191919">statsmodels</text>
+<rect x="196" y="364" width="18" height="18" rx="4" fill="#84b9f3"/>
+<rect x="218" y="364" width="18" height="18" rx="4" fill="#84b9f3"/>
+<text x="180" y="406" font-size="13" text-anchor="end" fill="#191919">xarray</text>
+<rect x="196" y="392" width="18" height="18" rx="4" fill="#1b64be"/>
+<rect x="400" y="100" width="18" height="18" rx="4" fill="#1b64be"/>
+<text x="430" y="114" font-size="14" font-weight="600" fill="#191919">21 green in the recorded replay</text>
+<text x="430" y="133" font-size="13" fill="#666666">raw logs in this repository</text>
+<rect x="400" y="158" width="18" height="18" rx="4" fill="#84b9f3"/>
+<text x="430" y="172" font-size="14" font-weight="600" fill="#191919">14 green in a separate run by hand</text>
+<text x="430" y="191" font-size="13" fill="#666666">recorded in notes, no raw logs</text>
+<rect x="400" y="216" width="18" height="18" rx="4" fill="#f47230"/><text x="409" y="230" font-size="13" font-weight="700" text-anchor="middle" fill="#191919">!</text>
+<text x="430" y="230" font-size="14" font-weight="600" fill="#191919">1 marked as expected failures</text>
+<text x="430" y="249" font-size="13" fill="#666666">the tests knew, the suite stayed green</text>
+<rect x="400.75" y="274.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="430" y="288" font-size="14" font-weight="600" fill="#191919">3 not run</text>
+<text x="430" y="307" font-size="13" fill="#666666">we do not know</text>
+<text x="28" y="438" font-size="12" fill="#666666">We picked bugs we already knew, so this does not say how often green tests hide wrong numbers.</text>
+</svg>
