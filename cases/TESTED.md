@@ -39,3 +39,7 @@ Each affected version failed the worked example. Each repaired version passed th
 | [julia-quantile-shape](julia-quantile-shape.jl) | ad4a0cd12d0a | 3 | e14c8f8ec37f | Pass (2.5) | 2026-12-26 |
 | [julia-quantile-width](julia-quantile-width.jl) | bb7063d77a47 | -132 | 35ca0a0fc9de | Pass (-4) | 2026-12-26 |
 | [julia-range-mean](julia-range-mean.jl) | a88ae4f3bb1a | -1 | b8ea3d20eae9 | Pass (9.223372036854776e18) | 2026-12-26 |
+| [r-array-variance](r-array-variance.R) | 1855ccdbcda6 | 2.5 | fdab1bc6d295 | Pass (1.6666666666666665) | 2026-12-26 |
+| [r-frequency-variance](r-frequency-variance.R) | d4bbd78689dd | 2 | b121ae781446 | Pass (1.3333333333333333) | 2026-12-26 |
+| [r-mad-subset](r-mad-subset.R) | 9e3c8acdd055 | 3 | b72d43881db5 | Pass (1) | 2026-12-26 |
+| [r-mixed-addition](r-mixed-addition.R) | e93156780b17 | 2 | 9f09f2977008 | Pass (2.5) | 2026-12-26 |
