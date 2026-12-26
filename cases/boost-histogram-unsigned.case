@@ -1,0 +1,34 @@
+name: boost-histogram-unsigned
+rule: nonnegative integer data must land in the same bins on signed and unsigned axes with the same limits
+bug: https://github.com/boostorg/histogram/issues/446
+fix: https://github.com/boostorg/histogram/pull/447
+language: cplusplus
+run: unsigned-before broken f9017f94684583eeef80eb230768c932a8a6e76c
+run: unsigned-after holds 865fe36e5f11b0d76103f0dd563114f32f295719
+
+prepare: git init -q {env}/histogram
+prepare: git -C {env}/histogram fetch -q --depth 1 https://github.com/boostorg/histogram {version}
+prepare: git -C {env}/histogram -c advice.detachedHead=false checkout FETCH_HEAD
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/config {env}/config
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/core {env}/core
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/assert {env}/assert
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/static_assert {env}/static_assert
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/throw_exception {env}/throw_exception
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/mp11 {env}/mp11
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/variant2 {env}/variant2
+prepare: cp -r {env}/config/include {env}/core/include {env}/assert/include {env}/static_assert/include {env}/throw_exception/include {env}/mp11/include {env}/variant2/include {env}/histogram/include {env}
+
+setup: #include <boost/histogram/axis/integer.hpp>
+setup: using boost::histogram::axis::integer;
+
+sizes: 1
+one start: 0 | 1 | 2
+one x: 0 | 1 | 2 | 3 | 4 | 5
+result: integer<unsigned>({start}, {start}+3).index({x})
+reference: integer<int>({start}, {start}+3).index({x})
+rtol: 0
+show: three bins starting at {start}, value {x}
+show result: unsigned bin
+show reference: signed bin
+
+own tests: histogram/test/axis_integer_test.cpp

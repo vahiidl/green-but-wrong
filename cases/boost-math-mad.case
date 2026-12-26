@@ -1,0 +1,29 @@
+name: boost-math-mad
+rule: adding a constant to all observations must preserve their median absolute deviation
+bug: https://github.com/boostorg/math/pull/997
+fix: https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9
+language: cplusplus
+run: math-mad-before broken 7ce0570e4475669dffa33b8e147265af72c65fe4
+run: math-mad-after holds 0852c16a2a23f25e284b796a9f69cf98ff86bea9
+
+prepare: git init -q {env}
+prepare: git -C {env} fetch -q --depth 1 https://github.com/boostorg/math {version}
+prepare: git -C {env} -c advice.detachedHead=false checkout FETCH_HEAD -- include
+
+setup: #define BOOST_MATH_STANDALONE
+setup: #include <boost/math/statistics/univariate_statistics.hpp>
+setup: #include <vector>
+setup: double mad(std::vector<double> data, double shift) {
+setup:   for (auto& x : data) x += shift;
+setup:   return boost::math::statistics::median_absolute_deviation(data);
+setup: }
+
+sizes: 2 3
+each data: 0 | 1 | 2
+one shift: 0 | 1 | 4
+result: mad({data}, {shift})
+reference: mad({data}, 0)
+rtol: 0
+show: {data} shifted by {shift}
+show result: shifted deviation
+show reference: original deviation

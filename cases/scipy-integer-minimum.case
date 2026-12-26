@@ -1,0 +1,22 @@
+name: scipy-integer-minimum
+rule: adding a common integer offset must shift the untrimmed minimum by that exact offset
+bug: https://github.com/scipy/scipy/issues/22626
+fix: https://github.com/scipy/scipy/pull/22628
+language: python
+toolchain: 3.12
+run: scipy-1.15.3 broken
+run: scipy-1.16.0 holds
+
+setup: import numpy as np
+setup: from scipy.stats import tmin
+sizes: 1 2 3
+each values: 1 | 2 | 3
+one offset: 0 | 2**53 | 2**62
+# Remove the offset in integer arithmetic before replay converts the answer to float.
+result: int(tmin(np.array({values}, dtype=np.int64) + {offset})) - {offset}
+reference: tmin({values})
+rtol: 0
+show: values {values} shifted by {offset}
+show result: minimum after removing the offset
+show reference: original minimum
+own tests: scipy.stats.tests.test_stats::TestTrimmedStats
