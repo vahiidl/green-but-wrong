@@ -1,5 +1,7 @@
 name: numpy-zero-weight
 rule: the zeroth quantile with integer weights must equal the minimum after repeating each value by its weight
+scope: Finite observations with nonnegative integer frequency weights and the inverted CDF method. At least one weight must be positive. An empty expanded sample has no minimum.
+units: none. Observations are dimensionless integers and weights are counts.
 bug: https://github.com/numpy/numpy/pull/27549
 fix: https://github.com/numpy/numpy/pull/27549
 language: python
@@ -13,8 +15,10 @@ each weights: 0 | 1 | 2
 # One observation always has weight one so the sample cannot be empty.
 result: np.quantile(np.arange({n}+1), 0, weights={weights}+[1], method="inverted_cdf")
 reference: np.repeat(np.arange({n}+1), {weights}+[1]).min()
-# Small integer order statistics are exact.
 rtol: 0
+tolerance reason: The minimum is a small exactly representable integer. No relative error is needed.
+example: Two zero weights before the only observation | np.quantile([0, 1, 2], 0, weights=[0, 0, 1], method="inverted_cdf") | 2
+example source: Repeating 0 and 1 zero times and 2 once leaves [2]. Its minimum is 2.
 show: observations 0 through {n} with weights {weights} followed by 1
 show result: weighted zeroth quantile
 show reference: minimum of the expanded sample

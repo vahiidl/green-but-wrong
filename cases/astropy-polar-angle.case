@@ -1,5 +1,7 @@
 name: astropy-polar-angle
 rule: converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis
+scope: Positive cylindrical radii and heights with height up to 100 million times the radius. At the origin direction is undefined. Negative radii are not preserved as signed distances.
+units: metres for radius and height. The example measures the polar angle in nanoradians.
 bug: https://github.com/astropy/astropy/pull/17693
 fix: https://github.com/astropy/astropy/pull/17693
 language: python
@@ -14,8 +16,10 @@ one radius: 1 | 2
 one height: 10 | 1e4 | 1e6 | 1e8
 result: Cylinder({radius}*u.m, 0*u.rad, {height}*u.m).represent_as(Sphere).represent_as(Cylinder).rho.to_value(u.m)
 reference: {radius}
-# Require eight significant digits in the recovered radius, well below double precision.
 rtol: 1e-8
+tolerance reason: Require about eight significant digits in the recovered radius. Double precision leaves room for trigonometric rounding even at small positive angles.
+example: One metre from the axis at a height of 100 million metres | Cylinder(1*u.m, 0*u.rad, 1e8*u.m).represent_as(Sphere).theta.to_value(u.nrad) | 10
+example source: The angle is atan(1/100000000) radians. Replacing atan(x) by x at 1e-8 costs less than x³/3 radians, below 4e-16 nanoradians. Multiplying 1e-8 by 1e9 gives 10 nanoradians.
 show: radius {radius} m at height {height} m
 show result: radius after round trip in metres
 show reference: original radius in metres

@@ -1,5 +1,7 @@
 name: numpy-repeated-axis
-rule: the real and complex FFTs of a real image must agree at zero frequency for the same sequence of axes
+rule: the real parts of the zero-index coefficients from real and complex FFTs must agree for the same ordered transforms of a real image
+scope: Real 2D images with default normalization. Transform axis 1 once, then axis 0 twice with matching lengths in both calls. Repeating axis 1 would reuse a truncated real spectrum.
+units: none. The pixels are dimensionless and the unscaled transforms sum pixel amplitudes.
 bug: https://github.com/numpy/numpy/issues/27159
 fix: https://github.com/numpy/numpy/pull/27471
 language: python
@@ -13,9 +15,11 @@ sizes: 2 3 4
 one length: 2 | 3 | 4
 result: np.fft.rfftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
 reference: np.fft.fftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
-# Allow double precision roundoff in the three short transforms.
 rtol: 1e-12
+tolerance reason: Allow double precision roundoff in three short transforms, including complex roots of unity.
+example: Two by two ones with lengths 2, 4, 2 | np.fft.rfftn(image, s=(2, 4, 2), axes=(0, 0, 1))[0, 0].real | 6
+example source: Summing each row gives [2, 2]. The length-four DFT of [2, 2, 0, 0] starts with 4 and 2 − 2i. The length-two DFT sums those to 6 − 2i at index zero. Its real part is 6.
 show: transform lengths ({n}, {length}, 2) along axes (0, 0, 1)
-show result: real FFT zero frequency
-show reference: complex FFT zero frequency
+show result: real part at index (0, 0) from the real FFT
+show reference: real part at index (0, 0) from the complex FFT
 own tests: numpy.fft.tests.test_pocketfft

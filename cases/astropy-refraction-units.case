@@ -1,5 +1,7 @@
 name: astropy-refraction-units
 rule: changing the unit of polar motion must leave the atmospheric refraction coefficient unchanged
+scope: The same polar motion expressed in angular units, with the supplied refraction coefficient fixed in radians. A change to the coefficient itself or its output unit can change the number.
+units: radians for the refraction coefficient. Polar motion uses radians, degrees or arcseconds.
 bug: https://github.com/astropy/astropy/pull/17742
 fix: https://github.com/astropy/astropy/pull/17742
 language: python
@@ -16,8 +18,10 @@ one unit: rad | deg | arcsec
 one a: 0 | 1e-4 | 2e-4
 result: refraction((1*u.arcsec).to(u.{unit}), {a})
 reference: refraction((1*u.arcsec).to(u.rad), {a})
-# The coefficient is copied in radians. Allow roundoff in unit conversions.
 rtol: 1e-12
+tolerance reason: The coefficient is copied in radians. Allow roundoff in unit conversions.
+example: One arcsecond and a nonzero refraction coefficient | refraction(1*u.arcsec, 0.0002) | 0.0002
+example source: The supplied coefficient is already in radians. Copying 2/10000 rad into the same unit gives 0.0002 rad.
 show: polar motion of one arcsecond in {unit}, refraction coefficient {a} rad
 show result: returned coefficient in radians
 show reference: coefficient with all angles supplied in radians

@@ -1,5 +1,7 @@
 name: scipy-noncentral-t
 rule: evaluating the noncentral t cumulative probability at its quantile must recover the requested probability
+scope: Positive degrees of freedom, finite noncentrality and probabilities strictly between 0 and 1 for the same standard distribution. Endpoints require infinite quantiles. Extreme tails can underflow.
+units: none. Probabilities, t statistics and noncentrality are dimensionless.
 bug: https://github.com/scipy/scipy/issues/8344
 fix: https://github.com/scipy/scipy/pull/21728
 language: python
@@ -15,8 +17,10 @@ one shift: 0 | 3
 one probability: 0.001 | 0.002 | 0.01 | 0.5
 result: nctdtr({df}, {shift}, nct.ppf({probability}, {df}, {shift}))
 reference: {probability}
-# Allow one part per million for the two numerical evaluations.
 rtol: 1e-6
+tolerance reason: Allow one part per million for the quantile and CDF evaluations, with a 1e−12 absolute floor for small probabilities.
+example: One degree of freedom, noncentrality four at minus one | nctdtr(1, 4, -1) | 0.000005470301138228318
+example source: For independent standard normals Z and Y, (Z + 4)/abs(Y) ≤ −1 is equivalent to both (Z ± Y)/sqrt(2) ≤ −4/sqrt(2). The rotated variables are independent standard normals, so the probability is (erfc(2)/2)². Summing (−1)^k 2^(2k+1)/(k! (2k+1)) for k = 0 through 32 gives S. Then erfc(2) ≈ 1 − 2S/sqrt(π) ≈ 0.004677734981047266.
 show: {df} degrees of freedom, noncentrality {shift}, probability {probability}
 show result: cumulative probability at quantile
 show reference: requested probability
