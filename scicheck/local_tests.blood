@@ -10,7 +10,7 @@ test "offline rule checks all inputs and reports both numbers for the first fail
         let dir = t.path()
         defer std.r#test.TempDir.close(move t)?
         let f = check_rule(python_rule("f = lambda x: x*x")?, dir, Options { seconds: 5 })?
-        assert f.tried == 2 && f.failures == 1
+        assert f.counts.ran == 2 && f.counts.broken == 1
         assert f.actual == "4.0" && f.reference == "2.0"
         assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
         assert check_rule(python_rule("f = abs")?, dir, Options { seconds: 5 })?.outcome == "holds"
@@ -85,7 +85,7 @@ test "independent examples can break a passing grid and missing facts are visibl
         let c = parse_rule("$rule\nscope: integers\nunits: bits\ntolerance reason: exact\nexample source: by hand\nexample: union | 1 | 2 | 3\nexample: defect | 2+2 | 5")?
         let f = check_rule(c, dir, Options {})?
         assert !f.facts.contains("missing") && f.facts.contains("by hand")
-        assert f.outcome == "broken" && f.failures == 0 && f.actual == "4.0"
+        assert f.outcome == "broken" && f.counts.broken == 0 && f.actual == "4.0"
         assert f.worked_examples[0].contains("matches") && f.worked_examples[1].contains("expected 5")
     }
 }

@@ -35,6 +35,7 @@ pub struct Case {
     rtol: f64
     tolerance_reason: str = "missing"
     target: str = ""
+    special: Vec<str> = []
     scope: str = "missing"
     units: str = "missing"
     sources: Vec<str> = []
@@ -99,6 +100,12 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
             "own tests" => { c.own_tests = value.clone() },
             "agent tests" => c.agent_tests.push(value.clone()),
             "under test" => { c.target = value.clone() },
+            "nonfinite pairs" => {
+                c.special = parts(value)
+                for kind in c.special {
+                    if kind != "nan" && kind != "infinity" { fail Broken { message: "nonfinite pairs accepts nan or infinity" } }
+                }
+            },
             "scope" => { c.scope = value.clone() },
             "units" => { c.units = value.clone() },
             "example source" => c.sources.push(value.clone()),
@@ -180,9 +187,9 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
 
 /// Programs print `nan`, `-nan`, `inf` and `-inf`; everything else is an ordinary number.
 pub fn read_float(text: str) -> f64 fails { Broken } {
-    if text == "nan" || text == "-nan" { return 0.0 / 0.0 }
-    if text == "inf" { return 1.0 / 0.0 }
-    if text == "-inf" { return -1.0 / 0.0 }
+    if text == "nan" || text == "-nan" || text == "NaN" { return 0.0 / 0.0 }
+    if text == "inf" || text == "Inf" { return 1.0 / 0.0 }
+    if text == "-inf" || text == "-Inf" { return -1.0 / 0.0 }
     std.num.parse_f64(text) catch { _ => fail Broken { message: "not a number: $text" } }
 }
 

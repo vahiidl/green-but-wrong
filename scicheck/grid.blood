@@ -64,8 +64,10 @@ priv fn trial_at(c: Case, group: Group, choices: Vec<Vec<str>>, point: Point, op
     }
 }
 
+pub struct Grid { size: u64, trials: Vec<Trial> }
+
 /// Enumerate in case file order, last choice varying fastest. Bound work before filtering.
-pub fn trials_of(c: Case, open: str, close: str) -> Vec<Trial> fails { Broken } {
+pub fn grid_of(c: Case, open: str, close: str) -> Grid fails { Broken } {
     let out: Vec<Trial> = []
     let groups = groups_of(c)
     let remaining = MAX_TRIALS
@@ -104,8 +106,7 @@ pub fn trials_of(c: Case, open: str, close: str) -> Vec<Trial> fails { Broken } 
             }
         }
     }
-    if out.is_empty() { fail Broken { message: "no inputs satisfy the rule constraints" } }
-    out
+    Grid { size: MAX_TRIALS - remaining, trials: out }
 }
 
 /// Check expansion before allocating. A short template can repeat a long list thousands of times.

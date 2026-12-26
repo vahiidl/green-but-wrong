@@ -9,8 +9,7 @@ pub struct Finding {
     outcome: str
     reason: str
     before: str = ""
-    tried: u64 = 0
-    failures: u64 = 0
+    counts: Counts = Counts {}
     example: str = ""
     test_file: str = ""
     origin: Origin = Origin {}
@@ -41,7 +40,8 @@ pub fn apply_reviews(mut findings: Vec<Finding>, reviews: Map<str, Decision>) ->
     for f in mut findings {
         let review = reviews.lookup(f.id) ?? Decision {}
         let outcome = f.outcome
-        if review.status != "rejected" && outcome != "holds" && outcome != "passed" { status = 1 }
+        if outcome == "incomplete" { status = 2 }
+        if status != 2 && review.status != "rejected" && outcome != "holds" && outcome != "passed" { status = 1 }
         f.decision = review
     }
     status
@@ -52,7 +52,7 @@ priv fn describe(f: Finding) -> str {
     if !f.before.is_empty() { out.push("${safe(f.before)} -> ") }
     out.push("${safe(f.outcome)}")
     if !f.isolation.is_empty() { out.push(" [${safe(f.isolation)}]") }
-    if f.tried > 0 { out.push(" (${f.failures} of ${f.tried} broke the rule)") }
+    if f.counts.grid > 0 { out.push("\n  ${coverage(f.counts)}") }
     if !f.reason.is_empty() { out.push("\n  ${safe(f.reason)}") }
     if !f.facts.is_empty() { out.push("\n  ${safe(f.facts)}") }
     for w in f.worked_examples { out.push("\n  ${safe(w)}") }

@@ -100,11 +100,6 @@ pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>, mut origin: Origin) -> V
     lines
 }
 
-pub fn mismatch(c: Case, line: str) -> bool fails { Broken } {
-    let pair = line.trim().split(" ")
-    if pair.len() != 2 { fail Broken { message: "expected two numbers per output line" } }
-    !agree(read_float(pair[0])?, read_float(pair[1])?, c.rtol)
-}
 
 pub fn example(t: Trial, line: str) -> str {
     let pair = line.trim().split(" ")
@@ -114,19 +109,19 @@ pub fn example(t: Trial, line: str) -> str {
 pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let l = local_language(c.language, opts.isolated)?
     let runner = Runner { lang: l.clone(), dir: dir.clone(), opts: opts.clone() }
-    let trials = trials_of(c, l.list_open, l.list_close)?
+    let grid = grid_of(c, l.list_open, l.list_close)?
+    let trials = grid.trials
     let origin = Origin { checkout: opts.checkout.clone() }
     if origin.checkout.project.is_empty() { origin.checkout = checkout()? }
     let output = evaluate(runner, c, trials, mut origin)?
     let lines = output.slice(c.examples.len(), output.len())
-    let f = Finding { id: c.name.clone(), outcome: "holds", reason: c.rule.clone(), tried: trials.len() }
+    let f = Finding { id: c.name.clone(), outcome: "holds", reason: c.rule.clone(), counts: Counts { grid: grid.size, selected: trials.len() } }
     f.isolation = if opts.isolated { "bubblewrap" } else { "not isolated" }
     f.origin = origin
     f.facts = facts(c)
     for i in 0..lines.len() {
-        if mismatch(c, lines[i])? {
-            f.failures += 1
-            if f.failures == 1 {
+        if observe(mut f.counts, c, lines[i])? {
+            if f.counts.broken == 1 {
                 f.outcome = "broken"
                 f.example = example(trials[i], lines[i])
                 let pair = lines[i].trim().split(" ")
@@ -149,5 +144,6 @@ pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.E
             f.test_file = write_test(opts.tests, c, t)?
         }
     }
+    if f.counts.comparable == 0 { f.outcome = "incomplete" }
     f
 }

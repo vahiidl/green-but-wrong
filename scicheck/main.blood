@@ -13,7 +13,7 @@ priv fn width() -> u64 needs { std.sys.Env } fails { Broken } {
 priv struct Report { root: str = "", text: str, surprises: u64 }
 
 /// A case with its language, its trials and the generated program's path.
-priv struct Job { work: str, isolated: bool, c: Case, l: Language, trials: Vec<Trial>, program: str }
+priv struct Job { work: str, isolated: bool, c: Case, l: Language, grid: Grid, program: str }
 
 priv fn say(mut r: Report, line: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     r.text.push("$line\n")
@@ -64,9 +64,9 @@ priv fn load_jobs(root: str, only: Vec<str>, work: str, isolated: bool) -> Vec<J
         let path = "languages/${c.language}.language"
         let source = std.sys.Fs.read_text(path)?
         let l = parse_language(source) catch { Broken { message } => fail Broken { message: "$path: $message" } }
-        let trials = trials_of(c, l.list_open, l.list_close)?
+        let grid = grid_of(c, l.list_open, l.list_close)?
         let program = "$root/generated/${c.name}.${l.extension}"
-        out.push(Job { work: work.clone(), isolated: isolated, c: c, l: l, trials: trials, program: program })
+        out.push(Job { work: work.clone(), isolated: isolated, c: c, l: l, grid: grid, program: program })
     }
     for name in only {
         let known = false
@@ -132,7 +132,7 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     say(mut r, "  $env isolation: $mode")?
     let lines = o.stdout.trim().lines()
     let probes = c.probes.len() + c.examples.len()
-    if !succeeded(o) || lines.len() != probes + j.trials.len() {
+    if !succeeded(o) || lines.len() != probes + j.grid.trials.len() {
         expect(mut r, false, "$env: the generated program did not finish, see ${r.root}/rule-${c.name}-$env.log")?
         return
     }
@@ -145,20 +145,19 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         worked_expectation(mut r, c.runs[at], matches, detail)?
     }
     let groups: u64 = if c.groups.is_empty() { 1 } else { c.groups.len() }
-    let broken: u64 = 0
+    let counts = Counts { grid: j.grid.size, selected: j.grid.trials.len() }
     let details: Vec<str> = []
     for g in 0..groups {
         let tried: u64 = 0
         let failing: u64 = 0
         let example: Vec<str> = []
-        for i in 0..j.trials.len() {
-            let t = j.trials[i]
+        for i in 0..j.grid.trials.len() {
+            let t = j.grid.trials[i]
             if t.group != g { continue }
             tried += 1
             let line = lines[probes + i]
-            let pair = line.split(" ")
-            if pair.len() != 2 { fail Broken { message: "unexpected output line: $line" } }
-            if agree(read_float(pair[0])?, read_float(pair[1])?, c.rtol) { continue }
+            if !observe(mut counts, c, line)? { continue }
+            let pair = line.trim().split(" ")
             failing += 1
             if failing > 1 { continue }
             example.push("                   smallest failing example (number $tried in the search order):")
@@ -169,10 +168,10 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         let label = if c.groups.is_empty() { "" } else { "${c.groups[g].name}: " }
         details.push("                 $label$failing of $tried inputs break the rule")
         for e in example { details.push(e.clone()) }
-        if failing > 0 { broken += 1 }
     }
-    let verdict = if broken > 0 { "RULE BROKEN" } else { "rule holds" }
-    expect(mut r, (broken > 0) == c.runs[at].broken, "$env: $verdict")?
+    let verdict = if counts.comparable == 0 { "" } else if counts.broken > 0 { "RULE BROKEN — " } else { "rule holds — " }
+    let ok = counts.comparable > 0 && (counts.broken > 0) == c.runs[at].broken
+    expect(mut r, ok, "$env: $verdict${coverage(counts)}")?
     for d in details { say(mut r, d)? }
 }
 
@@ -300,7 +299,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
     let build_logs: Vec<str> = []
     let cmds: Vec<std.sys.Command> = []
     for j in jobs {
-        std.sys.write_text(j.program, generate(j.l, j.c, j.trials))?
+        std.sys.write_text(j.program, generate(j.l, j.c, j.grid.trials))?
         for run in j.c.runs {
             if !j.l.build.is_empty() {
                 builds.push(command_for(j, run, j.l.build, "", "", 300)?)
@@ -344,7 +343,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
     try {
         if checking { return local(args)? }
         if args.len() == 1 && args[0] == "list" {
-            for j in load_jobs("", [], "", true)? { std.sys.Stdio.write_out("${j.c.name} ${j.trials.len()} inputs\n")? }
+            for j in load_jobs("", [], "", true)? { std.sys.Stdio.write_out("${j.c.name} ${j.grid.trials.len()} inputs\n")? }
             return 0
         }
         if recording {
@@ -496,5 +495,17 @@ test "a shared version can disagree with the worked answer only for the affected
         assert report.surprises == 0
         worked_expectation(mut report, run, false, "differs")?
         assert report.surprises == 1
+    }
+}
+
+test "replay rejects a fixed version with no comparable input" {
+    provide { std.sys.Stdio.Null } {
+        let r = Report { text: "", surprises: 0 }
+        let c = parse_case("name: t\nlanguage: python\nrun: fixed holds\nsizes: 1\nresult: 1\nreference: 1")?
+        let l = parse_language("extension: py\ntrial: x\nprobe: y\nrun: python")?
+        let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
+        let o = std.sys.Output { status: .Code(0), stdout: "nan nan\n", stderr: "" }
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 1 && r.text.contains("comparable 0") && !r.text.contains("rule holds")
     }
 }

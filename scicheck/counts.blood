@@ -1,0 +1,76 @@
+namespace scicheck
+
+@derive(Copy, std.Json)
+pub struct Counts {
+    grid: u64 = 0
+    selected: u64 = 0
+    ran: u64 = 0
+    comparable: u64 = 0
+    matching_nan: u64 = 0
+    matching_infinity: u64 = 0
+    broken: u64 = 0
+}
+
+/// A disagreement involving a special value is evidence even when no finite gap exists.
+pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
+    let pair = line.trim().split(" ")
+    if pair.len() != 2 { fail Broken { message: "expected two numbers per output line" } }
+    let a = read_float(pair[0])?
+    let b = read_float(pair[1])?
+    n.ran += 1
+    let infinity = 1.0 / 0.0
+    if std.f64.abs(a) < infinity && std.f64.abs(b) < infinity {
+        n.comparable += 1
+    } else if std.f64.is_nan(a) && std.f64.is_nan(b) {
+        n.matching_nan += 1
+        if c.special.contains("nan") { n.comparable += 1 }
+    } else if a == b {
+        n.matching_infinity += 1
+        if c.special.contains("infinity") { n.comparable += 1 }
+    }
+    let failed = !agree(a, b, c.rtol)
+    if failed { n.broken += 1 }
+    failed
+}
+
+pub fn coverage(n: Counts) -> str {
+    let mark = if n.comparable == 0 { "incomplete" } else if n.comparable < n.selected { "partial" } else { "complete" }
+    "$mark — grid ${n.grid}, selected ${n.selected}, ran ${n.ran}, comparable ${n.comparable}, matching NaN ${n.matching_nan}, matching infinity ${n.matching_infinity}, broken ${n.broken}"
+}
+
+test "nonfinite mismatches break the rule and special matches require documentation to count" {
+    let source = "name: t\nlanguage: python\nresult: 1\nreference: 1"
+    let c = parse_rule(source)?
+    let n = Counts { grid: 8, selected: 7 }
+    for line in ["1 1", "nan nan", "-inf -inf", "Inf Inf"] { assert !observe(mut n, c, line)? }
+    for line in ["1 2", "NaN 2", "-inf inf"] { assert observe(mut n, c, line)? }
+    assert n.ran == 7 && n.comparable == 2 && n.broken == 3
+    assert n.matching_nan == 1 && n.matching_infinity == 2
+    assert coverage(n).starts_with("partial")
+    let explicit = parse_rule("$source\nnonfinite pairs: nan | infinity")?
+    assert !observe(mut n, explicit, "NaN NaN")?
+    assert !observe(mut n, explicit, "inf inf")?
+    assert n.comparable == 4 && n.matching_nan == 2 && n.matching_infinity == 3
+    assert (try parse_rule("$source\nnonfinite pairs: any")).is_err()
+    assert (try observe(mut n, c, "bogus 1")).is_err()
+}
+
+test "all filtered or all undefined is incomplete even if rejected" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let base = "name: t\nlanguage: python\nsizes: 2\neach x: 1 | 2\nresult: float('nan')\nreference: float('nan')"
+        for d in 2..4 {
+            let rule = parse_rule("$base\ndistinct x: $d")?
+            let f = check_rule(rule, dir, Options {})?
+            let selected: u64 = if d == 2 { 2 } else { 0 }
+            assert f.counts.grid == 4 && f.counts.selected == selected && f.counts.ran == selected
+            assert f.counts.matching_nan == selected && f.counts.comparable == 0
+            assert f.outcome == "incomplete"
+            let items: Vec<Finding> = [f]
+            assert apply_reviews(mut items, decisions("t: rejected | reviewer | not relevant")?) == 2
+            assert !render(items, "text", 2).contains("holds")
+        }
+    }
+}

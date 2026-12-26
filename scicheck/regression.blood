@@ -38,7 +38,7 @@ test "emit one concrete test with tolerance evidence and never overwrite" {
     provide { std.sys.MemFs } {
         for lang in ["python", "cplusplus"] {
             let c = parse_rule("name: t\nlanguage: $lang\nrule: preserve count\none x: 2 | 3\nresult: {x}+1\nreference: {x}\nrtol: 0.01\ntolerance reason: rounding")?
-            let trial = trials_of(c, "[", "]")?[0]
+            let trial = grid_of(c, "[", "]")?.trials[0]
             let path = write_test("tests", c, trial)?
             let source = std.sys.Fs.read_text(path)?
             assert source.contains("preserve count") && source.contains("rounding") && source.contains("0.01")

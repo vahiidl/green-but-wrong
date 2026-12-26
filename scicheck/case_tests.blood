@@ -5,7 +5,7 @@ priv fn sample() -> str {
 }
 
 test "trials cover the grid, smallest first, without repeated choices" {
-    let t = trials_of(parse_case(sample())?, "[", "]")?
+    let t = grid_of(parse_case(sample())?, "[", "]")?.trials
     // bool: (2 + 4) * 2, uint8: (3 + 9) * 2
     assert t.len() == 36
     assert t[0].result == "f([0], 5, bool, 1)"
@@ -15,7 +15,7 @@ test "trials cover the grid, smallest first, without repeated choices" {
 }
 
 test "distinct drops constant lists" {
-    let t = trials_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")?
+    let t = grid_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")?.trials
     assert t[0].result == "f([0, 1], 5, bool, 2)"
 }
 
@@ -36,11 +36,11 @@ test "comparison handles NaN, infinity and tolerance" {
     assert read_float("9.313225746154785e-10")? > 0.0
 }
 
-test "impossible or excessive grids are errors" {
-    for bad in ["distinct w: 4", "sizes: 100", "sizes: 999999999"] {
+test "excessive grids are errors" {
+    for bad in ["sizes: 100", "sizes: 999999999"] {
         let refused = try {
             let c = parse_case("${sample()}$bad")?
-            let _ = trials_of(c, "[", "]")?
+            let _ = grid_of(c, "[", "]")?
             false
         } catch { Broken { .. } => true }
         assert refused
@@ -49,7 +49,7 @@ test "impossible or excessive grids are errors" {
 
 test "local rules need no replay metadata and show inputs by default" {
     let c = parse_rule("name: t\nlanguage: python\neach x: 7\nresult: sum({x})\nreference: 7")?
-    let t = trials_of(c, "[", "]")?
+    let t = grid_of(c, "[", "]")?.trials
     assert t.len() == 1 && t[0].shown.contains("x=[7]")
 }
 
@@ -57,7 +57,7 @@ test "invalid rules are errors" {
     for bad in ["rtol: -1", "rtol: inf", "name: duplicate", "one w: 0"] {
         let refused = try {
             let c = parse_rule(sample().replace("sizes: 1 2", bad))?
-            let _ = trials_of(c, "[", "]")?
+            let _ = grid_of(c, "[", "]")?
             false
         } catch { Broken { .. } => true }
         assert refused
@@ -68,5 +68,5 @@ test "a small grid cannot expand to an unbounded generated program" {
     let value = ""
     for _ in 0..300 { value.push("9") }
     let c = parse_rule("name: t\nlanguage: python\nsizes: 4096\neach x: $value\nresult: sum({x})\nreference: 0")?
-    assert (try trials_of(c, "[", "]")).is_err()
+    assert (try grid_of(c, "[", "]")).is_err()
 }
