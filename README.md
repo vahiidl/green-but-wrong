@@ -109,10 +109,10 @@ The grid is exhaustive up to 50,000 combinations before filtering, with list len
 
 ## Read a test report
 
-Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, then new failures, missing tests, marked tests and finally the count of tests now passing. JSON and HTML also list those newly passing tests. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
+Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, then new failures, missing tests, marked tests and finally the count of tests now passing. JSON also lists those newly passing tests. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
 
     "$SCICHECK" audit after.xml
-    "$SCICHECK" audit before.xml after.xml --before-exit 0 --runner-exit 1 --format html > review.html
+    "$SCICHECK" audit before.xml after.xml --before-exit 0 --runner-exit 1
 
 A testcase without a result marker passed. A non-strict unexpected pass looks the same in JUnit XML, so both count as plain passes. If a previously failing, skipped or expected-failure test now passes, it no longer sets exit 1. For a previous expected failure, the XML cannot tell whether the mark remains. A skip without a reason or a test missing from the second report stays unknown and outstanding. Missing information never establishes a repair.
 
@@ -120,7 +120,7 @@ The reader matches classname and test name, using the suite path when classname 
 
 ## Review and share evidence
 
-Text is the default. Use `--format json` for a JSON object with `exit_status`, `findings` and audit metadata, or `--format html` for a single offline page. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
+Text is the default. Use `--format json` for a JSON object with `exit_status`, `findings` and audit metadata. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
 
 
 | Exit | Meaning |

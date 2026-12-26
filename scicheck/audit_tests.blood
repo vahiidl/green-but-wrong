@@ -108,9 +108,6 @@ test "plain passes after failures, marks and skips are visible without setting e
         assert text.contains("Plain passes 1 -> 5") && text.contains("Now passing: 3")
         assert text.split("non-strict unexpected pass").len() == 2
         assert !text.contains("once-") && text.contains("expected-failure mark")
-        let html = render(delta, "html", 0, info)
-        assert html.contains("once-failed") && html.contains("once-marked") && html.contains("once-skipped")
-        assert !html.contains("stable") && !html.contains("added")
     }
 }
 
