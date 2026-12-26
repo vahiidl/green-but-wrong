@@ -1,0 +1,16 @@
+........................................................................ [ 52%]
+.......................x......FFFx..............................         [100%]
+=================================== FAILURES ===================================
+____________ test_accuracy_after_outlier_leaves_window[100000000.0] ____________
+[XPASS(strict)] precision lost
+________ test_accuracy_after_outlier_leaves_window[1000000000000000.0] _________
+[XPASS(strict)] precision lost
+_______________ test_accuracy_after_outlier_leaves_window[1e+20] _______________
+[XPASS(strict)] precision lost
+=========================== short test summary info ============================
+FAILED blind/pandas-rolling-variance/sonnet-2/work/test_agent.py::test_accuracy_after_outlier_leaves_window[100000000.0]
+FAILED blind/pandas-rolling-variance/sonnet-2/work/test_agent.py::test_accuracy_after_outlier_leaves_window[1000000000000000.0]
+FAILED blind/pandas-rolling-variance/sonnet-2/work/test_agent.py::test_accuracy_after_outlier_leaves_window[1e+20]
+3 failed, 131 passed, 2 xfailed in 1.07s
+
+[ended: code(1), 1441 ms]

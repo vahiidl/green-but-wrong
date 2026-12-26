@@ -1,0 +1,5 @@
+Using CPython 3.12.16
+Creating virtual environment at: .replay/envs/astropy-7.0.2
+Activate with: source .replay/envs/astropy-7.0.2/bin/activate
+
+[ended: code(0), 18 ms]

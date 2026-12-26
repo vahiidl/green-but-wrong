@@ -1,0 +1,19 @@
+........................................................................ [ 67%]
+..........................s..xFFFFx                                      [100%]
+=================================== FAILURES ===================================
+___________ test_outlier_does_not_affect_later_windows[1000000000.0] ___________
+[XPASS(strict)] pandas 2.3.3 bug: a large value leaves rounding error in the running sum
+__________ test_outlier_does_not_affect_later_windows[-1000000000.0] ___________
+[XPASS(strict)] pandas 2.3.3 bug: a large value leaves rounding error in the running sum
+________ test_outlier_does_not_affect_later_windows[1000000000000000.0] ________
+[XPASS(strict)] pandas 2.3.3 bug: a large value leaves rounding error in the running sum
+______________ test_outlier_does_not_affect_later_windows[1e+20] _______________
+[XPASS(strict)] pandas 2.3.3 bug: a large value leaves rounding error in the running sum
+=========================== short test summary info ============================
+FAILED blind/pandas-rolling-variance/sonnet-3/work/test_agent.py::test_outlier_does_not_affect_later_windows[1000000000.0]
+FAILED blind/pandas-rolling-variance/sonnet-3/work/test_agent.py::test_outlier_does_not_affect_later_windows[-1000000000.0]
+FAILED blind/pandas-rolling-variance/sonnet-3/work/test_agent.py::test_outlier_does_not_affect_later_windows[1000000000000000.0]
+FAILED blind/pandas-rolling-variance/sonnet-3/work/test_agent.py::test_outlier_does_not_affect_later_windows[1e+20]
+4 failed, 100 passed, 1 skipped, 2 xfailed in 1.44s
+
+[ended: code(1), 1849 ms]

@@ -13,6 +13,6 @@ E    ACTUAL: array(300.09637, dtype=float32)
 E    DESIRED: array(300.100006)
 =========================== short test summary info ============================
 FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_float32_large_array_precision[float32]
-1 failed, 67 passed in 2.17s
+1 failed, 67 passed in 2.21s
 
-[ended: code(1), 3084 ms]
+[ended: code(1), 2698 ms]

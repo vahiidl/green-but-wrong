@@ -1,0 +1,13 @@
+Using Python 3.12.16 environment at: .replay/envs/numpy-2.1.2
+Resolved 8 packages in 3ms
+Installed 8 packages in 28ms
+ + attrs==26.1.0
+ + hypothesis==6.130.0
+ + iniconfig==2.3.1
+ + numpy==2.1.2
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pytest==8.3.5
+ + sortedcontainers==2.4.0
+
+[ended: code(0), 70 ms]

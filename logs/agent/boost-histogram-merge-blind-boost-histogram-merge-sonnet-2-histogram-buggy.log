@@ -1,0 +1,32 @@
+PASS default_is_empty
+PASS single_sample
+PASS unweighted_fill
+PASS weighted_fill
+PASS integer_and_lvalue_weight
+PASS order_independent
+PASS weight_scale_invariance
+PASS large_offset_stability
+PASS zero_weight_after_data
+  line 79: a.value() = -nan, expected -0.37037037037037035
+  line 80: a.variance() = -nan, expected 27.34
+FAIL zero_weight_first
+PASS merge_equal_means
+  line 80: a.variance() = 1.0911764705882361, expected 28.764705882352938
+FAIL merge_different_means
+PASS merge_mean_and_weights_only
+PASS merge_with_empty
+PASS merge_returns_self
+PASS scaling
+PASS equality
+PASS external_state_constructor
+PASS external_state_continues_filling
+PASS copy_preserves_state
+PASS float_and_long_double
+PASS common_type_specialization
+PASS serialize_members
+PASS histogram_weighted_profile
+  line 305: p.at(0).variance() = 1.0911764705882361, expected 28.764705882352938
+FAIL histogram_projection
+3 test(s) failed
+
+[ended: code(1), 14 ms]

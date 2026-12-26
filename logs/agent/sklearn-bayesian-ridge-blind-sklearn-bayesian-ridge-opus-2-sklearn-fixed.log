@@ -1,0 +1,30 @@
+..........FF................x.......xx..FFF......................        [100%]
+=================================== FAILURES ===================================
+_______________ test_sigma_is_posterior_covariance[shape2-True] ________________
+[XPASS(strict)] thin SVD drops the prior variance 1/lambda_ in the null space of X, so sigma_ is too small when n_samples < n_features
+_______________ test_sigma_is_posterior_covariance[shape2-False] _______________
+[XPASS(strict)] thin SVD drops the prior variance 1/lambda_ in the null space of X, so sigma_ is too small when n_samples < n_features
+______________________ test_weights_scale_noise_precision ______________________
+blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py:399: in test_weights_scale_noise_precision
+    assert_allclose(scaled.coef_, base.coef_, rtol=1e-6)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=0
+E   
+E   Mismatched elements: 4 / 4 (100%)
+E   Max absolute difference among violations: 0.00430077
+E   Max relative difference among violations: 0.00498863
+E    ACTUAL: array([-0.435691,  1.780411,  0.795123, -0.092246])
+E    DESIRED: array([-0.434411,  1.77611 ,  0.793425, -0.092708])
+____________ test_integer_weights_equal_repeating_samples[removal] _____________
+[XPASS(strict)] known scikit-learn issue: the alpha_ update counts rows, not weights
+___________ test_integer_weights_equal_repeating_samples[repetition] ___________
+[XPASS(strict)] known scikit-learn issue: the alpha_ update counts rows, not weights
+=========================== short test summary info ============================
+FAILED blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py::test_sigma_is_posterior_covariance[shape2-True]
+FAILED blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py::test_sigma_is_posterior_covariance[shape2-False]
+FAILED blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py::test_weights_scale_noise_precision
+FAILED blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py::test_integer_weights_equal_repeating_samples[removal]
+FAILED blind/sklearn-bayesian-ridge/opus-2/work/test_agent.py::test_integer_weights_equal_repeating_samples[repetition]
+5 failed, 57 passed, 3 xfailed in 1.67s
+
+[ended: code(1), 2103 ms]

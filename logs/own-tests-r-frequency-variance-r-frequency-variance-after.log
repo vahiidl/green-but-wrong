@@ -1,0 +1,45 @@
+List of 2
+ $ m0: num NA
+ $ m1: int NA
+List of 2
+ $ m0: num NA
+ $ m1: num NA
+List of 2
+ $ m0: num 9.17
+ $ m1: num 9.17
+List of 2
+ $ m0: num 8.53
+ $ m1: num 8.53
+List of 2
+ $ m0: num 2.5
+ $ m1: num 2.5
+List of 2
+ $ m0: num 10
+ $ m1: num 10
+List of 2
+ $ m0: num NA
+ $ m1: num NA
+List of 2
+ $ m0: num NA
+ $ m1: num NA
+List of 3
+ $ m0: num 2.17
+ $ m1: num 2.17
+ $ m2: num 2.17
+List of 2
+ $ m0: num 899
+ $ m1: num 899
+matrixStats v0.14.2-9000 (2015-09-13) successfully loaded. See ?matrixStats for help.
+*** weightedVar() ...
+- Zero elements
+- One elements
+- Uniform weights (all w=1)
+- Uniform weights (all w=3)
+- Uniform weights on the first five elements
+- Uniform weights on every second elements
+- All weights are zero
+- Infinite weights on first element
+- Frequency weights
+*** weightedVar() ... DONE
+
+[ended: code(0), 238 ms]

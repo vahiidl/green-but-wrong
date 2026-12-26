@@ -8,6 +8,6 @@ __________________ test_small_integer_dtype_does_not_overflow __________________
 =========================== short test summary info ============================
 FAILED blind/plain-prompt/opus-4/work/test_weighted_mean_agent.py::test_boolean_data_with_boolean_weights
 FAILED blind/plain-prompt/opus-4/work/test_weighted_mean_agent.py::test_small_integer_dtype_does_not_overflow
-2 failed, 113 passed in 2.04s
+2 failed, 113 passed in 1.87s
 
-[ended: code(1), 3153 ms]
+[ended: code(1), 2349 ms]

@@ -2,4 +2,4 @@ Using CPython 3.12.16
 Creating virtual environment at: .replay/envs/sklearn-fixed
 Activate with: source .replay/envs/sklearn-fixed/bin/activate
 
-[ended: code(0), 15 ms]
+[ended: code(0), 19 ms]

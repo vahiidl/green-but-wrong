@@ -1,0 +1,16 @@
+....................F...............xxx.....x....FF.....s............... [ 93%]
+....x                                                                    [100%]
+=================================== FAILURES ===================================
+__________________ test_sigma_is_posterior_covariance[shape2] __________________
+[XPASS(strict)] sigma_ uses the thin SVD, so it drops the 1/lambda_ prior variance in the null space of X when n_features > n_samples
+________________ test_integer_weights_equal_repetition[removal] ________________
+[XPASS(strict)] n_samples, not the sum of weights, enters the alpha_ update; scikit-learn lists this as a known failure of its weight equivalence checks (#16298)
+______________ test_integer_weights_equal_repetition[repetition] _______________
+[XPASS(strict)] n_samples, not the sum of weights, enters the alpha_ update; scikit-learn lists this as a known failure of its weight equivalence checks (#16298)
+=========================== short test summary info ============================
+FAILED blind/sklearn-bayesian-ridge/opus-3/work/test_agent.py::test_sigma_is_posterior_covariance[shape2]
+FAILED blind/sklearn-bayesian-ridge/opus-3/work/test_agent.py::test_integer_weights_equal_repetition[removal]
+FAILED blind/sklearn-bayesian-ridge/opus-3/work/test_agent.py::test_integer_weights_equal_repetition[repetition]
+3 failed, 68 passed, 1 skipped, 5 xfailed in 1.71s
+
+[ended: code(1), 2208 ms]

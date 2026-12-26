@@ -16,4 +16,4 @@ Or undo this operation with:
 Turn off this advice by setting config variable advice.detachedHead to false
 
 
-[ended: code(0), 830 ms]
+[ended: code(0), 647 ms]

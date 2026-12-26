@@ -1,0 +1,40 @@
+Test Summary: | Pass  Total
+middle        |   19     19
+Test Summary: | Pass  Total
+median        |   34     34
+Test Summary: | Pass  Total
+mean          |   54     54
+Test Summary:          | Pass  Total
+mean/median for ranges |   18     18
+Test Summary: | Pass  Total
+var & std     |  124    124
+Test Summary: | Pass  Total
+covariance    |  129    129
+Test Summary: | Pass  Total
+correlation   |   71     71
+Test Summary: | Pass  Total
+quantile      |  111    111
+Test Summary:                       | Pass  Total
+variance of complex arrays (#13309) |   11     11
+Test Summary:                                | Pass  Total
+cov and cor of complex arrays (issue #21093) |   12     12
+Test Summary:              | Pass  Total
+Issue #17153 and PR #17154 |    8      8
+Test Summary:    | Pass  Total
+Unitful elements |    8      8
+Test Summary:                  | Pass  Total
+var and quantile of Any arrays |    5      5
+Test Summary:                   | Pass  Total
+Promotion in covzm. Issue #8080 |    2      2
+Test Summary:                       | Pass  Total
+Mean along dimension of empty array |    4      4
+Test Summary:                 | Pass  Total
+cov/var/std of Vector{Vector} |    3      3
+Test Summary:       | Pass  Total
+var of sparse array |   20     20
+Test Summary:                        | Pass  Total
+optimizing sparse Float64 covariance |   40     40
+Test Summary:                                 | Pass  Total
+optimizing sparse Complex{Float64} covariance |   40     40
+
+[ended: code(0), 18933 ms]

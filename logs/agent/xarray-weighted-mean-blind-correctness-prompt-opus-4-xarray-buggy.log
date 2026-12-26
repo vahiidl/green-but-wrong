@@ -97,6 +97,6 @@ FAILED blind/correctness-prompt/opus-4/work/test_weighted_mean_agent.py::test_sm
 FAILED blind/correctness-prompt/opus-4/work/test_weighted_mean_agent.py::test_small_integer_mask_weights_on_float_data[int8-200]
 FAILED blind/correctness-prompt/opus-4/work/test_weighted_mean_agent.py::test_small_integer_mask_weights_on_float_data[uint8-256]
 FAILED blind/correctness-prompt/opus-4/work/test_weighted_mean_agent.py::test_small_integer_mask_weights_on_float_data[int16-40000]
-9 failed, 62 passed in 2.83s
+9 failed, 62 passed in 2.39s
 
-[ended: code(1), 4022 ms]
+[ended: code(1), 2839 ms]

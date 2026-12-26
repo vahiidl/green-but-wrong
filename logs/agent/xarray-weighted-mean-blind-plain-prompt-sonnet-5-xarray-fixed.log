@@ -11,12 +11,29 @@ __________ test_integer_data_and_weights_do_not_overflow[int16-30000] __________
 [XPASS(strict)] integer products/sums silently overflow
 _______ test_integer_data_and_weights_do_not_overflow[int32-2000000000] ________
 [XPASS(strict)] integer products/sums silently overflow
+=============================== warnings summary ===============================
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:356: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    if self.database_key is not None and self.settings.database is not None:
+
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:1056: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    return self.settings.database
+
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:1086: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    db = self.settings.database
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_bool_data_with_bool_weights
 FAILED blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_integer_data_and_weights_do_not_overflow[int8-100]
 FAILED blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_integer_data_and_weights_do_not_overflow[uint8-200]
 FAILED blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_integer_data_and_weights_do_not_overflow[int16-30000]
 FAILED blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_integer_data_and_weights_do_not_overflow[int32-2000000000]
-5 failed, 77 passed, 1 xfailed in 2.65s
+5 failed, 77 passed, 1 xfailed, 6 warnings in 2.61s
 
-[ended: code(1), 3402 ms]
+[ended: code(1), 3149 ms]

@@ -14,6 +14,6 @@ FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_bool_dat
 FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[int8-both]
 FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[uint8-bool]
 FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[float-int8]
-4 failed, 79 passed in 1.41s
+4 failed, 79 passed in 2.21s
 
-[ended: code(1), 2527 ms]
+[ended: code(1), 2746 ms]

@@ -1,0 +1,662 @@
+OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:4, 1:4] 2 4 6 8 6 8 10 12 10 12 ...
+ int [1:4, 1:4] 2 3 4 5 7 8 9 10 12 13 ...
+OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:4, 1:4] 2 4 6 8 6 8 10 12 10 12 ...
+ int [1:4, 1:4] 2 3 4 5 7 8 9 10 12 13 ...
+OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:4, 1:4] 2 4 6 8 6 8 10 12 10 12 ...
+ int [1:4, 1:4] 2 3 4 5 7 8 9 10 12 13 ...
+OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:4, 1:4] 2 4 6 8 6 8 10 12 10 12 ...
+ int [1:4, 1:4] 2 3 4 5 7 8 9 10 12 13 ...
+OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:4, 1:4] 0 0 0 0 4 4 4 4 8 8 ...
+ int [1:4, 1:4] 0 1 2 3 3 4 5 6 6 7 ...
+OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:4, 1:4] 0 0 0 0 4 4 4 4 8 8 ...
+ int [1:4, 1:4] 0 1 2 3 3 4 5 6 6 7 ...
+OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:4, 1:4] 0 0 0 0 -4 -4 -4 -4 -8 -8 ...
+ int [1:4, 1:4] 0 -1 -2 -3 -3 -4 -5 -6 -6 -7 ...
+OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:4, 1:4] 0 0 0 0 -4 -4 -4 -4 -8 -8 ...
+ int [1:4, 1:4] 0 -1 -2 -3 -3 -4 -5 -6 -6 -7 ...
+OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:4, 1:4] 1 4 9 16 5 12 21 32 9 20 ...
+ int [1:4, 1:4] 1 2 3 4 10 12 14 16 27 30 ...
+OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:4, 1:4] 1 4 9 16 5 12 21 32 9 20 ...
+ int [1:4, 1:4] 1 2 3 4 10 12 14 16 27 30 ...
+OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:4, 1:4] 1 4 9 16 5 12 21 32 9 20 ...
+ int [1:4, 1:4] 1 2 3 4 10 12 14 16 27 30 ...
+OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:4, 1:4] 1 4 9 16 5 12 21 32 9 20 ...
+ int [1:4, 1:4] 1 2 3 4 10 12 14 16 27 30 ...
+OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] 1 1 1 1 5 ...
+ num [1:4, 1:4] 1 2 3 4 2.5 ...
+OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 1 1 1 5 ...
+ num [1:4, 1:4] 1 2 3 4 2.5 ...
+OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] 1 1 1 1 0.2 ...
+ num [1:4, 1:4] 1 0.5 0.333 0.25 0.4 ...
+OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 1 1 1 0.2 ...
+ num [1:4, 1:4] 1 0.5 0.333 0.25 0.4 ...
+OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] 2 4 NA NA NA NA 10 12 10 12 ...
+ num [1:4, 1:4] 2 3 NA NA NA NA 9 10 12 13 ...
+OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 2 4 3 4 1 2 10 12 10 12 ...
+ num [1:4, 1:4] 2 3 1 1 2 2 9 10 12 13 ...
+OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] 2 4 NA NA NA NA 10 12 10 12 ...
+ num [1:4, 1:4] 2 3 NA NA NA NA 9 10 12 13 ...
+OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 2 4 3 4 1 2 10 12 10 12 ...
+ num [1:4, 1:4] 2 3 1 1 2 2 9 10 12 13 ...
+OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] 0 0 NA NA NA NA 4 4 8 8 ...
+ num [1:4, 1:4] 0 1 NA NA NA NA 5 6 6 7 ...
+OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 0 0 NA NA NA NA 4 4 8 8 ...
+ num [1:4, 1:4] 0 1 NA NA NA NA 5 6 6 7 ...
+OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] 0 0 NA NA NA NA -4 -4 -8 -8 ...
+ num [1:4, 1:4] 0 -1 NA NA NA NA -5 -6 -6 -7 ...
+OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 0 0 NA NA NA NA -4 -4 -8 -8 ...
+ num [1:4, 1:4] 0 -1 NA NA NA NA -5 -6 -6 -7 ...
+OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] 1 4 NA NA NA NA 21 32 9 20 ...
+ num [1:4, 1:4] 1 2 NA NA NA NA 14 16 27 30 ...
+OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 4 1 2 21 32 9 20 ...
+ num [1:4, 1:4] 1 2 1 1 2 2 14 16 27 30 ...
+OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] 1 4 NA NA NA NA 21 32 9 20 ...
+ num [1:4, 1:4] 1 2 NA NA NA NA 14 16 27 30 ...
+OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 4 1 2 21 32 9 20 ...
+ num [1:4, 1:4] 1 2 1 1 2 2 14 16 27 30 ...
+OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] 1 1 NA NA NA ...
+ num [1:4, 1:4] 1 2 NA NA NA ...
+OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 1 NA NA NA ...
+ num [1:4, 1:4] 1 2 NA NA NA ...
+OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] 1 1 NA NA NA ...
+ num [1:4, 1:4] 1 0.5 NA NA NA ...
+OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 1 NA NA NA ...
+ num [1:4, 1:4] 1 0.5 NA NA NA ...
+OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA 8 NA 8 NA 12 NA 12 ...
+ num [1:4, 1:4] NA NA NA NA 7 8 9 10 NA NA ...
+OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 8 5 8 7 12 9 12 ...
+ num [1:4, 1:4] 1 2 3 4 7 8 9 10 9 10 ...
+OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA 8 NA 8 NA 12 NA 12 ...
+ num [1:4, 1:4] NA NA NA NA 7 8 9 10 NA NA ...
+OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 8 5 8 7 12 9 12 ...
+ num [1:4, 1:4] 1 2 3 4 7 8 9 10 9 10 ...
+OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 0 NA 0 NA 4 NA 4 NA 8 ...
+ num [1:4, 1:4] NA NA NA NA 3 4 5 6 NA NA ...
+OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] NA 0 NA 0 NA 4 NA 4 NA 8 ...
+ num [1:4, 1:4] NA NA NA NA 3 4 5 6 NA NA ...
+OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 0 NA 0 NA -4 NA -4 NA -8 ...
+ num [1:4, 1:4] NA NA NA NA -3 -4 -5 -6 NA NA ...
+OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] NA 0 NA 0 NA -4 NA -4 NA -8 ...
+ num [1:4, 1:4] NA NA NA NA -3 -4 -5 -6 NA NA ...
+OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA 16 NA 12 NA 32 NA 20 ...
+ num [1:4, 1:4] NA NA NA NA 10 12 14 16 NA NA ...
+OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 16 5 12 7 32 9 20 ...
+ num [1:4, 1:4] 1 2 3 4 10 12 14 16 9 10 ...
+OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA 16 NA 12 NA 32 NA 20 ...
+ num [1:4, 1:4] NA NA NA NA 10 12 14 16 NA NA ...
+OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 3 16 5 12 7 32 9 20 ...
+ num [1:4, 1:4] 1 2 3 4 10 12 14 16 9 10 ...
+OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 1 NA 1 NA 3 NA 2 NA 5 ...
+ num [1:4, 1:4] NA NA NA NA 2.5 3 3.5 4 NA NA ...
+OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] NA 1 NA 1 NA 3 NA 2 NA 5 ...
+ num [1:4, 1:4] NA NA NA NA 2.5 3 3.5 4 NA NA ...
+OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 1 NA 1 NA ...
+ num [1:4, 1:4] NA NA NA NA 0.4 ...
+OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] NA 1 NA 1 NA ...
+ num [1:4, 1:4] NA NA NA NA 0.4 ...
+OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA NA NA NA NA 12 NA 12 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 9 10 NA NA ...
+OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 NA 4 NA 2 7 12 9 12 ...
+ num [1:4, 1:4] 1 2 NA NA 2 2 9 10 9 10 ...
+OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA NA NA NA NA 12 NA 12 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 9 10 NA NA ...
+OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 NA 4 NA 2 7 12 9 12 ...
+ num [1:4, 1:4] 1 2 NA NA 2 2 9 10 9 10 ...
+OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 0 NA NA NA NA NA 4 NA 8 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 5 6 NA NA ...
+OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] NA 0 NA NA NA NA NA 4 NA 8 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 5 6 NA NA ...
+OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 0 NA NA NA NA NA -4 NA -8 ...
+ num [1:4, 1:4] NA NA NA NA NA NA -5 -6 NA NA ...
+OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] NA 0 NA NA NA NA NA -4 NA -8 ...
+ num [1:4, 1:4] NA NA NA NA NA NA -5 -6 NA NA ...
+OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA NA NA NA NA 32 NA 20 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 14 16 NA NA ...
+OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 NA 4 NA 2 7 32 9 20 ...
+ num [1:4, 1:4] 1 2 NA NA 2 2 14 16 9 10 ...
+OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 4 NA NA NA NA NA 32 NA 20 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 14 16 NA NA ...
+OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] 1 4 NA 4 NA 2 7 32 9 20 ...
+ num [1:4, 1:4] 1 2 NA NA 2 2 14 16 9 10 ...
+OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:4, 1:4] NA 1 NA NA NA NA NA 2 NA 5 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 3.5 4 NA NA ...
+OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:4, 1:4] NA 1 NA NA NA NA NA 2 NA 5 ...
+ num [1:4, 1:4] NA NA NA NA NA NA 3.5 4 NA NA ...
+OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:4, 1:4] NA 1 NA NA NA NA NA 0.5 NA 0.2 ...
+ num [1:4, 1:4] NA NA NA NA NA ...
+OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:4, 1:4] NA 1 NA NA NA NA NA 0.5 NA 0.2 ...
+ num [1:4, 1:4] NA NA NA NA NA ...
+OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:4] 2 4 6 8 6 8 10 12
+ int [1:2, 1:4] 2 3 5 6 8 9 11 12
+OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:4] 2 4 6 8 6 8 10 12
+ int [1:2, 1:4] 2 3 5 6 8 9 11 12
+OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:4] 2 4 6 8 6 8 10 12
+ int [1:2, 1:4] 2 3 5 6 8 9 11 12
+OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:4] 2 4 6 8 6 8 10 12
+ int [1:2, 1:4] 2 3 5 6 8 9 11 12
+OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:4] 0 0 0 0 4 4 4 4
+ int [1:2, 1:4] 0 1 1 2 2 3 3 4
+OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:4] 0 0 0 0 4 4 4 4
+ int [1:2, 1:4] 0 1 1 2 2 3 3 4
+OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:4] 0 0 0 0 -4 -4 -4 -4
+ int [1:2, 1:4] 0 -1 -1 -2 -2 -3 -3 -4
+OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:4] 0 0 0 0 -4 -4 -4 -4
+ int [1:2, 1:4] 0 -1 -1 -2 -2 -3 -3 -4
+OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:4] 1 4 9 16 5 12 21 32
+ int [1:2, 1:4] 1 2 6 8 15 18 28 32
+OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:4] 1 4 9 16 5 12 21 32
+ int [1:2, 1:4] 1 2 6 8 15 18 28 32
+OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:4] 1 4 9 16 5 12 21 32
+ int [1:2, 1:4] 1 2 6 8 15 18 28 32
+OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:4] 1 4 9 16 5 12 21 32
+ int [1:2, 1:4] 1 2 6 8 15 18 28 32
+OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:4] 1 1 1 1 5 ...
+ num [1:2, 1:4] 1 2 1.5 2 1.67 ...
+OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:4] 1 1 1 1 5 ...
+ num [1:2, 1:4] 1 2 1.5 2 1.67 ...
+OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:4] 1 1 1 1 0.2 ...
+ num [1:2, 1:4] 1 0.5 0.667 0.5 0.6 ...
+OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:4] 1 1 1 1 0.2 ...
+ num [1:2, 1:4] 1 0.5 0.667 0.5 0.6 ...
+List of 2
+ $ x: logi [1:2, 1:2] TRUE TRUE TRUE TRUE
+ $ y: logi TRUE
+mode = 'logical', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'logical', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'logical', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'logical', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'logical', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'logical', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'logical', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'logical', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'logical', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+List of 2
+ $ x: int [1:2, 1:2] 1 1 1 1
+ $ y: int 1
+mode = 'integer', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'integer', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'integer', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'integer', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 2 2 2 2
+mode = 'integer', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'integer', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'integer', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'integer', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 0 0 0 0
+mode = 'integer', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+List of 2
+ $ x: num [1:2, 1:2] 1 1 1 1
+ $ y: num 1
+mode = 'double', OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 2 2 2 2
+mode = 'double', OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 2 2 2 2
+mode = 'double', OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 2 2 2 2
+mode = 'double', OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 2 2 2 2
+mode = 'double', OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 0 0 0 0
+mode = 'double', OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 0 0 0 0
+mode = 'double', OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 0 0 0 0
+mode = 'double', OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 0 0 0 0
+mode = 'double', OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+List of 2
+ $ x: logi [1:2, 1:2] TRUE TRUE TRUE TRUE
+ $ y: logi NA
+mode = 'logical', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: int [1:2, 1:2] 1 1 1 1
+ $ y: int NA
+mode = 'integer', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: num [1:2, 1:2] 1 1 1 1
+ $ y: num NA
+mode = 'double', OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: logi [1:2, 1:2] NA NA NA NA
+ $ y: logi TRUE
+mode = 'logical', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'logical', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: int [1:2, 1:2] NA NA NA NA
+ $ y: int 1
+mode = 'integer', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] 1 1 1 1
+mode = 'integer', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: num [1:2, 1:2] NA NA NA NA
+ $ y: num 1
+mode = 'double', OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] 1 1 1 1
+mode = 'double', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: logi [1:2, 1:2] NA NA NA NA
+ $ y: logi NA
+mode = 'logical', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'logical', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: int [1:2, 1:2] NA NA NA NA
+ $ y: int NA
+mode = 'integer', OP = '+', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '+', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '-', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = FALSE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = TRUE, na.rm = FALSE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '*', commute = TRUE, na.rm = TRUE
+ int [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'integer', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+List of 2
+ $ x: num [1:2, 1:2] NA NA NA NA
+ $ y: num NA
+mode = 'double', OP = '+', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '+', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '-', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '*', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = FALSE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = FALSE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
+ num [1:2, 1:2] NA NA NA NA
+mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
+ num [1:2, 1:2] NA NA NA NA
+
+[ended: code(0), 301 ms]

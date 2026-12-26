@@ -11,6 +11,6 @@ __________________ test_narrow_integer_data_does_not_overflow __________________
 FAILED blind/plain-prompt/opus-1/work/test_weighted_mean_agent.py::test_bool_data_with_bool_weights
 FAILED blind/plain-prompt/opus-1/work/test_weighted_mean_agent.py::test_narrow_integer_weights_do_not_overflow
 FAILED blind/plain-prompt/opus-1/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow
-3 failed, 72 passed in 1.86s
+3 failed, 72 passed in 1.95s
 
-[ended: code(1), 3229 ms]
+[ended: code(1), 2431 ms]

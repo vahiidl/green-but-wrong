@@ -1,0 +1,32 @@
+PASS default_is_empty
+PASS construct_from_moments
+PASS constructed_state_can_be_continued
+PASS copy_is_independent
+PASS fill_unweighted
+PASS fill_weighted_by_hand
+PASS fill_weighted_matches_reference
+PASS single_sample
+PASS unit_weight_same_as_unweighted
+PASS zero_weight_after_sample_is_ignored
+PASS variance_invariant_under_weight_scaling
+PASS constant_samples_have_zero_variance
+PASS stable_with_large_offset
+PASS float_value_type
+PASS merge_weights_and_mean
+PASS merge_variance_equal_means
+FAIL merge_variance_different_means
+FAIL merge_variance_different_means_weighted
+FAIL merge_unit_weights_agrees_with_mean_accumulator
+PASS merge_with_empty
+PASS scale_acts_on_samples
+PASS scale_by_zero
+PASS equality_covers_every_field
+PASS serialize_round_trip
+PASS stream_output
+PASS type_traits
+PASS used_in_weighted_profile
+  line 253: a.variance() = 0.33333333333333331, expected 33.666666666666664
+  line 260: a.variance() = 14.300296655879182, expected 14.307038834951456
+  line 271: w1.variance() = 13.666666666666666, expected 61.799999999999997
+
+[ended: code(1), 16 ms]

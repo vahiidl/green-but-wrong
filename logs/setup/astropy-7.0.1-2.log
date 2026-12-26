@@ -1,0 +1,18 @@
+Using Python 3.12.16 environment at: .replay/envs/astropy-7.0.1
+Resolved 13 packages in 3ms
+Installed 13 packages in 899ms
+ + astropy==7.0.1
+ + astropy-iers-data==0.2026.12.21.0.35.56
+ + attrs==26.1.0
+ + hypothesis==6.130.0
+ + iniconfig==2.3.1
+ + numpy==2.2.0
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pyerfa==2.0.1.5
+ + pytest==8.3.5
+ + pytest-remotedata==0.4.3
+ + pyyaml==6.0.5
+ + sortedcontainers==2.4.0
+
+[ended: code(0), 955 ms]

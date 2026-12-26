@@ -73,6 +73,6 @@ FAILED blind/correctness-prompt/opus-1/work/test_weighted_mean_agent.py::test_in
 FAILED blind/correctness-prompt/opus-1/work/test_weighted_mean_agent.py::test_integer_data_with_boolean_mask[int16]
 FAILED blind/correctness-prompt/opus-1/work/test_weighted_mean_agent.py::test_integer_data_with_boolean_mask[uint16]
 FAILED blind/correctness-prompt/opus-1/work/test_weighted_mean_agent.py::test_int32_data_with_int32_weights
-8 failed, 54 passed in 2.64s
+8 failed, 54 passed in 2.12s
 
-[ended: code(1), 3899 ms]
+[ended: code(1), 2621 ms]

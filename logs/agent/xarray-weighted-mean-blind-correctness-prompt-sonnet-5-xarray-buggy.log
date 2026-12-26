@@ -145,6 +145,12 @@ E
 E     comparison failed
 E     Obtained: inf
 E     Expected: 1000.0 ± 0.001
+=============================== warnings summary ===============================
+blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_property_matches_reference_and_is_bounded
+  <project>/.replay/envs/xarray-buggy/lib/python3.13/site-packages/hypothesis/_settings.py:879: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    self._fallback.database if self._database is not_set else self._database
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_boolean_data_gives_weighted_fraction[bool]
 FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-uint8]
@@ -164,6 +170,6 @@ FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_
 FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[float32]
 FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[bool]
 FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_float16_data_does_not_overflow
-18 failed, 72 passed in 3.72s
+18 failed, 72 passed, 1 warning in 3.23s
 
-[ended: code(1), 4824 ms]
+[ended: code(1), 3674 ms]

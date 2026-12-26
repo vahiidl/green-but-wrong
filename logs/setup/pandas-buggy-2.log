@@ -1,6 +1,6 @@
 Using Python 3.12.16 environment at: .replay/envs/pandas-buggy
-Resolved 10 packages in 57ms
-Installed 10 packages in 927ms
+Resolved 10 packages in 2ms
+Installed 10 packages in 932ms
  + iniconfig==2.3.1
  + numpy==2.2.6
  + packaging==26.4
@@ -12,4 +12,4 @@ Installed 10 packages in 927ms
  + pytz==2026.6
  + tzdata==2026.6
 
-[ended: code(0), 1050 ms]
+[ended: code(0), 985 ms]

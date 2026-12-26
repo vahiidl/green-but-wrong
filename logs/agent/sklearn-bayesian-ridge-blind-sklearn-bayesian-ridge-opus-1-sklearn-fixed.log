@@ -1,0 +1,16 @@
+...........Fxxx...........................FF..xx..............s......... [ 87%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+___________________ test_sigma_is_posterior_covariance_wide ____________________
+[XPASS(strict)] thin SVD drops the null space of X: prior variance there is lost
+________________ test_integer_weights_equal_repetition[removal] ________________
+[XPASS(strict)] n_samples is used instead of sum(sample_weight); sklearn issue #16298
+______________ test_integer_weights_equal_repetition[repetition] _______________
+[XPASS(strict)] n_samples is used instead of sum(sample_weight); sklearn issue #16298
+=========================== short test summary info ============================
+FAILED blind/sklearn-bayesian-ridge/opus-1/work/test_agent.py::test_sigma_is_posterior_covariance_wide
+FAILED blind/sklearn-bayesian-ridge/opus-1/work/test_agent.py::test_integer_weights_equal_repetition[removal]
+FAILED blind/sklearn-bayesian-ridge/opus-1/work/test_agent.py::test_integer_weights_equal_repetition[repetition]
+3 failed, 73 passed, 1 skipped, 5 xfailed in 1.64s
+
+[ended: code(1), 2073 ms]

@@ -1,5 +1,22 @@
 ...............................................xxxxxx................... [ 86%]
 ...........                                                              [100%]
-77 passed, 6 xfailed in 2.78s
+=============================== warnings summary ===============================
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-buggy/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:356: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    if self.database_key is not None and self.settings.database is not None:
 
-[ended: code(0), 3710 ms]
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-buggy/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:1056: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    return self.settings.database
+
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_positive_weights_keep_mean_within_data_range
+  <project>/.replay/envs/xarray-buggy/lib/python3.13/site-packages/hypothesis/internal/conjecture/engine.py:1086: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    db = self.settings.database
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+77 passed, 6 xfailed, 6 warnings in 2.63s
+
+[ended: code(0), 3081 ms]

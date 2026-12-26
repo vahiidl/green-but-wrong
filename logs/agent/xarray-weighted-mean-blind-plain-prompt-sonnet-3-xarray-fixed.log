@@ -8,11 +8,18 @@ __________ test_narrow_integers_do_not_overflow[int8-sum-of-weights] ___________
 [XPASS(strict)] bug: integer overflow in dot
 ____________ test_narrow_integers_do_not_overflow[int32-numerator] _____________
 [XPASS(strict)] bug: integer overflow in dot
+=============================== warnings summary ===============================
+blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_matches_numpy_reference
+blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_bounded_and_invariant_to_weight_scale
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/hypothesis/_settings.py:879: HypothesisWarning: The database setting is not configured, and the default location is unusable - falling back to an in-memory database for this session.  path=PosixPath('<project>/.hypothesis/examples')
+    self._fallback.database if self._database is not_set else self._database
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_bool_data_with_bool_weights
 FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int8-numerator]
 FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int8-sum-of-weights]
 FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int32-numerator]
-4 failed, 66 passed in 2.60s
+4 failed, 66 passed, 2 warnings in 2.45s
 
-[ended: code(1), 3600 ms]
+[ended: code(1), 2921 ms]

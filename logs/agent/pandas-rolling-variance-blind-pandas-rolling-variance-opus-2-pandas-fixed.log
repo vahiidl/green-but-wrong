@@ -1,0 +1,18 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+.ss...............FFFx                                                   [100%]
+=================================== FAILURES ===================================
+____________ test_window_recovers_after_large_value[10000000000.0] _____________
+[XPASS(strict)] precision lost to a large value survives its removal
+________________ test_window_recovers_after_large_value[1e+16] _________________
+[XPASS(strict)] precision lost to a large value survives its removal
+_______________________ test_variance_is_never_negative ________________________
+[XPASS(strict)] variance can be negative after a large value has left
+=========================== short test summary info ============================
+FAILED blind/pandas-rolling-variance/opus-2/work/test_agent.py::test_window_recovers_after_large_value[10000000000.0]
+FAILED blind/pandas-rolling-variance/opus-2/work/test_agent.py::test_window_recovers_after_large_value[1e+16]
+FAILED blind/pandas-rolling-variance/opus-2/work/test_agent.py::test_variance_is_never_negative
+3 failed, 232 passed, 2 skipped, 1 xfailed in 1.48s
+
+[ended: code(1), 1829 ms]

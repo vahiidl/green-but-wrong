@@ -109,6 +109,6 @@ FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_
 FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_data_and_weights_with_large_products[uint16-1000-100]
 FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_data_and_weights_with_large_products[int32-50000-100000]
 FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_float32_large_array_precision[float32]
-9 failed, 59 passed in 1.52s
+9 failed, 59 passed in 1.92s
 
-[ended: code(1), 2912 ms]
+[ended: code(1), 2349 ms]

@@ -128,6 +128,6 @@ FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_pa
 FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_packed_integer_data_with_integer_weights[i2]
 FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_uint8_data_with_boolean_mask_weights
 FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_boolean_data_with_boolean_weights
-9 failed, 64 passed in 1.80s
+9 failed, 64 passed in 1.95s
 
-[ended: code(1), 2715 ms]
+[ended: code(1), 2386 ms]

@@ -1,0 +1,11 @@
+..........                                                               [100%]
+=============================== warnings summary ===============================
+.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/conftest.py:265
+  <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/conftest.py:265: PytestUnknownMarkWarning: Unknown pytest.mark.array_api_backends - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    pytest.param(v, id=k, marks=pytest.mark.array_api_backends)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: <home>/.cache/tmp/.tmp.blood-tmp-3924642-7683799470529555933/own-tests-scipy-integer-minimum-scipy-1.16.0.xml -
+10 passed, 1 warning in 1.71s
+
+[ended: code(0), 2015 ms]

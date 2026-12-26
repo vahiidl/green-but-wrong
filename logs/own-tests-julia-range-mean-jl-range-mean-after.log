@@ -1,0 +1,44 @@
+Test Summary: | Pass  Total  Time
+middle        |   24     24  0.1s
+Test Summary: | Pass  Total  Time
+median        |   36     36  2.4s
+Test Summary: | Pass  Total  Time
+mean          |   69     69  3.2s
+Test Summary:          | Pass  Total  Time
+mean/median for ranges |   25     25  0.0s
+Test Summary: | Pass  Total  Time
+var & std     |  151    151  4.1s
+Test Summary: | Pass  Total  Time
+covariance    |  137    137  2.9s
+Test Summary: | Pass  Total  Time
+correlation   |   90     90  1.0s
+Test Summary: | Pass  Total  Time
+quantile      |  117    117  3.8s
+Test Summary:                         | Pass  Total  Time
+issue #144: no overflow with quantile |   12     12  0.2s
+Test Summary:                       | Pass  Total  Time
+variance of complex arrays (#13309) |   11     11  0.2s
+Test Summary:                                | Pass  Total  Time
+cov and cor of complex arrays (issue #21093) |   12     12  1.9s
+Test Summary:              | Pass  Total  Time
+Issue #17153 and PR #17154 |    8      8  0.1s
+Test Summary:    | Pass  Total  Time
+Unitful elements |    8      8  1.0s
+Test Summary:                  | Pass  Total  Time
+var and quantile of Any arrays |    5      5  0.1s
+Test Summary:                   | Pass  Total  Time
+Promotion in covzm. Issue #8080 |    2      2  2.4s
+Test Summary:                       | Pass  Total  Time
+Mean along dimension of empty array |    4      4  0.1s
+Test Summary:                 | Pass  Total  Time
+cov/var/std of Vector{Vector} |    3      3  0.4s
+Test Summary:       | Pass  Total  Time
+var of sparse array |   20     20  0.2s
+Test Summary:                        | Pass  Total  Time
+optimizing sparse Float64 covariance |   40     40  0.4s
+Test Summary:                           | Pass  Total  Time
+optimizing sparse ComplexF64 covariance |   40     40  0.5s
+Test Summary:                         | Pass  Total  Time
+var, std, cov and cor on empty inputs |   18     18  0.3s
+
+[ended: code(0), 33184 ms]
