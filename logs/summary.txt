@@ -1054,3 +1054,24 @@ performance-nagelkerke (r)
   as expected  performance-0.14.0: six observed and six omitted rows matches (observed 0, expected 0.0)
   as expected  performance-0.14.0: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
                  0 of 32 inputs break the rule
+
+stan-log-falling-factorial (cplusplus)
+  Rule: The log falling factorial equals the natural log of the product of the requested number of descending integers.
+  Bug: https://github.com/stan-dev/math/issues/161
+  Fix: https://github.com/stan-dev/math/pull/189
+  Scope: A whole number x from 1 to 20 passed as double, and an integer count from 0 to x. The empty product is 1. Every product fits in an unsigned 64-bit integer.
+  Units: Natural log of a dimensionless count of ordered selections.
+  Tolerance: 1e-12 plus 1e-13 times the absolute reference. Reason: Allow roundoff from subtracting two log gamma values as large as 43 and converting the integer product to double. Empty products give exactly zero.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: There are four choices for the first pick, three for the second and two for the last. The product is 24, so the answer is ln(24)..
+  stan-2.9.0 isolation: bubblewrap
+  as expected  stan-2.9.0: the worked example also shows the bug — three ordered picks from four differs (observed 1.3862943611198908, expected 3.1780538303479458)
+  as expected  stan-2.9.0: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 19
+                 19 of 20 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     start 4, count 3
+                     log falling factorial: 1.3862943611198908
+                     log of descending product: 3.1780538303479458
+  stan-2.10.0 isolation: bubblewrap
+  as expected  stan-2.10.0: three ordered picks from four matches (observed 3.1780538303479458, expected 3.1780538303479458)
+  as expected  stan-2.10.0: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
+                 0 of 20 inputs break the rule

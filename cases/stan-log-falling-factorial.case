@@ -1,0 +1,33 @@
+name: stan-log-falling-factorial
+rule: The log falling factorial equals the natural log of the product of the requested number of descending integers
+scope: A whole number x from 1 to 20 passed as double, and an integer count from 0 to x. The empty product is 1. Every product fits in an unsigned 64-bit integer.
+units: Natural log of a dimensionless count of ordered selections.
+bug: https://github.com/stan-dev/math/issues/161
+fix: https://github.com/stan-dev/math/pull/189
+language: cplusplus
+run: stan-2.9.0 broken 81dfdb6df64ebfeb730c9a057f567de33e32adf7
+run: stan-2.10.0 holds 0bf24b5f3655c8c79d8a6510d0da60dffaa496c3
+prepare: mkdir -p {env}/include
+prepare: curl -fsSL https://codeload.github.com/stan-dev/math/tar.gz/{version} -o {env}/source.tar.gz
+prepare: tar -C {env}/include --strip-components=1 -xzf {env}/source.tar.gz --wildcards */stan/math/prim/scal/fun/*.hpp
+prepare: tar -C {env}/include --strip-components=3 -xzf {env}/source.tar.gz --wildcards */lib/boost_*/boost/*
+
+setup: #include <cmath>
+setup: #include <stan/math/prim/scal/fun/log_falling_factorial.hpp>
+setup: double direct(int x, int k) {
+setup:     unsigned long long product = 1;
+setup:     for (int i = 0; i < k; ++i) product *= x - i;
+setup:     return std::log(product);
+setup: }
+example: three ordered picks from four | stan::math::log_falling_factorial(4.0, 3) | 3.1780538303479458
+example source: There are four choices for the first pick, three for the second and two for the last. The product is 24, so the answer is ln(24).
+sizes: 1
+one x: 4 | 5 | 10 | 20
+one count: 3 | 0 | 1 | 2 | 4
+result: stan::math::log_falling_factorial(double({x}), {count})
+reference: direct({x}, {count})
+rtol: 1e-13
+tolerance reason: Allow roundoff from subtracting two log gamma values as large as 43 and converting the integer product to double. Empty products give exactly zero.
+show: start {x}, count {count}
+show result: log falling factorial
+show reference: log of descending product

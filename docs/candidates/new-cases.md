@@ -157,3 +157,57 @@ Rscript --vanilla random/performance-nagelkerke.R 20261226 written
 Rscript --vanilla random/performance-nagelkerke.R 20261226 corrected
 Rscript --vanilla random/performance-nagelkerke.R 20261227 corrected
 ```
+
+## Stan Math 189
+
+[Report](https://github.com/stan-dev/math/issues/161) ·
+[Fix](https://github.com/stan-dev/math/pull/189) ·
+[BSD-3-Clause](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/licenses/stan-math-library-license.txt#L1-L10)
+
+Run `./replay stan-log-falling-factorial` or the two commands in
+`cases/stan-log-falling-factorial.cpp`. Stan Math 2.9.0 with Boost 1.58
+gave 1.38629436 and 2.10.0 with Boost 1.60 gave 3.17805383. The old
+formula divided 4! by 3! instead of (4 − 3)!. Three descending factors
+give 4 × 3 × 2 = 24. The study's example and control reproduced. For
+two picks from four both denominators are 2!. This was the only passing
+pair among the 20 replay inputs on 2.9.0.
+
+The earliest release we reproduced was [Stan 2.0.0](https://github.com/stan-dev/stan/blob/e67c42e32599fdd92d29f5fa9855d5bff7368632/src/stan/math/functions/log_falling_factorial.hpp#L11-L13).
+The same probe could not compile against 1.3.0 because the header was
+absent. [Stan Math 2.7.0](https://github.com/stan-dev/math/blob/b63d08546d2cda87383428bcb0d9ca23d23758c8/RELEASE-NOTES.txt#L1-L9),
+its first independent release, and 2.8.0 also gave ln(4). For these
+checks use Boost 1.58 from 2.8.0 and the standalone program. For the
+pre-split versions change the include directory to `src` and the header
+directory to `stan/math/functions`.
+
+**Accepted.** Both old Google Tests passed on 2.9.0. The [first
+assertion](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L8)
+required ln(4). Changing 4.0 to 24.0 inside the logarithm failed before
+and passed after when run alone. The whole file still failed after
+that edit on 2.10.0. Line 9 asks for four picks from three and the
+repaired version throws at a gamma pole. Dropping that out-of-scope
+line as well gave one failure before and two passes after.
+
+With the two standalone checkouts and Google Test 1.18, use GCC 16.2
+and C++17. The build logs keep warnings and exit status, omitting
+compiler excerpts of third-party headers.
+
+```sh
+old=before/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp
+sed '8s/log(4.0)/log(24.0)/' "$old" > changed.cpp
+sed -n '1,8p;11p' changed.cpp > one.cpp
+sed '9d' changed.cpp > corrected.cpp
+for v in before after; do
+    for test in "$old" changed.cpp one.cpp corrected.cpp; do
+        g++ -std=c++17 -I"$v" -isystem "$v"/lib/boost_* "$test" -lgtest_main -lgtest -pthread -o check && ./check
+    done
+done
+```
+
+All 10,000 random pairs passed on 2.10.0. A separate enumeration of
+all 230 allowed pairs gave 218 failures on 2.9.0 and none on 2.10.0.
+
+```sh
+g++ -std=c++17 -I.replay/envs/stan-2.10.0/include random/stan-log-falling-factorial.cpp -o draw
+./draw 20261226 written
+```

@@ -1,0 +1,6 @@
+.replay/envs/stan-2.10.0/include/boost/utility/compare_pointees.hpp:36:32: warning: ‘template<class _Arg1, class _Arg2, class _Result> struct std::binary_function’ is deprecated [-Wdeprecated-declarations]
+.replay/envs/stan-2.10.0/include/boost/utility/compare_pointees.hpp:59:31: warning: ‘template<class _Arg1, class _Arg2, class _Result> struct std::binary_function’ is deprecated [-Wdeprecated-declarations]
+.replay/envs/stan-2.10.0/include/boost/numeric/conversion/detail/converter.hpp:453:47: warning: ‘template<class _Arg, class _Result> struct std::unary_function’ is deprecated [-Wdeprecated-declarations]
+.replay/envs/stan-2.10.0/include/boost/numeric/conversion/detail/converter.hpp:474:43: warning: ‘template<class _Arg, class _Result> struct std::unary_function’ is deprecated [-Wdeprecated-declarations]
+.replay/envs/stan-2.10.0/include/boost/numeric/conversion/detail/converter.hpp:504:47: warning: ‘template<class _Arg, class _Result> struct std::unary_function’ is deprecated [-Wdeprecated-declarations]
+[ended: code(0), 1096 ms]
