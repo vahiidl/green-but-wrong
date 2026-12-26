@@ -172,17 +172,33 @@ give 4 × 3 × 2 = 24. The study's example and control reproduced. For
 two picks from four both denominators are 2!. This was the only passing
 pair among the 20 replay inputs on 2.9.0.
 
-The earliest release we reproduced was [Stan 2.0.0](https://github.com/stan-dev/stan/blob/e67c42e32599fdd92d29f5fa9855d5bff7368632/src/stan/math/functions/log_falling_factorial.hpp#L11-L13).
-The same probe could not compile against 1.3.0 because the header was
-absent. [Stan Math 2.7.0](https://github.com/stan-dev/math/blob/b63d08546d2cda87383428bcb0d9ca23d23758c8/RELEASE-NOTES.txt#L1-L9),
-its first independent release, and 2.8.0 also gave ln(4). For these
-checks use Boost 1.58 from 2.8.0 and the standalone program. For the
-pre-split versions change the include directory to `src` and the header
-directory to `stan/math/functions`.
+[Stan 2.0.0](https://github.com/stan-dev/stan/blob/e67c42e32599fdd92d29f5fa9855d5bff7368632/src/stan/math/functions/log_falling_factorial.hpp#L11-L13)
+(16 October 2013) was the earliest release where we saw ln(4). The
+header was absent in 1.3.0. The [2.0.0 manual, p. 253](https://github.com/stan-dev/stan/blob/e67c42e32599fdd92d29f5fa9855d5bff7368632/src/docs/stan-reference/functions.tex#L701-L711)
+defined the falling factorial as x!/n!, so ln(4!/3!) agreed with the
+manual through [2.4.0, p. 249](https://github.com/stan-dev/stan/blob/3ba4dcc0f03d02034a02445792b9bdbcd6010019/src/docs/stan-reference/functions.tex#L917-L927).
 
-**Accepted.** Both old Google Tests passed on 2.9.0. The [first
-assertion](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L8)
-required ln(4). Changing 4.0 to 24.0 inside the logarithm failed before
+The [Stan 2.5.0 manual, pp. 307–308](https://github.com/stan-dev/stan/blob/3e1208fb8d2b5a4b12d46b8614bb7001ac4b0c1a/src/docs/stan-reference/functions.tex#L1351-L1375)
+changed the denominator to Γ(x−n+1). The [code](https://github.com/stan-dev/stan/blob/3e1208fb8d2b5a4b12d46b8614bb7001ac4b0c1a/src/stan/math/functions/log_falling_factorial.hpp#L41-L43)
+still used Γ(n+1). This was the first disagreement we found with the
+published definition. We count the error from Stan 2.5.0
+([20 October 2014](https://github.com/stan-dev/stan/blob/3e1208fb8d2b5a4b12d46b8614bb7001ac4b0c1a/RELEASE-NOTES.txt#L4)).
+
+The [2.9.0 manual, p. 343](https://github.com/stan-dev/stan/blob/b89288eb4763bfdda382a609d02a900a25c64064/src/docs/stan-reference/functions.tex#L1289-L1313)
+kept that definition. Stan [exposed the function to model authors](https://github.com/stan-dev/stan/blob/b89288eb4763bfdda382a609d02a900a25c64064/src/stan/lang/function_signatures.h#L432).
+In the review run, a compiled Stan 2.9.0 model printed
+1.3862943611198908, or ln(4), in its transformed data block.
+
+For older releases use the standalone program with Boost 1.58. In Stan
+2.0.0 through 2.6.1 use `-Isrc` and change the header directory to
+`stan/math/functions`. In 2.6.2 and 2.6.3 use `-Isrc` and keep
+`stan/math/prim/scal/fun`. From [Stan Math 2.7.0](https://github.com/stan-dev/math/blob/b63d08546d2cda87383428bcb0d9ca23d23758c8/RELEASE-NOTES.txt#L1-L9),
+the first independent release, use the Math checkout root as the
+include directory. Both 2.7.0 and 2.8.0 gave ln(4).
+
+**Accepted.** Both [old tests](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L5-L18)
+passed on 2.9.0. The first required ln(4) on line 8. The second checked
+only NaN. Changing 4.0 to 24.0 inside the logarithm failed before
 and passed after when run alone. The whole file still failed after
 that edit on 2.10.0. Line 9 asks for four picks from three and the
 repaired version throws at a gamma pole. Dropping that out-of-scope
