@@ -1,0 +1,22 @@
+name: r-array-variance
+rule: specifying the same rows and their means must give the same variance for array and matrix storage
+bug: https://github.com/HenrikBengtsson/matrixStats/issues/185
+fix: https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f
+language: r
+toolchain: https://github.com/HenrikBengtsson/matrixStats
+run: r-array-variance-before broken 1855ccdbcda625bdeaca1e6512fc3738941f67fc
+run: r-array-variance-after holds fdab1bc6d2957ddd30388a8818b89471bb316f1f
+
+setup: library(matrixStats)
+setup: firstVar <- function(x) rowVars(array(x, c(1,2,2)), dim.=c(1,4), center=mean(x))[1]
+probe: variance of a row containing 1 to 4 | firstVar(1:4) | 2.5 | 1.6666666666666665
+sizes: 4
+each row: 1 | 2 | 4
+result: firstVar({row})
+reference: rowVars(matrix({row}, nrow=1), center=mean({row}))[1]
+# The sample variance divides by three. Allow rounding in that division.
+rtol: 1e-14
+show: one row {row} stored as a 1 by 2 by 2 array
+show result: variance with explicit dimensions
+show reference: matrix variance
+own tests: rowVars.R

@@ -1,18 +1,18 @@
 # A source package from git, with no dependencies beyond the R image.
-prepare: docker pull r-base:4.4.3@sha256:de02cd988461e576056c4d79f7a5cc1c605c689d37ff8b1e6956f42bd0009009
+prepare: docker pull r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a
 prepare: git init -q {env}
 prepare: git -C {env} fetch -q --depth 1 {toolchain} {version}
 prepare: git -C {env} checkout -q FETCH_HEAD -- tests
 prepare: git -C {env} archive --prefix=package/ -o source.tar.gz FETCH_HEAD
 # Only the binary archive leaves the build container. Unpack it as the host user.
 prepare: mkdir {env}/build {env}/library
-prepare: docker run --rm --network=none -v ./{env}/source.tar.gz:/source.tar.gz:ro -v ./{env}/build:/out -w /out r-base:4.4.3@sha256:de02cd988461e576056c4d79f7a5cc1c605c689d37ff8b1e6956f42bd0009009 R CMD INSTALL --build /source.tar.gz
+prepare: docker run --rm --network=none -v ./{env}/source.tar.gz:/source.tar.gz:ro -v ./{env}/build:/out -w /out r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a R CMD INSTALL --build /source.tar.gz
 prepare: find {env}/build -name *.tar.gz -exec tar -C {env}/library -xzf {} +
 
 list: c( )
 extension: R
 probe: cat(sprintf("%.17g\n", {expression}))
 trial: cat(sprintf("%.17g %.17g\n", {result}, {reference}))
-run: docker run --rm --network=none -e R_LIBS=/library -v ./{env}/library:/library:ro -v ./{program}:/trial.R:ro r-base:4.4.3@sha256:de02cd988461e576056c4d79f7a5cc1c605c689d37ff8b1e6956f42bd0009009 Rscript --vanilla /trial.R
-own tests: docker run --rm --network=none -e R_LIBS=/library -v ./{env}/library:/library:ro -v ./{env}/tests:/tests:ro -w /tests r-base:4.4.3@sha256:de02cd988461e576056c4d79f7a5cc1c605c689d37ff8b1e6956f42bd0009009 Rscript --vanilla {target}
+run: docker run --rm --network=none -e R_LIBS=/library -v ./{env}/library:/library:ro -v ./{program}:/trial.R:ro r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a Rscript --vanilla /trial.R
+own tests: docker run --rm --network=none -e R_LIBS=/library -v ./{env}/library:/library:ro -v ./{env}/tests:/tests:ro -w /tests r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a Rscript --vanilla {target}
 results: exit status

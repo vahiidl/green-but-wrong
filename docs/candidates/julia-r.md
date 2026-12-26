@@ -44,7 +44,7 @@ Counts below are rule violations before and after the fix.
 ## R
 
 The R language file takes a git URL in `toolchain` and expects a package with
-a `tests/` folder. R 4.4.3 builds the checked-out source into a binary archive
+a `tests/` folder. R 4.1.3 builds the checked-out source into a binary archive
 inside the pinned r-base image. Host `find` and `tar` unpack it into the
 environment. The test scripts use the same library as the trials. The check
 uses each script's exit status. It does not count individual assertions.
@@ -53,3 +53,24 @@ Some matrixStats scripts generate random inputs.
 - `r-mad-subset` — [maintainer report and fix](https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d).
   174/324 → 0/324. On [1, 1, 2], the unscaled median absolute deviation
   for positions 2 and 3 was 0 instead of 0.5. Both `weightedVar_etal.R` runs passed.
+- `r-mixed-addition` — [maintainer report and fix](https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d).
+  16/20 → 0/20. Reversing the addends in 1.5 + (−2) gave −1 instead of −0.5.
+  Both `x_OP_y.R` runs passed.
+- `r-frequency-variance` — [report](https://github.com/HenrikBengtsson/matrixStats/issues/72),
+  [fix](https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0).
+  672/702 → 0/702. Values [1, 3] with frequencies [1, 2] gave variance
+  1.7777777777777777 instead of 1.3333333333333333. Both `weightedVar.R` runs passed.
+  R 4.4.3 compiled the two newer cases above but failed here because
+  `DOUBLE_XMAX` was undeclared. R 4.1.3 built all four pairs without source changes.
+- `r-array-variance` — [report](https://github.com/HenrikBengtsson/matrixStats/issues/185),
+  [fix](https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f).
+  78/81 → 0/81. With the row mean supplied, [1, 1, 1, 2] gave variance
+  0.375 instead of 0.25. Both `rowVars.R` runs passed.
+
+## Screened out before replay
+
+- [Statistics.jl #96](https://github.com/JuliaStats/Statistics.jl/pull/96) documents an aliasing restriction. It did not change the calculation.
+- [Statistics.jl #184](https://github.com/JuliaStats/Statistics.jl/pull/184) concerns rounding below the absolute tolerance on the reported small ranges.
+- [matrixStats #170](https://github.com/HenrikBengtsson/matrixStats/issues/170) can select a missing index. [Weighted means with missing values](https://github.com/HenrikBengtsson/matrixStats/commit/c5f1b04) can return NaN. We wanted finite wrong numbers.
+- [Weighted median with zero weights](https://github.com/HenrikBengtsson/matrixStats/commit/e48e722) changed the handling of ties too. I did not isolate a finite example.
+- [zoo lag](https://github.com/cran/zoo/commit/74d0757830c6a88c66ce271a3c63b88aaeab963a) involved uninitialized memory. I excluded it because the value could vary.
