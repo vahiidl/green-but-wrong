@@ -9,7 +9,7 @@ The mean of 300 ones is 1. With weights of one stored as 8-bit integers, xarray 
 | xarray before the fix | 44 | **6.82** |
 | xarray after the fix | 300 | **1.0** |
 
-You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs, shows the first one that breaks the rule with both numbers, and writes a regression test you can keep. It also lists what a green test report hides: skipped tests, expected failures and tests that disappeared.
+You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs and shows the first one that breaks the rule with both numbers. It also lists what a green test report hides: skipped tests, expected failures and tests that disappeared.
 
 ![Were the project's own tests green while the bug was there? One square per replayed bug. 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
 
@@ -21,7 +21,7 @@ You write one rule that must hold, such as "a count of 2 equals listing the valu
 
 ### 1. Build once
 
-Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. For the last step use an environment with [pytest](https://docs.pytest.org/en/stable/getting-started.html). C++ checks need a C++17 compiler. JUnit audits need `xmllint` from libxml2. The Blood test suite needs both of those tools.
+Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. JUnit audits need `xmllint` from libxml2. The Blood test suite needs both of those tools.
 
 Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
 
@@ -59,7 +59,7 @@ Run the check.
 
 Expect 6 comparable inputs, 0 broken, a worked answer of 1.5 and exit 0. The path under test is unknown because the rule names no project module.
 
-### 3. Break the rule and keep a test
+### 3. Break the rule
 
 Replace the entire `result` line in `mean.case` with this line. Leave the reference unchanged.
 
@@ -67,15 +67,10 @@ Replace the entire `result` line in `mean.case` with this line. Leave the refere
 
 Run it again.
 
-    "$SCICHECK" check mean.case --write-tests tests
+    "$SCICHECK" check mean.case
 
-Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 instead of 1.5. The tool writes `tests/test_mean_order.py` and refuses to overwrite an existing file. Read the file, then run it in a Python environment with pytest installed.
+Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 instead of 1.5.
 
-    python3 -m pytest -q tests/test_mean_order.py
-
-Expect one failure. In this example the truncation is in the rule itself. Remove the `int(...)` around the calculation in the generated test and run pytest again. Expect one pass. For a bug inside your project, leave the test unchanged and fix the project code instead.
-
-The checker runs the generated test alone in a fresh process with the same isolation. It keeps the file only if the comparison fails again. The generated test contains the setup, expressions, rule, input and tolerance. It runs without scicheck. For `language: cplusplus`, the test is a C++17 program that exits 1 on a mismatch. Review any generated test before running it outside isolation.
 
 ## Check the intended copy
 
@@ -131,7 +126,7 @@ Text is the default. Use `--format json` for a JSON object with `exit_status`, `
 
 ## Isolation and limits
 
-**Checked code can read every file in the project, including secrets. This isolation does not protect against hostile code.** Choose a narrow project folder free of secrets. Treat rules, language files, compiler flags and generated tests as executable code.
+**Checked code can read every file in the project, including secrets. This isolation does not protect against hostile code.** Choose a narrow project folder free of secrets. Treat rules, language files and compiler flags as executable code.
 
 Python and C++ project checks use Linux bubblewrap by default with a cleared environment, no external network, a read-only project, system tools, a temporary home and a writable scratch directory. The selected virtual environment, uv interpreter directory and absolute `-I/path` include directories can be visible read-only. If bubblewrap cannot run, checks stop. Only use `--no-isolation` with trusted code. This exposes the host environment, writable files and network. Reports label this mode.
 
@@ -181,7 +176,7 @@ What you get here:
 
 - Rules are data files with a plain-language statement, separate from any programming language.
 - Each replay case is tied to a real bug and shown to break before the fix and hold after it.
-- The same program checks projects in Python and C++, names the copy it tested, and leaves a test that works without it.
+- The same program checks projects in Python and C++ and names the copy it tested.
 
 Commercial products go further in their own area: [Simulink Test](https://www.mathworks.com/products/simulink-test.html) for models, [Polyspace](https://www.mathworks.com/products/polyspace-code-prover.html) for proofs about C and C++, the [NAG compiler](https://nag.com/fortran-compiler/) for Fortran. We read their documentation and did not try them.
 

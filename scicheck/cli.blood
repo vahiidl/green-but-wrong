@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--import-dir DIR] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json and --log-dir DIR"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--timeout SECONDS] [--python PATH] [--import-dir DIR] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml [--runner-exit N] [--before-exit N]\nBoth accept --format text|json and --log-dir DIR"
 
 pub struct Options {
     files: Vec<str> = []
@@ -11,7 +11,6 @@ pub struct Options {
     import_dir: str = ""
     compiler: str = "g++"
     flags: Vec<str> = []
-    tests: str = ""
     isolated: bool = true
     allow_installed: bool = false
     checkout: Checkout = Checkout {}
@@ -50,7 +49,6 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
                 if value != "json" && value != "text" { fail Broken { message: "format must be text or json" } }
                 opts.format = value.clone()
             },
-            "--write-tests" if args[0] == "check" => { opts.tests = value.clone() },
             "--python" if args[0] == "check" => {
                 opts.python = value.clone()
                 opts.python_source = "--python"

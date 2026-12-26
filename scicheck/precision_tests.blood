@@ -6,9 +6,9 @@ test "Python preserves units in integers, fractions and decimals" {
         let dir = temp.path()
         defer std.r#test.TempDir.close(move temp)?
         let rule = parse_rule("name: exact\nlanguage: python\nsetup: from fractions import Fraction\nsetup: from decimal import Decimal\none x: 2**53 + 1 | Fraction(2**54 + 1, 2) | Decimal('9007199254740992.1')\nresult: {x}\nreference: 2**53")?
-        let f = check_rule(rule, dir, Options { tests: dir.clone() })?
+        let f = check_rule(rule, dir, Options {})?
         assert f.counts.broken == 3
-        assert f.actual == "9007199254740993" && !f.test_file.is_empty()
+        assert f.actual == "9007199254740993"
     }
 }
 
@@ -18,9 +18,9 @@ test "C++ preserves units in unsigned integers and long double" {
         let dir = temp.path()
         defer std.r#test.TempDir.close(move temp)?
         let rule = parse_rule("name: exact\nlanguage: cplusplus\none x: 9007199254740993ULL | 9007199254740992.5L\nresult: {x}\nreference: 9007199254740992LL")?
-        let f = check_rule(rule, dir, Options { tests: dir.clone() })?
+        let f = check_rule(rule, dir, Options {})?
         assert f.counts.broken == 2
-        assert f.actual == "9007199254740993" && !f.test_file.is_empty()
+        assert f.actual == "9007199254740993"
     }
 }
 
@@ -31,10 +31,10 @@ test "worked answers keep every integer digit in both languages" {
         defer std.r#test.TempDir.close(move temp)?
         for lang in ["python", "cplusplus"] {
             let rule = parse_rule("name: exact\nlanguage: $lang\nresult: 1\nreference: 1\nexample: unit | 9007199254740992 | 9007199254740993\nexample: decimal | 9007199254740992 | 9007199254740993.0")?
-            let f = check_rule(rule, dir, Options { tests: dir.clone() })?
+            let f = check_rule(rule, dir, Options {})?
             assert f.outcome == "broken"
             assert f.worked_examples[1].contains("differs")
-            assert f.reference == "9007199254740993" && !f.test_file.is_empty()
+            assert f.reference == "9007199254740993"
         }
     }
 }

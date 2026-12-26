@@ -8,7 +8,6 @@ pub struct Finding {
     before: str = ""
     counts: Counts = Counts {}
     example: str = ""
-    test_file: str = ""
     origin: Origin = Origin {}
     actual: str = ""
     facts: str = ""
@@ -38,7 +37,6 @@ priv fn describe(f: Finding) -> str {
     for w in f.worked_examples { out.push("\n  ${safe(w)}") }
     if !f.example.is_empty() { out.push("\n  ${safe(f.example)}") }
     if !f.origin.tool.is_empty() { out.push(describe_origin(f.origin)) }
-    if !f.test_file.is_empty() { out.push("\n  Test file ${safe(f.test_file)}") }
     out
 }
 

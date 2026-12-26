@@ -4,7 +4,7 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 
 | Key | Meaning |
 |---|---|
-| **name** | Unique rule ID. For kept tests use letters, digits, hyphens and underscores. |
+| **name** | Unique rule ID. |
 | **language** | `python` or `cplusplus`. Replay also accepts `julia` and `r`. |
 | **result** | Expression for the number being tested. |
 | **reference** | Expression for the number it should agree with. |
@@ -87,12 +87,10 @@ example: unequal | midpoint(1, 2) | 1.5
 example source: by hand, three divided by two
 ```
 
-Run these commands from the project root. Two of four inputs break the rule. The check and the compiled test each exit 1. Change `/ 2;` to `/ 2.0;` in the header and rerun the last two commands. Expect exit 0.
+Run this command from the project root. Two of four inputs break the rule and the check exits 1. Change `/ 2;` to `/ 2.0;` in the header and rerun the check. Expect exit 0.
 
 ```text
-"$SCICHECK" check midpoint.case --flag -Iinclude --write-tests tests
-g++ -std=c++17 -Iinclude tests/test_midpoint.cpp -o test_midpoint
-./test_midpoint
+"$SCICHECK" check midpoint.case --flag -Iinclude
 ```
 
 ## Replay only
