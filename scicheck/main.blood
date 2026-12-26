@@ -186,12 +186,12 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     for d in details { say(mut r, d)? }
 }
 
-priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, Broken } {
+priv fn read_results(root: str, j: Job, log: str) -> Results needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
     let path = "${j.work}/$log.xml"
     if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results, see $root/$log.log" } }
     let xml = read_input(path)?
     std.sys.write_text("$root/$log.xml", xml)?
-    parse_results(xml, j.l.expected, j.l.mended)
+    junit(xml, j.work)?
 }
 
 /// The project's own tests on every version of the case.
@@ -344,7 +344,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
 /// `scicheck [again] [CASE...]` replays all cases or the named ones. `again` reuses the installed versions.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
-    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]) || args[0] == "audit")
+    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]))
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
     let first: u64 = if again { 1 } else { 0 }
@@ -540,9 +540,9 @@ test "own test summary separates expected failures and skips" {
         let dir = temp.path()
         defer std.r#test.TempDir.close(move temp)?
         let c = parse_case("name: t\nlanguage: x\nrun: fixed holds\nsizes: 1\nresult: 1\nreference: 1\nown tests: suite")?
-        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nexpected failure: type=\"pytest.xfail\"\nown tests: cp {program} {results}")?
+        let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nown tests: cp {program} {results}")?
         let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "$dir/results" }
-        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase></testsuite>"#)?
+        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped message="bug" type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase></testsuite>"#)?
         let r = Report { root: dir.clone(), text: "", surprises: 0 }
         own_tests(mut r, j)?
         assert r.text.contains("1 passed, 0 failed, 1 expected failure, 1 skipped")

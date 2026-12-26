@@ -21,7 +21,7 @@ test "same module from checkout or installed copy is distinguished inside Python
         assert refusal.contains("--allow-installed only") && refusal.contains("--python")
         let other = check_rule(c, dir, options(["check", "--allow-installed", "t"])?)?
         assert other.origin.path != module && other.origin.location.contains("explicitly allowed")
-        assert render([other], "text", 0, AuditInfo {}).contains("colorsys.py")
+        assert render([other], "text", 0).contains("colorsys.py")
     }
 }
 

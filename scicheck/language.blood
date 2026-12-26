@@ -15,8 +15,6 @@ pub struct Language {
     list_close: str
     own_tests_build: str
     by_status: bool
-    expected: str
-    mended: str
     run: str
     own_tests: str
     agent_tests_build: str
@@ -42,7 +40,7 @@ pub fn entries(text: str) -> Vec<(str, str)> fails { Broken } {
 pub fn parse_language(text: str) -> Language fails { Broken } {
     let l = Language {
         prepare: [], extension: "", before: [], probe: "", trial: "", after: [], body: [], build: "", run: "",
-        list_open: "[", list_close: "]", own_tests_build: "", by_status: false, expected: "", mended: "",
+        list_open: "[", list_close: "]", own_tests_build: "", by_status: false,
         own_tests: "", agent_tests_build: "", agent_tests: "", agent_lines: false, vars: [],
     }
     for (key, value) in entries(text)? {
@@ -58,8 +56,6 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
             "trial" => { l.trial = value.clone() },
             "after" => l.after.push(value.clone()),
             "build" => { l.build = value.clone() },
-            "expected failure" => { l.expected = value.clone() },
-            "unexpected pass" => { l.mended = value.clone() },
             "agent tests build" => { l.agent_tests_build = value.clone() },
             "agent results" => {
                 if value != "junit" && value != "lines" { fail Broken { message: "agent results is junit or lines: $value" } }

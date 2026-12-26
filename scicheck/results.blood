@@ -26,25 +26,6 @@ pub fn attribute(tag: str, name: str) -> str {
     tag[start..end].clone()
 }
 
-/// The report escapes `<` in names and messages, so splitting on the opening tag is safe.
-/// `expected` and `mended` are the texts by which a test tool reports expected failures; empty if it has none.
-pub fn parse_results(xml: str, expected: str, mended: str) -> Results {
-    let r = Results { names: [], outcomes: [] }
-    let pieces = xml.split("<testcase")
-    for i in 1..pieces.len() {
-        let piece = pieces[i]
-        r.names.push("${attribute(piece, "classname")}::${attribute(piece, "name")}")
-        r.outcomes.push(
-            if !mended.is_empty() && piece.contains("<failure message=\"$mended") { Outcome.Mended }
-            else if piece.contains("<failure") || piece.contains("<error") { Outcome.Failed }
-            else if !expected.is_empty() && piece.contains("<skipped $expected") { Outcome.Expected }
-            else if piece.contains("<skipped") { Outcome.Skipped }
-            else { Outcome.Unmarked }
-        )
-    }
-    r
-}
-
 /// Tests that see the bug in `before` and see it gone in `after`.
 pub fn catches(before: Results, after: Results) -> Catches {
     let c = Catches { failing: 0, marked: 0 }

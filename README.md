@@ -9,7 +9,7 @@ The mean of 300 ones is 1. With weights of one stored as 8-bit integers, xarray 
 | xarray before the fix | 44 | **6.82** |
 | xarray after the fix | 300 | **1.0** |
 
-You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs and shows the first one that breaks the rule with both numbers. It also lists what a green test report hides: skipped tests, expected failures and tests that disappeared.
+You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs and shows the first one that breaks the rule with both numbers.
 
 ![Were the project's own tests green while the bug was there? One square per replayed bug. 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
 
@@ -21,7 +21,7 @@ You write one rule that must hold, such as "a count of 2 equals listing the valu
 
 ### 1. Build once
 
-Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. JUnit audits need `xmllint` from libxml2. The Blood test suite needs both of those tools.
+Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. Replay of JUnit results needs `xmllint` from libxml2. The Blood test suite needs both of those tools.
 
 Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
 
@@ -71,7 +71,6 @@ Run it again.
 
 Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 instead of 1.5.
 
-
 ## Check the intended copy
 
 Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision. A plain `blood build` also works, but then reports the revision as unknown.
@@ -102,26 +101,14 @@ Each `example` has a label, an expression and an independently calculated finite
 
 The grid is exhaustive up to 50,000 combinations before filtering, with list lengths up to 4,096. List sizes and choices from simplest to most complex. The first failure follows that order within each group. `one` selects a whole value, `each` fills a list, and `distinct` requires a minimum number of different elements. A missing `sizes` defaults to 1. Replay installation steps, probes and expected outcomes are ignored by `check`.
 
-## Read a test report
-
-Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, then new failures, missing tests, marked tests and finally the count of tests now passing. JSON also lists those newly passing tests. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
-
-    "$SCICHECK" audit after.xml
-    "$SCICHECK" audit before.xml after.xml --before-exit 0 --runner-exit 1
-
-A testcase without a result marker passed. A non-strict unexpected pass looks the same in JUnit XML, so both count as plain passes. If a previously failing, skipped or expected-failure test now passes, it no longer sets exit 1. For a previous expected failure, the XML cannot tell whether the mark remains. A skip without a reason or a test missing from the second report stays unknown and outstanding. Missing information never establishes a repair.
-
-The reader matches classname and test name, using the suite path when classname is absent. Duplicate identities stop the comparison. A report with zero testcases is incomplete and sets exit 2, even if the other report contains tests. Use UTF-8 JUnit with a testsuite or testsuites root and no DTD. The reader recognizes pytest's `pytest.xfail` and `[XPASS(strict)]` markers.
-
 ## Review and share evidence
 
-Text is the default. Use `--format json` for a JSON object with `exit_status`, `findings` and audit metadata. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
-
+Text is the default. Use `--format json` for a JSON object with `exit_status` and `findings`. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
 
 | Exit | Meaning |
 |---|---|
 | 0 | No outstanding findings. A passing grid says nothing about untested inputs. |
-| 1 | A rule broke, an audit found a failure, skip, marked test or unresolved change, or the supplied final runner status was nonzero. |
+| 1 | A rule broke. |
 | 2 | The check was incomplete, used an unintended copy or could not run. Examples include malformed input, a crash or incomplete output. |
 
 ## Isolation and limits

@@ -3,11 +3,11 @@ namespace scicheck
 test "project text stays data in JSON and the terminal" {
     let attack = "</pre><script src='x'>\"&\n"
     let items: Vec<Finding> = [Finding { id: attack.clone(), reason: attack.clone(), outcome: "broken", example: attack.clone() }]
-    let evidence: Evidence = std.json.decode(render(items, "json", 1, AuditInfo {}))?
+    let evidence: Evidence = std.json.decode(render(items, "json", 1))?
     assert evidence.exit_status == 1
     let decoded = evidence.findings
     assert decoded[0].reason == attack && decoded[0].example == attack
-    assert !render(items, "text", 1, AuditInfo {}).contains(attack)
+    assert !render(items, "text", 1).contains(attack)
 }
 
 test "options reject typos and out of range timeouts" {
@@ -39,15 +39,5 @@ test "repeated runs preserve prior evidence and record errors separately" {
             if std.sys.Fs.exists("$dir/logs/${e.name}/error.txt")? { errors += 1 }
         }
         assert reports == 1 && errors == 1
-    }
-}
-
-test "a decision cannot suppress another failure with the same name" {
-    for mode in ["check", "audit"] {
-        let error = try {
-            let _ = options([mode.clone(), "input", "--decisions", "old"])?
-            ""
-        } catch { Broken { message } => message }
-        assert error == "unknown option --decisions"
     }
 }

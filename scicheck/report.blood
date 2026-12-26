@@ -5,7 +5,6 @@ pub struct Finding {
     id: str
     outcome: str
     reason: str
-    before: str = ""
     counts: Counts = Counts {}
     example: str = ""
     origin: Origin = Origin {}
@@ -21,14 +20,13 @@ pub fn exit_status(findings: Vec<Finding>) -> u8 {
     for f in findings {
         let outcome = f.outcome
         if outcome == "incomplete" { return 2 }
-        if outcome != "holds" && outcome != "passed" { status = 1 }
+        if outcome != "holds" { status = 1 }
     }
     status
 }
 
 priv fn describe(f: Finding) -> str {
     let out = "${safe(f.id)}  "
-    if !f.before.is_empty() { out.push("${safe(f.before)} -> ") }
     out.push("${safe(f.outcome)}")
     if !f.isolation.is_empty() { out.push(" [${safe(f.isolation)}]") }
     if f.counts.grid > 0 { out.push("\n  ${coverage(f.counts)}") }
@@ -41,35 +39,11 @@ priv fn describe(f: Finding) -> str {
 }
 
 @derive(std.Json)
-pub struct Evidence { checker: str, exit_status: u8, findings: Vec<Finding>, audit: AuditInfo }
+pub struct Evidence { checker: str, exit_status: u8, findings: Vec<Finding> }
 
-pub fn render(findings: Vec<Finding>, format: str, status: u8, info: AuditInfo) -> str {
-    if format == "json" { return "${std.json.encode(Evidence { checker: checker(), exit_status: status, findings: findings.clone(), audit: info.clone() })}\n" }
-    let out = ""
-    out.push("${checker()} — exit status $status\n")
-    if info.active {
-        let before = if info.compare { "${info.before_exit} -> " } else { "" }
-        let passes = if info.compare { "${info.before_unmarked} -> " } else { "" }
-        out.push("Runner exit status $before${info.runner_exit}\n")
-        if status != 2 {
-            out.push("Plain passes $passes${info.unmarked}. A non-strict unexpected pass looks the same in this format.\n")
-        }
-    }
-    if findings.is_empty() { out.push("No findings.\n") }
-    let expected: u64 = 0
-    let skipped: u64 = 0
-    for f in findings {
-        if info.active && f.outcome == "passed" {
-            if f.before == "expected failure" { expected += 1 }
-            if f.before == "skipped" { skipped += 1 }
-            continue
-        }
-        out.push("${describe(f)}\n")
-    }
-    if info.compare && status != 2 {
-        out.push("Now passing: ${info.now_passing}.\n")
-        if skipped > 0 { out.push("Previously skipped and now running and passing: $skipped.\n") }
-        if expected > 0 { out.push("Previously expected failures: $expected. The report cannot show whether the expected-failure mark is still there.\n") }
-    }
+pub fn render(findings: Vec<Finding>, format: str, status: u8) -> str {
+    if format == "json" { return "${std.json.encode(Evidence { checker: checker(), exit_status: status, findings: findings.clone() })}\n" }
+    let out = "${checker()} — exit status $status\n"
+    for f in findings { out.push("${describe(f)}\n") }
     out
 }

@@ -20,7 +20,3 @@ unset: PYTHONHOME
 unset: VIRTUAL_ENV
 set: PYTHONDONTWRITEBYTECODE=1
 set: PYTHONNOUSERSITE=1
-
-# pytest reports a test marked xfail as skipped while the bug exists, and a strict one as a failure once it is gone.
-expected failure: type="pytest.xfail"
-unexpected pass: [XPASS(strict)]
