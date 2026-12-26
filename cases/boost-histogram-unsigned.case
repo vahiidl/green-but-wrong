@@ -1,5 +1,7 @@
 name: boost-histogram-unsigned
 rule: nonnegative integer data must land in the same bins on signed and unsigned axes with the same limits
+scope: Identical unit bins with underflow and overflow enabled. The limits and values must fit both integer types. Converting a negative value to unsigned changes it.
+units: none, the result is a bin index
 bug: https://github.com/boostorg/histogram/issues/446
 fix: https://github.com/boostorg/histogram/pull/447
 language: cplusplus
@@ -21,12 +23,16 @@ prepare: cp -r {env}/config/include {env}/core/include {env}/assert/include {env
 setup: #include <boost/histogram/axis/integer.hpp>
 setup: using boost::histogram::axis::integer;
 
+example: zero below the first bin | integer<unsigned>(1, 4).index(0) | -1
+example source: The bins cover [1, 2), [2, 3) and [3, 4). Zero is below 1, so it belongs in the underflow bin immediately before index 0, at index -1.
+
 sizes: 1
 one start: 0 | 1 | 2
 one x: 0 | 1 | 2 | 3 | 4 | 5
 result: integer<unsigned>({start}, {start}+3).index({x})
 reference: integer<int>({start}, {start}+3).index({x})
 rtol: 0
+tolerance reason: A difference of one index already sends the observation to another bin. These small integers are exact.
 show: three bins starting at {start}, value {x}
 show result: unsigned bin
 show reference: signed bin

@@ -1,5 +1,7 @@
 name: boost-histogram-merge
 rule: splitting the data in two and merging must give the same variance as using all of it at once
+scope: Two nonempty batches of small finite observations with unit weights, each observation counted once. Sample variance is undefined for fewer than two observations in total. Large offsets can cause loss of precision.
+units: squared observation units, because variance averages squared deviations
 bug: https://github.com/boostorg/histogram/issues/310
 fix: https://github.com/boostorg/histogram/pull/311
 language: cplusplus
@@ -26,6 +28,9 @@ setup: Mean of(std::vector<double> data) { Mean m; for (double x : data) m(x); r
 setup: Mean merged(std::vector<double> a, std::vector<double> b) { Mean m = of(a); m += of(b); return m; }
 setup: Mean together(std::vector<double> a, std::vector<double> b) { a.insert(a.end(), b.begin(), b.end()); return of(a); }
 
+example: sample variance of two merged pairs | merged({1, 2}, {1, 4}).variance() | 2
+example source: The mean of 1, 2, 1, 4 is 2. The squared deviations sum to 1 + 0 + 1 + 4 = 6. Divide by 4 - 1 to get 2.
+
 probe: 1, 2, 3 merged with 5, 6, variance | merged({1, 2, 3}, {5, 6}).variance() | 0.625 | 4.3
 probe: 1, 2, 3, 5, 6 together, variance | together({1, 2, 3}, {5, 6}).variance() | 4.300000000000001 | 4.300000000000001
 
@@ -35,6 +40,7 @@ each second: 1 | 2 | 4
 result: merged({first}, {second}).variance()
 reference: together({first}, {second}).variance()
 rtol: 1e-9
+tolerance reason: Merging changes the order of floating-point operations. One part per billion allows rounding on these small samples while still detecting a missing between-batch contribution.
 show: {first} merged with {second}
 show result: variance after merging
 show reference: variance of all values together

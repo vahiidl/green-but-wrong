@@ -1,5 +1,7 @@
 name: boost-math-inverse-gaussian
 rule: kurtosis must equal excess kurtosis plus three
+scope: Population moments of an inverse Gaussian with positive finite mean and scale. This identity requires nonzero variance and a finite fourth moment. It does not compare sample estimators with different bias corrections.
+units: none, standardizing by the fourth power of the standard deviation cancels the observation units
 bug: https://github.com/boostorg/math/pull/1710
 fix: https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f
 language: cplusplus
@@ -14,12 +16,16 @@ setup: #define BOOST_MATH_STANDALONE
 setup: #include <boost/math/distributions/inverse_gaussian.hpp>
 setup: using IG = boost::math::inverse_gaussian_distribution<double>;
 
+example: kurtosis at unit mean and unit scale | kurtosis(IG(1, 1)) | 18
+example source: At unit mean and scale the cumulant generating function is K(t) = 1 - sqrt(1 - 2t). Differentiating gives K''(0) = 1 and K''''(0) = 15. The fourth central moment is 15 + 3(1)^2 = 18. Dividing by the squared variance gives 18.
+
 sizes: 1
 one mean: 1 | 2 | 4
 one scale: 1 | 2 | 4 | 8
 result: kurtosis(IG({mean}, {scale}))
 reference: kurtosis_excess(IG({mean}, {scale})) + 3
 rtol: 0
+tolerance reason: The chosen means and scales are powers of two. Multiplying their ratios by 15 and adding 3 gives exactly representable binary numbers here.
 show: inverse Gaussian with mean {mean} and scale {scale}
 show result: kurtosis
 show reference: excess kurtosis plus three
