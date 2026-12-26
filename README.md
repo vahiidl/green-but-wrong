@@ -87,8 +87,8 @@ We tried twice, with AI models in place of people, and **could not show that it 
   [Result](judging/RESULT.md)
 
 Both trials are small and can only show a large effect. The models recognised
-some of the errors. You can [try your own advice](judging/first-line/TRY.md)
-on the same 12 cases.
+some of the errors. If you have advice about choosing inputs, you can
+[try it](judging/first-line/TRY.md) on the same 12 cases.
 
 The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
 has not been shown to help, and we have not tried it with people.
