@@ -5,3 +5,19 @@ test "paths and the machine name are removed" {
     assert l.clean("at /home/ann/work/x and /home/ann/y") == "at <project>/x and <home>/y"
     assert l.clean("<suite hostname=\"pc\" time=\"1\">") == "<suite hostname=\"\" time=\"1\">"
 }
+
+test "cleaned skip reasons remain readable JUnit" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let l = Local { find: ["/a&b"], put: ["<project>"] }
+        let path = "$dir/report.xml"
+        std.sys.write_text(path, "<testsuite><testcase name='t'><skipped>/a&amp;b: unavailable</skipped></testcase></testsuite>")?
+        clean_folder(l, dir)?
+        let xml = std.sys.Fs.read_text(path)?
+        assert xml.contains("&lt;project&gt;")
+        let tests = junit(xml, dir)?
+        assert changes(Map.new(), tests, false)[0].reason == "<project>: unavailable"
+    }
+}

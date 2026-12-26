@@ -40,7 +40,7 @@ pub fn bounded(cmd: std.sys.Command) -> str needs { std.sys.Process } fails { Br
     if out.status != .Code(0) {
         let err = std.text.from_utf8(out.stderr) ?? "invalid UTF-8 in error output"
         let lines = err.trim().lines()
-        let last = if lines.is_empty() { "" } else { lines[lines.len() - 1].clone() }
+        let last = if lines.is_empty() { "" } else if lines[lines.len() - 1].trim() == "^" { lines[0].clone() } else { lines[lines.len() - 1].clone() }
         let reason = if err.starts_with("bwrap:") { "isolation unavailable" } else if out.status == .Code(127) { "missing tool" } else { "command failed (${out.status})" }
         fail Broken { message: "$reason ${last[0..last.floor_char_boundary(std.num.min(last.len(), 300))]}" }
     }

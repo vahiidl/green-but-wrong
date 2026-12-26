@@ -41,8 +41,22 @@ pub fn clean_folder(l: Local, folder: str) needs { std.sys.Fs } fails { std.sys.
             clean_folder(l, path)?
         } else {
             let before = std.sys.Fs.read_text(path)?
-            let after = l.clean(before)
+            let after = if path.ends_with(".xml") { l.clean_xml(before) } else { l.clean(before) }
             if after != before { std.sys.write_text(path, after)? }
         }
     }
+}
+
+priv fn xml_text(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+}
+
+/// Redaction markers must stay text in both attributes and element bodies.
+priv fn Local.clean_xml(l: Local, text: str) -> str {
+    let escaped = Local { find: [], put: [] }
+    for i in 0..l.find.len() {
+        escaped.find.push(xml_text(l.find[i]))
+        escaped.put.push(xml_text(l.put[i]))
+    }
+    escaped.clean(text)
 }
