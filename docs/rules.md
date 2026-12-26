@@ -32,6 +32,8 @@ Use different input names. The names `group`, `top` and `n` are reserved. Each l
 
 Python compares integers, including NumPy integers and booleans, `Fraction`, `Decimal` and NumPy `longdouble` without rounding them to `float`. C++ uses `long double` for standard integers and extended precision. Ordinary floating-point pairs use double precision. For a type the adapter cannot represent, return an exact type or request rounding explicitly with `float(expr)` or `static_cast<double>(expr)`.
 
+Write worked answers without underscores. The magnitude must round below 2^53 in R and 2^64 in C++ and Julia. For larger readings subtract a common offset before comparing.
+
 A choice is inserted as text, so write `({x})**2` to square a negative value.
 
 ## Python

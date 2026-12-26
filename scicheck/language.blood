@@ -117,6 +117,8 @@ pub fn generate(l: Language, c: Case, trials: Vec<Trial>) -> str {
     for w in c.examples {
         let line = if c.language == "python" || c.language == "cplusplus" {
             l.trial.replace("{result}", w.expr).replace("{reference}", answer(c, w))
+        } else if c.language == "julia" {
+            "sc_example(${w.expr}, ${std.json.encode(w.expected)}, ${c.atol}, ${c.rtol})"
         } else { l.probe.replace("{expression}", w.expr) }
         out.push("$line\n")
     }

@@ -59,7 +59,7 @@ test "replay languages protect integer results and worked answers" {
         defer std.r#test.TempDir.close(move temp)?
         for lang in ["python", "cplusplus"] {
             let l = parse_language(read_input("../languages/$lang.language")?)?
-            let c = parse_case("name: t\nlanguage: $lang\nsizes: 1\nrun: env broken\nresult: 9007199254740993\nreference: 9007199254740992\nexample: unit | 9007199254740993 | 9007199254740992")?
+            let c = parse_case("name: t\nlanguage: $lang\nsizes: 1\nrun: env broken\nresult: 9007199254740993\nreference: 9007199254740992\nexample: unit | 9007199254740992.0 | 9007199254740993e0")?
             let path = "$dir/test.${l.extension}"
             std.sys.write_text(path, generate(l, c, grid_of(c, "[", "]")?.trials))?
             if !l.build.is_empty() {
@@ -67,7 +67,7 @@ test "replay languages protect integer results and worked answers" {
             }
             let cmd = if lang == "python" { "python3 -I {program}" } else { "{binary}" }
             let lines = bounded(command_of(l, cmd, ["program", "binary"], [path.clone(), "$dir/test"], 10))?.lines()
-            assert lines[0].starts_with("9007199254740993 ")
+            assert lines[0].ends_with(" differ")
             let counts = Counts {}
             assert observe(mut counts, c, lines[1])?
         }
@@ -75,7 +75,12 @@ test "replay languages protect integer results and worked answers" {
 }
 
 test "worked integer answers outside the adapter precision are refused" {
-    for (lang, value) in [("cplusplus", "18446744073709551617"), ("r", "9007199254740993"), ("julia", "9007199254740993")] {
+    let digits = try {
+        let _ = worked("unit | 0 | 9_007_199_254_740_993e0")?
+        ""
+    } catch { Broken { message } => message }
+    assert digits.contains("without underscores")
+    for (lang, value) in [("cplusplus", "18446744073709551617"), ("r", "9007199254740993"), ("julia", "18446744073709551617"), ("r", "+9007199254740993e0"), ("r", "-9007199254740993.0")] {
         let error = try {
             let _ = parse_rule("name: t\nlanguage: $lang\nresult: 0\nreference: 0\nexample: unit | 0 | $value")?
             ""
@@ -109,5 +114,25 @@ test "C++ displays the difference between float and double" {
         let rule = parse_rule("name: t\nlanguage: cplusplus\nresult: 0.1f\nreference: 0.1")?
         let f = check_rule(rule, temp.path(), Options {})?
         assert f.actual != f.reference
+    }
+}
+
+test "scientific notation cannot hide a lost unit" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: exact\nlanguage: cplusplus\nresult: 0\nreference: 0\nexample: unit | 9007199254740992.0 | +9007199254740993e0")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.outcome == "broken"
+    }
+}
+
+test "NumPy scalars and zero dimensional arrays preserve lost units" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: python\nsetup: import numpy as np\none x: np.array(2**53 + 1) | np.int64(2**53 + 1) | np.uint64(2**53 + 1) | np.longdouble('9007199254740992.5')\nresult: {x}\nreference: 2**53")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.counts.broken == 4 && f.counts.both_finite == 4
     }
 }

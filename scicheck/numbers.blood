@@ -87,8 +87,11 @@ template<class T> std::string sc_text(T x) {
 }
 
 template<class T> auto sc_answer(T, const char* text) {
-    if constexpr (std::is_floating_point_v<T> && sizeof(T) <= sizeof(double)) return std::strtod(text, nullptr);
-    else return std::strtold(text, nullptr);
+    long double value = std::strtold(text, nullptr);
+    if constexpr (std::is_floating_point_v<T> && sizeof(T) <= sizeof(double)) {
+        if (std::abs(value) < 0x1p53L) return static_cast<long double>(std::strtod(text, nullptr));
+    }
+    return value;
 }
 
 template<class Actual, class Reference> std::string sc_compare(Actual a, Reference b) {
@@ -102,27 +105,14 @@ template<class Actual, class Reference> std::string sc_compare(Actual a, Referen
 }
 "#
 
-/// A trailing decimal point or zero does not make a whole answer less precise.
-priv fn whole_answer(text: str) -> str {
-    let parts = text.split(".")
-    if parts.len() == 2 {
-        for ch in parts[1].chars() { if ch != '0' { return "" } }
-    }
-    if text.contains("e") || text.contains("E") { return "" }
-    parts[0].clone()
-}
-
+/// Check the magnitude regardless of how the answer is spelled. Use the
+/// original digits for comparison, including answers in scientific notation.
 pub fn check_answers(c: Case) fails { Broken } {
     if c.language == "python" { return }
-    let bits: u64 = if c.language == "cplusplus" { 64 } else { 53 }
+    let limit = if c.language == "r" { 9007199254740992.0 } else { 18446744073709551616.0 }
     for w in c.examples {
-        let whole = whole_answer(w.expected)
-        if whole.is_empty() { continue }
-        let n = std.bigint.BigInt.parse(whole) catch { _ => fail Broken { message: "invalid integer answer: $whole" } }
-        if n.bit_len() <= bits { continue }
-        let extra = n.bit_len() - bits
-        if n.shr(extra).shl(extra) != n {
-            fail Broken { message: "worked answer $whole would lose precision. Write the difference instead and subtract a common offset." }
+        if std.f64.abs(read_float(w.expected)?) >= limit {
+            fail Broken { message: "worked answer ${w.expected} is outside the supported range for ${c.language}. Write the difference instead and subtract a common offset." }
         }
     }
 }
@@ -130,11 +120,5 @@ pub fn check_answers(c: Case) fails { Broken } {
 pub fn answer(c: Case, w: Worked) -> str {
     let text = std.json.encode(w.expected)
     if c.language == "python" { return "_sc_answer(_sc_a, $text)" }
-    if c.language == "cplusplus" {
-        if whole_answer(w.expected).is_empty() {
-            return "sc_answer(_sc_a, $text)"
-        }
-        return "std::strtold($text, nullptr)"
-    }
-    w.expected.clone()
+    "sc_answer(_sc_a, $text)"
 }
