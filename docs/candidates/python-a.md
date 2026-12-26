@@ -13,3 +13,19 @@ The [2.1.2](https://github.com/numpy/numpy/blob/v2.1.2/doc/changelog/2.1.2-chang
 
 - The FFT report concerns shape. The zero-frequency coefficient also changes. For lengths (2, 3, 2) along axes (0, 0, 1), the real transform gave 4 and the complex transform gave 5. The full pocketfft module passed.
 - With values [0, 1] and weights [0, 1], the zeroth quantile was 0 instead of 1. TestQuantile skipped methods that do not support weights. Neither suite had failures.
+
+## Astropy
+
+The [7.0.1 and 7.0.2 changelog](https://github.com/astropy/astropy/blob/v7.0.2/CHANGES.rst) describes these fixes. The linked pull requests include the reports. All selected tests passed with no skips.
+
+| Case | Releases | Broken before → after | Tests passed |
+|---|---|---|---|
+| [astropy-polar-angle](https://github.com/astropy/astropy/pull/17693) | 7.0.0 → 7.0.1 | 5/8 → 0/8 | 14 → 15 |
+| [astropy-refraction-units](https://github.com/astropy/astropy/pull/17742) | 7.0.1 → 7.0.2 | 4/9 → 0/9 | 41 → 41 |
+| [astropy-masked-limit](https://github.com/astropy/astropy/pull/17927) | 7.0.1 → 7.0.2 | 17/42 → 0/42 | 28 → 44 |
+| [astropy-linear-clip](https://github.com/astropy/astropy/pull/17943) | 7.0.1 → 7.0.2 | 8/27 → 0/27 | 118 → 120 |
+
+- At height 10,000 m, a 1 m radius became 1.0000000118134948 m after conversion to spherical coordinates and back. The tests cover the cylindrical representation class.
+- Expressing one arcsecond of polar motion in degrees changed the returned refraction coefficient from 0.0001 to 0.0000017453292519943296 radians. The tests cover ERFA functions with quantities. In 7.0.1, `test_apio` supplied both polar motion and refraction in radians.
+- Adding a masked 2 to a single pixel of 1 raised the upper display limit to 2. The tests cover the interval module.
+- A zero intensity with slope 0.5 and intercept −0.25 gave −0.25 with clipping enabled. The tests cover the stretch module.

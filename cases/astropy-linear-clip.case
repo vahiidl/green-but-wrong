@@ -1,0 +1,22 @@
+name: astropy-linear-clip
+rule: a clipped linear stretch of normalized pixels must equal clipping the transformed intensities to the display range
+bug: https://github.com/astropy/astropy/pull/17943
+fix: https://github.com/astropy/astropy/pull/17943
+language: python
+toolchain: 3.12
+run: astropy-7.0.1 broken
+run: astropy-7.0.2 holds
+
+setup: from astropy.visualization import LinearStretch
+sizes: 1
+one slope: 0.5 | 1 | 2
+one offset: -0.25 | 0 | 0.25
+one pixel: 0.0 | 0.5 | 1.0
+result: LinearStretch(slope={slope}, intercept={offset})([{pixel}], clip=True)[0]
+reference: min(1, max(0, {pixel}*{slope} + {offset}))
+# All inputs and their products are exact binary fractions.
+rtol: 0
+show: pixel {pixel}, slope {slope}, intercept {offset}
+show result: clipped stretch
+show reference: bounded intensity
+own tests: astropy.visualization.tests.test_stretch
