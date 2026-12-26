@@ -1,0 +1,61 @@
+case,env,arm,index,version,status,seconds,load,input,size,actual,reference,initial_or_error,scheduling
+1-xarray-weighted-mean,xarray-buggy,gemtest8,0,broken,violation,9.0199,32.92,"('uint8', [1, 255], [1.0, 1.0])",5,nan,1.0,"('uint8', [1, 255], [1.0, 1.0])",shared
+1-xarray-weighted-mean,xarray-buggy,gemtest8,1,broken,violation,5.3708,32.84,"('uint8', [1, 255], [1.0, 1.0])",5,nan,1.0,"('uint8', [1, 255], [1.0, 1.0])",shared
+1-xarray-weighted-mean,xarray-buggy,gemtest8,2,broken,violation,5.1651,31.42,"('uint8', [1, 255], [1.0, 1.0])",5,nan,1.0,"('uint8', [1, 255], [1.0, 1.0])",shared
+1-xarray-weighted-mean,xarray-fixed,gemtest8,0,holds,pass,7.09,29.33,,,,,,shared
+1-xarray-weighted-mean,xarray-fixed,gemtest8,1,holds,pass,3.7904,28.02,,,,,,shared
+1-xarray-weighted-mean,xarray-fixed,gemtest8,2,holds,pass,3.8271,26.26,,,,,,shared
+2-pandas-rolling-variance,pandas-buggy,gemtest8,0,broken,violation,3.6492,24.88,"(10000000.0, [1.0, 2.0, 1.0])",4,0.3294270831781129,0.3333333333333333,"(10000000.0, [1.0, 2.0, 1.0])",shared
+2-pandas-rolling-variance,pandas-buggy,gemtest8,1,broken,violation,1.9661,23.69,"(10000000.0, [1.0, 2.0, 1.0])",4,0.3294270831781129,0.3333333333333333,"(10000000.0, [1.0, 2.0, 1.0])",shared
+2-pandas-rolling-variance,pandas-buggy,gemtest8,2,broken,violation,1.7797,23.69,"(10000000.0, [1.0, 2.0, 1.0])",4,0.3294270831781129,0.3333333333333333,"(10000000.0, [1.0, 2.0, 1.0])",shared
+2-pandas-rolling-variance,pandas-fixed,gemtest8,0,holds,pass,3.6769,23.69,,,,,,shared
+2-pandas-rolling-variance,pandas-fixed,gemtest8,1,holds,pass,1.7186,22.19,,,,,,shared
+2-pandas-rolling-variance,pandas-fixed,gemtest8,2,holds,pass,1.7588,22.19,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-buggy,gemtest8,0,broken,violation,3.5931,21.29,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",8,0.8148583614516492,0.8181750689563965,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",shared
+3-sklearn-bayesian-ridge,sklearn-buggy,gemtest8,1,broken,violation,0.9593,21.29,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",8,0.8148583614516492,0.8181750689563965,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",shared
+3-sklearn-bayesian-ridge,sklearn-buggy,gemtest8,2,broken,violation,0.9869,20.39,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",8,0.8148583614516492,0.8181750689563965,"([0.0, 0.0, 1.0, 3.0], [1, 1, 1, 2])",shared
+3-sklearn-bayesian-ridge,sklearn-mid,gemtest8,0,holds,pass,3.4204,20.39,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-mid,gemtest8,1,holds,pass,2.7336,20.6,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-mid,gemtest8,2,holds,pass,2.1298,20.6,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-fixed,gemtest8,0,holds,pass,3.7703,21.51,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-fixed,gemtest8,1,holds,pass,1.1873,21.51,,,,,,shared
+3-sklearn-bayesian-ridge,sklearn-fixed,gemtest8,2,holds,pass,1.6299,20.91,,,,,,shared
+4-sklearn-median-error,sklearn-buggy,gemtest8,0,broken,violation,3.0797,20.91,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-buggy,gemtest8,1,broken,violation,0.9412,19.8,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-buggy,gemtest8,2,broken,violation,0.9415,19.8,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-mid,gemtest8,0,broken,violation,3.3152,19.8,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-mid,gemtest8,1,broken,violation,1.1802,20.85,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-mid,gemtest8,2,broken,violation,1.2007,20.85,"[1.0, 2.0]",2,1.0,1.5,"[1.0, 2.0]",shared
+4-sklearn-median-error,sklearn-fixed,gemtest8,0,holds,pass,3.6393,20.85,,,,,,shared
+4-sklearn-median-error,sklearn-fixed,gemtest8,1,holds,pass,1.133,21.59,,,,,,shared
+4-sklearn-median-error,sklearn-fixed,gemtest8,2,holds,pass,1.3057,21.59,,,,,,shared
+pandas-duration-median,pandas-buggy,gemtest8,0,broken,violation,2.8176,21.59,"([1], 1)",2,-4611686017.927389,1.0,"([1], 1)",shared
+pandas-duration-median,pandas-buggy,gemtest8,1,broken,violation,0.7774,21.62,"([1], 1)",2,-4611686017.927389,1.0,"([1], 1)",shared
+pandas-duration-median,pandas-buggy,gemtest8,2,broken,violation,1.1751,21.62,"([1], 1)",2,-4611686017.927389,1.0,"([1], 1)",shared
+pandas-duration-median,pandas-fixed,gemtest8,0,holds,pass,3.7627,21.62,,,,,,shared
+pandas-duration-median,pandas-fixed,gemtest8,1,holds,pass,1.1953,22.21,,,,,,shared
+pandas-duration-median,pandas-fixed,gemtest8,2,holds,pass,0.9709,22.21,,,,,,shared
+pandas-quantile-bins,pandas-buggy,gemtest8,0,broken,violation,2.7127,22.75,"(3, 1)",2,1.0,2.0,"(3, 1)",shared
+pandas-quantile-bins,pandas-buggy,gemtest8,1,broken,violation,0.8278,22.75,"(3, 1)",2,1.0,2.0,"(3, 1)",shared
+pandas-quantile-bins,pandas-buggy,gemtest8,2,broken,violation,0.77,22.75,"(3, 1)",2,1.0,2.0,"(3, 1)",shared
+pandas-quantile-bins,pandas-fixed,gemtest8,0,holds,pass,2.7032,22.75,,,,,,shared
+pandas-quantile-bins,pandas-fixed,gemtest8,1,holds,pass,1.6833,32.52,,,,,,shared
+pandas-quantile-bins,pandas-fixed,gemtest8,2,holds,pass,1.0293,32.52,,,,,,shared
+pandas-rolling-sem,pandas-buggy,gemtest8,0,broken,violation,4.1311,32.52,"[-1, 0]",2,0.7071067811865476,0.5,"[-1, 0]",shared
+pandas-rolling-sem,pandas-buggy,gemtest8,1,broken,violation,1.2773,31.28,"[-1, 0]",2,0.7071067811865476,0.5,"[-1, 0]",shared
+pandas-rolling-sem,pandas-buggy,gemtest8,2,broken,violation,1.1396,31.28,"[-1, 0]",2,0.7071067811865476,0.5,"[-1, 0]",shared
+pandas-rolling-sem,pandas-fixed,gemtest8,0,holds,pass,3.4861,30.22,,,,,,shared
+pandas-rolling-sem,pandas-fixed,gemtest8,1,holds,pass,0.9601,30.22,,,,,,shared
+pandas-rolling-sem,pandas-fixed,gemtest8,2,holds,pass,1.2045,30.22,,,,,,shared
+sklearn-grid-score,sklearn-buggy,gemtest8,0,broken,violation,3.6143,28.92,"([0, 1], [1, 3])",4,0.5,0.75,"([0, 1], [1, 3])",shared
+sklearn-grid-score,sklearn-buggy,gemtest8,1,broken,violation,1.3141,28.92,"([0, 1], [1, 3])",4,0.5,0.75,"([0, 1], [1, 3])",shared
+sklearn-grid-score,sklearn-buggy,gemtest8,2,broken,violation,1.3936,27.4,"([0, 1], [1, 3])",4,0.5,0.75,"([0, 1], [1, 3])",shared
+sklearn-grid-score,sklearn-170,gemtest8,0,holds,pass,4.0842,27.4,,,,,,shared
+sklearn-grid-score,sklearn-170,gemtest8,1,holds,pass,1.5105,26.97,,,,,,shared
+sklearn-grid-score,sklearn-170,gemtest8,2,holds,pass,1.296,26.97,,,,,,shared
+sklearn-ridge-scale,sklearn-152,gemtest8,0,broken,violation,3.7717,26.97,"([0.0, 0.0, 0.0, 0.0], 5)",5,0.0,5.0,"([0.0, 0.0, 0.0, 0.0], 5)",shared
+sklearn-ridge-scale,sklearn-152,gemtest8,1,broken,violation,1.484,28.33,"([0.0, 0.0, 0.0, 0.0], 5)",5,0.0,5.0,"([0.0, 0.0, 0.0, 0.0], 5)",shared
+sklearn-ridge-scale,sklearn-152,gemtest8,2,broken,violation,1.6963,28.33,"([0.0, 0.0, 0.0, 0.0], 5)",5,0.0,5.0,"([0.0, 0.0, 0.0, 0.0], 5)",shared
+sklearn-ridge-scale,sklearn-160,gemtest8,0,holds,pass,4.3494,27.99,,,,,,shared
+sklearn-ridge-scale,sklearn-160,gemtest8,1,holds,pass,1.2679,27.91,,,,,,shared
+sklearn-ridge-scale,sklearn-160,gemtest8,2,holds,pass,1.3314,27.91,,,,,,shared
