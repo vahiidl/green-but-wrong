@@ -25,4 +25,3 @@ example source: Four rows give centered sums Sxx = 2, Sxy = 2, Syy = 3. Initial 
 show: x [0, 1, 2, 4], y {y}, weights {weights}
 show result: fitted slope using the weights
 show reference: fitted slope with each row repeated that many times
-agent tests: blind/sklearn-bayesian-ridge test_agent.py

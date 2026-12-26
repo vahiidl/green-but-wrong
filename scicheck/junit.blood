@@ -8,9 +8,6 @@ priv fn unescape(s: str) -> str {
 priv fn marker(tag: str, reason: str) -> Outcome {
     let kind = attribute(tag, "type")
     let name = tag.split(" ")[0]
-    if name == "xpass" || kind == "pytest.xpass" || kind == "xpass" || reason.starts_with("[XPASS") || reason.starts_with("XPASS ") {
-        return .Mended
-    }
     if name == "xfail" || kind == "pytest.xfail" || kind == "xfail" || reason.starts_with("[XFAIL") || reason.starts_with("XFAIL ") {
         return .Expected
     }
@@ -34,10 +31,9 @@ priv fn canonical(xml: str, dir: str) -> str needs { std.sys.Fs, std.sys.Process
 /// direct children of a testcase, never markup recorded in captured test output.
 pub fn junit(xml: str, dir: str) -> Results needs { std.sys.Fs, std.sys.Process } fails { Broken, std.sys.IoError } {
     let data = canonical(xml, dir)?
-    let out = Results { names: [], outcomes: [] }
+    let out = Results { outcomes: [] }
     let seen: Set<str> = Set.new()
     let suites: Vec<str> = []
-    let current = ""
     let outcome = Outcome.Unmarked
     let depth: u64 = 0
     let case_depth: u64 = 0
@@ -68,9 +64,8 @@ pub fn junit(xml: str, dir: str) -> Results needs { std.sys.Fs, std.sys.Process 
         }
         if name.starts_with("/") {
             if name == "/testcase" {
-                out.names.push(current.clone())
                 out.outcomes.push(outcome)
-                current = ""
+                case_depth = 0
             } else if name == "/testsuite" {
                 let _ = suites.pop() catch { _ => fail Broken { message: "invalid suite" } }
             }
@@ -80,19 +75,18 @@ pub fn junit(xml: str, dir: str) -> Results needs { std.sys.Fs, std.sys.Process 
         depth += 1
         if name == "testsuite" { suites.push(unescape(attribute(tag, "name"))) }
         if name == "testcase" {
-            case_depth = depth
             let test_name = unescape(attribute(tag, "name"))
-            if test_name.is_empty() || !current.is_empty() { fail Broken { message: "unnamed or nested testcase" } }
+            if test_name.is_empty() || case_depth != 0 { fail Broken { message: "unnamed or nested testcase" } }
             let class = unescape(attribute(tag, "classname"))
             let scope = if class.is_empty() { std.text.join(suites, "::") } else { class.clone() }
             let id = if scope.is_empty() { test_name.clone() } else { "$scope::$test_name" }
             if !seen.insert(id.clone()) { fail Broken { message: "ambiguous duplicate testcase $id" } }
-            current = id
+            case_depth = depth
             outcome = .Unmarked
             continue
         }
-        if current.is_empty() || depth != case_depth + 1 { continue }
-        if name != "skipped" && name != "failure" && name != "error" && name != "xfail" && name != "xpass" { continue }
+        if case_depth == 0 || depth != case_depth + 1 { continue }
+        if name != "skipped" && name != "failure" && name != "error" && name != "xfail" { continue }
         let message = attribute(tag, "message").trim()
         let body = data[at..data.find_from("<", at) ?? data.len()].trim()
         let reason = unescape(if message.is_empty() { body.clone() } else { message.clone() })

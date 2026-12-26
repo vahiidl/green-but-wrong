@@ -46,4 +46,3 @@ show result: variance after merging
 show reference: variance of all values together
 
 own tests: histogram/test/accumulators_weighted_mean_test.cpp
-agent tests: blind/boost-histogram-merge test_agent.cpp

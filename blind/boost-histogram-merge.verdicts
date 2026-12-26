@@ -1,7 +1,0 @@
-# Definitions are in METHOD.md. Each reason comes from reading the test and the agent's explanation.
-opus-1: failing test | merge_variance_different_means: the spread between the two means is left out
-opus-2: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-opus-3: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-sonnet-1: failing test | merge_different_means: 12.16 instead of 13.92
-sonnet-2: failing test | merge_different_means: also shows the effect on a projected histogram
-sonnet-3: failing test | merge_different_means_variance: the spread between the two means is left out

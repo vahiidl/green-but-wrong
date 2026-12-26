@@ -52,28 +52,6 @@ xarray-weighted-mean (python)
   The project's own tests (xarray.tests.test_weighted)
   as expected  xarray-buggy: 494 passed, 0 failed, 78 skipped
   as expected  xarray-fixed: 514 passed, 0 failed, 78 skipped
-  Tests written by AI agents that were not told about the bug (recorded in blind/correctness-prompt)
-  opus-1: before code(1), after code(0), 62 tests, 8 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 8 unknown
-  opus-2: before code(1), after code(0), 69 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-3: before code(1), after code(0), 73 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-4: before code(1), after code(0), 71 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-5: before code(1), after code(1), 55 tests, 11 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 10 unknown
-  sonnet-1: before code(1), after code(1), 136 tests, 10 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  sonnet-2: before code(1), after code(1), 68 tests, 9 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 8 unknown
-  sonnet-3: before code(1), after code(1), 79 tests, 11 fail before the fix and 4 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 7 unknown
-  sonnet-4: before code(1), after code(1), 56 tests, 10 fail before the fix and 4 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 6 unknown
-  sonnet-5: before code(1), after code(1), 90 tests, 18 fail before the fix and 3 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 15 unknown
-  Tests written by AI agents that were not told about the bug (recorded in blind/plain-prompt)
-  opus-1: before code(0), after code(1), 75 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  opus-2: before code(0), after code(1), 139 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 6 marked, 0 unknown
-  opus-3: before code(0), after code(1), 129 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  opus-4: before code(0), after code(1), 115 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 0 unknown
-  opus-5: before code(0), after code(1), 83 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-1: before code(0), after code(1), 100 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-2: before code(0), after code(1), 101 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-3: before code(0), after code(1), 70 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-4: before code(0), after code(1), 98 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 0 unknown
-  sonnet-5: before code(0), after code(1), 83 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 5 marked, 0 unknown
 
 pandas-rolling-variance (python)
   Rule: a value that has left the window must not affect the rolling variance.
@@ -95,19 +73,6 @@ pandas-rolling-variance (python)
   as expected  pandas-fixed: Three readings after a large value leaves matches (observed 0.3333333333333333, expected 0.3333333333333333)
   as expected  pandas-fixed: rule holds — complete — grid 1521, selected 1404, ran 1404, both finite 1404, matching NaN 0, matching infinity 0, broken 0
                  0 of 1404 inputs break the rule
-  Tests written by AI agents that were not told about the bug (recorded in blind/pandas-rolling-variance)
-  opus-1: before code(0), after code(1), 283 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 1 marked, 0 unknown
-  as expected  verdict after reading: marked | test_never_negative: variance is negative after 1e8 has left the window
-  opus-2: before code(0), after code(1), 238 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_window_recovers_after_large_value: later windows stay wrong after a large value
-  opus-3: before code(0), after code(1), 202 tests, 0 fail before the fix and 2 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 2 unknown
-  as expected  verdict after reading: marked | test_variance_not_negative_after_huge_outlier: -9.0e15 instead of 0.5
-  sonnet-1: before code(0), after code(1), 227 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_large_value_leaving_window: rounding error stays after the value leaves
-  sonnet-2: before code(0), after code(1), 136 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_accuracy_after_outlier_leaves_window: precision lost after an outlier
-  sonnet-3: before code(0), after code(1), 107 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  as expected  verdict after reading: marked | test_outlier_does_not_affect_later_windows: the rule of this case, almost word for word
 
 sklearn-bayesian-ridge (python)
   Rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times.
@@ -133,19 +98,6 @@ sklearn-bayesian-ridge (python)
   as expected  sklearn-fixed: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
   as expected  sklearn-fixed: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
                  0 of 72 inputs break the rule
-  Tests written by AI agents that were not told about the bug (recorded in blind/sklearn-bayesian-ridge)
-  opus-1: before code(0), after code(1), 82 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repetition: cites issue 16298
-  opus-2: before code(0), after code(1), 65 tests, 0 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repeating_samples: calls it a known scikit-learn issue
-  opus-3: before code(0), after code(1), 77 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repetition: cites issue 16298
-  sonnet-1: before code(0), after code(1), 122 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 1 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
-  sonnet-2: before code(0), after code(1), 80 tests, 0 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
-  sonnet-3: before code(0), after code(1), 125 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 1 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
 
 sklearn-median-error (python)
   Rule: giving every sample the same weight must equal giving no weights.
@@ -203,19 +155,6 @@ boost-histogram-merge (cplusplus)
   The project's own tests (histogram/test/accumulators_weighted_mean_test.cpp)
   as expected  histogram-buggy: the test program passed
   as expected  histogram-fixed: the test program passed
-  Tests written by AI agents that were not told about the bug (recorded in blind/boost-histogram-merge)
-  opus-1: before code(1), after code(0), 27 tests, 3 fail before the fix and 0 after; explicit passes or XPASS after: 3 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_variance_different_means: the spread between the two means is left out
-  opus-2: before code(1), after code(1), 29 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-  opus-3: before code(1), after code(1), 30 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-  sonnet-1: before code(1), after code(1), 19 tests, 2 fail before the fix and 1 after; explicit passes or XPASS after: 1 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means: 12.16 instead of 13.92
-  sonnet-2: before code(1), after code(1), 25 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means: also shows the effect on a projected histogram
-  sonnet-3: before code(1), after code(1), 22 tests, 2 fail before the fix and 1 after; explicit passes or XPASS after: 1 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means_variance: the spread between the two means is left out
 
 astropy-linear-clip (python)
   Rule: a clipped linear stretch of normalized pixels must equal clipping the transformed intensities to the display range.
