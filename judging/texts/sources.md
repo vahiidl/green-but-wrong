@@ -24,3 +24,9 @@ refer to the versioned API page. Test lines refer to files at the same tag.
 | w20 | xarray v2026.12.0 | `open_dataset`, `xarray/backends/api.py` 434–473. `Dataset.persist`, `xarray/core/dataset.py` 909–938 | `xarray/tests/test_dask.py` 1044–1058. `xarray/tests/backends/test_file_manager.py` 659–685 |
 | w21 | SciPy v1.18.1 | `stats.barnard_exact`, `scipy/stats/_hypotests.py` 1017–1053, 1070–1139 | `scipy/stats/tests/test_hypotests.py` 1242–1301, 1328–1338 |
 | w23 | Astropy v8.0.3 | `HeliocentricTrueEcliptic`, `astropy/coordinates/builtin_frames/ecliptic.py` 213–225 and `api/astropy.coordinates.HeliocentricTrueEcliptic.html` 2883–2888. `api/astropy.coordinates.ICRS.html` 2828–2836. Solar System Ephemerides, `docs/coordinates/solarsystem.rst` 22–26 | `astropy/coordinates/tests/accuracy/test_ecliptic.py` 196–254 |
+| w24 | SciPy v1.18.1 | `linalg.expm`, `scipy/linalg/_matfuncs.py` 211–241 | `scipy/linalg/tests/test_matfuncs.py` 779–808 |
+| w25 | statsmodels v0.15.0 | `multinomial_proportions_confint`, `statsmodels/stats/proportion.py` 320–361, 386–387. Goodman, On Simultaneous Confidence Intervals for Multinomial Proportions | `statsmodels/stats/tests/test_proportion.py` 136–160. `statsmodels/stats/tests/results/results_multinomial_proportions.py` 53–70 |
+| w26 | statsmodels v0.15.0 | `maxabs`, `statsmodels/tools/eval_measures.py` 136–158 | `statsmodels/tools/tests/test_eval_measures.py` 33–36, 65–66 |
+| w27 | SciPy v1.18.1 | `special.comb`, `scipy/special/_basic.py` 2603–2649 | `scipy/special/tests/test_basic.py` 1542–1550, 1567–1572, 1581–1595 |
+| w28 | NumPy v2.5.5 | `corrcoef`, `numpy/lib/_function_base_impl.py` 2914–2961 | `numpy/lib/tests/test_function_base.py` 2535–2574 |
+| w29 | pandas v3.1.2 | `Series.std`, `pandas/core/series.py` 9940–9978 | `pandas/tests/reductions/test_stat_reductions.py` 176–204 |

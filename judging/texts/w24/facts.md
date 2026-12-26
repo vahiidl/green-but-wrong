@@ -1,0 +1,5 @@
+**Rule:** Exponentiating a block diagonal matrix exponentiates each diagonal block independently. Here the leading block is a single dimensionless number. The assertion allows a relative gap of 2⁻⁵², about 1.21e-14 in that entry. This covers rounding the exact answer to the nearest double. The documentation describes a variable-order Padé approximation without promising that bound for the complete calculation.
+
+**Worked answer:** All entries linking the first coordinate to the other two are zero. The leading entry of every nonnegative integer power k is therefore 4 raised to k. Summing these terms divided by k factorial gives exp(4), about 54.598150033144239 at high precision. The nearest double prints as 54.598150033144236. The displayed result differs from the high-precision value by about 2.81e-11.
+
+**Existing tests:** The tests check the exponential of the zero matrix, a scalar and a two-dimensional example with a closed form. They do not check this isolated entry alongside the small symmetric block.

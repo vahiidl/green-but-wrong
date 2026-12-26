@@ -169,3 +169,33 @@ offset = D("0.005")
 show("w23", "J2000", 1, 0, offset, mp.nstr(mp.degrees(mp.atan2(offset, 1)), 5),
      mp.nstr(D("162.54424302521895") - D("162.268508642"), 5),
      mp.nstr(D("162.268508642") * D("1e-6"), 3))
+
+value = mp.exp(4)
+observed = D("54.59815003317238")
+show("w24", 4, mp.nstr(value, 17), float(value), "2⁻⁵²", mp.nstr(value * 2**-52, 3),
+     mp.nstr(observed - value, 3))
+
+counts = [50, 60, 700]
+n, k = sum(counts), len(counts)
+alpha = D("1e-18")
+q = 2 * mp.erfinv(1 - alpha/k)**2
+first = counts[0]
+root = mp.sqrt(q*q + 4*q*first*(1 - D(first)/n))
+lower = (2*first + q - root) / (2*(n+q))
+show("w25", counts, n, k, 5, "0.05", alpha, mp.nstr(q, 10), float(1 - alpha/k), mp.nstr(lower, 9),
+     mp.nstr(D("0.01888689") * D("1e-6"), 3))
+
+a, b = [1, 2, 3], [3, 2, 1]
+diffs = [x - y for x, y in zip(a, b)]
+wrapped = [x % 256 for x in diffs]
+show("w26", a, b, diffs, list(map(abs, diffs)), max(map(abs, diffs)),
+     8, 2**8, wrapped, max(wrapped))
+
+population, draws = -1, 0
+show("w27", population, draws, 0 if population < 0 or draws < 0 else 1,
+     5, comb(5, 0))
+
+n = 1448
+dx, dy = ulp(1.81), ulp(0.576)
+show("w28", n, 1.81, 0.576, 0, f'{dx:.2e}', f'{dy:.2e}', n*dx*dy / mp.sqrt(n*dx**2 * n*dy**2))
+show("w29", n, n-1, 1.81, 1, 0, f'{dx:.11e}', mp.nstr(dx * mp.sqrt(D(n)/(n-1)), 12))
