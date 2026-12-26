@@ -1,7 +1,7 @@
 """Run 'pilot' or 'trial' with TMPDIR set to private scratch. Repeat to resume."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from hashlib import sha256
 from itertools import product
 import json
@@ -177,6 +177,27 @@ def read_answer(folder, job, prompt=None):
     return None
 
 
+def collect(folder, order, inputs):
+    remaining = iter(order)
+    unreadable = 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = set()
+        while True:
+            while len(pending) < 4:
+                job = next(remaining, None)
+                if job is None:
+                    break
+                pending.add(pool.submit(read_answer, folder, job, inputs[job[:2]]))
+            if not pending:
+                return
+            done, pending = wait(pending, return_when=FIRST_COMPLETED)
+            for result in done:
+                if result.result() is None:
+                    unreadable += 1
+                    if unreadable > 10:
+                        raise SystemExit("Stopped after more than ten unreadable retries.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="run", required=True)
@@ -196,13 +217,7 @@ def main():
         order = jobs(inputs)
         folder = ROOT / "raw"
         check_manifest(folder, manifest(inputs, commit, include))
-    pool = ThreadPoolExecutor(max_workers=4)
-    try:
-        results = [pool.submit(read_answer, folder, job, inputs[job[:2]]) for job in order]
-        for result in as_completed(results):
-            result.result()
-    finally:
-        pool.shutdown(cancel_futures=True)
+    collect(folder, order, inputs)
 
 
 if __name__ == "__main__":

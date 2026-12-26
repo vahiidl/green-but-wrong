@@ -109,6 +109,16 @@ class Runner(unittest.TestCase):
             self.assertIsNone(run.read_answer(Path(folder), job, "prompt"))
             self.assertEqual(ask.call_count, 2)
 
+    def test_stop_after_eleven_unreadable_retries(self):
+        order = run.jobs(self.full)
+        with patch("run.read_answer", return_value=None) as read:
+            run.collect(None, order[:10], self.full)
+            read.reset_mock()
+            with self.assertRaises(SystemExit):
+                run.collect(None, order, self.full)
+            self.assertGreaterEqual(read.call_count, 11)
+            self.assertLessEqual(read.call_count, 14)
+
 
 if __name__ == "__main__":
     unittest.main()
