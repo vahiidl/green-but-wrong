@@ -1,0 +1,73 @@
+namespace scicheck
+
+@derive(std.Json)
+pub struct Checkout { project: str = "", revision: str = "unknown", changes: str = "unknown" }
+
+@derive(std.Json)
+pub struct Origin {
+    checkout: Checkout = Checkout {}
+    target: str = "unknown"
+    path: str = "unknown"
+    location: str = "unknown"
+    tool: str = ""
+    version: str = ""
+    commands: Vec<Vec<str>> = []
+}
+
+priv fn git(args: Vec<str>) -> str needs { std.sys.Process } fails { Broken } {
+    let cmd = std.sys.command("/usr/bin/git")
+    cmd.env = .Some(["PATH=/usr/bin:/bin", "GIT_OPTIONAL_LOCKS=0", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null"])
+    for a in ["-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false"] { std.sys.arg(mut cmd, a) }
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.timeout(mut cmd, 5000000000)
+    bounded(cmd)?
+}
+
+/// Snapshot before creating logs or regression tests. An absent repository is not a clean one.
+pub fn checkout() -> Checkout needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    let state = Checkout { project: std.sys.Fs.resolve(".")? }
+    state.revision = (git(["rev-parse", "--verify", "HEAD"]) ?? "unknown").trim().clone()
+    let status = git(["status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"]) catch { Broken { .. } => return state }
+    state.changes = if status.is_empty() { "clean" } else { "dirty" }
+    state
+}
+
+pub fn record(mut origin: Origin, cmd: std.sys.Command) {
+    let argv: Vec<str> = [cmd.program.clone()]
+    for arg in cmd.args { argv.push(arg.clone()) }
+    origin.commands.push(argv)
+}
+
+pub fn verify_copy(mut origin: Origin, path: str, allow: bool) needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+    if path.is_empty() { fail Broken { message: "${origin.target} was not loaded from a file in ${origin.checkout.project}" } }
+    let file = std.sys.Fs.resolve(path)?
+    let root = origin.checkout.project
+    let installed = !file.starts_with("$root/") || file.contains("/site-packages/") || file.contains("/dist-packages/")
+    if installed && !allow {
+        fail Broken { message: "${origin.target} resolved to $file instead of project sources in $root. Use --allow-installed to opt in" }
+    }
+    origin.path = file
+    origin.location = if installed { "installed or external copy explicitly allowed" } else { "project" }
+}
+
+/// GCC and Clang escape spaces and wrap dependency lines with backslash-newline.
+pub fn header_path(deps: str, target: str) -> str fails { Broken } {
+    let words = deps.replace("\\\n", " ").replace("\\ ", "\t").replace("$$", "$").split(" ")
+    let found = ""
+    for word in words {
+        let path = word.trim().replace("\t", " ")
+        if path != target && !path.ends_with("/$target") { continue }
+        if !found.is_empty() && found != path { fail Broken { message: "ambiguous header $target in compiler dependencies" } }
+        found = path
+    }
+    if found.is_empty() { fail Broken { message: "$target absent from compiler dependencies" } }
+    found
+}
+
+pub fn describe_origin(o: Origin) -> str {
+    let out = "\n  Under test ${safe(o.target)} — ${safe(o.path)} (${safe(o.location)})"
+    out.push("\n  Project ${safe(o.checkout.project)} — Git ${safe(o.checkout.revision)} (${safe(o.checkout.changes)})")
+    out.push("\n  Tool ${safe(o.tool)} — ${safe(o.version)}")
+    for args in o.commands { out.push("\n  Command ${safe(std.json.encode(args))}") }
+    out
+}

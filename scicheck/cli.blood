@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
+pub const USAGE: str = "scicheck check RULEFILE... [--no-isolation] [--allow-installed] [--write-tests DIR] [--timeout SECONDS] [--python PATH] [--compiler PATH] [--flag ARG]...\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE and --log-dir DIR"
 
 pub struct Options {
     files: Vec<str> = []
@@ -12,6 +12,8 @@ pub struct Options {
     flags: Vec<str> = []
     tests: str = ""
     isolated: bool = true
+    allow_installed: bool = false
+    checkout: Checkout = Checkout {}
     log_dir: str = ".scicheck/runs"
 }
 
@@ -24,6 +26,10 @@ pub fn options(args: Vec<str>) -> Options fails { Broken } {
         i += 1
         if !key.starts_with("-") {
             opts.files.push(key.clone())
+            continue
+        }
+        if key == "--allow-installed" && args[0] == "check" {
+            opts.allow_installed = true
             continue
         }
         if key == "--no-isolation" && args[0] == "check" {
@@ -84,6 +90,7 @@ pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Proc
         return 0
     }
     let opts = options(args)?
+    if args[0] == "check" { opts.checkout = checkout()? }
     let root = run_dir(opts.log_dir)?
     try {
         run_local(args, opts, root)?

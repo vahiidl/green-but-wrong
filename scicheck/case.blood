@@ -34,6 +34,7 @@ pub struct Case {
     reference: str
     rtol: f64
     tolerance_reason: str = "missing"
+    target: str = ""
     scope: str = "missing"
     units: str = "missing"
     sources: Vec<str> = []
@@ -97,6 +98,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
             "show reference" => { c.show_reference = value.clone() },
             "own tests" => { c.own_tests = value.clone() },
             "agent tests" => c.agent_tests.push(value.clone()),
+            "under test" => { c.target = value.clone() },
             "scope" => { c.scope = value.clone() },
             "units" => { c.units = value.clone() },
             "example source" => c.sources.push(value.clone()),

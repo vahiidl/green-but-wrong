@@ -1,0 +1,60 @@
+namespace scicheck
+
+test "same module from checkout or installed copy is distinguished inside Python" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".")?, "checkout")?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let module = "$dir/colorsys.py"
+        std.sys.write_text(module, "")?
+        let c = parse_rule("name: origin\nlanguage: python\nunder test: colorsys\nsetup: import colorsys\nresult: 1\nreference: 1")?
+        let local_copy = check_rule(c, dir, Options {})?
+        assert local_copy.origin.path == module && local_copy.origin.location == "project"
+        assert local_copy.origin.version.starts_with("3.") && local_copy.origin.commands[0].contains("$dir/check.py")
+        std.sys.Fs.remove(module)?
+        let refusal = try {
+            let _ = check_rule(c, dir, Options {})?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert refusal.contains("colorsys.py") && refusal.contains(local_copy.origin.checkout.project)
+        let other = check_rule(c, dir, options(["check", "--allow-installed", "t"])?)?
+        assert other.origin.path != module && other.origin.location.contains("explicitly allowed")
+        assert render([other], "text", 0).contains("colorsys.py")
+    }
+}
+
+test "compiler dependencies identify installed headers and reject ambiguous paths" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_rule("name: header\nlanguage: cplusplus\nunder test: iostream\nresult: 1\nreference: 1")?
+        let f = check_rule(c, dir, Options { allow_installed: true })?
+        assert f.origin.path.ends_with("/iostream") && f.origin.commands.len() == 2
+        assert !f.origin.version.is_empty() && f.origin.commands[0].contains("-MD")
+        let rejected = try {
+            let _ = check_rule(c, dir, Options {})?
+            false
+        } catch { Broken { message } => message.contains("instead of project sources"), _ => ? }
+        assert rejected
+        assert (try header_path("file: a/a.h b/a.h", "a.h")).is_err()
+        assert (try header_path("file: other.h", "missing.h")).is_err()
+        assert header_path("file: src/my\\ folder/x.h", "x.h")? == "src/my folder/x.h"
+    }
+}
+
+test "missing target is unknown and a named module must actually load" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_rule("name: a\nlanguage: python\nresult: 1\nreference: 1")?
+        assert check_rule(c, dir, Options {})?.origin.path == "unknown"
+        c.target = "never_loaded"
+        let rejected = try {
+            let _ = check_rule(c, dir, Options { allow_installed: true })?
+            false
+        } catch { Broken { message } => message.contains("not loaded"), _ => ? }
+        assert rejected
+    }
+}
