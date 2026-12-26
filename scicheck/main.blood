@@ -172,8 +172,8 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
             if failing > 1 { continue }
             example.push("                   smallest failing example (number $tried in the search order):")
             example.push("                     ${t.shown}")
-            example.push("                     ${t.shown_result}: ${pair[0]}")
-            example.push("                     ${t.shown_reference}: ${pair[1]}")
+            example.push("                     ${t.shown_result}: ${pair[0]} from ${t.result}")
+            example.push("                     ${t.shown_reference}: ${pair[1]} from ${t.reference}")
         }
         let label = if c.groups.is_empty() { "" } else { "${c.groups[g].name}: " }
         details.push("                 $label$failing of $tried inputs break the rule")

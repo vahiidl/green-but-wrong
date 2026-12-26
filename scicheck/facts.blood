@@ -29,7 +29,8 @@ pub fn facts(c: Case) -> str {
 pub fn check_worked(w: Worked, actual: str, rtol: f64) -> (bool, str) fails { Broken } {
     let matches = agree(read_float(actual)?, w.expected, rtol)
     let mark = if matches { "matches" } else { "differs" }
-    (matches, "${w.label} $mark (observed $actual, expected ${w.expected})")
+    let source = if matches { "" } else { " from ${w.expr}" }
+    (matches, "${w.label} $mark (observed $actual, expected ${w.expected})$source")
 }
 
 test "worked examples support OR expressions and fixed expected numbers" {

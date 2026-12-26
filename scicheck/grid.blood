@@ -51,6 +51,12 @@ priv fn trial_at(c: Case, group: Group, choices: Vec<Vec<str>>, point: Point, op
             code.push("$open$body$close")
         } else {
             values.push(body.clone())
+            if body.starts_with("-") {
+                let marker = "{${c.inputs[k].name}}"
+                for template in [c.result.clone(), c.reference.clone()] {
+                    check_operand(template, marker, c.language)?
+                }
+            }
             code.push(body)
         }
     }
@@ -61,6 +67,26 @@ priv fn trial_at(c: Case, group: Group, choices: Vec<Vec<str>>, point: Point, op
         shown: expand(c.show, names, values)?,
         shown_result: expand(c.show_result, names, values)?,
         shown_reference: expand(c.show_reference, names, values)?,
+    }
+}
+
+priv fn check_operand(template: str, marker: str, language: str) fails { Broken } {
+    let at: u64 = 0
+    while at < template.len() {
+        let start = template.find_from(marker, at) ?? template.len()
+        if start == template.len() { break }
+        at = start + marker.len()
+        while at < template.len() && (template.byte(at) == 32 || template.byte(at) == 9) { at += 1 }
+        let tail = template[at..template.len()]
+        let power = (language == "python" || language == "r") && tail.starts_with("**") ||
+                    (language == "r" || language == "julia") && tail.starts_with("^")
+        let postfix = tail.starts_with("[") || tail.starts_with("(") || tail.starts_with(".") ||
+                      language == "cplusplus" && (tail.starts_with("->") || tail.starts_with("++") || tail.starts_with("--")) ||
+                      language == "r" && (tail.starts_with("$$") || tail.starts_with("@") || tail.starts_with("::")) ||
+                      language == "julia" && (tail.starts_with("'") || tail.starts_with("::"))
+        if power || postfix {
+            fail Broken { message: "operator binds before the minus sign in $template. Write ($marker) for a negative choice." }
+        }
     }
 }
 

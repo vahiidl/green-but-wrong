@@ -13,6 +13,7 @@ test "offline rule checks all inputs and reports both numbers for the first fail
         assert f.counts.ran == 2 && f.counts.broken == 1
         assert f.actual == "4.0" && f.reference == "2.0"
         assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
+        assert f.example.contains("f(2)")
         assert check_rule(python_rule("f = abs")?, dir, Options { seconds: 5 })?.outcome == "holds"
     }
 }

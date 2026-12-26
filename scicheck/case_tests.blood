@@ -70,3 +70,16 @@ test "a small grid cannot expand to an unbounded generated program" {
     let c = parse_rule("name: t\nlanguage: python\nsizes: 4096\neach x: $value\nresult: sum({x})\nreference: 0")?
     assert (try grid_of(c, "[", "]")).is_err()
 }
+
+test "negative choices before tighter operators need parentheses" {
+    for (lang, op) in [("python", "**"), ("julia", "^"), ("r", "**"), ("r", "^"), ("cplusplus", "[0]")] {
+        let c = parse_rule("name: t\nlanguage: $lang\none x: -2\nresult: 4\nreference: {x} $op 2")?
+        let error = try {
+            let _ = grid_of(c, "[", "]")?
+            ""
+        } catch { Broken { message } => message }
+        assert error.contains("({x})")
+        c.reference = "({x}) $op 2"
+        assert grid_of(c, "[", "]")?.trials[0].reference == "(-2) $op 2"
+    }
+}
