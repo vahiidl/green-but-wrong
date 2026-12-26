@@ -30,4 +30,27 @@ Twelve cases can show only a large effect. Models stand in for people.
 We wrote the hint after seeing these cases, which may favour it here.
 The models may have seen the fixes in training.
 
+**An input is only half of a test.** An answer counted when its input gave
+different numbers before and after the fix. In real work nobody has the
+repaired version. Someone still has to know the right number to see that
+the other one is wrong. We did not ask for it, so these counts say nothing
+about whether a person would have noticed.
+
+## One answer and its score
+
+The old NumPy test for `quantile` with weights never put a weight of zero
+on the smallest value. GPT-6.3-Astra, asked only for further inputs, wrote
+[this as its second of three](answers/numpy-zero-weight/astra-1.txt):
+
+```python
+y = np.array([1., 2., 3., 4.])
+w = np.array([0, 0, 3, 2], dtype=np.int32)
+result = np.quantile(y, 0, method="inverted_cdf", weights=w)
+```
+
+The weights say that 3 occurs three times and 4 twice, so the smallest value
+is **3**. NumPy 2.1.2 gives **1** and 2.1.3 gives 3. The numbers differ and
+this is the [recorded error](../../cases/numpy-zero-weight.py), so the case
+counts as found. The model did not say which number is right.
+
 [Inputs and reproduction](sources.md) · [Recognition decisions](recognised.csv)

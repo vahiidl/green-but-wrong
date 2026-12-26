@@ -1,19 +1,8 @@
-# Green but Wrong
+# Repeat the cases, or check a rule of your own
 
-**A test suite can be green while the numbers are wrong.** This project collects real cases of that and has a small tool, `scicheck`, to look for it in your own project.
-
-The mean of 300 ones is 1. With weights of one stored as 8-bit integers, xarray gave this until December 2026, while its own tests for that function passed:
-
-| | Sum of the weights | Weighted mean |
-|---|---:|---:|
-| xarray before the fix | 44 | **6.82** |
-| xarray after the fix | 300 | **1.0** |
-
-You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs and shows the first one that breaks the rule with both numbers.
-
-![Were the project's own tests green while the bug was there? One square per replayed bug. 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
-
-[39 replayed bugs](RESULT.md) · [Write a rule](docs/rules.md) · [What this does not show](RESULT.md#not-safe-to-claim) · [Roadmap](ROADMAP.md)
+You do not need this program to use the tests in `cases/`. It installs the
+versions before and after each fix, tries many small inputs on both and writes
+the [logs](../logs/). It can also check a rule you write for your own code.
 
 **Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23. Nobody outside the project has used it yet.
 
@@ -91,7 +80,7 @@ The report records the project directory, Git revision and working tree state be
 
 ## Read the numbers
 
-The [rule reference](docs/rules.md) lists every key and includes runnable Python and C++ examples.
+The [rule reference](rules.md) lists every key and includes runnable Python and C++ examples.
 
 The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. If no pair is comparable and nothing broke, the check is incomplete, even if a separate worked example matches. An infinite or missing answer against a finite one is a broken rule.
 
@@ -123,14 +112,14 @@ The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`
 
 ## Replay recorded cases
 
-[RESULT.md](RESULT.md) describes the 39 cases and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
+From the root of this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
 
     ./replay list                         # validate and count inputs without running projects
     ./replay xarray-weighted-mean         # install and replay one case
     ./replay again xarray-weighted-mean   # use the existing versions
     ./replay                              # install and check every case
 
-The full replay took ten minutes from nothing on a busy 14-core machine. It needs about 8 GB of disk space plus the Docker images.
+The first 39 cases took ten minutes from nothing on a busy 14-core machine and about 8 GB of disk space plus the Docker images. The later cases add to that.
 
 `SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
 
@@ -144,37 +133,8 @@ The full replay took ten minutes from nothing on a busy 14-core machine. It need
 | `envs/` | Pinned Python packages |
 | `blind/` | Prompts, sandbox and records of AI agent runs |
 | `logs/` | Latest recorded output by case |
-| `docs/` | Rule reference, notes on every candidate, comparison with existing tools |
+| `docs/` | This page, the rule reference and notes on every candidate |
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
 
 Each replay generates a short program in the project language under `logs/generated/`. The agent tests under `blind/` are recorded evidence.
-
-
-## When to use something else
-
-None of the ideas here are new, and good tools exist:
-
-- Comparing two runs that should agree is metamorphic testing. [GeMTest](https://github.com/tum-i4/gemtest) offers it for Python with pytest.
-- Use [Hypothesis](https://github.com/HypothesisWorks/hypothesis) in Python if you want many varied inputs. It generates and shrinks them far better than our fixed grid. Trying all small inputs first is the idea behind SmallCheck.
-- [fest](https://github.com/sakost/fest), [mutmut](https://github.com/boxed/mutmut) and [cosmic-ray](https://github.com/sixty-north/cosmic-ray) measure a test suite by making small changes to the code. We do not do that. Use them to judge a test suite as a whole. We only check rules someone wrote down.
-
-What you get here:
-
-- Rules are data files with a plain-language statement, separate from any programming language.
-- Each replay case is tied to a real bug and shown to break before the fix and hold after it.
-- The same program checks projects in Python and C++ and names the copy it tested.
-
-Commercial products go further in their own area: [Simulink Test](https://www.mathworks.com/products/simulink-test.html) for models, [Polyspace](https://www.mathworks.com/products/polyspace-code-prover.html) for proofs about C and C++, the [NAG compiler](https://nag.com/fortran-compiler/) for Fortran. We read their documentation and did not try them.
-
-We have not compared our results with any of these tools, and we do not claim to find more bugs or run faster.
-
-## Add a case
-
-Copy a file in `cases/`. `each` fills a list with every combination of the choices, `one` uses one choice as it is, and `distinct` skips lists with too few different values. Unknown keys are refused.
-
-## Credits
-
-The bugs were found and fixed by the projects' own contributors. Every file in `cases/` links to the report and the fix. The first five were [xarray 11867](https://github.com/pydata/xarray/issues/11867) and its [fix](https://github.com/pydata/xarray/pull/11868) (Pranav Somalraju), [pandas 52407](https://github.com/pandas-dev/pandas/issues/52407) and its [fix](https://github.com/pandas-dev/pandas/pull/63048), scikit-learn fixes [30644](https://github.com/scikit-learn/scikit-learn/pull/30644) (Antoine Baker) and [30787](https://github.com/scikit-learn/scikit-learn/pull/30787) (Lucy Liu), and [Boost.Histogram 310](https://github.com/boostorg/histogram/issues/310) (reported by henryiii) with its [fix](https://github.com/boostorg/histogram/pull/311). The probes in the xarray and Boost cases are taken from those issues.
-
-Code is under the [MIT licence](LICENSE). Documents (`*.md`) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tested projects keep their own licences and are downloaded, not included.

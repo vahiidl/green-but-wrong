@@ -86,3 +86,16 @@ In the first lookup trial, reducing the mapped series in Dask before computing i
 [xarray 11262](https://github.com/pydata/xarray/issues/11262) reproduced on the reported shape. I used Python 3.11, xarray 2026.2.0, Dask 2026.3.0, NumPy 2.4.3, pandas 3.0.1, h5netcdf 1.8.1 and h5py 3.16.0. I drew 200 × 1500 uniforms with NumPy default_rng seed 42, cast to float32, multiplied by 1000 and wrote HDF5 chunks of 200 × 500. I reopened the file without Dask and with time chunks of 500, then summed cumulatively along time.
 
 The first chunk agreed exactly. In total 179743 of 300000 entries differed. Maximum absolute difference was 1.1875 and maximum relative difference was 1.772002065081324e-6. Against float64 cumulative sums of the stored inputs, maximum absolute errors were 1.162384033203125 eager and 0.43251825869083405 chunked. [Dask 12359](https://github.com/dask/dask/issues/12359) explains the change in addition order. This is floating-point rounding with no demonstrated fix.
+
+## How long pandas gave the wrong rolling standard error
+
+Checked on 26 December 2026. 1.1.5 has no rolling `sem`. Version
+[1.2.0](https://pypi.org/project/pandas/1.2.0/) of 26 December 2020 gives
+0.7071067811865476 for 0 and 1, and its [own test](https://github.com/pandas-dev/pandas/blob/v1.2.0/pandas/tests/window/test_rolling.py#L884-L891)
+expects 0.707107. [3.0.0](https://pypi.org/project/pandas/3.0.0/) of 21 January
+2026 gives 0.5. We ran 1.1.5, 1.2.0, 2.3.3 and 3.0.0, not every release between.
+
+```sh
+uv run --python 3.9 --with pandas==1.2.0 --with 'numpy<1.24' python -c \
+  "import pandas as pd; print(pd.Series([0, 1]).rolling(2).sem().iloc[-1])"
+```

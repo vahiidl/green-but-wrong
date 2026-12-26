@@ -49,7 +49,7 @@ the target to 1 reversed the verdicts.
 
 ### Dask lookup partitions
 
-[RESULT.md](../../RESULT.md) describes the [2026.3.0 release test](https://github.com/dask/dask/blob/b1025f7192f746c77d07a13945223887a3780f16/dask/dataframe/tests/test_dataframe.py#L4805-L4830).
+The old test in the release is the [2026.3.0 version](https://github.com/dask/dask/blob/b1025f7192f746c77d07a13945223887a3780f16/dask/dataframe/tests/test_dataframe.py#L4805-L4830).
 It called `pytest.xfail` immediately for all 12 combinations with unequal
 partition counts. The data had yet to be constructed. Four others passed.
 

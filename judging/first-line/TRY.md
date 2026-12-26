@@ -3,6 +3,9 @@
 Does your advice help a model find inputs that expose a known error?
 Compare it with the plain request **in the same run**. Set a threshold
 beforehand, say two more cases with a hit among three inputs.
+An answer counts when its input gives different numbers before and after
+the fix. In real work nobody has the repaired version, so a hit does not
+show that anyone would notice the wrong number.
 Twelve cases can show only a large effect. Models may remember fixes.
 In [our run](recognised.csv) GPT-6.3-Astra recognised 5 of 12 errors
 and Claude Opus 5.6 recognised 8. Use our table only as an example.

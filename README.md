@@ -1,0 +1,118 @@
+# Green but Wrong
+
+Real calculations in scientific software that gave a wrong number while the
+project's tests did not raise an alarm. For each one there is a small test
+you can run and reuse.
+
+**What is the standard error of the mean of 0 and 1?** The sample standard
+deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
+
+pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
+until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
+Its own test [expected 0.7071](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175).
+See it with [uv](https://docs.astral.sh/uv/), from a copy of this repository:
+
+```bash
+uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py  # fails: 0.7071
+uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
+```
+
+A second one. Something that moves 1 Å per femtosecond moves 1000 Å per
+picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
+expected that too. Converting back gave 1 again, so a round trip looked fine.
+
+## What is here
+
+**[All 47 cases](cases/README.md)**: 45 fixes in 20 projects, among them NumPy,
+SciPy, scikit-learn, Astropy, Boost.Math, Stan Math and matrixStats. 27 cases
+are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
+hold, the wrong and the right number, a link to the fix and a test that needs
+nothing else from this repository. The projects have repaired all of them.
+
+## Why did the old tests not notice?
+
+We read the closest old test of each case and asked what it did with the wrong number.
+
+| The old test | First 39 cases | 8 added later |
+|---|---:|---:|
+| never tried an input that goes wrong | 26 | 3 |
+| compared the wrong number and accepted it | 6 | 5 |
+| ran the input but never looked at the number | 4 | 0 |
+| failed as expected, or the check was switched off | 3 | 0 |
+
+In 38 of the first 39 cases, one small change to an old test is enough to show
+the wrong number, such as another input or a corrected expected value.
+[We ran each change](reasons/trials/README.md) before and after the fix.
+
+Two AI agents read the tests separately. They agreed on 37 of the first 39
+and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
+
+## Use a case in your own project
+
+1. Find a calculation you also have in the [list](cases/README.md): a weighted
+   mean, a quantile, a unit conversion, merging two parts of the data.
+2. Open its test. The two commands at the top show the wrong and the right number.
+3. Copy it into your test suite and replace the call to the library with a call
+   to your own function. Keep the numbers and the comment that explains them.
+4. Check that the rule is meant to hold for your function. The `scope` line in
+   the `.case` file next to the test says where it holds.
+
+Python tests need uv. C++ tests need git and a C++17 compiler, and the mlpack
+one also curl. Julia and R tests need git and Docker. The commands are for Linux.
+
+## Does advice help to find such errors?
+
+We tried twice, with AI models in place of people, and **could not show that it does**.
+
+- **Asking for the input that goes wrong.** Models suggested inputs for 12 old
+  tests. Adding the question "Which input would make this function go wrong?"
+  found the known error in 5 cases instead of 7 with GPT-6.3-Astra, and in 8
+  both times with Claude Opus 5.6. An answer counted when its input gave different
+  numbers before and after the fix. In real work nobody has the repaired version,
+  so this does not show that anyone would notice. [Result](judging/first-line/README.md) ·
+  [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+- **Explaining a warning.** Models judged 24 real warnings, half of them false
+  alarms. With only the failing test they were right 85.4% of the time, with
+  our rule and worked answer 83.3%, with a free explanation 86.8%.
+  [Result](judging/RESULT.md)
+
+Both trials are small and can only show a large effect. The models recognised
+some of the errors. You can [try your own advice](judging/first-line/TRY.md)
+on the same 12 cases.
+
+The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
+has not been shown to help, and we have not tried it with people.
+
+## Could an existing tool have found them?
+
+Given the rule and a wide enough range of inputs,
+[Hypothesis](https://hypothesis.readthedocs.io/) finds the 23 Python errors
+among the first 39 too. With ranges written by an AI agent it found 21 in every
+run and the other two in 18 and 19 of 20 runs. That agent recognised eight of
+the errors, and these are errors we already knew.
+[Comparison](bench/RESULT.md)
+
+## What this does not show
+
+- **How common such errors are.** We chose the cases knowing the errors. The
+  later eight come from a search in other fields that also looked for old tests
+  that may have accepted the error, so we count them apart.
+- **Anything about whole test suites.** We ran selected checks. In 34 of the
+  first 39 cases one of them passed normally on the version with the error.
+- **That our rules came out right the first time.** We tried the first 39 on
+  random inputs with the repaired versions, and only 19 held as written. For
+  example, "giving every sample the same weight must equal giving no weights"
+  fails for a median error with a weight of 0.3, because the sum of the weights
+  rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
+- **That a person has checked everything.** AI agents wrote and reviewed most
+  of this, and every number comes from a run you can repeat. Found a mistake?
+  Please open an issue.
+
+## More
+
+- [Repeat every case](docs/checker.md) with the program that made the logs
+- [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
+
+The errors were found and fixed by the contributors of each project. Every case
+links to their work. Code is under the [MIT licence](LICENSE), text under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

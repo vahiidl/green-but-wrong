@@ -57,13 +57,14 @@ project's closest test did with the wrong number before the fix
 | statsmodels | [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis](statsmodels-fdr-order.py) | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
 | xarray | [Widening the weights' number type must not change the weighted mean](1-xarray-weighted-mean.py) | 512 | 1.99222 | never tried it | [fix](https://github.com/pydata/xarray/pull/11868) · [case](1-xarray-weighted-mean.case) |
 
-## Seven added later
+## Eight added later
 
 | Project | What must hold (links to the test) | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | Distributions.jl | [The quantile at probability one of a normal truncated to a closed interval equals its upper bound](distributions-truncated-quantile.jl) | ∞ | 1 | accepted it | [fix](https://github.com/JuliaStats/Distributions.jl/pull/1727) · [case](distributions-truncated-quantile.case) |
 | geocat-comp | [The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13](geocat-vapor-slope.py) | 0.144670 | 0.144746 | accepted it | [fix](https://github.com/NCAR/geocat-comp/pull/880) · [case](geocat-vapor-slope.case) |
 | MDAnalysis | [A constant speed covers 1000 times as much distance in a picosecond as in a femtosecond](mdanalysis-speed.py) | 0.001 Å/ps | 1000 Å/ps | accepted it | [fix](https://github.com/MDAnalysis/mdanalysis/pull/5053) · [case](mdanalysis-speed.case) |
+| mlpack | [At the running mean, a batch normalization layer must predict its saved shift after a binary reload](mlpack-batch-norm.cpp) | 0 | 3 | never tried it | [fix](https://github.com/mlpack/mlpack/pull/2999) · [case](mlpack-batch-norm.case) |
 | performance | [Nagelkerke R squared is zero when each observed predictor value has the same response proportions](performance-nagelkerke.R) | 0.9 | 0 | never tried it | [fix](https://github.com/easystats/performance/pull/804) · [case](performance-nagelkerke.case) |
 | pvlib | [The local date of sunrise equals the local date requested, whatever the hour](pvlib-sunrise.py) | 2 January | 1 January | accepted it | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
 | scanpy | [With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts](scanpy-group-scores.py) | −1.3863 | 1.3863 | never tried it | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |

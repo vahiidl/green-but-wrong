@@ -1,6 +1,6 @@
 # How the agent runs on three more bugs are done and judged
 
-Written and committed before the first of these runs. Not changed afterwards; anything learned later goes in RESULT.md.
+Written and committed before the first of these runs. Not changed afterwards; anything learned later goes in [RESULT.md](RESULT.md).
 
 **Runs.** Three bugs (pandas rolling variance, scikit-learn BayesianRidge weights, Boost.Histogram merge), two models (`claude-opus-5-6`, `claude-sonnet-5-6`), three fresh runs each: 18 runs. Every run counts. A run that ends with an error or writes no test file is reported as such and not replaced.
 
