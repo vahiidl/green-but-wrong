@@ -11,13 +11,22 @@
 using boost::math::binomial;
 
 int main() {
-    // At least half the probability must lie at or below the median.
+    // At least half the probability must lie on each side of the median, including it.
     // For three trials at p=1/4, P(0) = 27/64 and P(0 or 1) = 54/64.
     double middle = median(binomial(3, 0.25));
-    std::cout << "Median successes: " << middle << '\n';
+    std::cout << "n=3, p=0.25 gives median " << middle << ", expected 1\n";
     if (middle != 1) return 1;
 
-    // Allow rounding at half. A real shortfall is at least 1/4^10.
-    for (auto law : {binomial(1, 0.5), binomial(4, 0.75), binomial(10, 0.25)})
-        if (!(cdf(law, median(law)) >= 0.5 - 1e-12)) return 1;
+    for (auto law : {binomial(10, 0.75), binomial(4, 0.75), binomial(1, 0.5)}) {
+        double m = median(law);
+        double lower = cdf(law, m);
+        double upper = m == 0 ? 1 : cdf(complement(law, m - 1));
+        // Allow rounding at half. A real shortfall is at least 1/4^10.
+        if (!(lower >= 0.5 - 1e-12 && upper >= 0.5 - 1e-12)) {
+            std::cerr << "n=" << law.trials() << ", p=" << law.success_fraction()
+                      << ", median " << m << " gives tails " << lower << " and " << upper
+                      << ", expected both >= 0.5\n";
+            return 1;
+        }
+    }
 }

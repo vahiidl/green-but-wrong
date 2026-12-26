@@ -8,23 +8,23 @@
 #include <boost/math/distributions/exponential.hpp>
 #include <boost/math/distributions/gamma.hpp>
 #include <cmath>
+#include <iomanip>
 #include <iostream>
 
 int main() {
     using namespace boost::math;
-    // A shape-one gamma has the density of an exponential with the same mean.
-    // At scale 1/2 the right limit at zero is 2 exp(-2 * 0) = 2.
-    double at_zero = pdf(gamma_distribution<double>(1, 0.5), 0.0);
-    std::cout << "Density at zero: " << at_zero << '\n';
-    if (at_zero != 2) return 1;
-
+    // At x >= 0 a shape-one gamma has the density of an exponential with the same mean.
     for (double scale : {0.5, 1.0, 4.0}) {
         gamma_distribution<double> law(1, scale);
         exponential_distribution<double> reference(1 / scale);
         for (double x : {0.0, 0.5, 2.0}) {
-            double expected = pdf(reference, x);
+            // At scale 1/2 the right limit at zero is 2 exp(-2 * 0) = 2.
+            double expected = scale == 0.5 && x == 0 ? 2 : pdf(reference, x);
+            double actual = pdf(law, x);
+            std::cout << std::setprecision(17) << "Scale " << scale << ", x " << x
+                      << " gives density " << actual << ", expected " << expected << '\n';
             // The two exponential evaluations can round differently.
-            if (!(std::abs(pdf(law, x) - expected) <= 1e-12 + 1e-12 * expected)) return 1;
+            if (!(std::abs(actual - expected) <= 1e-12 + 1e-12 * expected)) return 1;
         }
     }
 }

@@ -14,16 +14,22 @@ double mad(std::vector<double> sample) {
 }
 
 int main() {
-    // A common shift preserves the median absolute deviation.
+    // A common shift that preserves differences leaves the median absolute deviation unchanged.
     // The median of 1 and 3 is 2. Both distances from 2 are 1.
     double spread = mad({1, 3});
-    std::cout << "Median absolute deviation: " << spread << '\n';
+    std::cout << "MAD of [1,3] is " << spread << ", expected 1\n";
     if (spread != 1) return 1;
 
     // Shifts and deviations here are exact small integers or halves.
     for (std::vector<double> sample : {std::vector<double>{0, 1}, {0, 2, 2}, {1, 1}}) {
         double original = mad(sample);
         for (auto& x : sample) x += 4;
-        if (mad(sample) != original) return 1;
+        double shifted = mad(sample);
+        if (shifted != original) {
+            std::cerr << "MAD after adding 4 to";
+            for (double x : sample) std::cerr << ' ' << x - 4;
+            std::cerr << " is " << shifted << ", expected " << original << '\n';
+            return 1;
+        }
     }
 }

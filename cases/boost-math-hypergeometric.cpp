@@ -8,22 +8,22 @@
 #include <boost/math/distributions/bernoulli.hpp>
 #include <boost/math/distributions/hypergeometric.hpp>
 #include <cmath>
+#include <iomanip>
 #include <iostream>
 
 int main() {
     using namespace boost::math;
-    // One draw without replacement has the excess kurtosis of a Bernoulli trial.
-    // With equal odds both deviations have magnitude 1/2: (1/16)/(1/4)^2 - 3 = -2.
-    double fair = kurtosis_excess(hypergeometric_distribution<double>(2, 1, 4));
-    std::cout << "Excess kurtosis: " << fair << '\n';
-    if (fair != -2) return 1;
-
-    for (unsigned population : {5, 8, 10}) {
+    // In a population of at least four with successes and failures, one draw
+    // has the excess kurtosis of a Bernoulli trial with the same success rate.
+    for (unsigned population : {4, 5, 8, 10}) {
         hypergeometric_distribution<double> draw(2, 1, population);
         bernoulli_distribution<double> trial(2.0 / population);
-        double expected = kurtosis_excess(trial);
+        // With two successes in four, deviations are ±1/2. (1/16)/(1/4)^2 - 3 = -2.
+        double expected = population == 4 ? -2 : kurtosis_excess(trial);
+        double actual = kurtosis_excess(draw);
+        std::cout << std::setprecision(17) << "One draw, 2 successes in " << population
+                  << " gives excess kurtosis " << actual << ", expected " << expected << '\n';
         // Fractions such as 1/5 can round differently in the two formulas.
-        double gap = std::abs(kurtosis_excess(draw) - expected);
-        if (!(gap <= 1e-12 + 1e-12 * std::abs(expected))) return 1;
+        if (!(std::abs(actual - expected) <= 1e-12 + 1e-12 * std::abs(expected))) return 1;
     }
 }

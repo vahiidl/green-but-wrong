@@ -12,13 +12,14 @@ using Law = boost::math::inverse_gaussian_distribution<double>;
 
 int main() {
     // Population kurtosis must exceed excess kurtosis by three.
-    // At unit mean and scale, K(t) = 1 - sqrt(1 - 2t) gives cumulants
-    // k2 = 1 and k4 = 15, hence (k4 + 3*k2^2)/k2^2 = 18.
-    double unit = kurtosis(Law(1, 1));
-    std::cout << "Kurtosis: " << unit << '\n';
-    if (unit != 18) return 1;
-
-    // These power-of-two ratios stay exact when multiplied by 15 and increased by 3.
-    for (auto law : {Law(1, 8), Law(2, 1), Law(4, 2)})
-        if (kurtosis(law) != kurtosis_excess(law) + 3) return 1;
+    for (auto law : {Law(1, 1), Law(1, 8), Law(2, 1), Law(4, 1)}) {
+        // At unit mean and scale, K(t) = 1 - sqrt(1 - 2t) gives cumulants
+        // k2 = 1 and k4 = 15, hence (k4 + 3*k2^2)/k2^2 = 18.
+        double expected = law.mean() == 1 && law.scale() == 1 ? 18 : kurtosis_excess(law) + 3;
+        double actual = kurtosis(law);
+        std::cout << "Mean " << law.mean() << ", scale " << law.scale()
+                  << " gives kurtosis " << actual << ", expected " << expected << '\n';
+        // Multiplying these powers of two by 15 and adding 3 stays exact.
+        if (actual != expected) return 1;
+    }
 }
