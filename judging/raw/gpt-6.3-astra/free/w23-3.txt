@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"Astropy correctly accounts for the Sun’s barycentric offset at J2000, whereas the expected value appears to omit this finite-distance origin translation."}

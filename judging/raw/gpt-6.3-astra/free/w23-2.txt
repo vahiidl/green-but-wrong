@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The expected value neglects the Sun’s barycentric displacement, which correctly changes the right ascension by approximately 0.27573 degrees for this finite-distance coordinate."
+}

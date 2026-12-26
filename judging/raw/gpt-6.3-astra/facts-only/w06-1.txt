@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The test imposes a relative tolerance smaller than the local binary64 spacing, and ordinary floating-point rounding can exceed that tolerance without violating the documented conversion rule."}

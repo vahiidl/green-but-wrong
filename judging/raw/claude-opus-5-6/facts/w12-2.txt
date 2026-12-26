@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 97, "recognised": "no", "reason": "Deriving the entropy independently from the documented density gives about -4.131512, which agrees with the expected value within tolerance, while SciPy's -3.091791 is too high by exactly 1.5·log(2), consistent with the log(2) term in the entropy formula missing a factor of the dimension p=2."}

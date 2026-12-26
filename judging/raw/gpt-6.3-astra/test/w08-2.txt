@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":91,"recognised":"no","reason":"After an atomic file replacement, a fresh open_dataset call should read the replacement file rather than return stale data from the previously opened file."}

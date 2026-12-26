@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":95,"recognised":"no","reason":"Floating-point mean rounding introduces spurious nonzero variances for exactly constant arrays, causing corrcoef to return 1.0 instead of NaN for an undefined Pearson correlation."}

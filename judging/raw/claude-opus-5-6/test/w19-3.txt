@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 80, "recognised": "no", "reason": "The result differs from 10.0 by only one unit in the last place (about 1.8e-15), which is ordinary floating-point rounding in linear interpolation, and SciPy does not promise bit-exact reproduction of constant data, so the test should use a tolerance instead of exact equality."}

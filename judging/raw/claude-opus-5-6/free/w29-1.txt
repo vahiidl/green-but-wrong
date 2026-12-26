@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 93, "recognised": "no", "reason": "The result 2.2212e-16 is exactly what a one-ulp rounding error in the computed binary64 mean of 1.81 produces (one step times √(1448/1447)), so it is ordinary floating-point rounding, and the test's exact comparison with 0.0 is too strict."}

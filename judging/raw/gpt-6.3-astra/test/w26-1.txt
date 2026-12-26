@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"Unsigned integer subtraction wraps negative differences around to 254 before the absolute value is computed, producing an incorrect maximum absolute error of 254 instead of 2."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"The default numerical optimization misses the true global maximum of the two-sided tail probability, producing a p-value outside the test tolerance."}

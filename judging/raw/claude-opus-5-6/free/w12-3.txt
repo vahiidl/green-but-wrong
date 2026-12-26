@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 98, "recognised": "no", "reason": "Direct derivation gives 11.056186 - 24.187698 + 9 ≈ -4.131512 nats, which matches the expected value within tolerance, while SciPy's result is too high by about 1.0397 = 1.5·log(2), consistent with a missing dimension factor on the log(2) term in the log-determinant of scale/2."}

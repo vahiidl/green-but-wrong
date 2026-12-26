@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 95, "recognised": "no", "reason": "The Fisk survival function is exactly 1/(1+x^c), which is about 1e-20 here and easily representable in double precision, so returning 0.0 is a complete loss of precision, most likely from computing it as one minus a CDF that rounds to 1."}

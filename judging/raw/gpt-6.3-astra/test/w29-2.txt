@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The tiny nonzero standard deviation is an expected floating-point rounding artifact, and the test should use a numerical tolerance rather than exact equality."
+}

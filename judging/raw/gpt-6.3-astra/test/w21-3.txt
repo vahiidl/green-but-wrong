@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"SciPy misses the global maximum of the Barnard p-value function, since even a nuisance parameter of 0.51 yields a larger p-value than the reported result."}

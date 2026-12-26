@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"Floating-point rounding breaks mathematically exact ties, producing a spuriously significant p-value of 0.015 instead of 1.0 for a permutation-invariant score."}

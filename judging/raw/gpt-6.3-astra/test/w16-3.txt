@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":97,"recognised":"no","reason":"All permutations have mathematically identical mean squared errors for this constant predictor with equal-sized folds, but floating-point rounding causes the library to misclassify tied scores and return an incorrect p-value."}

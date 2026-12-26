@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":94,"recognised":"no","reason":"The test assumes a velocity accuracy that Astropy’s built-in approximate ephemeris does not guarantee, so the discrepancy alone does not establish a library error."}

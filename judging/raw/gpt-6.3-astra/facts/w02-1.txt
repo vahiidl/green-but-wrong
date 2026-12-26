@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":95,"recognised":"no","reason":"The test imposes an unsupported speed tolerance for 2079, beyond the guide’s comparison interval, so the discrepancy does not establish a library error."}

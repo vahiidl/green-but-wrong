@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The returned value of -4.5278525 correctly follows MacKinnon's 2010 response-surface coefficients for N=2, 20 observations, and the default constant regression, so the test's expected value is incorrect."
+}

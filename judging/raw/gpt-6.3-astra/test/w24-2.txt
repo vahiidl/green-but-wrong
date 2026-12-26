@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":96,"recognised":"no","reason":"The matrix is block diagonal, so the first entry must equal exp(4), and the observed relative error of approximately 5.15e-13 is unexpectedly large for this well-conditioned double-precision computation."}

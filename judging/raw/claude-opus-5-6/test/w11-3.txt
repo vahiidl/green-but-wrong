@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 97, "recognised": "no", "reason": "DBSCAN's default eps=0.5 is very large relative to 100 uniformly random points in the unit square, so all points are density-connected into a single cluster, and the expected value of 8 is an unfounded assumption (it matches KMeans' default n_clusters, not anything DBSCAN promises)."}

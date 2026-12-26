@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":95,"recognised":"no","reason":"Both arrays are constant, so their Pearson correlation is undefined and should be NaN, but floating-point rounding during mean subtraction produces spurious nonzero variances and a misleading correlation of 1.0."}

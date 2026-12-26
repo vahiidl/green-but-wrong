@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"Squaring the extremely small frequencies causes subnormal floating-point precision loss in the relativistic Doppler formula, producing an incorrect velocity instead of the expected approximately 89.951 km/s."}

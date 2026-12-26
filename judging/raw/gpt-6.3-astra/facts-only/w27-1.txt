@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":95,"recognised":"no","reason":"The documented negative-input convention requires 0 for a population of −1, even when repetition is allowed and the number of draws is zero."}

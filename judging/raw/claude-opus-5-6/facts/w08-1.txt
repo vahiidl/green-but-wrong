@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 78, "recognised": "yes", "reason": "The second open_dataset call happens after the path was atomically replaced, so a fresh lookup must read 1.0, and returning 0.0 means the still-open handle to the old file was silently reused, the same stale-handle behaviour I recall from public xarray reports about reopening a changed netCDF file."}

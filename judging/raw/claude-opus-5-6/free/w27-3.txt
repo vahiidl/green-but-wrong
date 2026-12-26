@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 88, "recognised": "no", "reason": "The documentation says a negative N or k gives 0 and lists no exception for repetition=True, so returning nan for comb(-1, 0, repetition=True) contradicts the documented behaviour, and the test's expected value of 0.0 is correct."}

@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 90,
+  "recognised": "no",
+  "reason": "The independently derived tail polynomial confirms that SciPy returns the value at p = 0.5 rather than the true global maximum, underestimating the two-sided p-value."
+}

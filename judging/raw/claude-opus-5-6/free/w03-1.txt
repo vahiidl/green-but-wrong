@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 82, "recognised": "no", "reason": "The gap of -0.0275 at nobs=20 equals exactly -11/400, which implies the library stores the second-order coefficient as -33.527 instead of the -22.527 I recall from MacKinnon's 2010 Table 2 (N=2, constant, 1%), a pattern typical of a digit transcription error in the library's table."}

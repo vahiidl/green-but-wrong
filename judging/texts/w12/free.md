@@ -1,0 +1,5 @@
+For a positive definite matrix S with the given inverse Wishart law, take the negative logarithm of the density over its distinct entries and average it. Natural logarithms give the answer in nats. With identity scale, dimension two and nine degrees of freedom there are three contributions.
+
+The constant is log(2⁹ √π Γ(4.5) Γ(4)), about 11.056186. The density integrates to one. Differentiate this identity in the degrees of freedom to find the mean log determinant. It is −2 log(2) − ψ(4.5) − ψ(4), about −4.031283. Here ψ is the derivative of log gamma. Multiply this average by 6. Finally add half the inverse matrix’s mean trace of 18 from its Wishart law. The sum is about −4.131512 nats. Rounding the log terms to six places changes their weighted sum by at most 0.0000035 nat. The assertion allows 0.001 nat.
+
+The tests check entropy against inverse gamma entropy in one dimension and sampled matrices against a manual construction in three dimensions. They do not check the input shown in the failing test.

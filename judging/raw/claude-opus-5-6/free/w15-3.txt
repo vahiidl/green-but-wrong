@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 96, "recognised": "no", "reason": "The exact survival function 1/(1 + x²) at x = 1e10 is about 1e-20, which is easily representable in binary64 and matches the test's reference well within tolerance, so returning 0.0 is a total loss of precision, most likely from computing the tail as one minus a CDF that has rounded to 1."}

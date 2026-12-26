@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The endpoint values overflow during int8 addition before floating-point promotion, producing −78.5 instead of the correct trapezoidal integral of 433.5."}

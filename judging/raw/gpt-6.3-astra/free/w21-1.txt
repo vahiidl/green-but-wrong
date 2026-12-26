@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 88,
+  "recognised": "no",
+  "reason": "The default 32-point numerical optimization misses the nearby interior maximum, but SciPy documents no accuracy guarantee that would justify the test's strict tolerance."
+}

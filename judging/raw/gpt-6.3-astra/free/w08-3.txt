@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 94,
+  "recognised": "no",
+  "reason": "A new open_dataset call should read the file currently referenced by the path, not return stale data from a handle retained by an earlier independent open."
+}

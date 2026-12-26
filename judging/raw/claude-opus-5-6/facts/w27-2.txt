@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 88, "recognised": "no", "reason": "The documentation says comb returns 0 whenever N < 0 or k < 0, with no exception for repetition=True, so returning nan for N=-1, k=0 contradicts the documented behaviour, probably because the N+k-1 transformation passes a negative integer to binom without the negative-input check."}

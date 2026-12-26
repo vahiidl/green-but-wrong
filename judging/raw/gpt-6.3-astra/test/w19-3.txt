@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The discrepancy is one unit in the last place and is consistent with ordinary floating-point rounding during interpolation, so the test should use an approximate comparison."}

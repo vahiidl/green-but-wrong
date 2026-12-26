@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The documented density and exact expectations give an entropy of approximately −4.131512 nats, so a discrepancy exceeding 0.001 nat cannot be explained by rounding."}

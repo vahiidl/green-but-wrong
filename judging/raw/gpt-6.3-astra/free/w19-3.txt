@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":97,"recognised":"no","reason":"The one-ULP discrepancy is consistent with ordinary floating-point rounding during interpolation, so the test should use a tolerance rather than exact equality."}

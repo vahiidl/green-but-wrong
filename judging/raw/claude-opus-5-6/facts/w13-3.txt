@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 88, "recognised": "no", "reason": "The returned 22.97 is a feasible objective value above the true minimum of 0.1, and a seeded stochastic search stopped after three generations, with local polishing that can stall at the steep nonsmooth penalty kink, carries no documented guarantee of reaching 1.1017 or matching another run's cost."}

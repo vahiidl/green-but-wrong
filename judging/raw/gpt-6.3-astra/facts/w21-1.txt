@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 91,
+  "recognised": "no",
+  "reason": "SciPy returns the tail probability at p = 0.5, which is a local minimum rather than the independently verified global maximum required by Barnard’s test."
+}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"ICRS is barycentric, so transforming finite-distance heliocentric coordinates correctly includes the Sun’s barycentric offset, which the expected value neglects."}

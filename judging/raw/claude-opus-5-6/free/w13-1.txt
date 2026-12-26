@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The expected 1.1017 is neither the true minimum (0.1) nor a documented guarantee, and a stochastic search cut off after three generations, with gradient-based polishing that can stall at the steep non-smooth penalty kink, can legitimately return a feasible but poor value such as 22.97."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":85,"recognised":"no","reason":"The Linux rule guarantees fresh contents only for a new filesystem lookup, and xarray does not guarantee that simultaneous dataset opens use independent file handles."}

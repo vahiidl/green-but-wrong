@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 97, "recognised": "no", "reason": "Deriving the inverse-Wishart entropy for p=2, df=9, scale=I gives lnΓ_2(4.5) + 9 - 3·ln2 - 6·(ψ(4.5)+ψ(4)) ≈ -4.1315, which matches the expected value within tolerance, while SciPy's -3.0918 is too high by exactly 1.5·ln2, consistent with using ln|Ψ| - ln2 instead of ln|Ψ/2| = ln|Ψ| - p·ln2."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"All 100 points are core points forming a single connected component, so DBSCAN correctly identifies exactly one cluster."}

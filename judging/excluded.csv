@@ -1,0 +1,6 @@
+repository,issue,reason
+numpy/numpy,33759,Needs Windows with AVX-512
+statsmodels/statsmodels,12164,Asks for a warning and gives no other number
+scikit-learn/scikit-learn,35323,Needs a data file of 922 rows
+numpy/numpy,33514,The numbers appear only on macOS with ARM
+scipy/scipy,27282,Lists eight different topics. Closed without a decision although one was fixed later

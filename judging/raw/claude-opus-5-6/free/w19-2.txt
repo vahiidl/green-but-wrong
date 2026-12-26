@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 88, "recognised": "no", "reason": "The result differs from 10.0 by a single binary64 ulp, which is ordinary rounding from the weighted linear interpolation arithmetic, and SciPy does not promise bit-exact preservation of constants, so the test's exact equality check is too strict and should use a tolerance."}

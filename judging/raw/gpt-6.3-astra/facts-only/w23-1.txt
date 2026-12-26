@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":96,"recognised":"no","reason":"The angular discrepancy is consistent with the expected heliocentric-to-barycentric translation at finite distance, rather than an error in Astropy's coordinate transformation."}

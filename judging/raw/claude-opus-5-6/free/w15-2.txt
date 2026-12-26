@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 96, "recognised": "no", "reason": "The exact Fisk survival function for shape 2 is 1/(1+x²), which is about 1e-20 at x=1e10 and easily representable in binary64, so returning 0.0 is a total loss of precision, most likely from computing the tail as one minus a CDF that rounds to 1."}

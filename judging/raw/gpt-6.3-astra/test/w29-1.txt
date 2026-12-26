@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The tiny nonzero result is caused by ordinary floating-point rounding in the mean calculation, so the test should use an absolute tolerance rather than exact equality."}

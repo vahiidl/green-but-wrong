@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The true survival probability is approximately 1e-20, so returning zero due to catastrophic cancellation exceeds the specified tolerance and constitutes a numerical accuracy error."}

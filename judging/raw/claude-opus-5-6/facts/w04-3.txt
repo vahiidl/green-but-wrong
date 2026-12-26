@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 92, "recognised": "no", "reason": "The Paule–Mandel equation 2/(0.1 + t) = 2 has the unique positive root 0.9, but starting above it at 1.0 makes the estimating equation negative, and from my memory of the code the iteration then wrongly truncates tau2 to 0 instead of stepping back down to the root."}

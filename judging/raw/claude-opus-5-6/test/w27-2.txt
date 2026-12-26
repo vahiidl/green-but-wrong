@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 85, "recognised": "no", "reason": "As I recall it, the documentation for scipy.special.comb says 0 is returned when N < 0, so nan for N=-1, k=0 with repetition=True contradicts that contract and suggests the invalid-input masking is missed before the underlying binom call, which gives nan for negative integers."}

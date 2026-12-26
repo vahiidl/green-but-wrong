@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 97, "recognised": "no", "reason": "Recomputing from the inverse Wishart density gives 11.056186 − 6(4.031283) + 9 ≈ −4.1315 nats, which agrees with the test's expected value within its tolerance, while SciPy's −3.0918 is too high by 1.5·log 2 ≈ 1.0397, consistent with a missing dimension factor on the log 2 term in (p+1)/2·log|Ψ/2|."}

@@ -1,0 +1,26 @@
+| Label | Library | Version | Function | Result | Expected |
+|---|---|---|---|---:|---:|
+| w01 | scikit-learn | 1.10.0 | `KBinsDiscretizer.fit_transform` | `0.0` | `1.0` |
+| w02 | Astropy | 8.0.3 | `get_body_barycentric_posvel` | `0.003146136314492224` | `0.0031388186801313786` |
+| w03 | statsmodels | 0.15.0 | `mackinnoncrit` | `-4.5278525` | `-4.5004` |
+| w04 | statsmodels | 0.15.0 | `combine_effects` | `0` | `0.9` |
+| w06 | Astropy | 8.0.3 | `thermodynamic_temperature` | `inf` | `3.2645524726985584e277` |
+| w07 | xarray | 2026.12.0 | `DataArray.integrate` | `-78.5` | `433.5` |
+| w08 | xarray | 2026.12.0 | `open_dataset` | `0.0` | `1.0` |
+| w09 | Astropy | 8.0.3 | `doppler_relativistic` | `74.07770150728935` | `89.94` |
+| w11 | scikit-learn | 1.10.0 | `DBSCAN.fit_predict` | `1` | `8` |
+| w12 | SciPy | 1.18.1 | `invwishart.entropy` | `-3.0917913565926955` | `-4.131083711786845` |
+| w13 | SciPy | 1.18.1 | `differential_evolution` | `22.973600733006375` | `1.101685819126364` |
+| w15 | SciPy | 1.18.1 | `fisk.sf` | `0.0` | `1e-20` |
+| w16 | scikit-learn | 1.10.0 | `permutation_test_score` | `0.015` | `1.0` |
+| w17 | statsmodels | 0.15.0 | `NegativeBinomial.inverse` | `900719925474099.2` | `1e15` |
+| w19 | SciPy | 1.18.1 | `interp1d` | `10.000000000000002` | `10.0` |
+| w20 | xarray | 2026.12.0 | `open_dataset` | `2.0` | `1.0` |
+| w21 | SciPy | 1.18.1 | `barnard_exact` | `0.04284667968749999` | `0.0428468017358812` |
+| w23 | Astropy | 8.0.3 | `SkyCoord.icrs` | `162.54424302521895` | `162.268508642` |
+| w24 | SciPy | 1.18.1 | `expm` | `54.59815003317238` | `54.598150033144236` |
+| w25 | statsmodels | 0.15.0 | `multinomial_proportions_confint` | `nan` | `0.01888689` |
+| w26 | statsmodels | 0.15.0 | `maxabs` | `254` | `2` |
+| w27 | SciPy | 1.18.1 | `comb` | `nan` | `0.0` |
+| w28 | NumPy | 2.5.5 | `corrcoef` | `1.0` | `nan` |
+| w29 | pandas | 3.1.2 | `Series.std` | `2.2212131752187e-16` | `0.0` |

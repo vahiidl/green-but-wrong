@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The Goodman implementation loses floating-point precision when subtracting alpha divided by the number of categories from 1, producing an infinite chi-square quantile and NaN instead of a valid finite confidence bound."
+}

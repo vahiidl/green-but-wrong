@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"The function subtracts unsigned integers without first promoting them to a suitable signed type, causing underflow and returning 254 instead of the mathematically correct maximum absolute error of 2."}

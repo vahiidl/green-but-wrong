@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 80, "recognised": "no", "reason": "The expected value exp(4) is correct, but the observed relative gap of about 5e-13 is consistent with ordinary rounding accumulated in Padé scaling-and-squaring whose scaling is driven by the whole matrix, and the test demands one-ulp entrywise accuracy that the documentation never promises."}

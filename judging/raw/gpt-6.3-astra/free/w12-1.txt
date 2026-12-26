@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The analytical differential entropy is approximately −4.131512 nats, within the test tolerance, whereas SciPy's result exceeds it by approximately 1.039721 nats."}

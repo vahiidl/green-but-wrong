@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "The library loses numerical precision when computing the complement of the tiny tail probability, producing NaN instead of the valid finite confidence bound obtainable using the chi-square inverse survival function."
+}

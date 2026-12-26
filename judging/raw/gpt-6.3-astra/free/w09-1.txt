@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"Squaring the extremely small frequencies causes subnormal rounding errors that produce an incorrect velocity, whereas the scale-invariant frequency ratio gives the expected result within tolerance."}

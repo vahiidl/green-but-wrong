@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The correct differential entropy is approximately −4.131512 nats, within the test tolerance, whereas SciPy's result exceeds it by 1.5 log(2), indicating an incorrect entropy formula."}

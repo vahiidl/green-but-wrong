@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 90,
+  "recognised": "no",
+  "reason": "The discrepancy is consistent with the finite numerical optimization performed using the default 32 sampling points, for which SciPy does not guarantee the accuracy required by the assertion."
+}

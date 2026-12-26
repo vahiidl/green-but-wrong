@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The correct inverse-Wishart entropy is -4.131083711786845, and SciPy's result differs by exactly 1.5 times log(2), indicating an incorrect coefficient in the entropy formula."}

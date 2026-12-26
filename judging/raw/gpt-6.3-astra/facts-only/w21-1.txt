@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":84,"recognised":"no","reason":"The default 32-point numerical optimization can miss the closely spaced maxima, and the test imposes a tighter accuracy requirement than the documentation guarantees."}

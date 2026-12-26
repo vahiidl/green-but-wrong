@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 60, "recognised": "no", "reason": "The worked answer follows from the documented rule (edges 0, 0, 1 collapse to 0, 1, leaving no interior cut, so every index is 0), so a library result that differs would contradict the documentation, though the actual output and test code are not shown, which limits confidence."}

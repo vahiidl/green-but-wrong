@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"Squaring extremely small frequencies causes subnormal precision loss, producing an incorrect velocity despite the mathematically scale-invariant frequency ratio."}

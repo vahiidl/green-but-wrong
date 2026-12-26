@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The linear quantile edges are [0, 0, 1], and the documented removal of bins with width <= 1e-8 collapses them to the single bin [0, 1], so encoding every sample, including the maximum, as 0 is the documented behaviour and the test's expectation of 1.0 is wrong."}

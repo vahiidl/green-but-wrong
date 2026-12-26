@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 72, "recognised": "no", "reason": "The maximum absolute difference for these valid integer inputs is exactly 2, but subtracting in unsigned eight-bit arithmetic wraps −2 to 254, so the function silently returns a wrong distance, and the documentation neither warns of this nor excludes unsigned inputs."}

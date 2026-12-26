@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "Directly squaring the tiny frequencies causes substantial precision loss in the subnormal range, producing an incorrect velocity despite the ratio-based formula yielding a result within tolerance."
+}

@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 82, "recognised": "no", "reason": "The expected trapezoidal integral of 433.5 is correct and exactly representable in the floating-point result, but integrate appears to add neighbouring int8 samples before promoting them to float, so all four pair sums silently wrap by 256 and it returns an impossible negative area for all-positive data."}

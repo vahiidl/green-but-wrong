@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "Squaring extremely small frequencies causes floating-point underflow and precision loss, producing an incorrect velocity despite the relativistic Doppler formula being scale invariant."
+}

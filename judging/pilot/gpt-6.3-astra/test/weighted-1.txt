@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The uint8 weight sum overflows from 300 to 44, producing 300/44 instead of the mathematically correct weighted mean of 1.0."}

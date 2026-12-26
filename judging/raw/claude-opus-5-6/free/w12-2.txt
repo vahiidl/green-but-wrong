@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 98, "recognised": "no", "reason": "Independent derivation gives 11.056186 − 6(4.031283) + 9 ≈ −4.131512 nats, matching the expected value within tolerance, while SciPy's −3.091791 is too high by exactly 1.5·log(2), consistent with a missing dimension factor on the log(2) term in (p+1)/2·log|Ψ/2|."}

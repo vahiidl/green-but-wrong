@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":96,"recognised":"no","reason":"Differential evolution with only three iterations and a nonsmooth penalty does not guarantee convergence to a particular objective value, even with a fixed random seed."}

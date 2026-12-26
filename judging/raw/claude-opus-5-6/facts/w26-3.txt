@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 80, "recognised": "no", "reason": "The maximum absolute difference of [1,2,3] and [3,2,1] is unambiguously 2, but maxabs subtracts the uint8 arrays directly so -2 wraps to 254, silently returning a wrong result for valid real-valued inputs with no documented dtype restriction."}

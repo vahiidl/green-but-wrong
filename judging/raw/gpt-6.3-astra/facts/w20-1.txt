@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The matching path and modification time cause a Dask task-key collision that incorrectly substitutes the replacement data for the persisted zeros, producing 2.0 instead of 1.0."}

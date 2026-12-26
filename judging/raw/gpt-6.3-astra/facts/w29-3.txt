@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The observed standard deviation is consistent with a one-ULP rounding error in the computed mean, making exact equality to zero an overly strict floating-point assertion."}

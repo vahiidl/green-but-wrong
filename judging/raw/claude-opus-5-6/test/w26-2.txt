@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 68, "recognised": "no", "reason": "maxabs computes np.max(np.abs(x1 - x2)) without promoting the inputs, so with valid uint8 arrays 1 - 3 wraps around to 254 and the function silently returns a wrong maximum absolute error instead of the correct, representable value 2."}
