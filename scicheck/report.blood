@@ -1,9 +1,6 @@
 namespace scicheck
 
 @derive(std.Json)
-pub struct Decision { status: str = "undecided", by: str = "", why: str = "" }
-
-@derive(std.Json)
 pub struct Finding {
     id: str
     outcome: str
@@ -18,31 +15,14 @@ pub struct Finding {
     worked_examples: Vec<str> = []
     isolation: str = ""
     reference: str = ""
-    decision: Decision = Decision {}
 }
 
-pub fn decisions(text: str) -> Map<str, Decision> fails { Broken } {
-    let out: Map<str, Decision> = Map.new()
-    for (id, value) in entries(text)? {
-        let p = parts(value)
-        if p.len() != 3 || id.is_empty() || p[1].is_empty() || p[2].is_empty() ||
-            !(p[0] == "accepted" || p[0] == "rejected" || p[0] == "undecided") {
-            fail Broken { message: "expected ID: accepted/rejected/undecided | reviewer | reason" }
-        }
-        if out.contains(id) { fail Broken { message: "duplicate decision for $id" } }
-        out.insert(id.clone(), Decision { status: p[0].clone(), by: p[1].clone(), why: p[2].clone() })
-    }
-    out
-}
-
-pub fn apply_reviews(mut findings: Vec<Finding>, reviews: Map<str, Decision>) -> u8 {
+pub fn exit_status(findings: Vec<Finding>) -> u8 {
     let status: u8 = 0
-    for f in mut findings {
-        let review = reviews.lookup(f.id) ?? Decision {}
+    for f in findings {
         let outcome = f.outcome
-        if outcome == "incomplete" { status = 2 }
-        if status != 2 && review.status != "rejected" && outcome != "holds" && outcome != "passed" { status = 1 }
-        f.decision = review
+        if outcome == "incomplete" { return 2 }
+        if outcome != "holds" && outcome != "passed" { status = 1 }
     }
     status
 }
@@ -59,9 +39,6 @@ priv fn describe(f: Finding) -> str {
     if !f.example.is_empty() { out.push("\n  ${safe(f.example)}") }
     if !f.origin.tool.is_empty() { out.push(describe_origin(f.origin)) }
     if !f.test_file.is_empty() { out.push("\n  Test file ${safe(f.test_file)}") }
-    let d = f.decision
-    out.push("\n  ${d.status}")
-    if !d.by.is_empty() { out.push(" by ${safe(d.by)} — ${safe(d.why)}") }
     out
 }
 

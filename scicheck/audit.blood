@@ -180,5 +180,9 @@ pub fn audit(opts: Options, dir: str, mut info: AuditInfo) -> Vec<Finding> needs
             reports.push(tests)
         } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
     }
-    changes(reports[0], reports[1], mut info)
+    let findings = changes(reports[0], reports[1], mut info)
+    if info.runner_exit != "unknown" && info.runner_exit != "0" {
+        findings.push(Finding { id: "test runner", outcome: "failed", reason: "exit status ${info.runner_exit}" })
+    }
+    findings
 }

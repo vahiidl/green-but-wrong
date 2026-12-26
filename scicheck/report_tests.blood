@@ -1,23 +1,5 @@
 namespace scicheck
 
-test "rejection remains visible but only accepted and undecided failures block" {
-    let findings: Vec<Finding> = [Finding { id: "m::test", outcome: "broken", reason: "does not match" }]
-    assert apply_reviews(mut findings, Map.new()) == 1
-    for status in ["rejected", "accepted", "undecided"] {
-        let reviews = decisions("m::test: $status | Ada | units differ")?
-        let code = apply_reviews(mut findings, reviews)
-        assert (code == 0) == (status == "rejected")
-        let text = render(findings, "text", code, AuditInfo {})
-        assert text.contains("broken") && text.contains("$status by Ada") && text.contains("units differ")
-    }
-}
-
-test "unknown and repeated decisions fail closed" {
-    for s in ["a: reject | me | why", "a: rejected | me", "a: accepted | me | ok\na: rejected | me | no"] {
-        assert (try decisions(s)).is_err()
-    }
-}
-
 test "project text stays data in HTML JSON and the terminal" {
     let attack = "</pre><script src='x'>\"&\n"
     let items: Vec<Finding> = [Finding { id: attack.clone(), reason: attack.clone(), outcome: "broken", example: attack.clone() }]
@@ -59,5 +41,15 @@ test "repeated runs preserve prior evidence and record errors separately" {
             if std.sys.Fs.exists("$dir/logs/${e.name}/error.txt")? { errors += 1 }
         }
         assert reports == 1 && errors == 1
+    }
+}
+
+test "a decision cannot suppress another failure with the same name" {
+    for mode in ["check", "audit"] {
+        let error = try {
+            let _ = options([mode.clone(), "input", "--decisions", "old"])?
+            ""
+        } catch { Broken { message } => message }
+        assert error == "unknown option --decisions"
     }
 }

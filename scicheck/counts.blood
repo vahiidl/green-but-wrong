@@ -50,7 +50,7 @@ test "a nonfinite result against a finite reference breaks an otherwise noncompa
         assert f.outcome == "broken" && f.counts.broken == 2 && f.counts.comparable == 0
         assert coverage(f.counts).contains("both finite 0") && !coverage(f.counts).contains("incomplete")
         let findings: Vec<Finding> = [f]
-        assert apply_reviews(mut findings, Map.new()) == 1
+        assert exit_status(findings) == 1
     }
 }
 
@@ -71,7 +71,7 @@ test "nonfinite mismatches break the rule and special matches require documentat
     assert (try observe(mut n, c, "bogus 1")).is_err()
 }
 
-test "all filtered or all undefined is incomplete even if rejected" {
+test "all filtered or all undefined is incomplete" {
     provide { std.sys.Host } {
         let temp = std.r#test.TempDir.new()?
         let dir = temp.path()
@@ -86,7 +86,7 @@ test "all filtered or all undefined is incomplete even if rejected" {
             assert f.outcome == "incomplete"
             assert f.reason.contains("distinct x: 3") == (selected == 0)
             let items: Vec<Finding> = [f]
-            assert apply_reviews(mut items, decisions("t: rejected | reviewer | not relevant")?) == 2
+            assert exit_status(items) == 2
             assert !render(items, "text", 2, AuditInfo {}).contains("holds")
         }
     }

@@ -122,15 +122,11 @@ The reader matches classname and test name, using the suite path when classname 
 
 Text is the default. Use `--format json` for a JSON object with `exit_status`, `findings` and audit metadata, or `--format html` for a single offline page. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
 
-Keep decisions in a plain file and pass it with `--decisions decisions.txt`. Use the rule name or the test ID from the report. Status can be accepted, rejected or undecided.
-
-    mean-order: rejected | Iris | this instrument reports whole metres
-    module::test_sum: accepted | Lee | investigate overflow before release
 
 | Exit | Meaning |
 |---|---|
-| 0 | No outstanding finding requires action under the recorded decisions. A passing grid says nothing about untested inputs. |
-| 1 | A rule broke, an audit found a failure, skip, marked test or unresolved change, or the supplied final runner status was nonzero. Rejected findings stay visible and do not set exit 1. |
+| 0 | No outstanding findings. A passing grid says nothing about untested inputs. |
+| 1 | A rule broke, an audit found a failure, skip, marked test or unresolved change, or the supplied final runner status was nonzero. |
 | 2 | The check was incomplete, used an unintended copy or could not run. Examples include malformed input, a crash or incomplete output. |
 
 ## Isolation and limits
