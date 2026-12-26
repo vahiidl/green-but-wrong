@@ -1,0 +1,94 @@
+namespace scicheck
+
+pub const LIMIT: u64 = 8388608
+
+pub fn read_input(path: str) -> str needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+    let info = std.sys.Fs.stat(std.sys.Fs.resolve(path)?)?
+    if info.kind != .File || info.len > LIMIT { fail Broken { message: "$path must be a regular file of at most 8 MiB" } }
+    std.sys.Fs.read_text(path) catch { std.Malformed { .. } => fail Broken { message: "$path is not UTF-8" }, _ => ? }
+}
+
+/// Use the caller's interpreter and import paths. No replay setup or environment cleaning.
+priv fn local_language(name: str) -> Language needs { std.sys.Env } fails { Broken } {
+    if name == "python" {
+        let l = parse_language("extension: py\nprobe: unused\ntrial: print(float({result}), float({reference}))\nrun: python3 -B {program}")?
+        l.vars.push("PYTHONPATH=.:${std.sys.Env.var("PYTHONPATH") ?? ""}")
+        return l
+    }
+    if name == "cplusplus" {
+        return parse_language(r#"extension: cpp
+list: { }
+before: #include <iostream>
+before: #include <iomanip>
+body: int main() { std::cout << std::setprecision(17);
+probe: unused
+trial: std::cout << double({result}) << " " << double({reference}) << "\n";
+after: }
+build: g++ -std=c++17 -I. -Iinclude {program} -o {binary}
+run: {binary}"#)?
+    }
+    fail Broken { message: "no local runner for $name (use python or cplusplus)" }
+}
+
+pub fn bounded(cmd: std.sys.Command) -> str needs { std.sys.Process } fails { Broken } {
+    let out = std.sys.run_bytes(cmd, LIMIT) catch {
+        std.sys.IoError { kind: .TimedOut, .. } => fail Broken { message: "timed out after ${cmd.timeout_ns / 1000000000} seconds" },
+        std.sys.IoError { kind, .. } => fail Broken { message: "${cmd.program}: ${kind.message()}" }
+    }
+    if out.truncated { fail Broken { message: "output exceeds 8 MiB" } }
+    if out.timed_out { fail Broken { message: "timed out after ${cmd.timeout_ns / 1000000000} seconds" } }
+    if out.status != .Code(0) {
+        let err = std.text.from_utf8(out.stderr) ?? "invalid UTF-8 in error output"
+        let lines = err.trim().lines()
+        let last = if lines.is_empty() { "" } else { lines[lines.len() - 1].clone() }
+        let reason = if out.status == .Code(127) { "missing tool" } else { "command failed (${out.status})" }
+        fail Broken { message: "$reason ${last[0..last.floor_char_boundary(std.num.min(last.len(), 300))]}" }
+    }
+    std.text.from_utf8(out.stdout) catch { _ => fail Broken { message: "output is not UTF-8" } }
+}
+
+pub struct Runner { lang: Language, dir: str, seconds: u64 }
+
+pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>) -> Vec<str> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+    let l = r.lang
+    let program = "${r.dir}/check.${l.extension}"
+    let names: Vec<str> = ["program", "binary"]
+    let values: Vec<str> = [program.clone(), "${r.dir}/check"]
+    std.sys.write_text(program, generate(l, c, trials))?
+    if !l.build.is_empty() { let _ = bounded(command_of(l, l.build, names, values, r.seconds))? }
+    let text = bounded(command_of(l, l.run, names, values, r.seconds))?
+    let lines = text.lines()
+    if lines.len() != trials.len() {
+        fail Broken { message: "expected ${trials.len()} output lines, got ${lines.len()}" }
+    }
+    lines
+}
+
+pub fn mismatch(c: Case, line: str) -> bool fails { Broken } {
+    let pair = line.trim().split(" ")
+    if pair.len() != 2 { fail Broken { message: "expected two numbers per output line" } }
+    !agree(read_float(pair[0])?, read_float(pair[1])?, c.rtol)
+}
+
+pub fn example(t: Trial, line: str) -> str {
+    let pair = line.trim().split(" ")
+    "${t.shown}\n  ${t.shown_result} = ${pair[0]}\n  ${t.shown_reference} = ${pair[1]}"
+}
+
+pub fn check_rule(c: Case, dir: str, seconds: u64) -> Finding needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
+    let l = local_language(c.language)?
+    let runner = Runner { lang: l.clone(), dir: dir.clone(), seconds: seconds }
+    let trials = trials_of(c, l.list_open, l.list_close)?
+    let lines = evaluate(runner, c, trials)?
+    let f = Finding { id: c.name.clone(), outcome: "holds", reason: c.rule.clone(), tried: trials.len() }
+    for i in 0..lines.len() {
+        if mismatch(c, lines[i])? {
+            f.failures += 1
+            if f.failures == 1 {
+                f.outcome = "broken"
+                f.example = example(trials[i], lines[i])
+            }
+        }
+    }
+    f
+}

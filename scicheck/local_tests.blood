@@ -1,0 +1,43 @@
+namespace scicheck
+
+priv fn python_rule(setup: str) -> Case fails { Broken } {
+    parse_rule("name: t\nlanguage: python\nsetup: $setup\none x: 1 | 2\nresult: f({x})\nreference: {x}")?
+}
+
+test "offline rule checks all inputs and reports both numbers for the first failure" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        let dir = t.path()
+        defer std.r#test.TempDir.close(move t)?
+        let f = check_rule(python_rule("f = lambda x: x*x")?, dir, 5)?
+        assert f.tried == 2 && f.failures == 1
+        assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
+        assert check_rule(python_rule("f = abs")?, dir, 5)?.outcome == "holds"
+    }
+}
+
+test "bad project processes produce bounded actionable errors" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        let dir = t.path()
+        defer std.r#test.TempDir.close(move t)?
+        for (setup, message) in [
+            ("raise ValueError('bad input')", "bad input"),
+            ("import time; time.sleep(20)", "timed out"),
+            ("print('noise'); f = abs", "got 3"),
+            ("exit(0)", "got 0"),
+            ("print('x'*9000000)", "exceeds"),
+            ("import sys; sys.stdout.buffer.write(bytes([255])); exit(0)", "UTF-8"),
+        ] {
+            let error = try {
+                let _ = check_rule(python_rule(setup)?, dir, 1)?
+                ""
+            } catch { Broken { message: m } => m, _ => ? }
+            assert error.contains(message)
+        }
+        let cmd = std.sys.command("/usr/bin/env")
+        std.sys.arg(mut cmd, "scicheck-does-not-exist")
+        let err = bounded(cmd) catch { Broken { message } => message }
+        assert err.contains("missing tool")
+    }
+}

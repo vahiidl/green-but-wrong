@@ -1,0 +1,37 @@
+namespace scicheck
+
+@derive(std.Json)
+pub struct Finding {
+    id: str
+    outcome: str
+    reason: str
+    tried: u64 = 0
+    failures: u64 = 0
+    example: str = ""
+}
+
+pub fn safe(text: str) -> str {
+    let out = ""
+    for ch in text.chars() {
+        if ch < 32 || (ch >= 127 && ch <= 159) { out.push(" ") }
+        else { std.text.push_char(mut out, ch) }
+    }
+    out
+}
+
+pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Broken } {
+    if args.len() < 2 { fail Broken { message: "usage: scicheck check RULEFILE..." } }
+    let temp = std.r#test.TempDir.new()?
+    let dir = temp.path()
+    defer std.r#test.TempDir.close(move temp)?
+    let status: u8 = 0
+    for i in 1..args.len() {
+        let path = args[i]
+        let f = try {
+            check_rule(parse_rule(read_input(path)?)?, dir, 30)?
+        } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
+        if f.failures > 0 { status = 1 }
+        std.sys.Stdio.write_out("${safe(f.id)} ${f.outcome} (${f.failures} of ${f.tried} broke the rule) ${safe(f.reason)}\n${safe(f.example)}\n")?
+    }
+    status
+}

@@ -46,3 +46,20 @@ test "impossible or excessive grids are errors" {
         assert refused
     }
 }
+
+test "local rules need no replay metadata and show inputs by default" {
+    let c = parse_rule("name: t\nlanguage: python\neach x: 7\nresult: sum({x})\nreference: 7")?
+    let t = trials_of(c, "[", "]")?
+    assert t.len() == 1 && t[0].shown.contains("x=[7]")
+}
+
+test "invalid rules are errors" {
+    for bad in ["rtol: -1", "rtol: inf", "name: duplicate", "one w: 0"] {
+        let refused = try {
+            let c = parse_rule(sample().replace("sizes: 1 2", bad))?
+            let _ = trials_of(c, "[", "]")?
+            false
+        } catch { Broken { .. } => true }
+        assert refused
+    }
+}

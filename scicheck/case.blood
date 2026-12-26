@@ -55,12 +55,26 @@ pub fn number(text: str) -> u64 fails { Broken } {
 
 /// Read a case file. Unknown keys are refused, so a typing mistake cannot pass silently.
 pub fn parse_case(text: str) -> Case fails { Broken } {
+    read_case(text, true)?
+}
+
+pub fn parse_rule(text: str) -> Case fails { Broken } {
+    read_case(text, false)?
+}
+
+priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
     let c = Case {
         name: "", rule: "", bug: "", fix: "", language: "", toolchain: "", runs: [], prepare: [], setup: [], probes: [], sizes: [], groups: [],
         inputs: [], result: "", reference: "", rtol: 0.0, show: "", show_result: "", show_reference: "",
         own_tests: "", agent_tests: [],
     }
+    let repeatable: Vec<str> = ["run", "setup", "prepare", "probe", "group", "agent tests"]
+    let reserved: Vec<str> = ["group", "n", "top"]
+    let seen: Set<str> = Set.new()
     for (key, value) in entries(text)? {
+        if !repeatable.contains(key) && !seen.insert(key.clone()) {
+            fail Broken { message: "duplicate key: $key" }
+        }
         match key {
             "name" => { c.name = value.clone() },
             "rule" => { c.rule = value.clone() },
@@ -120,7 +134,29 @@ pub fn parse_case(text: str) -> Case fails { Broken } {
             },
         }
     }
-    if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() || c.runs.is_empty() || c.sizes.is_empty() {
+    if !(c.rtol >= 0.0 && c.rtol < 1.0 / 0.0) { fail Broken { message: "rtol must be finite and nonnegative" } }
+    if !replay {
+        if c.sizes.is_empty() { c.sizes.push(1) }
+        if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() {
+            fail Broken { message: "a rule needs name, language, result and reference" }
+        }
+        c.probes.clear()
+        if c.show.is_empty() {
+            c.show = "group {group}, n={n}"
+            for input in c.inputs { c.show.push(", ${input.name}={${input.name}}") }
+        }
+        if c.show_result.is_empty() { c.show_result = "result" }
+        if c.show_reference.is_empty() { c.show_reference = "reference" }
+    }
+    let names: Set<str> = Set.new()
+    for input in c.inputs {
+        if reserved.contains(input.name) || !names.insert(input.name.clone()) {
+            fail Broken { message: "duplicate or reserved input: ${input.name}" }
+        }
+        if !input.each && input.distinct > 0 { fail Broken { message: "distinct requires each" } }
+    }
+    for n in c.sizes { if n > 4096 { fail Broken { message: "list size exceeds 4096" } } }
+    if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() || (replay && c.runs.is_empty()) || c.sizes.is_empty() {
         fail Broken { message: "a case needs name, language, run, sizes, result and reference" }
     }
     for p in c.probes {

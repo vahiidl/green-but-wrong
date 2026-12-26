@@ -310,6 +310,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>) needs { std.sys.Fs, s
 /// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
+    let checking = !args.is_empty() && args[0] == "check"
     let recording = args.len() == 5 && args[0] == "blind"
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
@@ -317,6 +318,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
     for i in first..args.len() { only.push(args[i].clone()) }
     let r = Report { text: "", surprises: 0 }
     try {
+        if checking { return local(args)? }
         if recording {
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
@@ -326,12 +328,12 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
         if r.surprises == 0 { 0 } else { 1 }
     } catch {
         Broken { message } => {
-            std.sys.Stdio.eprintln("scicheck: $message")
-            clean_after_failure()
+            std.sys.Stdio.eprintln("scicheck: ${safe(message)}")
+            if !checking { clean_after_failure() }
             2
         },
         std.sys.IoError { path, kind } => {
-            std.sys.Stdio.eprintln("scicheck: ${kind.message()}: $path")
+            std.sys.Stdio.eprintln("scicheck: ${kind.message()}: ${safe(path)}")
             2
         },
         std.Malformed { .. } => {
