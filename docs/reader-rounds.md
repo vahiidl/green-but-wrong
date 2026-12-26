@@ -12,3 +12,15 @@ show that the project helps people. Problems from real users go first.
 | 1 | same | Finding a calculation meant reading all 47 rows | The list is sorted by kind of calculation and names the language |
 | 1 | same | The commands failed from the root of the repository | The steps say to run them in a folder with only that test |
 | 1 | same | The README speaks of 0 and 1, the test used −1 and 0 | The test uses 0 and 1 |
+| 1 | Use the checklist on an own function, as a scientist who hardly knows testing (Codex) | A copied test without `test_` in its name was never run, and pytest did not say so | Both pages say it |
+| 1 | same | Terms such as "weak oracle", `XFAIL` and `ddof=1` were unknown | The terms are gone, the other two are explained |
+| 1 | same | "Outside the count" was read as "not counted" for a case that is counted | Removed |
+| 1 | same | The table counted eight later cases, the recount still seven | The recount covers eight |
+| 1 | same | Nothing in the list matched the function, and the checklist was hard to find | The steps link to it |
+| 1 | Add a case (Codex) | Replay could not start Python installed by uv in a folder of the reader's choice | Being repaired |
+| 1 | same | Saved logs kept the path of an unusual temporary folder | Being repaired |
+| 1 | same | "Versions and full results" covered only 39 cases | Links to both parts |
+| 1 | same | The guide did not say where the random input method is or where a new row goes | Added |
+
+In round 1 the first reader found two errors in their own new code with our
+cases, and the third built a working case from a fixed SciPy error.

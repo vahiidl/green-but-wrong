@@ -1,6 +1,6 @@
 # Numerical cases from Python wheels
 
-I used the nearest releases on either side of each fix with CPython 3.12 on Linux x86-64. The tables count inputs that broke the rule and upstream tests that passed on each release. Skips are separate. Run each case separately with `./replay NAME` to keep its test output. Copy the summary and test logs before running the next case because replay reuses test log names for shared environments.
+I used the nearest releases on either side of each fix with CPython 3.12 on Linux x86-64. The tables count inputs that broke the rule and upstream tests that passed on each release. Skips are separate.
 
 ## NumPy
 

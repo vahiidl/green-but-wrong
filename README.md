@@ -34,18 +34,22 @@ nothing else from this repository. The projects have repaired all of them.
 1. Look for a calculation you also have in the [list](cases/README.md), which is
    sorted by kind of calculation.
 2. Open its test. Copy it to an empty folder and run the two commands at its top
-   there. They show the wrong and the right number.
+   there. The first fails and prints the wrong number. The second says `passed`.
 3. Ask whether the rule should hold for your function too. The `scope` line in the
    `.case` file next to the test says where it holds for the library. Your own
    function may promise more or less.
 4. Copy the test into your own suite and call your function instead. Keep the
    inputs, the right number and the comment that explains it. **Choose the
    tolerance yourself.** The one in our test is what the library needs, and
-   it can be too wide for yours.
+   it can be too wide for yours. Give a Python file a name that starts with
+   `test_`, otherwise pytest skips it without a word.
 
 If your function is in another language, copy only the inputs and the right number.
+If nothing in the list fits, try the [checklist](CHECKLIST.md) on your function.
+Know an error that is missing? [Add it](CONTRIBUTING.md).
 
-Python tests need uv. C++ tests need git and a C++17 compiler, and the mlpack
+Python tests need uv, which fetches Python, pytest and the library for that one
+command and changes nothing in your own setup. C++ tests need git and a C++17 compiler, and the mlpack
 one also curl. Julia and R tests need git and Docker. The commands are for Linux.
 
 ## Why did the old tests not notice?

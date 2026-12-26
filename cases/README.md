@@ -2,11 +2,12 @@
 
 Each link in the second column opens one small test that needs nothing else
 from this repository. Copy it to an empty folder and run the two commands at
-its top. The first shows the wrong number, the second the repaired version.
+its top. The first fails and prints the wrong number. The second passes.
 
 "Wrong" and "Right" come from that test. "The old test" says what the
 project's closest test did with the wrong number before the fix
-([how we decided](../reasons/METHOD.md), [versions and full results](TESTED.md)):
+([how we decided](../reasons/METHOD.md), versions and full results of the [first 39](TESTED.md) and the
+[eight later ones](../docs/candidates/new-cases.md)):
 
 - **never tried it:** the test ran no input that goes wrong.
 - **accepted it:** the test compared the wrong number and passed.
