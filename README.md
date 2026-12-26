@@ -152,6 +152,8 @@ The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`
     ./replay again xarray-weighted-mean   # use the existing versions
     ./replay                              # install and check every case
 
+The full replay took ten minutes from nothing on a busy 14-core machine. It needs about 8 GB of disk space plus the Docker images.
+
 `SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
 
 ## How it works
