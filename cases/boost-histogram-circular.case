@@ -1,6 +1,6 @@
 name: boost-histogram-circular
 rule: within one period, circular and ordinary axes with the same edges must give the same coordinates
-scope: Increasing finite edges and fractional bin positions from zero up to the number of bins. Beyond these edges the circular axis repeats and the ordinary axis does not.
+scope: Increasing edges of magnitude up to 1e300 and bin positions from zero up to, but not including, the number of bins. The last edge starts the next period of the circular axis.
 units: axis coordinate units, the same as the bin edges
 bug: https://github.com/boostorg/histogram/pull/438
 fix: https://github.com/boostorg/histogram/commit/980e774cee404c9394146107db08200d83d30711

@@ -4,6 +4,7 @@ scope: A nonnegative integer trial count and a success probability in [0, 1]. Th
 units: none, the rule compares probabilities and the example counts successes
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
+# The earlier formula returned floor(np), the middle of three candidate integers.
 language: cplusplus
 run: math-1606-before broken e52e4c485f32e0845e48c078f0efbfb49d5cee29
 run: math-1606-after holds b8c1f01dde84bc85c2051dc52614a0e1cc035c08
@@ -27,7 +28,7 @@ one probability: 0.25 | 0.5 | 0.75
 result: std::min(mass(binomial({trials}, {probability})), 0.5)
 reference: 0.5
 rtol: 0
-tolerance reason: The absolute allowance of 1e-12 covers rounding at half. Every cumulative probability on this grid is a multiple of 1/4^10, so any real shortfall is much larger.
+tolerance reason: The rule compares the same computed probability with one half that the repaired median checks before it returns a value. No allowance is needed.
 show: trial count {trials}, success probability {probability}
 show result: probability at or below median (capped at half)
 show reference: minimum probability

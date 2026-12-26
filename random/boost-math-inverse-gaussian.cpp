@@ -1,0 +1,85 @@
+// Random inputs for cases/boost-math-inverse-gaussian.case. See METHOD.md. Arguments: seed, then written or corrected.
+// Any positive finite mean and scale.
+#define BOOST_MATH_STANDALONE
+#include <boost/math/distributions/inverse_gaussian.hpp>
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+const long COUNT = 100000;
+const double RTOL = 0;
+const double TOP = std::numeric_limits<double>::max(), TINY = std::numeric_limits<double>::denorm_min();
+std::mt19937_64 rng;
+double uniform(double a, double b) { return a + (b - a) * ((rng() >> 11) * 0x1p-53); }
+long whole(long a, long b) { return a + long(rng() % (std::uint64_t(b - a) + 1)); }
+// Short in half of the draws, up to the high limit in the others.
+long length(long low, long high) { return whole(low, rng() % 2 ? low + 4 : high); }
+
+// One positive finite value.
+double positive(std::string& family) {
+  switch (whole(0, 4)) {
+    case 0: family = "small integers"; return whole(1, 10);
+    case 1: family = "decimals"; return whole(1, 1000) / 100.0;
+    case 2: family = "ordinary"; return std::pow(10, uniform(-3, 3));
+    case 3: family = "whole range"; return std::ldexp(uniform(1, 2), whole(-1022, 1023));
+    default: family = "boundary"; return std::vector<double>{TINY, 0x1p-1022, 1, TOP}[whole(0, 3)];
+  }
+}
+
+std::string show(const std::vector<double>& x) {
+  std::ostringstream s;
+  s.precision(17);
+  for (double v : x) s << v << " ";
+  return s.str();
+}
+
+// One draw and its two numbers, or false to draw again.
+bool draw(std::string& family, std::string& inputs, double& a, double& b) {
+  std::string other;
+  double mean = positive(family), scale = positive(other);
+  family = "mean " + family + ", scale " + other;
+  inputs = "mean, scale: " + show({mean, scale});
+  boost::math::inverse_gaussian_distribution<double> d(mean, scale);
+  a = kurtosis(d);
+  b = kurtosis_excess(d) + 3;
+  return true;
+}
+
+int main(int, char** arguments) {
+  rng.seed(std::stoull(arguments[1]));
+  std::map<std::string, std::pair<long, long>> families;
+  std::vector<std::string> first;
+  std::string shortest;
+  long pairs = 0, failures = 0, undefined = 0;
+  double worst = 0;
+  for (long i = 0; i < 200 * COUNT && pairs < COUNT; i++) {
+    std::string family, inputs, error;
+    double a = 0, b = 0;
+    try { if (!draw(family, inputs, a, b)) continue; } catch (const std::exception& e) { error = e.what(); }
+    if (error.empty() && ((a != a && b != b) || (a == b && std::isinf(a)))) { undefined++; continue; }
+    double gap = !error.empty() || !std::isfinite(a) || !std::isfinite(b) ? INFINITY : a == b ? 0 : std::abs(a - b) / std::abs(b);
+    bool good = error.empty() && std::abs(a - b) <= RTOL * std::abs(b);
+    pairs++;
+    families[family].first++;
+    if (gap > worst) worst = gap;
+    if (good) continue;
+    failures++;
+    families[family].second++;
+    std::ostringstream line;
+    line.precision(17);
+    if (error.empty()) line << a << " against " << b; else line << "error: " << error.substr(0, 160);
+    line << " for " << inputs;
+    if (first.size() < 3) first.push_back(line.str().substr(0, 300));
+    if (shortest.empty() || line.str().size() < shortest.size()) shortest = line.str();
+  }
+  std::cout << "boost-math-inverse-gaussian: seed " << arguments[1] << ", " << pairs << " pairs, " << failures << " failures, largest relative error " << worst << ", " << undefined << " undefined pairs\n";
+  for (auto& f : families) std::cout << "  " << f.first << ": " << f.second.second << " of " << f.second.first << " failed\n";
+  for (auto& line : first) std::cout << "  failure: " << line << "\n";
+  if (!shortest.empty()) std::cout << "  shortest failure: " << shortest.substr(0, 600) << "\n";
+}

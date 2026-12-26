@@ -116,7 +116,7 @@ the errors, and these are errors we already knew.
   first 39 cases one of them passed normally on the version with the error.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
-  failure as first written. A reviewer then broke one of those. For
+  failure as first written. In the end we said more exactly where 25 of them hold. For
   example, "giving every sample the same weight must equal giving no weights"
   fails for a median error with a weight of 0.3, because the sum of the weights
   rounds. It now covers whole-number weights. [All changes](random/RESULT.md)

@@ -1,6 +1,6 @@
 name: boost-math-mad
 rule: adding a constant to all observations must preserve their median absolute deviation
-scope: Nonempty finite samples with the median recomputed after a common shift that preserves differences. The rule can fail with a fixed center or a shift large enough to round distinct observations together.
+scope: A nonempty finite sample in which every observation takes the same shift without rounding, with the median recomputed. For an even count the observations are whole numbers of magnitude at most 2^50 before and after the shift.
 units: observation units, because the statistic is a median of absolute differences
 bug: https://github.com/boostorg/math/pull/997
 fix: https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9

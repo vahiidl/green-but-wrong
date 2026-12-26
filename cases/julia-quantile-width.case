@@ -1,6 +1,6 @@
 name: julia-quantile-width
 rule: widening signed integers must preserve the sample quantile
-scope: Signed values in [-128, 127] and probabilities 1/4, 1/2 or 3/4. Narrowing values outside that range need not preserve them.
+scope: A nonempty sample of 8, 16 or 32 bit signed integers, and probability 1/4, 1/2 or 3/4. Quarter steps between such integers are exact in Float64.
 units: Sample units. The probability is dimensionless.
 bug: https://github.com/JuliaStats/Statistics.jl/issues/144
 fix: https://github.com/JuliaStats/Statistics.jl/pull/145
@@ -20,7 +20,7 @@ each sample: -68 | 0 | 60 | 100
 one p: 0.25 | 0.5 | 0.75
 result: quantile(Int8.({sample}), {p})
 reference: quantile(Int64.({sample}), {p})
-tolerance reason: Quarter steps between small integers are exact.
+tolerance reason: Quarter steps between integers of at most 32 bits are exact.
 rtol: 0
 show: sample {sample} at probability {p}
 show result: Int8 quantile

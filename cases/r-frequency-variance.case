@@ -1,6 +1,7 @@
 name: r-frequency-variance
 rule: frequency weights must give the same sample variance as repeating each observation
-scope: Positive integer counts with at least two observations in total. Reliability weights need a different variance correction.
+scope: At least two distinct readings with positive integer counts that total at most 10,000. In the repeated sample, the standard deviation and the largest magnitude lie between 1e-150 and 1e150 and differ by at most a factor of 1,000.
+# A single value gives NA whatever its count, which is intended: https://github.com/HenrikBengtsson/matrixStats/issues/73
 units: Squared sample units. Frequencies are counts.
 bug: https://github.com/HenrikBengtsson/matrixStats/issues/72
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0
@@ -18,7 +19,7 @@ distinct sample: 2
 each counts: 1 | 2 | 3
 result: weightedVar({sample}, {counts})
 reference: var(rep({sample}, {counts}))
-tolerance reason: Normalizing weights and centering introduce rounding in different orders.
+tolerance reason: Normalizing weights and centering introduce rounding in different orders. Each deviation rounds by up to 1.1e-16 of the largest magnitude, which is at most 1,000 standard deviations, so the variance changes by a few times 2 × 1000 × 1.1e-16 = 2.2e-13.
 rtol: 1e-12
 show: sample {sample} with frequencies {counts}
 show result: weighted variance

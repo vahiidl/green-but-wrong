@@ -1,6 +1,6 @@
 name: pandas-rolling-sem
 rule: the standard error in a complete window equals its sample standard deviation divided by the square root of its size
-scope: Unweighted windows of at least two finite observations with ddof=1. With missing data, the full window size may differ from the observed count.
+scope: One complete unweighted window of 2 to 100 finite readings, and the sample standard deviation. Unless all readings are equal, the standard deviation and the largest magnitude lie between 1e-100 and 1e100 and differ by at most a factor of 100.
 units: same as the observations, which are dimensionless here
 bug: https://github.com/pandas-dev/pandas/issues/63180
 fix: https://github.com/pandas-dev/pandas/pull/63181
@@ -15,7 +15,7 @@ sizes: 2 3 4
 each values: -1 | 0 | 2
 result: pd.Series({values}).rolling({n}).sem().iloc[-1]
 reference: statistics.stdev({values}) / {n}**0.5
-tolerance reason: These short windows contain small integers. A relative allowance of 1e-12 covers rounding in double-precision variance and square roots.
+tolerance reason: The variance is updated once per observation and rounds each time by about 1.1e-16 of the largest magnitude, which is at most 100 standard deviations. That gives up to 100 × 100 × 1.1e-16 = 1.1e-12, and the square root halves it.
 rtol: 1e-12
 show: window {values}
 show result: rolling standard error

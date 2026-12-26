@@ -1,6 +1,7 @@
 name: astropy-linear-clip
 rule: a clipped linear stretch of normalized pixels must equal clipping the transformed intensities to the display range
-scope: Finite intensities in [0, 1] with clip enabled. Outside this interval the input may also be clipped before stretching. With clipping disabled the output can exceed 1.
+scope: Pixels, slope and intercept are finite float64 numbers, the pixels lie in [0, 1] and clipping is enabled.
+# A narrower type rounds the stretch differently from the reference. Outside [0, 1] the input may also be clipped before stretching.
 units: none. Intensities are fractions of the display range.
 bug: https://github.com/astropy/astropy/pull/17943
 fix: https://github.com/astropy/astropy/pull/17943

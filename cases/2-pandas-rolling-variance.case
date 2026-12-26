@@ -1,6 +1,7 @@
 name: pandas-rolling-variance
 rule: a value that has left the window must not affect the rolling variance
-scope: Full trailing windows with at least two distinct finite values and sample variance (ddof 1). A singleton has no sample variance. An expanding window still includes the earlier value.
+scope: The sample variance of the same 2 to 15 readings, with and without one earlier reading. All magnitudes are below 1e150. The window's sample standard deviation is above 1e-150 and at least a millionth of its largest magnitude.
+# Several earlier readings are outside this comparison: https://github.com/pandas-dev/pandas/issues/72910
 units: none. These are dimensionless readings. Variance would use the square of the reading unit.
 bug: https://github.com/pandas-dev/pandas/issues/52407
 fix: https://github.com/pandas-dev/pandas/pull/63048
@@ -15,8 +16,8 @@ each window: 1.0 | 2.0 | 4.0
 distinct window: 2
 result: pd.Series([{earlier}] + {window}).rolling({n}).var().iloc[-1]
 reference: pd.Series({window}).rolling({n}).var().iloc[-1]
-rtol: 1e-3
-tolerance reason: Removing a large value can lose precision by subtraction. Allow 0.1% relative error on nonzero variances to tolerate residual rounding.
+rtol: 1e-2
+tolerance reason: The 1% is an empirical margin. pandas recomputes a window when an update leaves less than 1000 × 2.2e-16 of the sum of squares, which its source describes as three remaining digits. The largest error in random runs aimed at that limit was 0.4%.
 example: Three readings after a large value leaves | pd.Series([1e7, 1.0, 2.0, 1.0]).rolling(3).var().iloc[-1] | 0.3333333333333333
 example source: The mean is 4/3. The sample variance is (1/9 + 4/9 + 1/9) / (3 − 1) = 1/3.
 show: window {window}

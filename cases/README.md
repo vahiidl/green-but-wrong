@@ -76,7 +76,7 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
-| [Proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two](statsmodels-equivalence.py) | statsmodels, Python | 1.84326e-09 | 0.5 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8333) · [case](statsmodels-equivalence.case) |
+| [Concluding equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two](statsmodels-equivalence.py) | statsmodels, Python | 1.84326e-09 | 0.5 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8333) · [case](statsmodels-equivalence.case) |
 | [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis (two-stage false discovery rate)](statsmodels-fdr-order.py) | statsmodels, Python | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
 | [A grid search scoring a constant zero prediction must include the validation weights in the mean squared error](sklearn-grid-score.py) | scikit-learn, Python | 0.5 | 0.75 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/30743) · [case](sklearn-grid-score.case) |
 | [Positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times](3-sklearn-bayesian-ridge.py) | scikit-learn, Python | 0.717949 | 0.784314 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30644) · [case](3-sklearn-bayesian-ridge.case) |

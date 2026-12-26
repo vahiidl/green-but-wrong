@@ -1,6 +1,7 @@
 name: scipy-yule-weights
 rule: scaling all feature weights by the same positive factor must preserve Yule distance
-scope: Binary rows with all four joint outcomes represented and positive finite weights. A zero scale erases the table. If both cross products vanish the ratio is undefined.
+scope: Two binary rows of up to 200 features in which all four combinations occur. The weights are scaled in float64 and lie between 1e-150 and 1e150 before and after.
+# Products of two cell sums then neither overflow nor vanish.
 units: none. The same squared weight unit cancels from the numerator and denominator.
 bug: https://github.com/scipy/scipy/issues/23109
 fix: https://github.com/scipy/scipy/pull/23110
@@ -18,7 +19,7 @@ one scale: 0.5 | 1 | 1.5
 result: distance(np.array({weights}) * {scale})
 reference: distance(np.array({weights}))
 rtol: 1e-12
-tolerance reason: Small counts and binary scale factors are exact. Allow rounding in the final ratio.
+tolerance reason: All terms are positive, so nothing cancels. Each of four cell sums adds up to 200 weights and rounds by at most 200 × 1.1e-16 = 2.2e-14, and the ratio combines four of them on each side.
 example: Four joint outcomes with half a count each | distance(np.array([0.5, 0.5, 0.5, 0.5])) | 1
 example source: Each cell has weight 1/2. For cell weights a, b, c, d the distance 2bc/(ad + bc) is (2 × 1/4)/(1/4 + 1/4) = 1.
 show: weights {weights} scaled by {scale}
