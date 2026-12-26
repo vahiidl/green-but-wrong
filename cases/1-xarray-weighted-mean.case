@@ -1,6 +1,6 @@
 name: xarray-weighted-mean
 rule: widening the weights' number type must not change the weighted mean
-scope: Finite values with nonnegative integer weights preserved exactly by the cast. With total weight zero both means are undefined (NaN). A cast that rounds a weight can change the mean.
+scope: Finite float64 readings, or integers whose absolute products with the weights add up to at most 2^53. The weights are nonnegative integers that float64 holds exactly. With total weight zero both means are undefined.
 units: none. Values are dimensionless and weights count occurrences.
 bug: https://github.com/pydata/xarray/issues/11867
 fix: https://github.com/pydata/xarray/pull/11868
@@ -41,5 +41,3 @@ show result: mean with the weights stored as {group}
 show reference: mean with the same weights stored as float64
 
 own tests: xarray.tests.test_weighted
-agent tests: blind/correctness-prompt test_weighted_mean_agent.py
-agent tests: blind/plain-prompt test_weighted_mean_agent.py

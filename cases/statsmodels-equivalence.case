@@ -1,5 +1,5 @@
 name: statsmodels-equivalence
-rule: proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two
+rule: concluding equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two
 scope: Two independent samples of 100, a difference of proportions, symmetric margins and one-sided Wald tests with positive standard errors. This combination does not apply to a two-sided test of equality.
 units: none, a p-value
 bug: https://github.com/statsmodels/statsmodels/issues/8213

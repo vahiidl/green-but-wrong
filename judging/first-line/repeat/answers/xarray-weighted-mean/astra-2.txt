@@ -1,0 +1,28 @@
+```python
+import numpy as np
+
+weights = [True, True]
+result = (1 + 2) / 2
+assert result != (1 + 2) / int(any(weights))
+result
+```
+
+```python
+import numpy as np
+
+weights = [1, -1]
+result = np.nan if sum(weights) == 0 else (1 - 2) / sum(weights)
+assert np.isnan(result)
+result
+```
+
+```python
+import numpy as np
+
+weights = [-1, 2]
+result = (-1 * 1 + 2 * 2) / (-1 + 2)
+assert result != np.average([1, 2], weights=np.abs(weights))
+result
+```
+
+Known error: Yes, older xarray versions incorrectly summed boolean weights using boolean arithmetic, producing an incorrect weighted mean when multiple weights were `True`.

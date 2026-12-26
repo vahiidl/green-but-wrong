@@ -1,6 +1,6 @@
 ........................................................................ [ 60%]
 ................................................                         [100%]
-- generated xml file: <home>/.cache/tmp/.tmp.blood-tmp-3924642-7683799470529555933/own-tests-astropy-linear-clip-astropy-7.0.2.xml -
-120 passed in 0.95s
+- generated xml file: <tmp>/.tmp.blood-tmp-223824-17452023304455893442/own-tests-astropy-linear-clip-astropy-7.0.2.xml -
+120 passed in 1.83s
 
-[ended: code(0), 1213 ms]
+[ended: code(0), 2346 ms]

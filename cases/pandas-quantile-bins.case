@@ -1,6 +1,7 @@
 name: pandas-quantile-bins
 rule: for n + 1 equally spaced values, the first of n right-closed quantile bins contains exactly two values
-scope: Distinct increasing values, n at least two, linear quantiles and an inclusive minimum. Ties or left-closed bins can change the count.
+scope: At least three equally spaced numbers, stored as integers, float32 or float64, that stay distinct in float64. Quantiles are linear and the minimum is included.
+# qcut computes its edges in float64. Beyond 2^53 consecutive integers coincide there.
 units: none, a count of observations
 bug: https://github.com/pandas-dev/pandas/issues/59355
 fix: https://github.com/pandas-dev/pandas/pull/59409

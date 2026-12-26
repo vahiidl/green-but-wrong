@@ -1,2 +1,0 @@
-# The affected xarray. Needs the environments that ./replay installs.
-mount: .replay/envs/xarray-buggy

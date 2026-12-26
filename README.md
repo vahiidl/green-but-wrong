@@ -1,180 +1,161 @@
 # Green but Wrong
 
-**A test suite can be green while the numbers are wrong.** This project collects real cases of that and has a small tool, `scicheck`, to look for it in your own project.
+Real calculations in scientific software that gave a wrong number, and the
+project's own test for them did not stop it. For each one there is a small
+test you can run and reuse.
 
-The mean of 300 ones is 1. With weights of one stored as 8-bit integers, xarray gave this until December 2026, while its own tests for that function passed:
+**What is the standard error of the mean of two independent readings, 0 and 1?**
+The sample standard deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
 
-| | Sum of the weights | Weighted mean |
+pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
+until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
+Its own test [expected 0.7071](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175).
+See it with [uv](https://docs.astral.sh/uv/), from a copy of this repository:
+
+```bash
+uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py  # fails: 0.7071
+uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
+```
+
+A second one. Something that moves 1 Å per femtosecond moves 1000 Å per
+picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
+[expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
+gave 1 again, so a round trip looked fine.
+
+In both examples the old test expected the wrong number. More often it
+[never tried an input that goes wrong](#why-did-the-old-tests-not-notice).
+
+## What is here
+
+**[All 47 cases](cases/README.md)**: 45 fixes in 20 projects, among them NumPy,
+SciPy, scikit-learn, Astropy, Boost.Math, Stan Math and matrixStats. 27 cases
+are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
+hold, the wrong and the right number, a link to the fix and a test that needs
+nothing else from this repository. The reported error is gone in the repaired version of each.
+That does not make each calculation right for all inputs: a pandas rolling variance can
+[still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
+
+## Use a case in your own project
+
+1. Look for a calculation you also have in the [list](cases/README.md), which is
+   sorted by kind of calculation. Its link opens the test. If nothing fits, try the
+   [checklist](CHECKLIST.md) on your function instead.
+2. Ask whether the rule should hold for your function too. The `scope` line in the
+   `.case` file next to the test says where it holds for the library. Your own
+   function may promise more or less, and sometimes only a part fits.
+3. If you want to see the error itself, copy the test to an empty folder and run the
+   two commands at its top. The first fails and prints the wrong number. The
+   second ends without an error.
+4. Copy the whole test into your own suite and call your function instead. Keep
+   every input, also those in the loop: a function can pass the first one and fail the
+   next. Keep the right number and the comment that explains it. **Choose the
+   tolerance yourself.** Ours suits the library and these inputs, and it can be too wide
+   for yours. [Allow what rounding needs](CHECKLIST.md), not what makes the test pass. Name a Python file `test_….py` or `…_test.py`,
+   otherwise pytest skips it without a word.
+
+If your function is in another language, copy all the inputs and the right numbers.
+Know an error that is missing? [Add it](CONTRIBUTING.md).
+
+Only step 3 needs more than your own setup. It is written for Linux. Python tests need
+uv, which fetches Python, pytest and the library for that one command and keeps them
+in its own folders. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
+`g++`, and the mlpack one also curl, tar and ar. Julia and R tests need git and Docker.
+Where a command has `git clone --revision`, git must be 2.49 or newer.
+
+## Why did the old tests not notice?
+
+We read the closest old test of each case and asked what it did with the wrong number.
+
+| The old test | First 39 cases | 8 added later |
 |---|---:|---:|
-| xarray before the fix | 44 | **6.82** |
-| xarray after the fix | 300 | **1.0** |
-
-You write one rule that must hold, such as "a count of 2 equals listing the value twice". `scicheck` tries small inputs and shows the first one that breaks the rule with both numbers.
-
-![Were the project's own tests green while the bug was there? One square per replayed bug. 21 green in the recorded replay, 14 green in a separate run by hand, 1 marked as expected failures, 3 not run.](docs/own-tests.svg)
-
-[39 replayed bugs](RESULT.md) · [Write a rule](docs/rules.md) · [What this does not show](RESULT.md#not-safe-to-claim) · [Roadmap](ROADMAP.md)
-
-**Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23. Nobody outside the project has used it yet.
-
-## First ten minutes
-
-### 1. Build once
-
-Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. Replay of JUnit results needs `xmllint` from libxml2. The Blood test suite needs both tools and NumPy.
-
-Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
-
-    blood --version
-    cd scicheck
-    blood run scicheck.builder.main -- ../scicheck-bin
-    cd ..
-    export SCICHECK="$PWD/scicheck-bin"
-    "$SCICHECK" --help
-
-To run the tool's own tests, use `blood check`, `blood lint` and `blood test` inside `scicheck/`.
-
-### 2. Check one rule
-
-Change to a small project folder of your choice. Save these lines in `mean.case` there. This rule uses only the Python standard library. The check runs offline.
-
-    name: mean-order
-    language: python
-    rule: reversing observations preserves their mean
-    scope: finite integer observations from 1 to 2
-    units: metres
-    rtol: 0
-    tolerance reason: these means are exact halves, so no relative allowance is needed
-    setup: from statistics import mean
-    sizes: 1 2
-    each x: 1 | 2
-    result: mean({x})
-    reference: mean({x}[::-1])
-    example: two observations | mean([1, 2]) | 1.5
-    example source: by hand, (1 + 2) / 2 = 1.5
-
-Run the check.
-
-    "$SCICHECK" check mean.case
-
-Expect 6 comparable inputs, 0 broken, a worked answer of 1.5 and exit 0. The path under test is unknown because the rule names no project module.
-
-### 3. Break the rule
-
-Replace the entire `result` line in `mean.case` with this line. Leave the reference unchanged.
-
-    result: int(mean({x}))
-
-Run it again.
-
-    "$SCICHECK" check mean.case
-
-Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 instead of 1.5.
-
-## Check the intended copy
-
-Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision. A plain `blood build` also works, but then reports the revision as unknown.
-
-Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
-
-    under test: mypackage.stats
-
-For C++, use the include path without quotes or brackets, for example `under test: myproject/variance.hpp`. The program reads Python's loaded module `__file__` in the same process, or the compiler's dependency file. It refuses an unloaded module, a missing or ambiguous header, and any resolved copy outside the current folder. Python packages in `site-packages` or `dist-packages` also require explicit permission even inside a project virtual environment. To deliberately test an installed release, add `--allow-installed`. The report labels the external copy. Omitting the key leaves the path unknown.
-
-Python checks use `--python` first, then the active environment's `$VIRTUAL_ENV/bin/python`, then `python3`. The report says which one was selected. In a project with a `src/` layout, use an editable install in that environment or add `--import-dir src` to search that folder before the project root. Import errors list the interpreter and search paths. Use `--allow-installed` only when the installed copy is your intended target. C++ checks use `g++` by default. Pass compiler arguments one at a time.
-
-    "$SCICHECK" check variance.case --python .venv/bin/python
-    "$SCICHECK" check variance.case --import-dir src
-    "$SCICHECK" check variance.case --compiler /usr/bin/g++ --flag -O2 --flag -Iinclude
-
-The report records the project directory, Git revision and working tree state before this run, tool version and exact command arguments. Untracked files count as changes. Put `.scicheck/` in your project's ignore file or use `--log-dir` outside the checkout. Without Git information, the revision and working tree state are unknown. Command arguments include temporary paths that expire at the end of the run.
-
-## Read the numbers
-
-The [rule reference](docs/rules.md) lists every key and includes runnable Python and C++ examples.
-
-The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. If no pair is comparable and nothing broke, the check is incomplete, even if a separate worked example matches. An infinite or missing answer against a finite one is a broken rule.
-
-Two NaNs or two infinities of the same sign match. The report counts them separately. If the rule justifies including either in the comparable total, document why in `scope` and specify `nonfinite pairs: nan`, `nonfinite pairs: infinity` or `nonfinite pairs: nan | infinity`. Every other nonfinite pairing breaks the rule. For finite values the allowed gap is `atol` plus `rtol` times the magnitude of the reference. Both default to zero. Explain a positive allowance in `tolerance reason`.
-
-Each `example` has a label, an expression and an independently calculated finite number. Only the first and last vertical bars separate fields. Repeat the key for additional examples. State where the answer came from in `example source`. The tool checks the number but cannot verify that the source was independent. Missing facts appear as missing.
-
-The grid is exhaustive up to 50,000 combinations before filtering, with list lengths up to 4,096. List sizes and choices from simplest to most complex. The first failure follows that order within each group. `one` selects a whole value, `each` fills a list, and `distinct` requires a minimum number of different elements. A missing `sizes` defaults to 1. Replay installation steps, probes and expected outcomes are ignored by `check`.
-
-## Review and share evidence
-
-Text is the default. Use `--format json` for a JSON object with `exit_status` and `findings`. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
-
-| Exit | Meaning |
-|---|---|
-| 0 | No outstanding findings. A passing grid says nothing about untested inputs. |
-| 1 | A rule broke. |
-| 2 | The check was incomplete, used an unintended copy or could not run. Examples include malformed input, a crash or incomplete output. |
-
-## Isolation and limits
-
-**Checked code can read every file in the project, including secrets. This isolation does not protect against hostile code.** Choose a narrow project folder free of secrets. Treat rules, language files and compiler flags as executable code.
-
-Python and C++ project checks use Linux bubblewrap by default with a cleared environment, no external network, a read-only project, system tools, a temporary home and a writable scratch directory. The selected virtual environment, uv interpreter directory and absolute `-I/path` include directories can be visible read-only. If bubblewrap cannot run, checks stop. Only use `--no-isolation` with trusted code. This exposes the host environment, writable files and network. Reports label this mode.
-
-R and Julia replay checks use pinned Docker images with a local Unix socket on the host. Containers have no network, a read-only root and input mounts, no added privileges and a writable temporary filesystem. Replay installation steps run on the host and may download packages.
-
-The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`. Rule files are limited to 64 KiB, individual expanded fields to 1 MiB, and the grid to 32 MiB of expressions and labels. Other local input files and captured streams are limited to 8 MiB each.
-
-## Replay recorded cases
-
-[RESULT.md](RESULT.md) describes the 39 cases and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
-
-    ./replay list                         # validate and count inputs without running projects
-    ./replay xarray-weighted-mean         # install and replay one case
-    ./replay again xarray-weighted-mean   # use the existing versions
-    ./replay                              # install and check every case
-
-The full replay took ten minutes from nothing on a busy 14-core machine. It needs about 8 GB of disk space plus the Docker images.
-
-`SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
-
-## How it works
-
-| Folder | Contents |
-|---|---|
-| `scicheck/` | The program, written in Blood |
-| `cases/` | One file per bug: the rule, the inputs to try, the versions, the expected outcome |
-| `languages/` | One file per language: how to install, call and test a project |
-| `envs/` | Pinned Python packages |
-| `blind/` | Prompts, sandbox and records of AI agent runs |
-| `logs/` | Latest recorded output by case |
-| `docs/` | Rule reference, notes on every candidate, comparison with existing tools |
-
-For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
-
-Each replay generates a short program in the project language under `logs/generated/`. The agent tests under `blind/` are recorded evidence.
-
-
-## When to use something else
-
-None of the ideas here are new, and good tools exist:
-
-- Comparing two runs that should agree is metamorphic testing. [GeMTest](https://github.com/tum-i4/gemtest) offers it for Python with pytest.
-- Use [Hypothesis](https://github.com/HypothesisWorks/hypothesis) in Python if you want many varied inputs. It generates and shrinks them far better than our fixed grid. Trying all small inputs first is the idea behind SmallCheck.
-- [fest](https://github.com/sakost/fest), [mutmut](https://github.com/boxed/mutmut) and [cosmic-ray](https://github.com/sixty-north/cosmic-ray) measure a test suite by making small changes to the code. We do not do that. Use them to judge a test suite as a whole. We only check rules someone wrote down.
-
-What you get here:
-
-- Rules are data files with a plain-language statement, separate from any programming language.
-- Each replay case is tied to a real bug and shown to break before the fix and hold after it.
-- The same program checks projects in Python and C++ and names the copy it tested.
-
-Commercial products go further in their own area: [Simulink Test](https://www.mathworks.com/products/simulink-test.html) for models, [Polyspace](https://www.mathworks.com/products/polyspace-code-prover.html) for proofs about C and C++, the [NAG compiler](https://nag.com/fortran-compiler/) for Fortran. We read their documentation and did not try them.
-
-We have not compared our results with any of these tools, and we do not claim to find more bugs or run faster.
-
-## Add a case
-
-Copy a file in `cases/`. `each` fills a list with every combination of the choices, `one` uses one choice as it is, and `distinct` skips lists with too few different values. Unknown keys are refused.
-
-## Credits
-
-The bugs were found and fixed by the projects' own contributors. Every file in `cases/` links to the report and the fix. The first five were [xarray 11867](https://github.com/pydata/xarray/issues/11867) and its [fix](https://github.com/pydata/xarray/pull/11868) (Pranav Somalraju), [pandas 52407](https://github.com/pandas-dev/pandas/issues/52407) and its [fix](https://github.com/pandas-dev/pandas/pull/63048), scikit-learn fixes [30644](https://github.com/scikit-learn/scikit-learn/pull/30644) (Antoine Baker) and [30787](https://github.com/scikit-learn/scikit-learn/pull/30787) (Lucy Liu), and [Boost.Histogram 310](https://github.com/boostorg/histogram/issues/310) (reported by henryiii) with its [fix](https://github.com/boostorg/histogram/pull/311). The probes in the xarray and Boost cases are taken from those issues.
-
-Code is under the [MIT licence](LICENSE). Documents (`*.md`) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tested projects keep their own licences and are downloaded, not included.
+| never tried an input that goes wrong | 26 | 3 |
+| compared the wrong number and accepted it | 6 | 5 |
+| ran the input but never looked at the number | 4 | 0 |
+| failed as expected, or the check was switched off | 3 | 0 |
+
+In 38 of the first 39 cases, one small change to an old test is enough to show
+the wrong number, such as another input or a corrected expected value.
+[We ran each change](reasons/trials/README.md) before and after the fix.
+
+Two AI agents read the tests separately. They agreed on 37 of the first 39
+and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
+
+## Does advice help to find such errors?
+
+We tried twice, with AI models in place of people, and **could not show that it does**.
+
+**Asking for the input that goes wrong.** Models suggested inputs for 12 old tests.
+We counted the cases in which one of the inputs exposed the known error:
+
+| Request | GPT-6.3-Astra | Claude Opus 5.6 |
+|---|---:|---:|
+| Suggest further inputs | 7 of 12 | 8 of 12 |
+| Also: "Which input would make this function go wrong, and does the test use it?" | 5 | 8 |
+| Also a list of things to try, such as a zero or unequal weights | 4 | 10 |
+
+The plain request alone, asked again later, [found 5 instead of 7](judging/first-line/repeat/),
+so a difference of two can come from repeating alone. To score an input we compared the versions
+before and after the fix. In real work nobody has the repaired version, so this does
+not show that anyone would notice. [Result](judging/first-line/README.md) ·
+[one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+
+**Explaining a warning.** Two models judged 24 warnings three times each. We had labelled
+half of them false alarms, one of them [with doubt](judging/RESULT.md). The models agreed with
+our labels 85.4% of the time with only the failing test, 83.3% with our rule and worked
+answer added, and 86.8% with a free explanation.
+[Result](judging/RESULT.md)
+
+Both trials are small and can only show a large effect. The models recognised
+some of the errors. If you have advice about choosing inputs, you can
+[try it](judging/first-line/TRY.md) on the same 12 cases, with at least 24 model calls and about
+2.4 GB of disk space.
+
+The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
+has not been shown to help, and we have not tried it with people.
+
+## Could an existing tool have found them?
+
+Given the rule and a wide enough range of inputs,
+[Hypothesis](https://hypothesis.readthedocs.io/) finds the 23 Python errors
+among the first 39 too, with the rules as they were before we narrowed them. With ranges written by an AI agent it found 21 in every
+run and the other two in 18 and 19 of 20 runs. That agent recognised eight of
+the errors, and these are errors we already knew.
+[Comparison](bench/RESULT.md)
+
+## What this does not show
+
+- **How common such errors are.** We chose the cases knowing the errors. The
+  later eight come from a search in other fields that also looked for old tests
+  that may have accepted the error, so we count them apart.
+- **Anything about whole test suites.** We ran selected checks. In 35 of the
+  first 39 cases at least one of them passed normally on the version with the error.
+- **That our rules came out right the first time.** We tried the first 39 on
+  random inputs with the repaired versions, and only 19 showed no
+  failure as first written. We then said more exactly where the other 20 hold, and
+  5 of the 19 too. For example, "giving every sample the same weight must equal giving no weights"
+  fails for a median error with a weight of 0.3, because the sum of the weights
+  rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
+- **That a person has checked everything.** AI agents wrote and reviewed most
+  of this. You can run every case again. The answers of the AI models are stored
+  here, because a new run would give other answers. Found a mistake? Please open
+  an issue.
+
+## Learned from
+
+The text here is our own. These gave us ideas:
+
+- [rseng-testing](https://github.com/fdiblen/rseng-agent-skills/blob/main/skills/rseng-testing/SKILL.md), a guide for testing research software: keep the arithmetic for the expected number next to the test.
+- [CodeRefinery, Test design](https://coderefinery.github.io/testing/test-design/): think of integers that become too large. Several of our cases are about that.
+- [Software Carpentry, Defensive Programming](https://swcarpentry.github.io/python-novice-inflammation/10-defensive.html): ask on which side a value at the boundary belongs.
+- [Hypothesis](https://hypothesis.readthedocs.io/) and [GeMTest](https://github.com/tum-i4/gemtest): state what must hold for many inputs, or between two runs, instead of one expected number.
+- Studies that gave names to the ways a test can miss an error: [expectations that move with the fault](https://arxiv.org/abs/2608.17214), [right by coincidence](https://arxiv.org/abs/1808.09233), [too wide a tolerance](https://arxiv.org/abs/2605.17437), [tests that never reach their check](https://hal.inria.fr/hal-03281836), [weak checks and missing coverage](https://arxiv.org/abs/2506.12320), [wrong expected values in generated tests](https://arxiv.org/abs/2610.11835), and [tests of scientific software](https://pmc.ncbi.nlm.nih.gov/articles/PMC4128280/) in general.
+
+## More
+
+- [Repeat every case](docs/checker.md) with our own program. It needs
+  the Blood compiler. You do not need it to use the tests
+- [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
+
+The errors were found and fixed by the contributors of each project. Every case
+links to their work. Code and its comments are under the [MIT licence](LICENSE),
+the `.md` files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

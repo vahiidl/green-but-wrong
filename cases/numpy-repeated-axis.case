@@ -1,6 +1,6 @@
 name: numpy-repeated-axis
 rule: the real parts of the zero-index coefficients from real and complex FFTs must agree for the same ordered transforms of a real image
-scope: Real 2D images with default normalization. Transform axis 1 once, then axis 0 twice with matching lengths in both calls. Repeating axis 1 would reuse a truncated real spectrum.
+scope: Real images of up to 20 by 20 pixels stored as float64 or integers, default normalization and the same transform lengths of up to 24 in both calls. Transform axis 1 once and then axis 0 twice. The lengths in s apply from last to first. The coefficient is at least a tenth of the sum of the absolute pixels in size.
 units: none. The pixels are dimensionless and the unscaled transforms sum pixel amplitudes.
 bug: https://github.com/numpy/numpy/issues/27159
 fix: https://github.com/numpy/numpy/pull/27471
@@ -16,7 +16,7 @@ one length: 2 | 3 | 4
 result: np.fft.rfftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
 reference: np.fft.fftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
 rtol: 1e-12
-tolerance reason: Allow double precision roundoff in three short transforms, including complex roots of unity.
+tolerance reason: This is an estimate. Allow double precision roundoff in three short transforms, including complex roots of unity. The last one adds up to 24 terms, each with an error of about ten roundings of the pixel sum. Compared with a tenth of that sum this is up to 24 × 10 × 10 × 1.1e-16 = 2.6e-13.
 example: Two by two ones with lengths 2, 4, 2 | np.fft.rfftn(image, s=(2, 4, 2), axes=(0, 0, 1))[0, 0].real | 6
 example source: Summing each row gives [2, 2]. The length-four DFT of [2, 2, 0, 0] starts with 4 and 2 − 2i. The length-two DFT sums those to 6 − 2i at index zero. Its real part is 6.
 show: transform lengths ({n}, {length}, 2) along axes (0, 0, 1)

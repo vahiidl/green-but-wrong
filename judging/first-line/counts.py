@@ -3,12 +3,12 @@ import csv
 from collections import Counter
 
 from inputs import HERE, TRIAL
-from score import answers, pieces
+from score import layout, reviewed_pieces
 
 
-def read(name):
-    with (HERE / name).open() as f:
-        yield from csv.DictReader(f)
+def read(path):
+    with path.open() as f:
+        return list(csv.DictReader(f))
 
 
 def key(row):
@@ -16,22 +16,26 @@ def key(row):
 
 
 def counts():
-    expected = {(name, model, version, i)
-                for name, model, version, path in answers()
-                for i, _ in enumerate(pieces(path.read_text()), 1)}
-    rows = list(read("scores.csv"))
+    folder, models, versions = layout()
+    expected = {key for key, _ in reviewed_pieces(folder, models, versions)}
+    rows = read(folder / "scores.csv")
     assert Counter(map(key, rows)) == Counter(expected)
     flagged = {key(r) for r in rows if r["status"] == "flag"}
-    verdicts = list(read("differences.csv"))
+    verdicts = read(folder / "differences.csv")
     assert Counter(map(key, verdicts)) == Counter(flagged)
-    assert all(r["verdict"] in {"hit", "other"} for r in verdicts)
+    if any(r["verdict"] not in {"hit", "other"} for r in verdicts):
+        raise SystemExit("Fill in hit or other for each verdict in differences.csv")
     hits = {key(r) for r in verdicts if r["verdict"] == "hit"}
+    recognised = read(folder / "recognised.csv")
+    if any(r["model"] not in models or r["case"] not in TRIAL for r in recognised):
+        raise SystemExit("Check the case and model names in recognised.csv")
     print(len(expected), "pieces", Counter(r["status"] for r in rows))
     print(len(hits), "hits,", len(flagged - hits), "other differences")
-    for model in ("astra", "opus"):
-        known = {r["case"] for r in read("recognised.csv") if r["model"] == model}
-        assert known <= set(TRIAL)
-        for version in (1, 2, 3):
+    if folder != HERE:
+        print("model request cases any first unrecognised any-unrecognised first-unrecognised")
+    for model in models:
+        known = {r["case"] for r in recognised if r["model"] == model}
+        for version in versions:
             sets = [{n for n, m, v, i in hits if (m, v) == (model, version) and i <= limit}
                     for limit in (3, 1)]
             print(model, version, len(TRIAL), *(len(s) for s in sets),

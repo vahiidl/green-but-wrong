@@ -1,7 +1,8 @@
 name: dask-lookup-partitions
 rule: looking up prices in partitions must give the same total as looking them up together
-scope: Each order row buys one item. Each product ID maps to exactly one price. Missing IDs and duplicate keys in the price list are excluded.
-units: cents per order
+scope: Each order row buys one item. The price list has a price in whole cents for every ordered ID and no ID twice. The orders and the price list are independent data with different contents.
+# The tests of the fix mark equal contents as an expected failure: https://github.com/dask/dask/pull/12432
+units: cents, for the whole order
 bug: https://github.com/dask/dask/issues/12426
 fix: https://github.com/dask/dask/pull/12432
 language: python

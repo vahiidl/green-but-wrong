@@ -1,9 +1,0 @@
-sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a: Pulling from library/julia
-bf5c91d4983b: Already exists
-6ec8c9369e08: Already exists
-f94669dc25b4: Already exists
-Digest: sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a
-Status: Downloaded newer image for julia@sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a
-docker.io/library/julia:1.4.2-buster@sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a
-
-[ended: code(0), 232 ms]

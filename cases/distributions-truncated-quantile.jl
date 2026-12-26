@@ -1,8 +1,8 @@
 # Fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
 # Distributions.jl affected: 0.25.95 | repaired: 0.25.96
 # Wrong value: Inf instead of 1
-# julia --startup-file=no distributions-truncated-quantile.jl 0.25.95
-# julia --startup-file=no distributions-truncated-quantile.jl 0.25.96
+# docker run --rm -v "$PWD:/work:ro" -w /work julia:1.9.4-bookworm julia --startup-file=no distributions-truncated-quantile.jl 0.25.95
+# docker run --rm -v "$PWD:/work:ro" -w /work julia:1.9.4-bookworm julia --startup-file=no distributions-truncated-quantile.jl 0.25.96
 
 using Pkg
 Pkg.activate(; temp=true)

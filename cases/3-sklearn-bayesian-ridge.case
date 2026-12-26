@@ -1,6 +1,7 @@
 name: sklearn-bayesian-ridge
 rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times
-scope: One nonconstant predictor, a fitted intercept and positive integer frequency weights. Use identical priors and stopping settings. Fractional importance weights do not specify row counts.
+scope: One float64 predictor and response, an intercept, scikit-learn's default priors and starting values, and the same number of updates in both fits, at most 300, the default limit. The counts are positive integers that total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
+# With the same stopping settings one fit can still stop an update earlier. Compare n_iter_ or fix max_iter.
 units: none. Both predictor and response are dimensionless. The slope measures response per predictor unit.
 bug: https://github.com/scikit-learn/scikit-learn/issues/16298
 fix: https://github.com/scikit-learn/scikit-learn/pull/30644
@@ -13,16 +14,15 @@ setup: import numpy as np
 setup: from sklearn.linear_model import BayesianRidge
 setup: x = np.array([[0.0], [1.0], [2.0], [4.0]])
 sizes: 4
-each y: 0.0 | 1.0 | 3.0
+each y: 0.0 | 1.0 | 4.0
 distinct y: 3
 one weights: [1, 1, 1, 2] | [1, 2, 1, 3]
 result: BayesianRidge().fit(x, {y}, sample_weight=np.array({weights})).coef_[0]
 reference: BayesianRidge().fit(np.repeat(x, {weights}, axis=0), np.repeat({y}, {weights})).coef_[0]
 rtol: 1e-3
-tolerance reason: The default fit stops when the coefficient change falls below 0.001. The 0.1% relative slope threshold is a practical allowance for iteration differences. It gives no convergence guarantee.
+tolerance reason: With the same number of updates the two fits differ only by rounding. The allowance of 0.1% is far larger than that and still catches the affected version on every input here.
 example: One evidence update with unit initial precisions | BayesianRidge(max_iter=1, alpha_init=1, lambda_init=1, alpha_1=0, alpha_2=0, lambda_1=0, lambda_2=0).fit([[-1.0], [0.0], [1.0]], [-1.0, 1.0, 1.0], sample_weight=np.array([1, 2, 1])).coef_[0] | 0.7843137254901961
 example source: Four rows give centered sums Sxx = 2, Sxy = 2, Syy = 3. Initial slope and effective dimension γ both equal 2/3. Residual sum = 3 − 8/3 + 8/9 = 11/9. With zero hyperparameters λ = γ/(2/3)² = 3/2 and α = (4 − γ)/(11/9) = 30/11. Refit slope = 2/(2 + λ/α) = 40/51.
 show: x [0, 1, 2, 4], y {y}, weights {weights}
 show result: fitted slope using the weights
 show reference: fitted slope with each row repeated that many times
-agent tests: blind/sklearn-bayesian-ridge test_agent.py

@@ -1,6 +1,6 @@
 name: dask-cumulative-product
 rule: a chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator
-scope: Finite positive factors are truncated to int64 before multiplication. This excludes overflow, missing values and floating-point accumulators.
+scope: An int64 accumulator with the default method. The factors are positive and finite and are truncated to int64 before they are multiplied. Every factor and every product fits in int64.
 units: none, the factors are dimensionless
 bug: https://github.com/dask/dask/issues/12054
 fix: https://github.com/dask/dask/pull/12097

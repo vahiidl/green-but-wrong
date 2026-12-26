@@ -1,6 +1,7 @@
 name: sklearn-median-error
 rule: giving every sample the same weight must equal giving no weights
-scope: Nonempty finite single-output samples with equal positive weights and the usual midpoint median for even counts. Zero total weight gives no median and unequal weights can move it.
+scope: A nonempty finite sample with one output, stored as float64, float32 or integers, and the midpoint median for even counts. Every observation has the same positive whole number as weight. The weights add up to at most 2^53, or 2^24 for float32.
+# Below these limits the running sum of the weights is exact. With a weight such as 0.3 it rounds and the halfway point can be missed.
 units: none. Errors here are dimensionless. Absolute errors retain the response unit.
 bug: https://github.com/scikit-learn/scikit-learn/pull/30787
 fix: https://github.com/scikit-learn/scikit-learn/pull/30787

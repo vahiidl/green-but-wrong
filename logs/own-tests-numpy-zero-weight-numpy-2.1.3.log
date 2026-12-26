@@ -2,7 +2,7 @@
 .s...s.s.s.s.s.s.s.s.s.s.s.s...s.s.s.s.s.s.s.s.s.s.s.s...s.s.s.s.s.s.s.s [ 62%]
 .s.s.s.s...s.s.s.s.s.s.s.s.s.s.s.s...s.s.s.s.s.s.s.s.s.s.s.s............ [ 94%]
 .............                                                            [100%]
-- generated xml file: <home>/.cache/tmp/.tmp.blood-tmp-3924642-7683799470529555933/own-tests-numpy-zero-weight-numpy-2.1.3.xml -
-157 passed, 72 skipped in 0.92s
+- generated xml file: <tmp>/.tmp.blood-tmp-223824-17452023304455893442/own-tests-numpy-zero-weight-numpy-2.1.3.xml -
+157 passed, 72 skipped in 1.75s
 
-[ended: code(0), 1162 ms]
+[ended: code(0), 2232 ms]

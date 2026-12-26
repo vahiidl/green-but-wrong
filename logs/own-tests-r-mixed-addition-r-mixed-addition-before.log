@@ -659,4 +659,4 @@ mode = 'double', OP = '/', commute = TRUE, na.rm = FALSE
 mode = 'double', OP = '/', commute = TRUE, na.rm = TRUE
  num [1:2, 1:2] NA NA NA NA
 
-[ended: code(0), 301 ms]
+[ended: code(0), 496 ms]

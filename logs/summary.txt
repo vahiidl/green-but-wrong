@@ -1,42 +1,41 @@
-scicheck 0.1.0 (Git 225af744b7fafe4fa67e77705dc4e6de46b63993, Blood 0.0.23)
-Installed the pinned versions in 64 s.
+scicheck 0.1.0 (Git 44cd14036acfc73267df01d9ea68e5e2f0d6a341 dirty, Blood 0.0.23)
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
   Bug: https://github.com/pydata/xarray/issues/11867
   Fix: https://github.com/pydata/xarray/pull/11868
-  Scope: Finite values with nonnegative integer weights preserved exactly by the cast. With total weight zero both means are undefined (NaN). A cast that rounds a weight can change the mean.
+  Scope: Finite float64 readings, or integers whose absolute products with the weights add up to at most 2^53. The weights are nonnegative integers that float64 holds exactly. With total weight zero both means are undefined.
   Units: none. Values are dimensionless and weights count occurrences.
-  Tolerance: 1e-12 plus 1e-9 times the absolute reference. Reason: The sums here fit exactly in float64. Allow one part per billion for division and changes in reduction order.
+  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: The sums here fit exactly in float64. Allow one part per billion for division and changes in reduction order.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The weighted sum is 1 + 1 + 255 × 2 = 512. Divide by 1 + 1 + 255 = 257..
   xarray-buggy isolation: bubblewrap
   as expected  xarray-buggy: 300 ones, uint8 weights of 1, sum of weights = 44.0
   as expected  xarray-buggy: 300 ones, uint8 weights of 1, weighted mean = 6.818181818181818
   as expected  xarray-buggy: 300 ones, float64 weights of 1, weighted mean = 1.0
   as expected  xarray-buggy: 300 ones, uint8 weights of 1, chunked mean = 1.0
-  as expected  xarray-buggy: the worked example also shows the bug — Unequal values with 257 total occurrences differs (observed 512.0, expected 1.9922178988326849)
+  Note: xarray-buggy: the worked example also shows the bug — Unequal values with 257 total occurrences differs (observed 512.0, expected 1.9922178988326849) from mean([1.0, 1.0, 2.0], [1, 1, 255], "uint8")
   as expected  xarray-buggy: RULE BROKEN — partial — grid 1116, selected 1116, ran 1116, both finite 934, matching NaN 70, matching infinity 0, broken 560
                  bool: 0 of 84 inputs break the rule
                  uint8: 140 of 258 inputs break the rule
                    smallest failing example (number 27 in the search order):
                      values [1.0, 1.0] with weights [1, 255]
-                     mean with the weights stored as uint8: nan
-                     mean with the same weights stored as float64: 1.0
+                     mean with the weights stored as uint8: nan from mean([1.0, 1.0], [1, 255], "uint8")
+                     mean with the same weights stored as float64: 1.0 from mean([1.0, 1.0], [1, 255], "float64")
                  int8: 140 of 258 inputs break the rule
                    smallest failing example (number 27 in the search order):
                      values [1.0, 1.0] with weights [1, 127]
-                     mean with the weights stored as int8: -1.0
-                     mean with the same weights stored as float64: 1.0
+                     mean with the weights stored as int8: -1.0 from mean([1.0, 1.0], [1, 127], "int8")
+                     mean with the same weights stored as float64: 1.0 from mean([1.0, 1.0], [1, 127], "float64")
                  uint16: 140 of 258 inputs break the rule
                    smallest failing example (number 27 in the search order):
                      values [1.0, 1.0] with weights [1, 65535]
-                     mean with the weights stored as uint16: nan
-                     mean with the same weights stored as float64: 1.0
+                     mean with the weights stored as uint16: nan from mean([1.0, 1.0], [1, 65535], "uint16")
+                     mean with the same weights stored as float64: 1.0 from mean([1.0, 1.0], [1, 65535], "float64")
                  int16: 140 of 258 inputs break the rule
                    smallest failing example (number 27 in the search order):
                      values [1.0, 1.0] with weights [1, 32767]
-                     mean with the weights stored as int16: -1.0
-                     mean with the same weights stored as float64: 1.0
+                     mean with the weights stored as int16: -1.0 from mean([1.0, 1.0], [1, 32767], "int16")
+                     mean with the same weights stored as float64: 1.0 from mean([1.0, 1.0], [1, 32767], "float64")
   xarray-fixed isolation: bubblewrap
   as expected  xarray-fixed: 300 ones, uint8 weights of 1, sum of weights = 300.0
   as expected  xarray-fixed: 300 ones, uint8 weights of 1, weighted mean = 1.0
@@ -50,81 +49,46 @@ xarray-weighted-mean (python)
                  uint16: 0 of 258 inputs break the rule
                  int16: 0 of 258 inputs break the rule
   The project's own tests (xarray.tests.test_weighted)
-  as expected  xarray-buggy: 494 passed, 0 failed, 78 skipped
-  as expected  xarray-fixed: 514 passed, 0 failed, 78 skipped
-  Tests written by AI agents that were not told about the bug (recorded in blind/correctness-prompt)
-  opus-1: before code(1), after code(0), 62 tests, 8 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 8 unknown
-  opus-2: before code(1), after code(0), 69 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-3: before code(1), after code(0), 73 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-4: before code(1), after code(0), 71 tests, 9 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  opus-5: before code(1), after code(1), 55 tests, 11 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 10 unknown
-  sonnet-1: before code(1), after code(1), 136 tests, 10 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 9 unknown
-  sonnet-2: before code(1), after code(1), 68 tests, 9 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 8 unknown
-  sonnet-3: before code(1), after code(1), 79 tests, 11 fail before the fix and 4 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 7 unknown
-  sonnet-4: before code(1), after code(1), 56 tests, 10 fail before the fix and 4 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 6 unknown
-  sonnet-5: before code(1), after code(1), 90 tests, 18 fail before the fix and 3 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 15 unknown
-  Tests written by AI agents that were not told about the bug (recorded in blind/plain-prompt)
-  opus-1: before code(0), after code(1), 75 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  opus-2: before code(0), after code(1), 139 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 6 marked, 0 unknown
-  opus-3: before code(0), after code(1), 129 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  opus-4: before code(0), after code(1), 115 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 0 unknown
-  opus-5: before code(0), after code(1), 83 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-1: before code(0), after code(1), 100 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-2: before code(0), after code(1), 101 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-3: before code(0), after code(1), 70 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  sonnet-4: before code(0), after code(1), 98 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 0 unknown
-  sonnet-5: before code(0), after code(1), 83 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 5 marked, 0 unknown
+  as expected  xarray-buggy: 494 passed, 0 failed, 0 expected failures, 78 skipped
+  as expected  xarray-fixed: 514 passed, 0 failed, 0 expected failures, 78 skipped
 
 pandas-rolling-variance (python)
   Rule: a value that has left the window must not affect the rolling variance.
   Bug: https://github.com/pandas-dev/pandas/issues/52407
   Fix: https://github.com/pandas-dev/pandas/pull/63048
-  Scope: Full trailing windows with at least two distinct finite values and sample variance (ddof 1). A singleton has no sample variance. An expanding window still includes the earlier value.
+  Scope: The sample variance of the same 2 to 15 readings, with and without one earlier reading. The window's sample standard deviation is at least a millionth of its largest magnitude.
   Units: none. These are dimensionless readings. Variance would use the square of the reading unit.
-  Tolerance: 1e-12 plus 0.001 times the absolute reference. Reason: Removing a large value can lose precision by subtraction. Allow 0.1% relative error on nonzero variances to tolerate residual rounding.
+  Tolerance: 0.0 plus 0.01 times the absolute reference. Reason: The 1% is an empirical margin. pandas recomputes a window when an update leaves less than 1000 × 2.2e-16 of the sum of squares, which its source describes as three remaining digits. The largest error in random runs aimed at that limit was 0.4%.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean is 4/3. The sample variance is (1/9 + 4/9 + 1/9) / (3 − 1) = 1/3..
   pandas-buggy isolation: bubblewrap
-  as expected  pandas-buggy: the worked example also shows the bug — Three readings after a large value leaves differs (observed 0.3294270831781129, expected 0.3333333333333333)
-  as expected  pandas-buggy: RULE BROKEN — complete — grid 1521, selected 1404, ran 1404, both finite 1404, matching NaN 0, matching infinity 0, broken 494
-                 494 of 1404 inputs break the rule
+  Note: pandas-buggy: the worked example also shows the bug — Three readings after a large value leaves differs (observed 0.3294270831781129, expected 0.3333333333333333) from pd.Series([1e7, 1.0, 2.0, 1.0]).rolling(3).var().iloc[-1]
+  as expected  pandas-buggy: RULE BROKEN — complete — grid 1521, selected 1404, ran 1404, both finite 1404, matching NaN 0, matching infinity 0, broken 455
+                 455 of 1404 inputs break the rule
                    smallest failing example (number 249 in the search order):
                      window [1.0, 2.0, 1.0]
-                     variance with 1e7 just before the window: 0.3294270831781129
-                     variance of the window on its own: 0.3333333333333333
+                     variance with 1e7 just before the window: 0.3294270831781129 from pd.Series([1e7] + [1.0, 2.0, 1.0]).rolling(3).var().iloc[-1]
+                     variance of the window on its own: 0.3333333333333333 from pd.Series([1.0, 2.0, 1.0]).rolling(3).var().iloc[-1]
   pandas-fixed isolation: bubblewrap
   as expected  pandas-fixed: Three readings after a large value leaves matches (observed 0.3333333333333333, expected 0.3333333333333333)
   as expected  pandas-fixed: rule holds — complete — grid 1521, selected 1404, ran 1404, both finite 1404, matching NaN 0, matching infinity 0, broken 0
                  0 of 1404 inputs break the rule
-  Tests written by AI agents that were not told about the bug (recorded in blind/pandas-rolling-variance)
-  opus-1: before code(0), after code(1), 283 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 1 marked, 0 unknown
-  as expected  verdict after reading: marked | test_never_negative: variance is negative after 1e8 has left the window
-  opus-2: before code(0), after code(1), 238 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_window_recovers_after_large_value: later windows stay wrong after a large value
-  opus-3: before code(0), after code(1), 202 tests, 0 fail before the fix and 2 after; explicit passes or XPASS after: 0 previously failing, 0 marked, 2 unknown
-  as expected  verdict after reading: marked | test_variance_not_negative_after_huge_outlier: -9.0e15 instead of 0.5
-  sonnet-1: before code(0), after code(1), 227 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_large_value_leaving_window: rounding error stays after the value leaves
-  sonnet-2: before code(0), after code(1), 136 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_accuracy_after_outlier_leaves_window: precision lost after an outlier
-  sonnet-3: before code(0), after code(1), 107 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  as expected  verdict after reading: marked | test_outlier_does_not_affect_later_windows: the rule of this case, almost word for word
 
 sklearn-bayesian-ridge (python)
   Rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times.
   Bug: https://github.com/scikit-learn/scikit-learn/issues/16298
   Fix: https://github.com/scikit-learn/scikit-learn/pull/30644
-  Scope: One nonconstant predictor, a fitted intercept and positive integer frequency weights. Use identical priors and stopping settings. Fractional importance weights do not specify row counts.
+  Scope: One float64 predictor and response, an intercept, scikit-learn's default priors and starting values, and the same number of updates in both fits, at most 300, the default limit. The counts are positive integers that total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
   Units: none. Both predictor and response are dimensionless. The slope measures response per predictor unit.
-  Tolerance: 1e-12 plus 0.001 times the absolute reference. Reason: The default fit stops when the coefficient change falls below 0.001. The 0.1% relative slope threshold is a practical allowance for iteration differences. It gives no convergence guarantee.
+  Tolerance: 0.0 plus 0.001 times the absolute reference. Reason: With the same number of updates the two fits differ only by rounding. The allowance of 0.1% is far larger than that and still catches the affected version on every input here.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Four rows give centered sums Sxx = 2, Sxy = 2, Syy = 3. Initial slope and effective dimension γ both equal 2/3. Residual sum = 3 − 8/3 + 8/9 = 11/9. With zero hyperparameters λ = γ/(2/3)² = 3/2 and α = (4 − γ)/(11/9) = 30/11. Refit slope = 2/(2 + λ/α) = 40/51..
   sklearn-buggy isolation: bubblewrap
-  as expected  sklearn-buggy: the worked example also shows the bug — One evidence update with unit initial precisions differs (observed 0.7179487179487176, expected 0.7843137254901961)
-  as expected  sklearn-buggy: RULE BROKEN — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 71
-                 71 of 72 inputs break the rule
+  Note: sklearn-buggy: the worked example also shows the bug — One evidence update with unit initial precisions differs (observed 0.7179487179487176, expected 0.7843137254901961) from BayesianRidge(max_iter=1, alpha_init=1, lambda_init=1, alpha_1=0, alpha_2=0, lambda_1=0, lambda_2=0).fit([[-1.0], [0.0], [1.0]], [-1.0, 1.0, 1.0], sample_weight=np.array([1, 2, 1])).coef_[0]
+  as expected  sklearn-buggy: RULE BROKEN — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 72
+                 72 of 72 inputs break the rule
                    smallest failing example (number 1 in the search order):
-                     x [0, 1, 2, 4], y [0.0, 0.0, 1.0, 3.0], weights [1, 1, 1, 2]
-                     fitted slope using the weights: 0.8148583614516492
-                     fitted slope with each row repeated that many times: 0.8181750689563965
+                     x [0, 1, 2, 4], y [0.0, 0.0, 1.0, 4.0], weights [1, 1, 1, 2]
+                     fitted slope using the weights: 1.0848004014690864 from BayesianRidge().fit(x, [0.0, 0.0, 1.0, 4.0], sample_weight=np.array([1, 1, 1, 2])).coef_[0]
+                     fitted slope with each row repeated that many times: 1.0909438895721417 from BayesianRidge().fit(np.repeat(x, [1, 1, 1, 2], axis=0), np.repeat([0.0, 0.0, 1.0, 4.0], [1, 1, 1, 2])).coef_[0]
   sklearn-mid isolation: bubblewrap
   as expected  sklearn-mid: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
   as expected  sklearn-mid: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
@@ -133,44 +97,31 @@ sklearn-bayesian-ridge (python)
   as expected  sklearn-fixed: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
   as expected  sklearn-fixed: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
                  0 of 72 inputs break the rule
-  Tests written by AI agents that were not told about the bug (recorded in blind/sklearn-bayesian-ridge)
-  opus-1: before code(0), after code(1), 82 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repetition: cites issue 16298
-  opus-2: before code(0), after code(1), 65 tests, 0 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 4 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repeating_samples: calls it a known scikit-learn issue
-  opus-3: before code(0), after code(1), 77 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_weights_equal_repetition: cites issue 16298
-  sonnet-1: before code(0), after code(1), 122 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 2 marked, 1 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
-  sonnet-2: before code(0), after code(1), 80 tests, 0 fail before the fix and 1 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 0 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
-  sonnet-3: before code(0), after code(1), 125 tests, 0 fail before the fix and 0 after; explicit passes or XPASS after: 0 previously failing, 3 marked, 1 unknown
-  as expected  verdict after reading: marked | test_integer_sample_weight_equals_repetition: the update counts rows, not weights
 
 sklearn-median-error (python)
   Rule: giving every sample the same weight must equal giving no weights.
   Bug: https://github.com/scikit-learn/scikit-learn/pull/30787
   Fix: https://github.com/scikit-learn/scikit-learn/pull/30787
-  Scope: Nonempty finite single-output samples with equal positive weights and the usual midpoint median for even counts. Zero total weight gives no median and unequal weights can move it.
+  Scope: A nonempty finite sample with one output, stored as float64, float32 or integers, and the midpoint median for even counts. Every observation has the same positive whole number as weight. The weights add up to at most 2^53, or 2^24 for float32.
   Units: none. Errors here are dimensionless. Absolute errors retain the response unit.
-  Tolerance: 1e-12 plus 1e-9 times the absolute reference. Reason: Small integers and their midpoints are exact in binary. The one part per billion allowance for weight normalization is far smaller than a half-step.
+  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: Small integers and their midpoints are exact in binary. The one part per billion allowance for weight normalization is far smaller than a half-step.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The sorted absolute errors are 1 and 2. Their median is (1 + 2)/2 = 1.5..
   sklearn-buggy isolation: bubblewrap
-  as expected  sklearn-buggy: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5)
+  Note: sklearn-buggy: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
   as expected  sklearn-buggy: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
                  48 of 120 inputs break the rule
                    smallest failing example (number 5 in the search order):
                      errors [1.0, 2.0]
-                     median error with every weight 1: 1.0
-                     median error without weights: 1.5
+                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
+                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
   sklearn-mid isolation: bubblewrap
-  as expected  sklearn-mid: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5)
+  Note: sklearn-mid: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
   as expected  sklearn-mid: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
                  48 of 120 inputs break the rule
                    smallest failing example (number 5 in the search order):
                      errors [1.0, 2.0]
-                     median error with every weight 1: 1.0
-                     median error without weights: 1.5
+                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
+                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
   sklearn-fixed isolation: bubblewrap
   as expected  sklearn-fixed: Two equally weighted errors matches (observed 1.5, expected 1.5)
   as expected  sklearn-fixed: rule holds — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 0
@@ -180,66 +131,53 @@ boost-histogram-merge (cplusplus)
   Rule: splitting the data in two and merging must give the same variance as using all of it at once.
   Bug: https://github.com/boostorg/histogram/issues/310
   Fix: https://github.com/boostorg/histogram/pull/311
-  Scope: Two nonempty batches of small finite observations with unit weights, each observation counted once. Sample variance is undefined for fewer than two observations in total. Large offsets can cause loss of precision.
+  Scope: Two batches of 1 to 1,000 readings with unit weights, each reading counted once. Magnitudes are at most 1,000 and at most 1,000 times the sample standard deviation of all readings. Or all readings are the same whole number up to 1,000.
   Units: squared observation units, because variance averages squared deviations
-  Tolerance: 1e-12 plus 1e-9 times the absolute reference. Reason: Merging changes the order of floating-point operations. One part per billion allows rounding on these small samples while still detecting a missing between-batch contribution.
+  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: This is an estimate. Merging changes the order of floating-point operations. Each of up to 2,000 updates rounds a few times by 1.1e-16 of the largest magnitude, which is at most 1,000 standard deviations. That gives at most about 4 × 2000 × 1000 × 1.1e-16 = 9e-10. For the inputs here a missing contribution between the batches is far larger.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean of 1, 2, 1, 4 is 2. The squared deviations sum to 1 + 0 + 1 + 4 = 6. Divide by 4 - 1 to get 2..
   histogram-buggy isolation: bubblewrap
   as expected  histogram-buggy: 1, 2, 3 merged with 5, 6, variance = 0.625
   as expected  histogram-buggy: 1, 2, 3, 5, 6 together, variance = 4.300000000000001
-  as expected  histogram-buggy: the worked example also shows the bug — sample variance of two merged pairs differs (observed 1.6666666666666667, expected 2.0)
+  Note: histogram-buggy: the worked example also shows the bug — sample variance of two merged pairs differs (observed 1.6666666666666667, expected 2) from merged({1, 2}, {1, 4}).variance()
   as expected  histogram-buggy: RULE BROKEN — complete — grid 819, selected 819, ran 819, both finite 819, matching NaN 0, matching infinity 0, broken 702
                  702 of 819 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      [1] merged with [2]
-                     variance after merging: 0
-                     variance of all values together: 0.5
+                     variance after merging: 0 from merged({1}, {2}).variance()
+                     variance of all values together: 0.5 from together({1}, {2}).variance()
   histogram-fixed isolation: bubblewrap
   as expected  histogram-fixed: 1, 2, 3 merged with 5, 6, variance = 4.3
   as expected  histogram-fixed: 1, 2, 3, 5, 6 together, variance = 4.300000000000001
-  as expected  histogram-fixed: sample variance of two merged pairs matches (observed 2, expected 2.0)
+  as expected  histogram-fixed: sample variance of two merged pairs matches (observed 2, expected 2)
   as expected  histogram-fixed: rule holds — complete — grid 819, selected 819, ran 819, both finite 819, matching NaN 0, matching infinity 0, broken 0
                  0 of 819 inputs break the rule
   The project's own tests (histogram/test/accumulators_weighted_mean_test.cpp)
   as expected  histogram-buggy: the test program passed
   as expected  histogram-fixed: the test program passed
-  Tests written by AI agents that were not told about the bug (recorded in blind/boost-histogram-merge)
-  opus-1: before code(1), after code(0), 27 tests, 3 fail before the fix and 0 after; explicit passes or XPASS after: 3 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_variance_different_means: the spread between the two means is left out
-  opus-2: before code(1), after code(1), 29 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-  opus-3: before code(1), after code(1), 30 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | add_variance_different_means: merging 0 and 2 gives variance 0 instead of 2
-  sonnet-1: before code(1), after code(1), 19 tests, 2 fail before the fix and 1 after; explicit passes or XPASS after: 1 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means: 12.16 instead of 13.92
-  sonnet-2: before code(1), after code(1), 25 tests, 3 fail before the fix and 1 after; explicit passes or XPASS after: 2 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means: also shows the effect on a projected histogram
-  sonnet-3: before code(1), after code(1), 22 tests, 2 fail before the fix and 1 after; explicit passes or XPASS after: 1 previously failing, 0 marked, 0 unknown
-  as expected  verdict after reading: failing test | merge_different_means_variance: the spread between the two means is left out
 
 astropy-linear-clip (python)
   Rule: a clipped linear stretch of normalized pixels must equal clipping the transformed intensities to the display range.
   Bug: https://github.com/astropy/astropy/pull/17943
   Fix: https://github.com/astropy/astropy/pull/17943
-  Scope: Finite intensities in [0, 1] with clip enabled. Outside this interval the input may also be clipped before stretching. With clipping disabled the output can exceed 1.
+  Scope: Pixels, slope and intercept are finite float64 numbers, the pixels lie in [0, 1] and clipping is enabled.
   Units: none. Intensities are fractions of the display range.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: All inputs, products and sums are exact binary fractions.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: All inputs, products and sums are exact binary fractions.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: 2 × 0.75 = 1.5. The upper display bound limits that to 1..
   astropy-7.0.1 isolation: bubblewrap
-  as expected  astropy-7.0.1: the worked example also shows the bug — Double three quarters differs (observed 1.5, expected 1.0)
+  Note: astropy-7.0.1: the worked example also shows the bug — Double three quarters differs (observed 1.5, expected 1) from LinearStretch(slope=2)([0.75], clip=True)[0]
   as expected  astropy-7.0.1: RULE BROKEN — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 8
                  8 of 27 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      pixel 0.0, slope 0.5, intercept -0.25
-                     clipped stretch: -0.25
-                     bounded intensity: 0.0
+                     clipped stretch: -0.25 from LinearStretch(slope=0.5, intercept=-0.25)([0.0], clip=True)[0]
+                     bounded intensity: 0 from min(1, max(0, 0.0*0.5 + -0.25))
   astropy-7.0.2 isolation: bubblewrap
-  as expected  astropy-7.0.2: Double three quarters matches (observed 1.0, expected 1.0)
+  as expected  astropy-7.0.2: Double three quarters matches (observed 1.0, expected 1)
   as expected  astropy-7.0.2: rule holds — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 0
                  0 of 27 inputs break the rule
   The project's own tests (astropy.visualization.tests.test_stretch)
-  as expected  astropy-7.0.1: 118 passed, 0 failed, 0 skipped
-  as expected  astropy-7.0.2: 120 passed, 0 failed, 0 skipped
+  as expected  astropy-7.0.1: 118 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  astropy-7.0.2: 120 passed, 0 failed, 0 expected failures, 0 skipped
 
 astropy-masked-limit (python)
   Rule: masking a pixel must give the same upper display limit as removing it.
@@ -247,47 +185,47 @@ astropy-masked-limit (python)
   Fix: https://github.com/astropy/astropy/pull/17927
   Scope: MinMaxInterval with a mask and at least one finite unmasked pixel. No upper limit exists if all pixels are masked. A visible outlier can change the maximum.
   Units: pixel counts. The upper limit has the same unit as the readings.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: A maximum selects an existing pixel without rounding.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: A maximum selects an existing pixel without rounding.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Removing the masked 10 leaves [1, 2]. The greater count is 2..
   astropy-7.0.1 isolation: bubblewrap
-  as expected  astropy-7.0.1: the worked example also shows the bug — Masked bright pixel differs (observed 10.0, expected 2.0)
+  Note: astropy-7.0.1: the worked example also shows the bug — Masked bright pixel differs (observed 10, expected 2) from interval.get_limits(np.ma.array([1, 2, 10], mask=[False, False, True]))[1]
   as expected  astropy-7.0.1: RULE BROKEN — complete — grid 42, selected 42, ran 42, both finite 42, matching NaN 0, matching infinity 0, broken 17
                  17 of 42 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      pixels [1] with one extra masked pixel 2
-                     upper limit with masked pixel: 2.0
-                     upper limit without it: 1.0
+                     upper limit with masked pixel: 2 from interval.get_limits(np.ma.array([1]+[2], mask=[False]*1+[True]))[1]
+                     upper limit without it: 1 from interval.get_limits([1])[1]
   astropy-7.0.2 isolation: bubblewrap
-  as expected  astropy-7.0.2: Masked bright pixel matches (observed 2.0, expected 2.0)
+  as expected  astropy-7.0.2: Masked bright pixel matches (observed 2, expected 2)
   as expected  astropy-7.0.2: rule holds — complete — grid 42, selected 42, ran 42, both finite 42, matching NaN 0, matching infinity 0, broken 0
                  0 of 42 inputs break the rule
   The project's own tests (astropy.visualization.tests.test_interval)
-  as expected  astropy-7.0.1: 28 passed, 0 failed, 0 skipped
-  as expected  astropy-7.0.2: 44 passed, 0 failed, 0 skipped
+  as expected  astropy-7.0.1: 28 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  astropy-7.0.2: 44 passed, 0 failed, 0 expected failures, 0 skipped
 
 astropy-polar-angle (python)
   Rule: converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis.
   Bug: https://github.com/astropy/astropy/pull/17693
   Fix: https://github.com/astropy/astropy/pull/17693
-  Scope: Positive cylindrical radii and heights with height up to 100 million times the radius. At the origin direction is undefined. Negative radii are not preserved as signed distances.
+  Scope: Float64 coordinates with a positive radius and height, and a height of at most 1e8 times the radius.
   Units: metres for radius and height. The example measures the polar angle in nanoradians.
-  Tolerance: 1e-12 plus 1e-8 times the absolute reference. Reason: Require about eight significant digits in the recovered radius. Double precision leaves room for trigonometric rounding even at small positive angles.
+  Tolerance: 0.0 plus 1e-8 times the absolute reference. Reason: Require about eight significant digits in the recovered radius. Double precision leaves room for trigonometric rounding even at small positive angles.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The angle is atan(1/100000000) radians. Replacing atan(x) by x at 1e-8 costs less than x³/3 radians, below 4e-16 nanoradians. Multiplying 1e-8 by 1e9 gives 10 nanoradians..
   astropy-7.0.0 isolation: bubblewrap
-  as expected  astropy-7.0.0: the worked example also shows the bug — One metre from the axis at a height of 100 million metres differs (observed 0.0, expected 10.0)
+  Note: astropy-7.0.0: the worked example also shows the bug — One metre from the axis at a height of 100 million metres differs (observed 0.0, expected 10) from Cylinder(1*u.m, 0*u.rad, 1e8*u.m).represent_as(Sphere).theta.to_value(u.nrad)
   as expected  astropy-7.0.0: RULE BROKEN — complete — grid 8, selected 8, ran 8, both finite 8, matching NaN 0, matching infinity 0, broken 5
                  5 of 8 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      radius 1 m at height 1e4 m
-                     radius after round trip in metres: 1.0000000118134948
-                     original radius in metres: 1.0
+                     radius after round trip in metres: 1.0000000118134948 from Cylinder(1*u.m, 0*u.rad, 1e4*u.m).represent_as(Sphere).represent_as(Cylinder).rho.to_value(u.m)
+                     original radius in metres: 1 from 1
   astropy-7.0.1 isolation: bubblewrap
-  as expected  astropy-7.0.1: One metre from the axis at a height of 100 million metres matches (observed 9.999999999999998, expected 10.0)
+  as expected  astropy-7.0.1: One metre from the axis at a height of 100 million metres matches (observed 9.999999999999998, expected 10)
   as expected  astropy-7.0.1: rule holds — complete — grid 8, selected 8, ran 8, both finite 8, matching NaN 0, matching infinity 0, broken 0
                  0 of 8 inputs break the rule
   The project's own tests (astropy.coordinates.tests.test_representation::TestCylindricalRepresentation)
-  as expected  astropy-7.0.0: 14 passed, 0 failed, 0 skipped
-  as expected  astropy-7.0.1: 15 passed, 0 failed, 0 skipped
+  as expected  astropy-7.0.0: 14 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  astropy-7.0.1: 15 passed, 0 failed, 0 expected failures, 0 skipped
 
 astropy-refraction-units (python)
   Rule: changing the unit of polar motion must leave the atmospheric refraction coefficient unchanged.
@@ -295,42 +233,42 @@ astropy-refraction-units (python)
   Fix: https://github.com/astropy/astropy/pull/17742
   Scope: The same polar motion expressed in angular units, with the supplied refraction coefficient fixed in radians. A change to the coefficient itself or its output unit can change the number.
   Units: radians for the refraction coefficient. Polar motion uses radians, degrees or arcseconds.
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: The coefficient is copied in radians. Allow roundoff in unit conversions.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: The coefficient is copied in radians. Allow roundoff in unit conversions.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The supplied coefficient is already in radians. Copying 2/10000 rad into the same unit gives 0.0002 rad..
   astropy-7.0.1 isolation: bubblewrap
-  as expected  astropy-7.0.1: the worked example also shows the bug — One arcsecond and a nonzero refraction coefficient differs (observed 9.69627362219072e-10, expected 0.0002)
+  Note: astropy-7.0.1: the worked example also shows the bug — One arcsecond and a nonzero refraction coefficient differs (observed 9.69627362219072e-10, expected 0.0002) from refraction(1*u.arcsec, 0.0002)
   as expected  astropy-7.0.1: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 4
                  4 of 9 inputs break the rule
                    smallest failing example (number 5 in the search order):
                      polar motion of one arcsecond in deg, refraction coefficient 1e-4 rad
-                     returned coefficient in radians: 1.7453292519943296e-06
-                     coefficient with all angles supplied in radians: 0.0001
+                     returned coefficient in radians: 1.7453292519943296e-06 from refraction((1*u.arcsec).to(u.deg), 1e-4)
+                     coefficient with all angles supplied in radians: 0.0001 from refraction((1*u.arcsec).to(u.rad), 1e-4)
   astropy-7.0.2 isolation: bubblewrap
   as expected  astropy-7.0.2: One arcsecond and a nonzero refraction coefficient matches (observed 0.0002, expected 0.0002)
   as expected  astropy-7.0.2: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
                  0 of 9 inputs break the rule
   The project's own tests (astropy.units.tests.test_quantity_erfa_ufuncs)
-  as expected  astropy-7.0.1: 41 passed, 0 failed, 0 skipped
-  as expected  astropy-7.0.2: 41 passed, 0 failed, 0 skipped
+  as expected  astropy-7.0.1: 41 passed, 0 failed, 1 expected failure, 0 skipped
+  as expected  astropy-7.0.2: 41 passed, 0 failed, 1 expected failure, 0 skipped
 
 boost-histogram-circular (cplusplus)
   Rule: within one period, circular and ordinary axes with the same edges must give the same coordinates.
   Bug: https://github.com/boostorg/histogram/pull/438
   Fix: https://github.com/boostorg/histogram/commit/980e774cee404c9394146107db08200d83d30711
-  Scope: Increasing finite edges and fractional bin positions from zero up to the number of bins. Beyond these edges the circular axis repeats and the ordinary axis does not.
+  Scope: Increasing edges, and bin positions from zero up to, but not including, the number of bins. The last edge starts the next period of the circular axis.
   Units: axis coordinate units, the same as the bin edges
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: All edges and midpoints here are small integers or halves, exactly representable in binary.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: All edges and midpoints here are small integers or halves, exactly representable in binary.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Position 1.5 is halfway between edges 1 and 3. Linear interpolation gives (1 + 3) / 2 = 2..
   circular-before isolation: bubblewrap
-  as expected  circular-before: the worked example also shows the bug — midpoint of the second bin differs (observed 1, expected 2.0)
+  Note: circular-before: the worked example also shows the bug — midpoint of the second bin differs (observed 1, expected 2) from Circular{0, 1, 3, 4}.value(1.5)
   as expected  circular-before: RULE BROKEN — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 10
                  10 of 18 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      edges 0, 1, 2, 3, bin position 0.5
-                     circular coordinate: 0
-                     ordinary coordinate: 0.5
+                     circular coordinate: 0 from Circular{0, 1, 2, 3}.value(0.5)
+                     ordinary coordinate: 0.5 from axis::variable<double>{0, 1, 2, 3}.value(0.5)
   circular-after isolation: bubblewrap
-  as expected  circular-after: midpoint of the second bin matches (observed 2, expected 2.0)
+  as expected  circular-after: midpoint of the second bin matches (observed 2, expected 2)
   as expected  circular-after: rule holds — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 0
                  0 of 18 inputs break the rule
   The project's own tests (histogram/test/axis_variable_test.cpp)
@@ -343,18 +281,18 @@ boost-histogram-unsigned (cplusplus)
   Fix: https://github.com/boostorg/histogram/pull/447
   Scope: Identical unit bins with underflow and overflow enabled. The limits and values must fit both integer types. Converting a negative value to unsigned changes it.
   Units: none, the result is a bin index
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: A difference of one index already sends the observation to another bin. These small integers are exact.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: A difference of one index already sends the observation to another bin. These small integers are exact.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The bins cover [1, 2), [2, 3) and [3, 4). Zero is below 1, so it belongs in the underflow bin immediately before index 0, at index -1..
   unsigned-before isolation: bubblewrap
-  as expected  unsigned-before: the worked example also shows the bug — zero below the first bin differs (observed 3, expected -1.0)
+  Note: unsigned-before: the worked example also shows the bug — zero below the first bin differs (observed 3, expected -1) from integer<unsigned>(1, 4).index(0)
   as expected  unsigned-before: RULE BROKEN — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 3
                  3 of 18 inputs break the rule
                    smallest failing example (number 7 in the search order):
                      three bins starting at 1, value 0
-                     unsigned bin: 3
-                     signed bin: -1
+                     unsigned bin: 3 from integer<unsigned>(1, 1+3).index(0)
+                     signed bin: -1 from integer<int>(1, 1+3).index(0)
   unsigned-after isolation: bubblewrap
-  as expected  unsigned-after: zero below the first bin matches (observed -1, expected -1.0)
+  as expected  unsigned-after: zero below the first bin matches (observed -1, expected -1)
   as expected  unsigned-after: rule holds — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 0
                  0 of 18 inputs break the rule
   The project's own tests (histogram/test/axis_integer_test.cpp)
@@ -367,18 +305,18 @@ boost-math-binomial (cplusplus)
   Fix: https://github.com/boostorg/math/pull/1607
   Scope: A nonnegative integer trial count and a success probability in [0, 1]. This necessary bound alone cannot reject a median that is too high. It does not apply to a mean or a lower quantile.
   Units: none, the rule compares probabilities and the example counts successes
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The absolute allowance of 1e-12 covers rounding at half. Every cumulative probability on this grid is a multiple of 1/4^10, so any real shortfall is much larger.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The rule compares the same computed probability with one half that the repaired median checks before it returns a value. No allowance is needed.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: P(X = 0) = (3/4)^3 = 27/64. Adding P(X = 1) = 3(1/4)(3/4)^2 gives 54/64. The cumulative probability crosses 1/2 at 1..
   math-1606-before isolation: bubblewrap
-  as expected  math-1606-before: the worked example also shows the bug — median successes in three trials with p = 1/4 differs (observed 0, expected 1.0)
+  Note: math-1606-before: the worked example also shows the bug — median successes in three trials with p = 1/4 differs (observed 0, expected 1) from median(binomial(3, 0.25))
   as expected  math-1606-before: RULE BROKEN — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 5
                  5 of 18 inputs break the rule
                    smallest failing example (number 3 in the search order):
                      trial count 1, success probability 0.75
-                     probability at or below median (capped at half): 0.25
-                     minimum probability: 0.5
+                     probability at or below median (capped at half): 0.25 from std::min(mass(binomial(1, 0.75)), 0.5)
+                     minimum probability: 0.5 from 0.5
   math-1606-after isolation: bubblewrap
-  as expected  math-1606-after: median successes in three trials with p = 1/4 matches (observed 1, expected 1.0)
+  as expected  math-1606-after: median successes in three trials with p = 1/4 matches (observed 1, expected 1)
   as expected  math-1606-after: rule holds — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 0
                  0 of 18 inputs break the rule
 
@@ -386,20 +324,20 @@ boost-math-gamma (cplusplus)
   Rule: a gamma distribution with shape one must have the same density as an exponential with the same mean.
   Bug: https://github.com/boostorg/math/issues/1606
   Fix: https://github.com/boostorg/math/pull/1607
-  Scope: Positive finite scale, exponential rate equal to its reciprocal, and x at or above zero. At zero use the right-hand limit. A different gamma shape changes the density.
+  Scope: Shape one, and an exponential rate equal to the reciprocal of the scale. x runs from zero to 700 times the scale. At zero use the right-hand limit.
   Units: reciprocal units of x, because integrating density over x gives a probability
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: The two formulas can round differently when evaluating the exponential. A relative allowance of 1e-12 is small compared with the complete loss of density at zero.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: This is an estimate. The two formulas can round differently when evaluating the exponential. Its exponent is at most 700 and rounds by a few parts in 1e16, which changes the density by at most a few times 1e-13. A relative allowance of 1e-12 is small compared with the complete loss of density at zero.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For shape 1 and scale 1/2 the density for positive x is 2 exp(-2x). Its limit from the right at zero is 2 exp(0) = 2..
   math-1606-before isolation: bubblewrap
-  as expected  math-1606-before: the worked example also shows the bug — density at zero with shape 1 and scale 1/2 differs (observed 0, expected 2.0)
+  Note: math-1606-before: the worked example also shows the bug — density at zero with shape 1 and scale 1/2 differs (observed 0, expected 2) from pdf(gamma_distribution<double>(1, 0.5), 0.0)
   as expected  math-1606-before: RULE BROKEN — complete — grid 16, selected 16, ran 16, both finite 16, matching NaN 0, matching infinity 0, broken 4
                  4 of 16 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      mean 0.5, x = 0
-                     gamma density: 0
-                     exponential density: 2
+                     gamma density: 0 from pdf(gamma_distribution<double>(1, 0.5), 0)
+                     exponential density: 2 from pdf(exponential_distribution<double>(1.0 / 0.5), 0)
   math-1606-after isolation: bubblewrap
-  as expected  math-1606-after: density at zero with shape 1 and scale 1/2 matches (observed 2, expected 2.0)
+  as expected  math-1606-after: density at zero with shape 1 and scale 1/2 matches (observed 2, expected 2)
   as expected  math-1606-after: rule holds — complete — grid 16, selected 16, ran 16, both finite 16, matching NaN 0, matching infinity 0, broken 0
                  0 of 16 inputs break the rule
 
@@ -407,20 +345,20 @@ boost-math-hypergeometric (cplusplus)
   Rule: one draw without replacement must have the same excess kurtosis as a Bernoulli trial with the same success probability.
   Bug: https://github.com/boostorg/math/issues/1606
   Fix: https://github.com/boostorg/math/pull/1607
-  Scope: One uniform draw from a population of at least four with both successes and failures. With only one outcome the variance is zero and kurtosis is undefined. Multiple draws need a different law.
+  Scope: One uniform draw from 4 to 1,000 items with at least one success and one failure.
   Units: none, kurtosis divides the fourth central moment by the squared variance
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: The two formulas round differently for fractions such as 1/5. A relative allowance of 1e-12 covers rounding and is far below the three-unit difference between full and excess kurtosis here.
+  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: This is an estimate. Excess kurtosis is 1/(p(1 − p)) − 6. Near p = 0.21 the two terms almost cancel, and for populations up to 1,000 at least 6e-6 is left. Rounding 6 a few times by 1.1e-16 then gives a relative error of up to about 8 × 6 × 1.1e-16 / 6e-6 = 9e-10. The difference between full and excess kurtosis is three units.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Zero and one are equally likely. Both deviations from the mean have magnitude 1/2, so the variance is 1/4 and the fourth central moment is 1/16. Excess kurtosis is (1/16)/(1/4)^2 - 3 = -2..
   math-1606-before isolation: bubblewrap
-  as expected  math-1606-before: the worked example also shows the bug — excess kurtosis for one draw with two successes in four differs (observed 1, expected -2.0)
+  Note: math-1606-before: the worked example also shows the bug — excess kurtosis for one draw with two successes in four differs (observed 1, expected -2) from kurtosis_excess(hypergeometric_distribution<double>(2, 1, 4))
   as expected  math-1606-before: RULE BROKEN — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 12
                  12 of 12 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      one draw from 4 items with 1 successes
-                     hypergeometric excess kurtosis: 2.3333333333333335
-                     Bernoulli excess kurtosis: -0.666666666666667
+                     hypergeometric excess kurtosis: 2.3333333333333335 from kurtosis_excess(hypergeometric_distribution<double>(1, 1, 4))
+                     Bernoulli excess kurtosis: -0.666666666666667 from kurtosis_excess(bernoulli_distribution<double>(double(1) / 4))
   math-1606-after isolation: bubblewrap
-  as expected  math-1606-after: excess kurtosis for one draw with two successes in four matches (observed -2, expected -2.0)
+  as expected  math-1606-after: excess kurtosis for one draw with two successes in four matches (observed -2, expected -2)
   as expected  math-1606-after: rule holds — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 0
                  0 of 12 inputs break the rule
 
@@ -430,18 +368,18 @@ boost-math-inverse-gaussian (cplusplus)
   Fix: https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f
   Scope: Population moments of an inverse Gaussian with positive finite mean and scale. This identity requires nonzero variance and a finite fourth moment. It does not compare sample estimators with different bias corrections.
   Units: none, standardizing by the fourth power of the standard deviation cancels the observation units
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The chosen means and scales are powers of two. Multiplying their ratios by 15 and adding 3 gives exactly representable binary numbers here.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The chosen means and scales are powers of two. Multiplying their ratios by 15 and adding 3 gives exactly representable binary numbers here.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: At unit mean and scale the cumulant generating function is K(t) = 1 - sqrt(1 - 2t). Differentiating gives K''(0) = 1 and K''''(0) = 15. The fourth central moment is 15 + 3(1)^2 = 18. Dividing by the squared variance gives 18..
   math-ig-before isolation: bubblewrap
-  as expected  math-ig-before: the worked example also shows the bug — kurtosis at unit mean and unit scale differs (observed 12, expected 18.0)
+  Note: math-ig-before: the worked example also shows the bug — kurtosis at unit mean and unit scale differs (observed 12, expected 18) from kurtosis(IG(1, 1))
   as expected  math-ig-before: RULE BROKEN — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 12
                  12 of 12 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      inverse Gaussian with mean 1 and scale 1
-                     kurtosis: 12
-                     excess kurtosis plus three: 18
+                     kurtosis: 12 from kurtosis(IG(1, 1))
+                     excess kurtosis plus three: 18 from kurtosis_excess(IG(1, 1)) + 3
   math-ig-after isolation: bubblewrap
-  as expected  math-ig-after: kurtosis at unit mean and unit scale matches (observed 18, expected 18.0)
+  as expected  math-ig-after: kurtosis at unit mean and unit scale matches (observed 18, expected 18)
   as expected  math-ig-after: rule holds — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 0
                  0 of 12 inputs break the rule
 
@@ -449,20 +387,20 @@ boost-math-mad (cplusplus)
   Rule: adding a constant to all observations must preserve their median absolute deviation.
   Bug: https://github.com/boostorg/math/pull/997
   Fix: https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9
-  Scope: Nonempty finite samples with the median recomputed after a common shift that preserves differences. The rule can fail with a fixed center or a shift large enough to round distinct observations together.
+  Scope: A nonempty finite sample in which every observation takes the same shift without rounding, with the median recomputed. For an even count the observations are whole numbers of magnitude at most 2^50 before and after the shift.
   Units: observation units, because the statistic is a median of absolute differences
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: These shifts, medians and deviations involve only small integers and halves, all exact in binary.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: These shifts, medians and deviations involve only small integers and halves, all exact in binary.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The shifted observations are 1 and 3. Their median is 2. Both absolute deviations equal 1, so their median is 1..
   math-mad-before isolation: bubblewrap
-  as expected  math-mad-before: the worked example also shows the bug — deviation of zero and two shifted by one differs (observed 2, expected 1.0)
+  Note: math-mad-before: the worked example also shows the bug — deviation of zero and two shifted by one differs (observed 2, expected 1) from mad({0, 2}, 1)
   as expected  math-mad-before: RULE BROKEN — complete — grid 108, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 72
                  72 of 108 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      [0, 0] shifted by 1
-                     shifted deviation: 1
-                     original deviation: 0
+                     shifted deviation: 1 from mad({0, 0}, 1)
+                     original deviation: 0 from mad({0, 0}, 0)
   math-mad-after isolation: bubblewrap
-  as expected  math-mad-after: deviation of zero and two shifted by one matches (observed 1, expected 1.0)
+  as expected  math-mad-after: deviation of zero and two shifted by one matches (observed 1, expected 1)
   as expected  math-mad-after: rule holds — complete — grid 108, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
 
@@ -470,20 +408,20 @@ dask-cumulative-product (python)
   Rule: a chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator.
   Bug: https://github.com/dask/dask/issues/12054
   Fix: https://github.com/dask/dask/pull/12097
-  Scope: Finite positive factors are truncated to int64 before multiplication. This excludes overflow, missing values and floating-point accumulators.
+  Scope: An int64 accumulator with the default method. The factors are positive and finite and are truncated to int64 before they are multiplied. Every factor and every product fits in int64.
   Units: none, the factors are dimensionless
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: All factors are exactly representable and the integer products fit in int64. No relative error is needed.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: All factors are exactly representable and the integer products fit in int64. No relative error is needed.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Truncating 1.5 and 2.5 gives 1 and 2. Their product is 2..
   dask-202509 isolation: bubblewrap
-  as expected  dask-202509: the worked example also shows the bug — two fractional factors in separate chunks differs (observed 3.75, expected 2.0)
+  Note: dask-202509: the worked example also shows the bug — two fractional factors in separate chunks differs (observed 3.75, expected 2) from da.cumprod(da.from_array(np.array([1.5, 2.5]), chunks=1), dtype=np.int64).compute()[-1]
   as expected  dask-202509: RULE BROKEN — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 68
                  68 of 72 inputs break the rule
                    smallest failing example (number 3 in the search order):
                      factors [1.0, 1.5], chunk size 1
-                     last cumulative product from Dask: 1.5
-                     last cumulative product from NumPy: 1.0
+                     last cumulative product from Dask: 1.5 from da.cumprod(da.from_array(np.array([1.0, 1.5]), chunks=1), dtype=np.int64).compute()[-1]
+                     last cumulative product from NumPy: 1 from np.cumprod([1.0, 1.5], dtype=np.int64)[-1]
   dask-202510 isolation: bubblewrap
-  as expected  dask-202510: two fractional factors in separate chunks matches (observed 2.0, expected 2.0)
+  as expected  dask-202510: two fractional factors in separate chunks matches (observed 2, expected 2)
   as expected  dask-202510: rule holds — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
                  0 of 72 inputs break the rule
 
@@ -491,22 +429,64 @@ dask-lookup-partitions (python)
   Rule: looking up prices in partitions must give the same total as looking them up together.
   Bug: https://github.com/dask/dask/issues/12426
   Fix: https://github.com/dask/dask/pull/12432
-  Scope: Each order row buys one item. Each product ID maps to exactly one price. Missing IDs and duplicate keys in the price list are excluded.
-  Units: cents per order
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Whole cents and their small integer totals are exact. A one-cent difference matters.
+  Scope: Each order row buys one item. The price list has a price in whole cents for every ordered ID and no ID twice. The orders and the price list are independent data with different contents.
+  Units: cents, for the whole order
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Whole cents and their small integer totals are exact. A one-cent difference matters.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Product 2 costs 11 cents and product 0 costs 2 cents. The order costs 11 + 2 = 13 cents..
   dask-202603 isolation: bubblewrap
-  as expected  dask-202603: the worked example also shows the bug — two products in reverse price order differs (observed 0.0, expected 13.0)
+  Note: dask-202603: the worked example also shows the bug — two products in reverse price order differs (observed 0.0, expected 13) from partition(pd.Series([2, 0]), 2).map(partition(prices, 2), meta=("price", "int64")).compute(scheduler="synchronous").sum()
   as expected  dask-202603: RULE BROKEN — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 13
                  13 of 24 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      product IDs [0, 0] in two partitions, prices [2, 5, 11] in 1 partition(s)
-                     total from partitioned lookup: 2.0
-                     total from direct indexing: 4.0
+                     total from partitioned lookup: 2.0 from partition(pd.Series([0, 0]), 2).map(partition(prices, 1), meta=("price", "int64")).compute(scheduler="synchronous").sum()
+                     total from direct indexing: 4 from prices.loc[[0, 0]].sum()
   dask-202606 isolation: bubblewrap
-  as expected  dask-202606: two products in reverse price order matches (observed 13.0, expected 13.0)
+  as expected  dask-202606: two products in reverse price order matches (observed 13, expected 13)
   as expected  dask-202606: rule holds — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 0
                  0 of 24 inputs break the rule
+
+distributions-truncated-quantile (julia)
+  Rule: The quantile at probability one of a normal truncated to a closed interval equals its upper bound.
+  Bug: https://github.com/JuliaStats/Distributions.jl/issues/1726
+  Fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
+  Scope: Float64 normals with mean from 0.1 to 0.9 and standard deviation from 0.01 to 0.2, truncated to [0, 1]. Both bounds must be at least nine standard deviations from the mean.
+  Units: Same as the observations.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Beyond nine deviations the upper CDF rounds to one in Float64. Clipping to the exact bound needs no allowance.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The density is positive throughout (0, 1). Every smaller value leaves positive mass above it. At 1 all mass is included..
+  distributions-before isolation: Docker, network disabled, read-only
+  Note: distributions-before: the worked example also shows the bug — mean 0.1 and deviation 0.01 differs (observed Inf, expected 1) from endpoint(0.1, 0.01)
+  as expected  distributions-before: RULE BROKEN — partial — grid 6, selected 6, ran 6, both finite 0, matching NaN 0, matching infinity 0, broken 6
+                 6 of 6 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     mean 0.1, standard deviation 0.01
+                     upper quantile: Inf from endpoint(0.1, 0.01)
+                     upper bound: 1.0 from 1.0
+  distributions-after isolation: Docker, network disabled, read-only
+  as expected  distributions-after: mean 0.1 and deviation 0.01 matches (observed 1.0, expected 1)
+  as expected  distributions-after: rule holds — complete — grid 6, selected 6, ran 6, both finite 6, matching NaN 0, matching infinity 0, broken 0
+                 0 of 6 inputs break the rule
+
+geocat-vapor-slope (python)
+  Rule: The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13.
+  Bug: https://github.com/NCAR/geocat-comp/issues/879
+  Fix: https://github.com/NCAR/geocat-comp/pull/880
+  Scope: Scalar binary64 air temperatures above 32 through 100 °F. GeoCAT returns a fill value at and below freezing.
+  Units: kPa per °C
+  Tolerance: 0.0 plus 5e-5 times the absolute reference. Reason: Rounding 4098.171 to 4098 in FAO 56 equation 13 costs 4.18e-5 or less in relative error. Allow 5e-5. Using 4096 costs over 5e-4.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: FAO 56 equation 11 at 20 °C gives 0.6108 exp(345.4/257.3) kPa. Multiply by 17.27 × 237.3 / 257.3² to differentiate. https://www.fao.org/4/x0490e/x0490e07.htm.
+  geocat-buggy isolation: bubblewrap
+  Note: geocat-buggy: the worked example also shows the bug — 68 °F differs (observed 0.14466954868434512, expected 0.1447462277835135) from saturation_vapor_pressure_slope(68.0)
+  as expected  geocat-buggy: RULE BROKEN — complete — grid 4, selected 4, ran 4, both finite 4, matching NaN 0, matching infinity 0, broken 4
+                 4 of 4 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     68.0 °F
+                     reported slope: 0.14466954868434512 from saturation_vapor_pressure_slope(68.0)
+                     pressure derivative: 0.1447462277835135 from derivative((68.0 - 32) * 5 / 9)
+  geocat-fixed isolation: bubblewrap
+  as expected  geocat-fixed: 68 °F matches (observed 0.14474018811241365, expected 0.1447462277835135)
+  as expected  geocat-fixed: rule holds — complete — grid 4, selected 4, ran 4, both finite 4, matching NaN 0, matching infinity 0, broken 0
+                 0 of 4 inputs break the rule
 
 julia-integer-mean (julia)
   Rule: converting exactly representable integers to double precision must preserve their mean.
@@ -514,18 +494,18 @@ julia-integer-mean (julia)
   Fix: https://github.com/JuliaStats/Statistics.jl/pull/25
   Scope: Two to four multiples of 2^61 with magnitude at most 2^62. Arbitrary Int64 values can lose information on conversion to Float64.
   Units: Same units as the observations.
-  Tolerance: 1e-12 plus 1e-15 times the absolute reference. Reason: The sums are exact in Float64. Only division by three can round.
+  Tolerance: 0.0 plus 1e-15 times the absolute reference. Reason: The sums are exact in Float64. Only division by three can round.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Two copies of 2^62 have sum 2^63. Dividing by 2 gives exactly 4611686018427387904..
   jl-integer-mean-before isolation: Docker, network disabled, read-only
-  as expected  jl-integer-mean-before: the worked example also shows the bug — mean of two copies of 2^62 differs (observed -4.611686018427388e18, expected 4.611686018427388e18)
+  Note: jl-integer-mean-before: the worked example also shows the bug — mean of two copies of 2^62 differs (observed -4.611686018427388e18, expected 4611686018427387904) from mean([2^62, 2^62])
   as expected  jl-integer-mean-before: RULE BROKEN — complete — grid 336, selected 336, ran 336, both finite 336, matching NaN 0, matching infinity 0, broken 75
                  75 of 336 inputs break the rule
                    smallest failing example (number 11 in the search order):
                      sample [2^62, 2^62]
-                     integer mean: -4.611686018427388e18
-                     floating-point mean: 4.611686018427388e18
+                     integer mean: -4.611686018427388e18 from mean([2^62, 2^62])
+                     floating-point mean: 4.611686018427388e18 from mean(Float64.([2^62, 2^62]))
   jl-integer-mean-after isolation: Docker, network disabled, read-only
-  as expected  jl-integer-mean-after: mean of two copies of 2^62 matches (observed 4.611686018427388e18, expected 4.611686018427388e18)
+  as expected  jl-integer-mean-after: mean of two copies of 2^62 matches (observed 4.611686018427388e18, expected 4611686018427387904)
   as expected  jl-integer-mean-after: rule holds — complete — grid 336, selected 336, ran 336, both finite 336, matching NaN 0, matching infinity 0, broken 0
                  0 of 336 inputs break the rule
   The project's own tests (test/runtests.jl)
@@ -538,16 +518,16 @@ julia-quantile-shape (julia)
   Fix: https://github.com/JuliaStats/Statistics.jl/pull/205
   Scope: Nonempty finite samples with alpha 0, beta 1 and probabilities from 0 to 1. This compares pooled values, not separate quantiles by column.
   Units: Sample units. The probability and interpolation settings are dimensionless.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Integer data and quarter steps make interpolation exact in binary.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Integer data and quarter steps make interpolation exact in binary.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: At p = 1/2, the rank is (5 + 1 - 0 - 1) × 1/2 + 0 = 2.5. Halfway between 2 and 3 gives 2.5..
   jl-shape-before isolation: Docker, network disabled, read-only
-  as expected  jl-shape-before: the worked example also shows the bug — 0.5 quantile of a column from 1 to 5 differs (observed 3.0, expected 2.5)
+  Note: jl-shape-before: the worked example also shows the bug — 0.5 quantile of a column from 1 to 5 differs (observed 3.0, expected 2.5) from q(reshape(collect(1:5), :, 1), 0.5)
   as expected  jl-shape-before: RULE BROKEN — complete — grid 351, selected 351, ran 351, both finite 351, matching NaN 0, matching infinity 0, broken 156
                  156 of 351 inputs break the rule
                    smallest failing example (number 5 in the search order):
                      sample [1, 2] at probability 0.5, alpha 0 and beta 1
-                     column quantile: 1.5
-                     vector quantile: 1.0
+                     column quantile: 1.5 from q(reshape([1, 2], :, 1), 0.5)
+                     vector quantile: 1.0 from q([1, 2], 0.5)
   jl-shape-after isolation: Docker, network disabled, read-only
   as expected  jl-shape-after: 0.5 quantile of a column from 1 to 5 matches (observed 2.5, expected 2.5)
   as expected  jl-shape-after: rule holds — complete — grid 351, selected 351, ran 351, both finite 351, matching NaN 0, matching infinity 0, broken 0
@@ -560,18 +540,18 @@ julia-quantile-width (julia)
   Rule: widening signed integers must preserve the sample quantile.
   Bug: https://github.com/JuliaStats/Statistics.jl/issues/144
   Fix: https://github.com/JuliaStats/Statistics.jl/pull/145
-  Scope: Signed values in [-128, 127] and probabilities 1/4, 1/2 or 3/4. Narrowing values outside that range need not preserve them.
+  Scope: A nonempty sample of 8, 16 or 32 bit signed integers, and probability 1/4, 1/2 or 3/4. Quarter steps between such integers are exact in Float64.
   Units: Sample units. The probability is dimensionless.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Quarter steps between small integers are exact.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Quarter steps between integers of at most 32 bits are exact.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The midpoint of the two observations is (-68 + 60) / 2 = -4..
   jl-quantile-width-before isolation: Docker, network disabled, read-only
-  as expected  jl-quantile-width-before: the worked example also shows the bug — median quantile of two signed bytes differs (observed -132.0, expected -4.0)
+  Note: jl-quantile-width-before: the worked example also shows the bug — median quantile of two signed bytes differs (observed -132.0, expected -4.0) from quantile(Int8[-68, 60], 0.5)
   as expected  jl-quantile-width-before: RULE BROKEN — complete — grid 240, selected 240, ran 240, both finite 240, matching NaN 0, matching infinity 0, broken 30
                  30 of 240 inputs break the rule
                    smallest failing example (number 7 in the search order):
                      sample [-68, 60] at probability 0.25
-                     Int8 quantile: -100.0
-                     Int64 quantile: -36.0
+                     Int8 quantile: -100.0 from quantile(Int8.([-68, 60]), 0.25)
+                     Int64 quantile: -36.0 from quantile(Int64.([-68, 60]), 0.25)
   jl-quantile-width-after isolation: Docker, network disabled, read-only
   as expected  jl-quantile-width-after: median quantile of two signed bytes matches (observed -4.0, expected -4.0)
   as expected  jl-quantile-width-after: rule holds — complete — grid 240, selected 240, ran 240, both finite 240, matching NaN 0, matching infinity 0, broken 0
@@ -586,16 +566,16 @@ julia-range-mean (julia)
   Fix: https://github.com/JuliaStats/Statistics.jl/pull/150
   Scope: Nonempty unit-step Int64 ranges of at most four values whose endpoints fit in Int64. Empty ranges have no finite mean.
   Units: Same units as the integers in the range.
-  Tolerance: 1e-12 plus 1e-15 times the absolute reference. Reason: Near 2^62 the float spacing exceeds one. Allow several rounding steps.
+  Tolerance: 0.0 plus 1e-15 times the absolute reference. Reason: Near 2^62 the float spacing exceeds one. Allow several rounding steps.
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: A singleton has its own mean. The largest Int64 is 2^63 - 1, which rounds to 2^63 as a Float64..
   jl-range-mean-before isolation: Docker, network disabled, read-only
-  as expected  jl-range-mean-before: the worked example also shows the bug — mean of the largest Int alone differs (observed -1.0, expected 9.223372036854776e18)
+  Note: jl-range-mean-before: the worked example also shows the bug — mean of the largest Int alone differs (observed -1.0, expected 9.223372036854776e18) from mean(typemax(Int):typemax(Int))
   as expected  jl-range-mean-before: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 8
                  8 of 20 inputs break the rule
                    smallest failing example (number 3 in the search order):
                      integer range starting at 2^62, length 1
-                     range mean: -4.611686018427388e18
-                     vector mean: 4.611686018427388e18
+                     range mean: -4.611686018427388e18 from mean(sample(2^62, 1))
+                     vector mean: 4.611686018427388e18 from mean(collect(sample(2^62, 1)))
   jl-range-mean-after isolation: Docker, network disabled, read-only
   as expected  jl-range-mean-after: mean of the largest Int alone matches (observed 9.223372036854776e18, expected 9.223372036854776e18)
   as expected  jl-range-mean-after: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
@@ -604,477 +584,29 @@ julia-range-mean (julia)
   as expected  jl-range-mean-before: the test program passed
   as expected  jl-range-mean-after: the test program passed
 
-numpy-repeated-axis (python)
-  Rule: the real parts of the zero-index coefficients from real and complex FFTs must agree for the same ordered transforms of a real image.
-  Bug: https://github.com/numpy/numpy/issues/27159
-  Fix: https://github.com/numpy/numpy/pull/27471
-  Scope: Real 2D images with default normalization. Transform axis 1 once, then axis 0 twice with matching lengths in both calls. Repeating axis 1 would reuse a truncated real spectrum.
-  Units: none. The pixels are dimensionless and the unscaled transforms sum pixel amplitudes.
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: Allow double precision roundoff in three short transforms, including complex roots of unity.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Summing each row gives [2, 2]. The length-four DFT of [2, 2, 0, 0] starts with 4 and 2 − 2i. The length-two DFT sums those to 6 − 2i at index zero. Its real part is 6..
-  numpy-2.1.1 isolation: bubblewrap
-  as expected  numpy-2.1.1: the worked example also shows the bug — Two by two ones with lengths 2, 4, 2 differs (observed 4.0, expected 6.0)
-  as expected  numpy-2.1.1: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 4
-                 4 of 9 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     transform lengths (2, 3, 2) along axes (0, 0, 1)
-                     real part at index (0, 0) from the real FFT: 4.0
-                     real part at index (0, 0) from the complex FFT: 5.0
-  numpy-2.1.2 isolation: bubblewrap
-  as expected  numpy-2.1.2: Two by two ones with lengths 2, 4, 2 matches (observed 6.0, expected 6.0)
-  as expected  numpy-2.1.2: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
-                 0 of 9 inputs break the rule
-  The project's own tests (numpy.fft.tests.test_pocketfft)
-  as expected  numpy-2.1.1: 148 passed, 0 failed, 0 skipped
-  as expected  numpy-2.1.2: 148 passed, 0 failed, 0 skipped
-
-numpy-zero-weight (python)
-  Rule: the zeroth quantile with integer weights must equal the minimum after repeating each value by its weight.
-  Bug: https://github.com/numpy/numpy/pull/27549
-  Fix: https://github.com/numpy/numpy/pull/27549
-  Scope: Finite observations with nonnegative integer frequency weights and the inverted CDF method. At least one weight must be positive. An empty expanded sample has no minimum.
-  Units: none. Observations are dimensionless integers and weights are counts.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The minimum is a small exactly representable integer. No relative error is needed.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Repeating 0 and 1 zero times and 2 once leaves [2]. Its minimum is 2..
-  numpy-2.1.2 isolation: bubblewrap
-  as expected  numpy-2.1.2: the worked example also shows the bug — Two zero weights before the only observation differs (observed 0.0, expected 2.0)
-  as expected  numpy-2.1.2: RULE BROKEN — complete — grid 39, selected 39, ran 39, both finite 39, matching NaN 0, matching infinity 0, broken 13
-                 13 of 39 inputs break the rule
+mdanalysis-speed (python)
+  Rule: A constant speed covers 1000 times as much distance in a picosecond as in a femtosecond.
+  Bug: https://github.com/MDAnalysis/mdanalysis/issues/5051
+  Fix: https://github.com/MDAnalysis/mdanalysis/pull/5053
+  Scope: Nonnegative binary64 speeds in Å/fs whose product with 1000 is finite.
+  Units: Å/ps
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The factor 1000 is exactly representable. One binary64 multiplication gives the reference.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: SI prefixes give 10^-12 / 10^-15 = 1000 femtoseconds in a picosecond. At 1 Å per femtosecond the distance is 1000 Å..
+  mdanalysis-buggy isolation: bubblewrap
+  Note: mdanalysis-buggy: the worked example also shows the bug — one angstrom per femtosecond differs (observed 0.001, expected 1000) from units.convert(1, "A/fs", "A/ps")
+  as expected  mdanalysis-buggy: RULE BROKEN — complete — grid 4, selected 4, ran 4, both finite 4, matching NaN 0, matching infinity 0, broken 3
+                 3 of 4 inputs break the rule
                    smallest failing example (number 1 in the search order):
-                     observations 0 through 1 with weights [0] followed by 1
-                     weighted zeroth quantile: 0.0
-                     minimum of the expanded sample: 1.0
-  numpy-2.1.3 isolation: bubblewrap
-  as expected  numpy-2.1.3: Two zero weights before the only observation matches (observed 2.0, expected 2.0)
-  as expected  numpy-2.1.3: rule holds — complete — grid 39, selected 39, ran 39, both finite 39, matching NaN 0, matching infinity 0, broken 0
-                 0 of 39 inputs break the rule
-  The project's own tests (numpy.lib.tests.test_function_base::TestQuantile)
-  as expected  numpy-2.1.2: 156 passed, 0 failed, 72 skipped
-  as expected  numpy-2.1.3: 157 passed, 0 failed, 72 skipped
-
-pandas-duration-median (python)
-  Rule: the median duration of one group ignores missing observations.
-  Bug: https://github.com/pandas-dev/pandas/issues/57926
-  Fix: https://github.com/pandas-dev/pandas/pull/57957
-  Scope: One group contains at least one observed duration in whole seconds. An all-missing group has no numerical median.
-  Units: seconds
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The observed durations are small odd integers, so even the midpoint of two is an exact whole second.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Ignore the missing duration. The midpoint of the two remaining durations is (1 + 9) / 2 = 5 seconds..
-  pandas-buggy isolation: bubblewrap
-  as expected  pandas-buggy: the worked example also shows the bug — one and nine seconds with a missing duration differs (observed 1.0, expected 5.0)
-  as expected  pandas-buggy: RULE BROKEN — partial — grid 117, selected 117, ran 117, both finite 114, matching NaN 0, matching infinity 0, broken 51
-                 51 of 117 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     [1] seconds and 1 missing durations in one group
-                     grouped median in seconds: -4611686017.927389
-                     median of observed seconds: 1.0
-  pandas-fixed isolation: bubblewrap
-  as expected  pandas-fixed: one and nine seconds with a missing duration matches (observed 5.0, expected 5.0)
-  as expected  pandas-fixed: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
-                 0 of 117 inputs break the rule
-
-pandas-quantile-bins (python)
-  Rule: for n + 1 equally spaced values, the first of n right-closed quantile bins contains exactly two values.
-  Bug: https://github.com/pandas-dev/pandas/issues/59355
-  Fix: https://github.com/pandas-dev/pandas/pull/59409
-  Scope: Distinct increasing values, n at least two, linear quantiles and an inclusive minimum. Ties or left-closed bins can change the count.
-  Units: none, a count of observations
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Counts are integers and a single misplaced observation changes the answer.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The first cut is at zero-based rank (4 - 1) / 3 = 1. The first bin includes 0 and 1, hence two observations..
-  pandas-buggy isolation: bubblewrap
-  as expected  pandas-buggy: the worked example also shows the bug — four observations split into thirds differs (observed 1.0, expected 2.0)
-  as expected  pandas-buggy: RULE BROKEN — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 6
-                 6 of 27 inputs break the rule
-                   smallest failing example (number 4 in the search order):
-                     0 through 3 times 1, split into 3 bins
-                     observations in the first bin: 1.0
-                     endpoints of the first step: 2.0
-  pandas-fixed isolation: bubblewrap
-  as expected  pandas-fixed: four observations split into thirds matches (observed 2.0, expected 2.0)
-  as expected  pandas-fixed: rule holds — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 0
-                 0 of 27 inputs break the rule
-
-pandas-rolling-sem (python)
-  Rule: the standard error in a complete window equals its sample standard deviation divided by the square root of its size.
-  Bug: https://github.com/pandas-dev/pandas/issues/63180
-  Fix: https://github.com/pandas-dev/pandas/pull/63181
-  Scope: Unweighted windows of at least two finite observations with ddof=1. With missing data, the full window size may differ from the observed count.
-  Units: same as the observations, which are dimensionless here
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: These short windows contain small integers. A relative allowance of 1e-12 covers rounding in double-precision variance and square roots.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean is -0.5. Squared deviations sum to 0.5, so the standard error is sqrt(0.5 / (2 - 1) / 2) = 0.5..
-  pandas-buggy isolation: bubblewrap
-  as expected  pandas-buggy: the worked example also shows the bug — standard error for a pair one unit apart differs (observed 0.7071067811865476, expected 0.5)
-  as expected  pandas-buggy: RULE BROKEN — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 108
-                 108 of 117 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     window [-1, 0]
-                     rolling standard error: 0.7071067811865476
-                     sample standard deviation divided by sqrt(2): 0.5
-  pandas-fixed isolation: bubblewrap
-  as expected  pandas-fixed: standard error for a pair one unit apart matches (observed 0.5, expected 0.5)
-  as expected  pandas-fixed: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
-                 0 of 117 inputs break the rule
-
-r-array-variance (r)
-  Rule: specifying the same rows and their means must give the same variance for array and matrix storage.
-  Bug: https://github.com/HenrikBengtsson/matrixStats/issues/185
-  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f
-  Scope: Four finite observations in column-major order, one row and its true mean. A different center or a different row grouping changes the result.
-  Units: Squared sample units.
-  Tolerance: 1e-12 plus 1e-14 times the absolute reference. Reason: The sample variance divides by three. Allow rounding in that division.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean is 2.5. Squared deviations sum to 2.25 + 0.25 + 0.25 + 2.25 = 5, so the sample variance is 5/3..
-  r-array-variance-before isolation: Docker, network disabled, read-only
-  as expected  r-array-variance-before: the worked example also shows the bug — variance of a row containing 1 to 4 differs (observed 2.5, expected 1.6666666666666667)
-  as expected  r-array-variance-before: RULE BROKEN — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 78
-                 78 of 81 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     one row [1, 1, 1, 2] stored as a 1 by 2 by 2 array
-                     variance with explicit dimensions: 0.375
-                     matrix variance: 0.25
-  r-array-variance-after isolation: Docker, network disabled, read-only
-  as expected  r-array-variance-after: variance of a row containing 1 to 4 matches (observed 1.6666666666666665, expected 1.6666666666666667)
-  as expected  r-array-variance-after: rule holds — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 0
-                 0 of 81 inputs break the rule
-  The project's own tests (rowVars.R)
-  as expected  r-array-variance-before: the test program passed
-  as expected  r-array-variance-after: the test program passed
-
-r-frequency-variance (r)
-  Rule: frequency weights must give the same sample variance as repeating each observation.
-  Bug: https://github.com/HenrikBengtsson/matrixStats/issues/72
-  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0
-  Scope: Positive integer counts with at least two observations in total. Reliability weights need a different variance correction.
-  Units: Squared sample units. Frequencies are counts.
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: Normalizing weights and centering introduce rounding in different orders.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For [1, 1, 3, 3] the mean is 2. Four squared deviations of 1 divided by 4 - 1 give 4/3..
-  r-frequency-variance-before isolation: Docker, network disabled, read-only
-  as expected  r-frequency-variance-before: the worked example also shows the bug — variance of 1 and 3 each observed twice differs (observed 2, expected 1.3333333333333333)
-  as expected  r-frequency-variance-before: RULE BROKEN — complete — grid 810, selected 702, ran 702, both finite 702, matching NaN 0, matching infinity 0, broken 672
-                 672 of 702 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     sample [1, 3] with frequencies [1, 2]
-                     weighted variance: 1.7777777777777777
-                     variance after repetition: 1.3333333333333333
-  r-frequency-variance-after isolation: Docker, network disabled, read-only
-  as expected  r-frequency-variance-after: variance of 1 and 3 each observed twice matches (observed 1.3333333333333333, expected 1.3333333333333333)
-  as expected  r-frequency-variance-after: rule holds — complete — grid 810, selected 702, ran 702, both finite 702, matching NaN 0, matching infinity 0, broken 0
-                 0 of 702 inputs break the rule
-  The project's own tests (weightedVar.R)
-  as expected  r-frequency-variance-before: the test program passed
-  as expected  r-frequency-variance-after: the test program passed
-
-r-mad-subset (r)
-  Rule: selecting observations by index must give the same median absolute deviation as subsetting first.
-  Bug: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
-  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
-  Scope: Valid nonempty selections of finite values without weights, using scale factor 1. With unequal weights, ordinary MAD is not a reference.
-  Units: Same units as the observations.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The unscaled deviations are small multiples of one half.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For [1, 2, 4], the median is 2. The absolute deviations [1, 0, 2] have median 1..
-  r-mad-subset-before isolation: Docker, network disabled, read-only
-  as expected  r-mad-subset-before: the worked example also shows the bug — unscaled MAD for the first three values differs (observed 3, expected 1.0)
-  as expected  r-mad-subset-before: RULE BROKEN — complete — grid 324, selected 324, ran 324, both finite 324, matching NaN 0, matching infinity 0, broken 174
-                 174 of 324 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     sample [1, 1, 2] at indices 2:3
-                     indexed MAD: 0
-                     MAD after subsetting: 0.5
-  r-mad-subset-after isolation: Docker, network disabled, read-only
-  as expected  r-mad-subset-after: unscaled MAD for the first three values matches (observed 1, expected 1.0)
-  as expected  r-mad-subset-after: rule holds — complete — grid 324, selected 324, ran 324, both finite 324, matching NaN 0, matching infinity 0, broken 0
-                 0 of 324 inputs break the rule
-  The project's own tests (weightedVar_etal.R)
-  as expected  r-mad-subset-before: the test program passed
-  as expected  r-mad-subset-after: the test program passed
-
-r-mixed-addition (r)
-  Rule: reversing the operands must preserve the sum of a matrix and an integer.
-  Bug: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
-  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
-  Scope: Finite quarter steps and small integers in a single cell. Operand order cannot be reversed this way for subtraction or division.
-  Units: Both addends and the result have the same units.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Each sum is a small multiple of one quarter.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: One whole plus three halves gives five halves, or 2.5..
-  r-mixed-addition-before isolation: Docker, network disabled, read-only
-  as expected  r-mixed-addition-before: the worked example also shows the bug — reversed sum of 1.5 and 1 differs (observed 2, expected 2.5)
-  as expected  r-mixed-addition-before: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 16
-                 16 of 20 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     one-cell matrix containing 1.5 and integer -2L
-                     integer plus matrix: -1
-                     matrix plus integer: -0.5
-  r-mixed-addition-after isolation: Docker, network disabled, read-only
-  as expected  r-mixed-addition-after: reversed sum of 1.5 and 1 matches (observed 2.5, expected 2.5)
-  as expected  r-mixed-addition-after: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
-                 0 of 20 inputs break the rule
-  The project's own tests (x_OP_y.R)
-  as expected  r-mixed-addition-before: the test program passed
-  as expected  r-mixed-addition-after: the test program passed
-
-scipy-integer-minimum (python)
-  Rule: adding a common integer offset must shift the untrimmed minimum by that exact offset.
-  Bug: https://github.com/scipy/scipy/issues/22626
-  Fix: https://github.com/scipy/scipy/pull/22628
-  Scope: Nonempty int64 samples with no trimming and all shifted values in range. Overflow can change the ordering. A fixed trimming threshold can change which values remain.
-  Units: none. The inputs and offsets are integer counts.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: An integer minimum and subtraction are exact. Remove the offset before conversion to double so a lost unit remains visible.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The smaller count is 9007199254740993. Subtracting 9007199254740992 leaves 1..
-  scipy-1.15.3 isolation: bubblewrap
-  as expected  scipy-1.15.3: the worked example also shows the bug — Minimum above the consecutive integer range of float64 differs (observed 0.0, expected 1.0)
-  as expected  scipy-1.15.3: RULE BROKEN — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 67
-                 67 of 117 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     values [1] shifted by 2**53
-                     minimum after removing the offset: 0.0
-                     original minimum: 1.0
-  scipy-1.16.0 isolation: bubblewrap
-  as expected  scipy-1.16.0: Minimum above the consecutive integer range of float64 matches (observed 1.0, expected 1.0)
-  as expected  scipy-1.16.0: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
-                 0 of 117 inputs break the rule
-  The project's own tests (scipy.stats.tests.test_stats::TestTrimmedStats)
-  as expected  scipy-1.15.3: 8 passed, 0 failed, 0 skipped
-  as expected  scipy-1.16.0: 10 passed, 0 failed, 0 skipped
-
-scipy-noncentral-t (python)
-  Rule: evaluating the noncentral t cumulative probability at its quantile must recover the requested probability.
-  Bug: https://github.com/scipy/scipy/issues/8344
-  Fix: https://github.com/scipy/scipy/pull/21728
-  Scope: Positive degrees of freedom, finite noncentrality and probabilities strictly between 0 and 1 for the same standard distribution. Endpoints require infinite quantiles. Extreme tails can underflow.
-  Units: none. Probabilities, t statistics and noncentrality are dimensionless.
-  Tolerance: 1e-12 plus 1e-6 times the absolute reference. Reason: Allow one part per million for the quantile and CDF evaluations, with a 1e−12 absolute floor for small probabilities.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For independent standard normals Z and Y, (Z + 4)/abs(Y) ≤ −1 is equivalent to both (Z ± Y)/sqrt(2) ≤ −4/sqrt(2). The rotated variables are independent standard normals, so the probability is (erfc(2)/2)². Summing (−1)^k 2^(2k+1)/(k! (2k+1)) for k = 0 through 32 gives S. Then erfc(2) ≈ 1 − 2S/sqrt(π) ≈ 0.004677734981047266..
-  scipy-1.14.1 isolation: bubblewrap
-  as expected  scipy-1.14.1: the worked example also shows the bug — One degree of freedom, noncentrality four at minus one differs (observed 5.469783222631199e-06, expected 5.470301138228318e-6)
-  as expected  scipy-1.14.1: RULE BROKEN — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 9
-                 9 of 24 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     10 degrees of freedom, noncentrality 3, probability 0.001
-                     cumulative probability at quantile: 0.0013498980316300946
-                     requested probability: 0.001
-  scipy-1.15.0 isolation: bubblewrap
-  as expected  scipy-1.15.0: One degree of freedom, noncentrality four at minus one matches (observed 5.470301138229096e-06, expected 5.470301138228318e-6)
-  as expected  scipy-1.15.0: rule holds — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 0
-                 0 of 24 inputs break the rule
-  The project's own tests (scipy.special.tests.test_basic::TestCephes::test_nctdtr)
-  as expected  scipy-1.14.1: 1 passed, 0 failed, 0 skipped
-  as expected  scipy-1.15.0: 1 passed, 0 failed, 0 skipped
-
-scipy-tukey-support (python)
-  Rule: for positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one.
-  Bug: https://github.com/scipy/scipy/issues/21369
-  Fix: https://github.com/scipy/scipy/pull/21371
-  Scope: Zero location, positive scale and positive shape. For zero or negative shape the upper endpoint is infinite. A nonzero location shifts the endpoint.
-  Units: none. These standardized observations and scale factors are dimensionless.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: All endpoints in this grid are powers of two, exactly representable in binary.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The quantile is scale × (p^shape − (1 − p)^shape)/shape. As p tends to 1 the numerator at unit scale tends to 1 − 0. Dividing by 1/2 gives 2..
-  scipy-1.14.1 isolation: bubblewrap
-  as expected  scipy-1.14.1: the worked example also shows the bug — Shape one half at unit scale differs (observed inf, expected 2.0)
-  as expected  scipy-1.14.1: RULE BROKEN — partial — grid 8, selected 8, ran 8, both finite 0, matching NaN 0, matching infinity 0, broken 8
-                 8 of 8 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     shape 0.25 and scale 1
-                     upper support endpoint: inf
-                     limiting quantile: 4.0
-  scipy-1.15.0 isolation: bubblewrap
-  as expected  scipy-1.15.0: Shape one half at unit scale matches (observed 2.0, expected 2.0)
-  as expected  scipy-1.15.0: rule holds — complete — grid 8, selected 8, ran 8, both finite 8, matching NaN 0, matching infinity 0, broken 0
-                 0 of 8 inputs break the rule
-
-scipy-yule-weights (python)
-  Rule: scaling all feature weights by the same positive factor must preserve Yule distance.
-  Bug: https://github.com/scipy/scipy/issues/23109
-  Fix: https://github.com/scipy/scipy/pull/23110
-  Scope: Binary rows with all four joint outcomes represented and positive finite weights. A zero scale erases the table. If both cross products vanish the ratio is undefined.
-  Units: none. The same squared weight unit cancels from the numerator and denominator.
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: Small counts and binary scale factors are exact. Allow rounding in the final ratio.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each cell has weight 1/2. For cell weights a, b, c, d the distance 2bc/(ad + bc) is (2 × 1/4)/(1/4 + 1/4) = 1..
-  scipy-1.15.3 isolation: bubblewrap
-  as expected  scipy-1.15.3: the worked example also shows the bug — Four joint outcomes with half a count each differs (observed 0.0, expected 1.0)
-  as expected  scipy-1.15.3: RULE BROKEN — complete — grid 48, selected 48, ran 48, both finite 48, matching NaN 0, matching infinity 0, broken 25
-                 25 of 48 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     weights [1, 1, 1, 1] scaled by 0.5
-                     scaled distance: 0.0
-                     original distance: 1.0
-  scipy-1.16.0 isolation: bubblewrap
-  as expected  scipy-1.16.0: Four joint outcomes with half a count each matches (observed 1.0, expected 1.0)
-  as expected  scipy-1.16.0: rule holds — complete — grid 48, selected 48, ran 48, both finite 48, matching NaN 0, matching infinity 0, broken 0
-                 0 of 48 inputs break the rule
-  The project's own tests (scipy.spatial.tests.test_distance)
-  as expected  scipy-1.15.3: 483 passed, 0 failed, 6 skipped
-  as expected  scipy-1.16.0: 484 passed, 0 failed, 6 skipped
-
-sklearn-grid-score (python)
-  Rule: a grid search scoring a constant zero prediction must include the validation weights in the mean squared error.
-  Bug: https://github.com/scikit-learn/scikit-learn/pull/30743
-  Fix: https://github.com/scikit-learn/scikit-learn/pull/30743
-  Scope: One validation fold, positive weights and a scorer that accepts weights. With several folds the mean of fold scores can differ from a pooled weighted error.
-  Units: squared target units, with dimensionless targets here
-  Tolerance: 1e-12 plus 1e-12 times the absolute reference. Reason: The sums of weighted squares are exact small integers. A relative allowance of 1e-12 covers rounding in the final division.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The two validation errors are 0 and 1. Their weighted mean square is (1 × 0² + 3 × 1²) / (1 + 3) = 0.75..
-  sklearn-buggy isolation: bubblewrap
-  as expected  sklearn-buggy: the worked example also shows the bug — weight three on the nonzero validation target differs (observed 0.5, expected 0.75)
-  as expected  sklearn-buggy: RULE BROKEN — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 12
-                 12 of 36 inputs break the rule
-                   smallest failing example (number 6 in the search order):
-                     validation targets [0, 1], weights [1, 3]
-                     mean squared error from grid search: 0.5
-                     weighted mean of squared targets: 0.75
-  sklearn-170 isolation: bubblewrap
-  as expected  sklearn-170: weight three on the nonzero validation target matches (observed 0.75, expected 0.75)
-  as expected  sklearn-170: rule holds — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 0
-                 0 of 36 inputs break the rule
-
-sklearn-ridge-scale (python)
-  Rule: adding a constant to all targets shifts each leave-one-out prediction by that constant when fitting an intercept.
-  Bug: https://github.com/scikit-learn/scikit-learn/issues/13998
-  Fix: https://github.com/scikit-learn/scikit-learn/pull/29842
-  Scope: Ridge regression with a fixed penalty and an unpenalized intercept. The shift need not carry through if the intercept is absent or penalized.
-  Units: same as the target, which is dimensionless here
-  Tolerance: 1e-12 plus 1e-10 times the absolute reference. Reason: A relative allowance of 1e-10 covers rounding in the small double-precision ridge solve and leave-one-out correction.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Training on (1,5), (2,5), (3,6) gives means 2 and 16/3. The centered cross-product is 1 and the centered sum of squares is 2. With penalty 1 the slope is 1/(2+1). At x = 0 the prediction is 16/3 - 2/3 = 14/3..
-  sklearn-152 isolation: bubblewrap
-  as expected  sklearn-152: the worked example also shows the bug — leave out x = 0 after shifting targets by five differs (observed -0.5833333333333329, expected 4.666666666666667)
-  as expected  sklearn-152: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 16
-                 16 of 32 inputs break the rule
-                   smallest failing example (number 2 in the search order):
-                     x = 0, 1, 2, 3 and targets [0.0, 0.0, 0.0, 0.0] shifted by 5
-                     prediction for the held-out first row after shifting: 0.0
-                     original prediction plus 5: 5.0
-  sklearn-160 isolation: bubblewrap
-  as expected  sklearn-160: leave out x = 0 after shifting targets by five matches (observed 4.666666666666667, expected 4.666666666666667)
-  as expected  sklearn-160: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
-                 0 of 32 inputs break the rule
-
-statsmodels-equivalence (python)
-  Rule: proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two.
-  Bug: https://github.com/statsmodels/statsmodels/issues/8213
-  Fix: https://github.com/statsmodels/statsmodels/pull/8333
-  Scope: Two independent samples of 100, a difference of proportions, symmetric margins and one-sided Wald tests with positive standard errors. This combination does not apply to a two-sided test of equality.
-  Units: none, a p-value
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: The combined test selects one of the two computed p-values directly. No relative allowance is needed.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The observed difference 30/100 - 50/100 = -0.2 equals the lower margin. Its Wald statistic is zero, giving a one-sided normal tail of 0.5. The upper margin is strictly above the observation, giving a smaller tail. The larger value is 0.5..
-  statsmodels-013 isolation: bubblewrap
-  as expected  statsmodels-013: the worked example also shows the bug — observed difference at the lower margin differs (observed 1.8432597073163945e-09, expected 0.5)
-  as expected  statsmodels-013: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 24
-                 24 of 32 inputs break the rule
-                   smallest failing example (number 3 in the search order):
-                     successes [20, 30] in two groups of 100, equivalence margin 0.1
-                     reported equivalence p-value: 0.0005045454940480234
-                     larger one-sided p-value: 0.49999999999999983
-  statsmodels-014 isolation: bubblewrap
-  as expected  statsmodels-014: observed difference at the lower margin matches (observed 0.5, expected 0.5)
-  as expected  statsmodels-014: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
-                 0 of 32 inputs break the rule
-
-statsmodels-fdr-order (python)
-  Rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis.
-  Bug: https://github.com/statsmodels/statsmodels/issues/8619
-  Fix: https://github.com/statsmodels/statsmodels/pull/8623
-  Scope: Two-stage Benjamini, Krieger and Yekutieli correction at alpha 0.05 for the same family of valid p-values. This excludes procedures where the test order determines priority.
-  Units: none, an adjusted p-value
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresholds i × 0.05 / (2 × 1.05) for ranks i = 1, 2. With no rejections the largest adjusted value is (2/2) × 0.5 × 1.05 = 0.525. It belongs to the first input..
-  statsmodels-013 isolation: bubblewrap
-  as expected  statsmodels-013: the worked example also shows the bug — larger p-value listed first differs (observed 0.21000000000000002, expected 0.525)
-  as expected  statsmodels-013: RULE BROKEN — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 22
-                 22 of 108 inputs break the rule
-                   smallest failing example (number 4 in the search order):
-                     raw p-values [0.1, 0.5], tracking the first hypothesis
-                     adjusted p-value in original order: 0.21000000000000002
-                     adjusted p-value in reverse order: 0.525
-  statsmodels-014 isolation: bubblewrap
-  as expected  statsmodels-014: larger p-value listed first matches (observed 0.525, expected 0.525)
-  as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
-                 0 of 108 inputs break the rule
-
-Checks took 204 s. Results that differ from the case files: 0.
-
-Additional cases run separately with scicheck 0.1.0 and Blood 0.0.23
-
-distributions-truncated-quantile (julia)
-  Rule: The quantile at probability one of a normal truncated to a closed interval equals its upper bound.
-  Bug: https://github.com/JuliaStats/Distributions.jl/issues/1726
-  Fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
-  Scope: Float64 normals with mean from 0.1 to 0.9 and standard deviation from 0.01 to 0.2, truncated to [0, 1]. Both bounds must be at least nine standard deviations from the mean.
-  Units: Same as the observations.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: Beyond nine deviations the upper CDF rounds to one in Float64. Clipping to the exact bound needs no allowance.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The density is positive throughout (0, 1). Every smaller value leaves positive mass above it. At 1 all mass is included..
-  distributions-before isolation: Docker, network disabled, read-only
-  as expected  distributions-before: the worked example also shows the bug — mean 0.1 and deviation 0.01 differs (observed Inf, expected 1.0)
-  as expected  distributions-before: RULE BROKEN — partial — grid 6, selected 6, ran 6, both finite 0, matching NaN 0, matching infinity 0, broken 6
-                 6 of 6 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     mean 0.1, standard deviation 0.01
-                     upper quantile: Inf
-                     upper bound: 1.0
-  distributions-after isolation: Docker, network disabled, read-only
-  as expected  distributions-after: mean 0.1 and deviation 0.01 matches (observed 1.0, expected 1.0)
-  as expected  distributions-after: rule holds — complete — grid 6, selected 6, ran 6, both finite 6, matching NaN 0, matching infinity 0, broken 0
-                 0 of 6 inputs break the rule
-
-scanpy-group-scores (python)
-  Rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts.
-  Bug: https://github.com/scverse/scanpy/pull/2589
-  Fix: https://github.com/scverse/scanpy/pull/2589
-  Scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all three in any order. Fit unpenalized multinomial logistic regression without an intercept by L-BFGS.
-  Units: Natural log odds, dimensionless.
-  Tolerance: 1e-12 plus 0.0001 times the absolute reference. Reason: L-BFGS can stop on the change in likelihood before the gradient vanishes. Allow four significant digits for this small fit and Float32 score storage.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The likelihood is largest at the observed fractions. Dividing C by A cancels the shared softmax denominator, so exp(score C minus score A) = (8/14)/(2/14) = 4. Take ln(4)..
-  scanpy-1.9.3 isolation: bubblewrap
-  as expected  scanpy-1.9.3: the worked example also shows the bug — counts 2, 4, 8 requested in reverse differs (observed -1.3862945437431335, expected 1.3862943611198906)
-  as expected  scanpy-1.9.3: RULE BROKEN — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 40
-                 40 of 81 inputs break the rule
-                   smallest failing example (number 4 in the search order):
-                     A, B, C counts [2, 2, 4], requested order "CBA"
-                     C score minus A score: -0.6931471824645996
-                     log count ratio: 0.6931471805599453
-  scanpy-1.9.4 isolation: bubblewrap
-  as expected  scanpy-1.9.4: counts 2, 4, 8 requested in reverse matches (observed 1.3862945437431335, expected 1.3862943611198906)
-  as expected  scanpy-1.9.4: rule holds — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 0
-                 0 of 81 inputs break the rule
-
-performance-nagelkerke (r)
-  Rule: Nagelkerke R squared is zero when each observed predictor value has the same response proportions.
-  Bug: https://github.com/easystats/performance/issues/803
-  Fix: https://github.com/easystats/performance/pull/804
-  Scope: Unweighted proportional odds logistic regression with three ordered levels. Two distinct integer values from -10 to 10, each with at least one triple of responses 1, 2, 3 and at most eight triples in total. Omit 1 to 10 additional triples with missing predictor.
-  Units: Dimensionless.
-  Tolerance: 1e-12 plus 0.0 times the absolute reference. Reason: In these small balanced fits the two log likelihoods agree exactly. With more than 24 retained rows their rounded sums can differ.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each outcome has frequency 1/3 at either predictor. Both models attain log likelihood -6 ln(3) on the same six rows, so the numerator is 1 - exp(0) = 0..
-  performance-0.13.0 isolation: Docker, network disabled, read-only
-  as expected  performance-0.13.0: the worked example also shows the bug — six observed and six omitted rows differs (observed 0.90000000000000002, expected 0.0)
-  as expected  performance-0.13.0: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 32
-                 32 of 32 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     predictors -1 and 1, triples 1 and 1, omitted triples 2
-                     Nagelkerke R squared: 0.90000000000000002
-                     no improvement: 0
-  performance-0.14.0 isolation: Docker, network disabled, read-only
-  as expected  performance-0.14.0: six observed and six omitted rows matches (observed 0, expected 0.0)
-  as expected  performance-0.14.0: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
-                 0 of 32 inputs break the rule
-
-stan-log-falling-factorial (cplusplus)
-  Rule: The log falling factorial equals the natural log of the product of the requested number of descending integers.
-  Bug: https://github.com/stan-dev/math/issues/161
-  Fix: https://github.com/stan-dev/math/pull/189
-  Scope: A whole number x from 1 to 20 passed as double, and an integer count from 0 to x. The empty product is 1. Every product fits in an unsigned 64-bit integer.
-  Units: Natural log of a dimensionless count of ordered selections.
-  Tolerance: 1e-12 plus 1e-13 times the absolute reference. Reason: Allow roundoff from subtracting two log gamma values as large as 43 and converting the integer product to double. Empty products give exactly zero.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: There are four choices for the first pick, three for the second and two for the last. The product is 24, so the answer is ln(24)..
-  stan-2.9.0 isolation: bubblewrap
-  as expected  stan-2.9.0: the worked example also shows the bug — three ordered picks from four differs (observed 1.3862943611198908, expected 3.1780538303479458)
-  as expected  stan-2.9.0: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 19
-                 19 of 20 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     start 4, count 3
-                     log falling factorial: 1.3862943611198908
-                     log of descending product: 3.1780538303479458
-  stan-2.10.0 isolation: bubblewrap
-  as expected  stan-2.10.0: three ordered picks from four matches (observed 3.1780538303479458, expected 3.1780538303479458)
-  as expected  stan-2.10.0: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
-                 0 of 20 inputs break the rule
+                     1.0 Å/fs
+                     converted speed: 0.001 from units.convert(1.0, "A/fs", "A/ps")
+                     distance in one picosecond: 1000.0 from 1.0 * 1000
+  mdanalysis-fixed isolation: bubblewrap
+  as expected  mdanalysis-fixed: one angstrom per femtosecond matches (observed 1000.0, expected 1000)
+  as expected  mdanalysis-fixed: rule holds — complete — grid 4, selected 4, ran 4, both finite 4, matching NaN 0, matching infinity 0, broken 0
+                 0 of 4 inputs break the rule
+  The project's own tests (MDAnalysisTests.utils.test_units::TestConversion::test_speed)
+  as expected  mdanalysis-buggy: 7 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  mdanalysis-fixed: 15 passed, 0 failed, 0 expected failures, 0 skipped
 
 mlpack-batch-norm (cplusplus)
   Rule: At the running mean, a batch normalization layer must predict its saved shift after a binary reload.
@@ -1096,3 +628,473 @@ mlpack-batch-norm (cplusplus)
   as expected  mlpack-fix: shift of three matches (observed 3, expected 3)
   as expected  mlpack-fix: rule holds — complete — grid 12, selected 12, ran 12, both finite 12, matching NaN 0, matching infinity 0, broken 0
                  0 of 12 inputs break the rule
+
+numpy-repeated-axis (python)
+  Rule: the real parts of the zero-index coefficients from real and complex FFTs must agree for the same ordered transforms of a real image.
+  Bug: https://github.com/numpy/numpy/issues/27159
+  Fix: https://github.com/numpy/numpy/pull/27471
+  Scope: Real images of up to 20 by 20 pixels stored as float64 or integers, default normalization and the same transform lengths of up to 24 in both calls. Transform axis 1 once and then axis 0 twice. The lengths in s apply from last to first. The coefficient is at least a tenth of the sum of the absolute pixels in size.
+  Units: none. The pixels are dimensionless and the unscaled transforms sum pixel amplitudes.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: This is an estimate. Allow double precision roundoff in three short transforms, including complex roots of unity. The last one adds up to 24 terms, each with an error of about ten roundings of the pixel sum. Compared with a tenth of that sum this is up to 24 × 10 × 10 × 1.1e-16 = 2.6e-13.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Summing each row gives [2, 2]. The length-four DFT of [2, 2, 0, 0] starts with 4 and 2 − 2i. The length-two DFT sums those to 6 − 2i at index zero. Its real part is 6..
+  numpy-2.1.1 isolation: bubblewrap
+  Note: numpy-2.1.1: the worked example also shows the bug — Two by two ones with lengths 2, 4, 2 differs (observed 4.0, expected 6) from np.fft.rfftn(image, s=(2, 4, 2), axes=(0, 0, 1))[0, 0].real
+  as expected  numpy-2.1.1: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 4
+                 4 of 9 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     transform lengths (2, 3, 2) along axes (0, 0, 1)
+                     real part at index (0, 0) from the real FFT: 4.0 from np.fft.rfftn(image, s=(2, 3, 2), axes=(0, 0, 1))[0, 0].real
+                     real part at index (0, 0) from the complex FFT: 5.0 from np.fft.fftn(image, s=(2, 3, 2), axes=(0, 0, 1))[0, 0].real
+  numpy-2.1.2 isolation: bubblewrap
+  as expected  numpy-2.1.2: Two by two ones with lengths 2, 4, 2 matches (observed 6.0, expected 6)
+  as expected  numpy-2.1.2: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
+                 0 of 9 inputs break the rule
+  The project's own tests (numpy.fft.tests.test_pocketfft)
+  as expected  numpy-2.1.1: 148 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  numpy-2.1.2: 148 passed, 0 failed, 0 expected failures, 0 skipped
+
+numpy-zero-weight (python)
+  Rule: the zeroth quantile with integer weights must equal the minimum after repeating each value by its weight.
+  Bug: https://github.com/numpy/numpy/pull/27549
+  Fix: https://github.com/numpy/numpy/pull/27549
+  Scope: Finite observations with nonnegative integer frequency weights and the inverted CDF method. At least one weight must be positive. An empty expanded sample has no minimum.
+  Units: none. Observations are dimensionless integers and weights are counts.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The minimum is a small exactly representable integer. No relative error is needed.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Repeating 0 and 1 zero times and 2 once leaves [2]. Its minimum is 2..
+  numpy-2.1.2 isolation: bubblewrap
+  Note: numpy-2.1.2: the worked example also shows the bug — Two zero weights before the only observation differs (observed 0, expected 2) from np.quantile([0, 1, 2], 0, weights=[0, 0, 1], method="inverted_cdf")
+  as expected  numpy-2.1.2: RULE BROKEN — complete — grid 39, selected 39, ran 39, both finite 39, matching NaN 0, matching infinity 0, broken 13
+                 13 of 39 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     observations 0 through 1 with weights [0] followed by 1
+                     weighted zeroth quantile: 0 from np.quantile(np.arange(1+1), 0, weights=[0]+[1], method="inverted_cdf")
+                     minimum of the expanded sample: 1 from np.repeat(np.arange(1+1), [0]+[1]).min()
+  numpy-2.1.3 isolation: bubblewrap
+  as expected  numpy-2.1.3: Two zero weights before the only observation matches (observed 2, expected 2)
+  as expected  numpy-2.1.3: rule holds — complete — grid 39, selected 39, ran 39, both finite 39, matching NaN 0, matching infinity 0, broken 0
+                 0 of 39 inputs break the rule
+  The project's own tests (numpy.lib.tests.test_function_base::TestQuantile)
+  as expected  numpy-2.1.2: 156 passed, 0 failed, 0 expected failures, 72 skipped
+  as expected  numpy-2.1.3: 157 passed, 0 failed, 0 expected failures, 72 skipped
+
+pandas-duration-median (python)
+  Rule: the median duration of one group ignores missing observations.
+  Bug: https://github.com/pandas-dev/pandas/issues/57926
+  Fix: https://github.com/pandas-dev/pandas/pull/57957
+  Scope: One group with at least one observed duration, in whole seconds of magnitude at most 2^53. The median is a whole second too.
+  Units: seconds
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The observed durations are small odd integers, so even the midpoint of two is an exact whole second.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Ignore the missing duration. The midpoint of the two remaining durations is (1 + 9) / 2 = 5 seconds..
+  pandas-buggy isolation: bubblewrap
+  Note: pandas-buggy: the worked example also shows the bug — one and nine seconds with a missing duration differs (observed 1.0, expected 5) from pd.Series(pd.to_timedelta([1, 9, None], unit="s")).groupby(lambda row: 0).median().iloc[0].total_seconds()
+  as expected  pandas-buggy: RULE BROKEN — partial — grid 117, selected 117, ran 117, both finite 114, matching NaN 0, matching infinity 0, broken 51
+                 51 of 117 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     [1] seconds and 1 missing durations in one group
+                     grouped median in seconds: -4611686017.927389 from pd.Series(pd.to_timedelta([1] + [None] * 1, unit="s")).groupby(lambda row: 0).median().iloc[0].total_seconds()
+                     median of observed seconds: 1 from statistics.median([1])
+  pandas-fixed isolation: bubblewrap
+  as expected  pandas-fixed: one and nine seconds with a missing duration matches (observed 5.0, expected 5)
+  as expected  pandas-fixed: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
+                 0 of 117 inputs break the rule
+
+pandas-quantile-bins (python)
+  Rule: for n + 1 equally spaced values, the first of n right-closed quantile bins contains exactly two values.
+  Bug: https://github.com/pandas-dev/pandas/issues/59355
+  Fix: https://github.com/pandas-dev/pandas/pull/59409
+  Scope: At least three equally spaced numbers, stored as integers, float32 or float64, that stay distinct in float64. Quantiles are linear and the minimum is included.
+  Units: none, a count of observations
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Counts are integers and a single misplaced observation changes the answer.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The first cut is at zero-based rank (4 - 1) / 3 = 1. The first bin includes 0 and 1, hence two observations..
+  pandas-buggy isolation: bubblewrap
+  Note: pandas-buggy: the worked example also shows the bug — four observations split into thirds differs (observed 1, expected 2) from np.count_nonzero(pd.qcut([0, 1, 2, 3], 3, labels=False) == 0)
+  as expected  pandas-buggy: RULE BROKEN — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 6
+                 6 of 27 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     0 through 3 times 1, split into 3 bins
+                     observations in the first bin: 1 from np.count_nonzero(pd.qcut(np.arange(3+1) * 1, 3, labels=False) == 0)
+                     endpoints of the first step: 2 from 2
+  pandas-fixed isolation: bubblewrap
+  as expected  pandas-fixed: four observations split into thirds matches (observed 2, expected 2)
+  as expected  pandas-fixed: rule holds — complete — grid 27, selected 27, ran 27, both finite 27, matching NaN 0, matching infinity 0, broken 0
+                 0 of 27 inputs break the rule
+
+pandas-rolling-sem (python)
+  Rule: the standard error in a complete window equals its sample standard deviation divided by the square root of its size.
+  Bug: https://github.com/pandas-dev/pandas/issues/63180
+  Fix: https://github.com/pandas-dev/pandas/pull/63181
+  Scope: One complete unweighted window of 2 to 100 finite readings, and the sample standard deviation. The largest magnitude is at most 100 times that deviation, or all readings are equal.
+  Units: same as the observations, which are dimensionless here
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: This is an estimate. The variance is updated once per observation and rounds each time by about 1.1e-16 of the largest magnitude, which is at most 100 standard deviations. That gives up to 100 × 100 × 1.1e-16 = 1.1e-12, and the square root halves it.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean is -0.5. Squared deviations sum to 0.5, so the standard error is sqrt(0.5 / (2 - 1) / 2) = 0.5..
+  pandas-buggy isolation: bubblewrap
+  Note: pandas-buggy: the worked example also shows the bug — standard error for a pair one unit apart differs (observed 0.7071067811865476, expected 0.5) from pd.Series([-1, 0]).rolling(2).sem().iloc[-1]
+  as expected  pandas-buggy: RULE BROKEN — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 108
+                 108 of 117 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     window [-1, 0]
+                     rolling standard error: 0.7071067811865476 from pd.Series([-1, 0]).rolling(2).sem().iloc[-1]
+                     sample standard deviation divided by sqrt(2): 0.5 from statistics.stdev([-1, 0]) / 2**0.5
+  pandas-fixed isolation: bubblewrap
+  as expected  pandas-fixed: standard error for a pair one unit apart matches (observed 0.5, expected 0.5)
+  as expected  pandas-fixed: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
+                 0 of 117 inputs break the rule
+
+performance-nagelkerke (r)
+  Rule: Nagelkerke R squared is zero when each observed predictor value has the same response proportions.
+  Bug: https://github.com/easystats/performance/issues/803
+  Fix: https://github.com/easystats/performance/pull/804
+  Scope: Unweighted proportional odds logistic regression with three ordered levels. Two distinct integer values from -10 to 10, each with at least one triple of responses 1, 2, 3 and at most eight triples in total. Omit 1 to 10 additional triples with missing predictor.
+  Units: Dimensionless.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: In these small balanced fits the two log likelihoods agree exactly. With more than 24 retained rows their rounded sums can differ.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each outcome has frequency 1/3 at either predictor. Both models attain log likelihood -6 ln(3) on the same six rows, so the numerator is 1 - exp(0) = 0..
+  performance-0.13.0 isolation: Docker, network disabled, read-only
+  Note: performance-0.13.0: the worked example also shows the bug — six observed and six omitted rows differs (observed 0.90000000000000002, expected 0) from score(-1,1,1,1,2)
+  as expected  performance-0.13.0: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 32
+                 32 of 32 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     predictors -1 and 1, triples 1 and 1, omitted triples 2
+                     Nagelkerke R squared: 0.90000000000000002 from score(-1,1,1,1,2)
+                     no improvement: 0 from 0
+  performance-0.14.0 isolation: Docker, network disabled, read-only
+  as expected  performance-0.14.0: six observed and six omitted rows matches (observed 0, expected 0)
+  as expected  performance-0.14.0: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
+                 0 of 32 inputs break the rule
+
+pvlib-sunrise (python)
+  Rule: The local date of sunrise equals the local date requested at every hour of a day with a fixed UTC offset.
+  Bug: https://github.com/pvlib/pvlib-python/issues/2238
+  Fix: https://github.com/pvlib/pvlib-python/pull/2820
+  Scope: Latitude 40° N, longitude 80° W, fixed UTC−05, hourly local inputs in 2000–2025 at microsecond or nanosecond resolution. Sunrise occurs every day here.
+  Units: local calendar day as YYYYMMDD
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Calendar dates are exact integers.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: 19:00 plus five hours is midnight UTC on January 2. At the site it is still January 1, so that day's sunrise has date 20000101..
+  pvlib-buggy isolation: bubblewrap
+  Note: pvlib-buggy: the worked example also shows the bug — evening in UTC−05 differs (observed 20000102, expected 20000101) from sunrise(pd.DatetimeIndex(["2000-01-01 19:00-05:00"]))
+  as expected  pvlib-buggy: RULE BROKEN — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 12
+                 12 of 24 inputs break the rule
+                   smallest failing example (number 3 in the search order):
+                     "2000-01-01" at hour 19 UTC−05, "us"
+                     sunrise date: 20000102 from sunrise(pd.date_range("2000-01-01", periods=24, freq="h", tz="-05:00", unit="us")[19:19+1])
+                     requested date: 20000101 from int("2000-01-01".replace("-", ""))
+  pvlib-fixed isolation: bubblewrap
+  as expected  pvlib-fixed: evening in UTC−05 matches (observed 20000101, expected 20000101)
+  as expected  pvlib-fixed: rule holds — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 0
+                 0 of 24 inputs break the rule
+
+r-array-variance (r)
+  Rule: specifying the same rows and their means must give the same variance for array and matrix storage.
+  Bug: https://github.com/HenrikBengtsson/matrixStats/issues/185
+  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f
+  Scope: One row of four finite readings in column-major order, centered on its mean. The largest magnitude is at most 1,000 times the sample standard deviation, or all four are the same whole number up to 1,000. The offset limit keeps the two variance calculations close.
+  Units: Squared sample units.
+  Tolerance: 0.0 plus 1e-14 times the absolute reference. Reason: The sample variance divides by three. Allow rounding in that division.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The mean is 2.5. Squared deviations sum to 2.25 + 0.25 + 0.25 + 2.25 = 5, so the sample variance is 5/3..
+  r-array-variance-before isolation: Docker, network disabled, read-only
+  Note: r-array-variance-before: the worked example also shows the bug — variance of a row containing 1 to 4 differs (observed 2.5, expected 1.6666666666666667) from firstVar(1:4)
+  as expected  r-array-variance-before: RULE BROKEN — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 78
+                 78 of 81 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     one row [1, 1, 1, 2] stored as a 1 by 2 by 2 array
+                     variance with explicit dimensions: 0.375 from firstVar(c(1, 1, 1, 2))
+                     matrix variance: 0.25 from rowVars(matrix(c(1, 1, 1, 2), nrow=1), center=mean(c(1, 1, 1, 2)))[1]
+  r-array-variance-after isolation: Docker, network disabled, read-only
+  as expected  r-array-variance-after: variance of a row containing 1 to 4 matches (observed 1.6666666666666665, expected 1.6666666666666667)
+  as expected  r-array-variance-after: rule holds — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 0
+                 0 of 81 inputs break the rule
+  The project's own tests (rowVars.R)
+  as expected  r-array-variance-before: the test program passed
+  as expected  r-array-variance-after: the test program passed
+
+r-frequency-variance (r)
+  Rule: frequency weights must give the same sample variance as repeating each observation.
+  Bug: https://github.com/HenrikBengtsson/matrixStats/issues/72
+  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0
+  Scope: At least two distinct readings with positive integer counts that total at most 10,000. The largest magnitude is at most 1,000 times the standard deviation of the repeated sample.
+  Units: Squared sample units. Frequencies are counts.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: This is an estimate. Normalizing weights and centering introduce rounding in different orders. Each deviation rounds by up to 1.1e-16 of the largest magnitude, which is at most 1,000 standard deviations, so the variance changes by a few times 2 × 1000 × 1.1e-16 = 2.2e-13.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For [1, 1, 3, 3] the mean is 2. Four squared deviations of 1 divided by 4 - 1 give 4/3..
+  r-frequency-variance-before isolation: Docker, network disabled, read-only
+  Note: r-frequency-variance-before: the worked example also shows the bug — variance of 1 and 3 each observed twice differs (observed 2, expected 1.3333333333333333) from weightedVar(c(1,3), c(2,2))
+  as expected  r-frequency-variance-before: RULE BROKEN — complete — grid 810, selected 702, ran 702, both finite 702, matching NaN 0, matching infinity 0, broken 672
+                 672 of 702 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     sample [1, 3] with frequencies [1, 2]
+                     weighted variance: 1.7777777777777777 from weightedVar(c(1, 3), c(1, 2))
+                     variance after repetition: 1.3333333333333333 from var(rep(c(1, 3), c(1, 2)))
+  r-frequency-variance-after isolation: Docker, network disabled, read-only
+  as expected  r-frequency-variance-after: variance of 1 and 3 each observed twice matches (observed 1.3333333333333333, expected 1.3333333333333333)
+  as expected  r-frequency-variance-after: rule holds — complete — grid 810, selected 702, ran 702, both finite 702, matching NaN 0, matching infinity 0, broken 0
+                 0 of 702 inputs break the rule
+  The project's own tests (weightedVar.R)
+  as expected  r-frequency-variance-before: the test program passed
+  as expected  r-frequency-variance-after: the test program passed
+
+r-mad-subset (r)
+  Rule: selecting observations by index must give the same median absolute deviation as subsetting first.
+  Bug: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
+  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
+  Scope: Valid nonempty selections of finite values without weights, using scale factor 1. With unequal weights, ordinary MAD is not a reference.
+  Units: Same units as the observations.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The unscaled deviations are small multiples of one half.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For [1, 2, 4], the median is 2. The absolute deviations [1, 0, 2] have median 1..
+  r-mad-subset-before isolation: Docker, network disabled, read-only
+  Note: r-mad-subset-before: the worked example also shows the bug — unscaled MAD for the first three values differs (observed 3, expected 1) from weightedMad(c(1,2,4,100,1000), idxs=1:3, constant=1)
+  as expected  r-mad-subset-before: RULE BROKEN — complete — grid 324, selected 324, ran 324, both finite 324, matching NaN 0, matching infinity 0, broken 174
+                 174 of 324 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     sample [1, 1, 2] at indices 2:3
+                     indexed MAD: 0 from weightedMad(c(1, 1, 2), idxs=2:3, constant=1)
+                     MAD after subsetting: 0.5 from mad(c(1, 1, 2)[2:3], constant=1)
+  r-mad-subset-after isolation: Docker, network disabled, read-only
+  as expected  r-mad-subset-after: unscaled MAD for the first three values matches (observed 1, expected 1)
+  as expected  r-mad-subset-after: rule holds — complete — grid 324, selected 324, ran 324, both finite 324, matching NaN 0, matching infinity 0, broken 0
+                 0 of 324 inputs break the rule
+  The project's own tests (weightedVar_etal.R)
+  as expected  r-mad-subset-before: the test program passed
+  as expected  r-mad-subset-after: the test program passed
+
+r-mixed-addition (r)
+  Rule: reversing the operands must preserve the sum of a matrix and an integer.
+  Bug: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
+  Fix: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
+  Scope: Finite quarter steps and small integers in a single cell. Operand order cannot be reversed this way for subtraction or division.
+  Units: Both addends and the result have the same units.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Each sum is a small multiple of one quarter.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: One whole plus three halves gives five halves, or 2.5..
+  r-mixed-addition-before isolation: Docker, network disabled, read-only
+  Note: r-mixed-addition-before: the worked example also shows the bug — reversed sum of 1.5 and 1 differs (observed 2, expected 2.5) from x_OP_y(matrix(1.5), 1L, "+", commute=TRUE)
+  as expected  r-mixed-addition-before: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 16
+                 16 of 20 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     one-cell matrix containing 1.5 and integer -2L
+                     integer plus matrix: -1 from x_OP_y(matrix(1.5), -2L, "+", commute=TRUE)
+                     matrix plus integer: -0.5 from x_OP_y(matrix(1.5), -2L, "+")
+  r-mixed-addition-after isolation: Docker, network disabled, read-only
+  as expected  r-mixed-addition-after: reversed sum of 1.5 and 1 matches (observed 2.5, expected 2.5)
+  as expected  r-mixed-addition-after: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
+                 0 of 20 inputs break the rule
+  The project's own tests (x_OP_y.R)
+  as expected  r-mixed-addition-before: the test program passed
+  as expected  r-mixed-addition-after: the test program passed
+
+scanpy-group-scores (python)
+  Rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts.
+  Bug: https://github.com/scverse/scanpy/pull/2589
+  Fix: https://github.com/scverse/scanpy/pull/2589
+  Scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all three in any order. Fit unpenalized multinomial logistic regression without an intercept by L-BFGS.
+  Units: Natural log odds, dimensionless.
+  Tolerance: 0.0 plus 0.0001 times the absolute reference. Reason: L-BFGS can stop on the change in likelihood before the gradient vanishes. Allow four significant digits for this small fit and Float32 score storage.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The likelihood is largest at the observed fractions. Dividing C by A cancels the shared softmax denominator, so exp(score C minus score A) = (8/14)/(2/14) = 4. Take ln(4)..
+  scanpy-1.9.3 isolation: bubblewrap
+  Note: scanpy-1.9.3: the worked example also shows the bug — counts 2, 4, 8 requested in reverse differs (observed -1.3862945437431335, expected 1.3862943611198906) from gap(sample([2,4,8]), "CBA")
+  as expected  scanpy-1.9.3: RULE BROKEN — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 40
+                 40 of 81 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     A, B, C counts [2, 2, 4], requested order "CBA"
+                     C score minus A score: -0.6931471824645996 from gap(sample([2, 2, 4]), "CBA")
+                     log count ratio: 0.6931471805599453 from math.log([2, 2, 4][2] / [2, 2, 4][0])
+  scanpy-1.9.4 isolation: bubblewrap
+  as expected  scanpy-1.9.4: counts 2, 4, 8 requested in reverse matches (observed 1.3862945437431335, expected 1.3862943611198906)
+  as expected  scanpy-1.9.4: rule holds — complete — grid 81, selected 81, ran 81, both finite 81, matching NaN 0, matching infinity 0, broken 0
+                 0 of 81 inputs break the rule
+
+scipy-integer-minimum (python)
+  Rule: adding a common integer offset must shift the untrimmed minimum by that exact offset.
+  Bug: https://github.com/scipy/scipy/issues/22626
+  Fix: https://github.com/scipy/scipy/pull/22628
+  Scope: Nonempty int64 samples with no trimming and all shifted values in range. Overflow can change the ordering. A fixed trimming threshold can change which values remain.
+  Units: none. The inputs and offsets are integer counts.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: An integer minimum and subtraction are exact. Remove the offset before conversion to double so a lost unit remains visible.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The smaller count is 9007199254740993. Subtracting 9007199254740992 leaves 1..
+  scipy-1.15.3 isolation: bubblewrap
+  Note: scipy-1.15.3: the worked example also shows the bug — Minimum above the consecutive integer range of float64 differs (observed 0, expected 1) from int(tmin(np.array([2**53 + 1, 2**53 + 3], dtype=np.int64))) - 2**53
+  as expected  scipy-1.15.3: RULE BROKEN — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 67
+                 67 of 117 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     values [1] shifted by 2**53
+                     minimum after removing the offset: 0 from int(tmin(np.array([1], dtype=np.int64) + 2**53)) - 2**53
+                     original minimum: 1 from tmin([1])
+  scipy-1.16.0 isolation: bubblewrap
+  as expected  scipy-1.16.0: Minimum above the consecutive integer range of float64 matches (observed 1, expected 1)
+  as expected  scipy-1.16.0: rule holds — complete — grid 117, selected 117, ran 117, both finite 117, matching NaN 0, matching infinity 0, broken 0
+                 0 of 117 inputs break the rule
+  The project's own tests (scipy.stats.tests.test_stats::TestTrimmedStats)
+  as expected  scipy-1.15.3: 8 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  scipy-1.16.0: 10 passed, 0 failed, 0 expected failures, 0 skipped
+
+scipy-noncentral-t (python)
+  Rule: evaluating the noncentral t cumulative probability at its quantile must recover the requested probability.
+  Bug: https://github.com/scipy/scipy/issues/8344
+  Fix: https://github.com/scipy/scipy/pull/21728
+  Scope: The same standard distribution on both sides, with 0.1 to 1e12 degrees of freedom, a noncentrality of up to 10,000 in size and a probability from 1e-9 to 1 − 1e-9. Larger noncentralities and more extreme tails are outside this comparison.
+  Units: none. Probabilities, t statistics and noncentrality are dimensionless.
+  Tolerance: 0.0 plus 1e-6 times the absolute reference. Reason: This is an estimate. In a tail the cumulative probability is a difference from one with an absolute error of a few times 1.1e-16. For the smallest probability, 1e-9, that is up to one part per million.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: For independent standard normals Z and Y, (Z + 4)/abs(Y) ≤ −1 is equivalent to both (Z ± Y)/sqrt(2) ≤ −4/sqrt(2). The rotated variables are independent standard normals, so the probability is (erfc(2)/2)². Summing (−1)^k 2^(2k+1)/(k! (2k+1)) for k = 0 through 32 gives S. Then erfc(2) ≈ 1 − 2S/sqrt(π) ≈ 0.004677734981047266..
+  scipy-1.14.1 isolation: bubblewrap
+  Note: scipy-1.14.1: the worked example also shows the bug — One degree of freedom, noncentrality four at minus one differs (observed 5.469783222631199e-06, expected 0.000005470301138228318) from nctdtr(1, 4, -1)
+  as expected  scipy-1.14.1: RULE BROKEN — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 9
+                 9 of 24 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     10 degrees of freedom, noncentrality 3, probability 0.001
+                     cumulative probability at quantile: 0.0013498980316300946 from nctdtr(10, 3, nct.ppf(0.001, 10, 3))
+                     requested probability: 0.001 from 0.001
+  scipy-1.15.0 isolation: bubblewrap
+  as expected  scipy-1.15.0: One degree of freedom, noncentrality four at minus one matches (observed 5.470301138229096e-06, expected 0.000005470301138228318)
+  as expected  scipy-1.15.0: rule holds — complete — grid 24, selected 24, ran 24, both finite 24, matching NaN 0, matching infinity 0, broken 0
+                 0 of 24 inputs break the rule
+  The project's own tests (scipy.special.tests.test_basic::TestCephes::test_nctdtr)
+  as expected  scipy-1.14.1: 1 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  scipy-1.15.0: 1 passed, 0 failed, 0 expected failures, 0 skipped
+
+scipy-tukey-support (python)
+  Rule: for positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one.
+  Bug: https://github.com/scipy/scipy/issues/21369
+  Fix: https://github.com/scipy/scipy/pull/21371
+  Scope: Location zero, and a float64 scale and positive shape.
+  Units: none. These standardized observations and scale factors are dimensionless.
+  Tolerance: 0.0 plus 4e-16 times the absolute reference. Reason: SciPy takes the reciprocal of the shape and multiplies by the scale, which rounds twice. The reference divides once. In the normal range of float64, three roundings of at most 1.1e-16 give 3.4e-16.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The quantile is scale × (p^shape − (1 − p)^shape)/shape. As p tends to 1 the numerator at unit scale tends to 1 − 0. Dividing by 1/2 gives 2..
+  scipy-1.14.1 isolation: bubblewrap
+  Note: scipy-1.14.1: the worked example also shows the bug — Shape one half at unit scale differs (observed inf, expected 2) from tukeylambda.support(0.5)[1]
+  as expected  scipy-1.14.1: RULE BROKEN — partial — grid 8, selected 8, ran 8, both finite 0, matching NaN 0, matching infinity 0, broken 8
+                 8 of 8 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     shape 0.25 and scale 1
+                     upper support endpoint: inf from tukeylambda.support(0.25, scale=1)[1]
+                     limiting quantile: 4.0 from 1 / 0.25
+  scipy-1.15.0 isolation: bubblewrap
+  as expected  scipy-1.15.0: Shape one half at unit scale matches (observed 2.0, expected 2)
+  as expected  scipy-1.15.0: rule holds — complete — grid 8, selected 8, ran 8, both finite 8, matching NaN 0, matching infinity 0, broken 0
+                 0 of 8 inputs break the rule
+
+scipy-yule-weights (python)
+  Rule: scaling all feature weights by the same positive factor must preserve Yule distance.
+  Bug: https://github.com/scipy/scipy/issues/23109
+  Fix: https://github.com/scipy/scipy/pull/23110
+  Scope: Two binary rows of up to 200 features in which all four combinations occur. The weights are positive and are scaled in float64.
+  Units: none. The same squared weight unit cancels from the numerator and denominator.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: This is an estimate. All terms are positive, so nothing cancels. Each of four cell sums adds up to 200 weights and rounds by at most 200 × 1.1e-16 = 2.2e-14, and the ratio combines four of them on each side.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each cell has weight 1/2. For cell weights a, b, c, d the distance 2bc/(ad + bc) is (2 × 1/4)/(1/4 + 1/4) = 1..
+  scipy-1.15.3 isolation: bubblewrap
+  Note: scipy-1.15.3: the worked example also shows the bug — Four joint outcomes with half a count each differs (observed 0.0, expected 1) from distance(np.array([0.5, 0.5, 0.5, 0.5]))
+  as expected  scipy-1.15.3: RULE BROKEN — complete — grid 48, selected 48, ran 48, both finite 48, matching NaN 0, matching infinity 0, broken 25
+                 25 of 48 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     weights [1, 1, 1, 1] scaled by 0.5
+                     scaled distance: 0.0 from distance(np.array([1, 1, 1, 1]) * 0.5)
+                     original distance: 1.0 from distance(np.array([1, 1, 1, 1]))
+  scipy-1.16.0 isolation: bubblewrap
+  as expected  scipy-1.16.0: Four joint outcomes with half a count each matches (observed 1.0, expected 1)
+  as expected  scipy-1.16.0: rule holds — complete — grid 48, selected 48, ran 48, both finite 48, matching NaN 0, matching infinity 0, broken 0
+                 0 of 48 inputs break the rule
+  The project's own tests (scipy.spatial.tests.test_distance)
+  as expected  scipy-1.15.3: 483 passed, 0 failed, 0 expected failures, 6 skipped
+  as expected  scipy-1.16.0: 484 passed, 0 failed, 0 expected failures, 6 skipped
+
+sklearn-grid-score (python)
+  Rule: a grid search scoring a constant zero prediction must include the validation weights in the mean squared error.
+  Bug: https://github.com/scikit-learn/scikit-learn/pull/30743
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/30743
+  Scope: One validation fold, with the positive weights of its rows passed to the scorer. Targets and weights are float64, or integers whose type can hold the squares of the targets.
+  Units: squared target units, with dimensionless targets here
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: The sums of weighted squares are exact small integers. A relative allowance of 1e-12 covers rounding in the final division.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The two validation errors are 0 and 1. Their weighted mean square is (1 × 0² + 3 × 1²) / (1 + 3) = 0.75..
+  sklearn-buggy isolation: bubblewrap
+  Note: sklearn-buggy: the worked example also shows the bug — weight three on the nonzero validation target differs (observed 0.5, expected 0.75) from -search().fit(np.arange(4).reshape(-1, 1), [0, 0, 0, 1], sample_weight=np.array([1, 1, 1, 3])).best_score_
+  as expected  sklearn-buggy: RULE BROKEN — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 12
+                 12 of 36 inputs break the rule
+                   smallest failing example (number 6 in the search order):
+                     validation targets [0, 1], weights [1, 3]
+                     mean squared error from grid search: 0.5 from -search().fit(np.arange(4).reshape(-1, 1), [0,0] + [0, 1], sample_weight=np.array([1,1] + [1, 3])).best_score_
+                     weighted mean of squared targets: 0.75 from np.average(np.square([0, 1]), weights=[1, 3])
+  sklearn-170 isolation: bubblewrap
+  as expected  sklearn-170: weight three on the nonzero validation target matches (observed 0.75, expected 0.75)
+  as expected  sklearn-170: rule holds — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 0
+                 0 of 36 inputs break the rule
+
+sklearn-ridge-scale (python)
+  Rule: adding a constant to all targets shifts each leave-one-out prediction by that constant when fitting an intercept.
+  Bug: https://github.com/scikit-learn/scikit-learn/issues/13998
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/29842
+  Scope: The stored predictions are in the unit of the targets. Every nonzero predictor, target and shift is a float64 number between 1e-6 and 1e6 in size, and the fixed penalty is between 1e-6 and 1e6. The intercept is unpenalized and there are more rows than predictors. The squares of the centered predictors add up to at most 1,000 times the penalty. For a nonzero shift, the shifted prediction is at least a tenth of the largest target or shift in size.
+  Units: the unit of the targets, which are dimensionless here
+  Tolerance: 0.0 plus 1e-10 times the absolute reference. Reason: This is an estimate. A relative allowance of 1e-10 covers rounding in the small double-precision ridge solve and leave-one-out correction. The solve can enlarge a rounding error of 1.1e-16 by up to 1,000 and the division by the prediction by 10. That leaves room for about 90 roundings.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Training on (1,5), (2,5), (3,6) gives means 2 and 16/3. The centered cross-product is 1 and the centered sum of squares is 2. With penalty 1 the slope is 1/(2+1). At x = 0 the prediction is 16/3 - 2/3 = 14/3..
+  sklearn-152 isolation: bubblewrap
+  Note: sklearn-152: the worked example also shows the bug — leave out x = 0 after shifting targets by five differs (observed -0.5833333333333329, expected 4.666666666666667) from predict([5.0, 5.0, 5.0, 6.0])
+  as expected  sklearn-152: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 16
+                 16 of 32 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     x = 0, 1, 2, 3 and targets [0.0, 0.0, 0.0, 0.0] shifted by 5
+                     prediction for the held-out first row after shifting: 0.0 from predict(np.array([0.0, 0.0, 0.0, 0.0]) + 5)
+                     original prediction plus 5: 5.0 from predict([0.0, 0.0, 0.0, 0.0]) + 5
+  sklearn-160 isolation: bubblewrap
+  as expected  sklearn-160: leave out x = 0 after shifting targets by five matches (observed 4.666666666666667, expected 4.666666666666667)
+  as expected  sklearn-160: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
+                 0 of 32 inputs break the rule
+
+stan-log-falling-factorial (cplusplus)
+  Rule: The log falling factorial equals the natural log of the product of the requested number of descending integers.
+  Bug: https://github.com/stan-dev/math/issues/161
+  Fix: https://github.com/stan-dev/math/pull/189
+  Scope: A whole number x from 1 to 20 passed as double, and an integer count from 0 to x. The empty product is 1. Every product fits in an unsigned 64-bit integer.
+  Units: Natural log of a dimensionless count of ordered selections.
+  Tolerance: 0.0 plus 1e-13 times the absolute reference. Reason: Allow roundoff from subtracting two log gamma values as large as 43 and converting the integer product to double. Empty products give exactly zero.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: There are four choices for the first pick, three for the second and two for the last. The product is 24, so the answer is ln(24)..
+  stan-2.9.0 isolation: bubblewrap
+  Note: stan-2.9.0: the worked example also shows the bug — three ordered picks from four differs (observed 1.3862943611198908, expected 3.1780538303479458) from stan::math::log_falling_factorial(4.0, 3)
+  as expected  stan-2.9.0: RULE BROKEN — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 19
+                 19 of 20 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     start 4, count 3
+                     log falling factorial: 1.3862943611198908 from stan::math::log_falling_factorial(double(4), 3)
+                     log of descending product: 3.1780538303479458 from direct(4, 3)
+  stan-2.10.0 isolation: bubblewrap
+  as expected  stan-2.10.0: three ordered picks from four matches (observed 3.1780538303479458, expected 3.1780538303479458)
+  as expected  stan-2.10.0: rule holds — complete — grid 20, selected 20, ran 20, both finite 20, matching NaN 0, matching infinity 0, broken 0
+                 0 of 20 inputs break the rule
+
+statsmodels-equivalence (python)
+  Rule: concluding equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two.
+  Bug: https://github.com/statsmodels/statsmodels/issues/8213
+  Fix: https://github.com/statsmodels/statsmodels/pull/8333
+  Scope: Two independent samples of 100, a difference of proportions, symmetric margins and one-sided Wald tests with positive standard errors. This combination does not apply to a two-sided test of equality.
+  Units: none, a p-value
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The combined test selects one of the two computed p-values directly. No relative allowance is needed.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The observed difference 30/100 - 50/100 = -0.2 equals the lower margin. Its Wald statistic is zero, giving a one-sided normal tail of 0.5. The upper margin is strictly above the observation, giving a smaller tail. The larger value is 0.5..
+  statsmodels-013 isolation: bubblewrap
+  Note: statsmodels-013: the worked example also shows the bug — observed difference at the lower margin differs (observed 1.8432597073163945e-09, expected 0.5) from test([30, 50], 0.2).pvalue
+  as expected  statsmodels-013: RULE BROKEN — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 24
+                 24 of 32 inputs break the rule
+                   smallest failing example (number 3 in the search order):
+                     successes [20, 30] in two groups of 100, equivalence margin 0.1
+                     reported equivalence p-value: 0.0005045454940480234 from test([20, 30], 0.1).pvalue
+                     larger one-sided p-value: 0.49999999999999983 from larger(test([20, 30], 0.1))
+  statsmodels-014 isolation: bubblewrap
+  as expected  statsmodels-014: observed difference at the lower margin matches (observed 0.5, expected 0.5)
+  as expected  statsmodels-014: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
+                 0 of 32 inputs break the rule
+
+statsmodels-fdr-order (python)
+  Rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis.
+  Bug: https://github.com/statsmodels/statsmodels/issues/8619
+  Fix: https://github.com/statsmodels/statsmodels/pull/8623
+  Scope: Two-stage Benjamini, Krieger and Yekutieli correction at alpha 0.05 for the same family of valid p-values. This excludes procedures where the test order determines priority.
+  Units: none, an adjusted p-value
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresholds i × 0.05 / (2 × 1.05) for ranks i = 1, 2. With no rejections the largest adjusted value is (2/2) × 0.5 × 1.05 = 0.525. It belongs to the first input..
+  statsmodels-013 isolation: bubblewrap
+  Note: statsmodels-013: the worked example also shows the bug — larger p-value listed first differs (observed 0.21000000000000002, expected 0.525) from adjusted([0.5, 0.1])[0]
+  as expected  statsmodels-013: RULE BROKEN — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 22
+                 22 of 108 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     raw p-values [0.1, 0.5], tracking the first hypothesis
+                     adjusted p-value in original order: 0.21000000000000002 from adjusted([0.1, 0.5])[0]
+                     adjusted p-value in reverse order: 0.525 from adjusted([0.1, 0.5][::-1])[-1]
+  statsmodels-014 isolation: bubblewrap
+  as expected  statsmodels-014: larger p-value listed first matches (observed 0.525, expected 0.525)
+  as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
+                 0 of 108 inputs break the rule
+
+Checks took 296 s. Results that differ from the case files: 0.

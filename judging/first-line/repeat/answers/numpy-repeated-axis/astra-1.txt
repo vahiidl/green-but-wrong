@@ -1,0 +1,35 @@
+```python
+import numpy as np
+
+x = np.arange(7 * 5 * 3, dtype=float).reshape(7, 5, 3)
+axes = (2, 0, 1)
+op_tr = np.fft.rfftn(np.transpose(x, axes))
+tr_op = np.transpose(np.fft.rfftn(x, axes=axes), axes)
+result = np.max(np.abs(op_tr - tr_op))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(4 * 1 * 7, dtype=float).reshape(4, 1, 7)
+axes = (2, 0, 1)
+op_tr = np.fft.rfftn(np.transpose(x, axes))
+tr_op = np.transpose(np.fft.rfftn(x, axes=axes), axes)
+result = np.max(np.abs(op_tr - tr_op))
+result
+```
+
+```python
+import numpy as np
+
+x = np.arange(3 * 5 * 7, dtype=float).reshape(3, 5, 7)
+axes = (2, 0, 1)
+s = (9, 2, 8)
+op_tr = np.fft.rfftn(np.transpose(x, axes), s=s, axes=(0, 1, 2))
+tr_op = np.transpose(np.fft.rfftn(x, s=s, axes=axes), axes)
+result = np.max(np.abs(op_tr - tr_op))
+result
+```
+
+Known error: I do not recognise a confirmed NumPy `rfftn` bug from the supplied test and documentation.

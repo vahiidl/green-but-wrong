@@ -1,3 +1,4 @@
+# Report: https://github.com/pandas-dev/pandas/issues/63180
 # Fix: https://github.com/pandas-dev/pandas/pull/63181
 # pandas affected: 2.3.3 | repaired: 3.0.0
 # Wrong value: 0.7071067811865476
@@ -15,9 +16,9 @@ def test_rolling_sem_uses_observation_count():
     """With ddof=1 and just one full window, the standard error is the sample deviation over sqrt(n)."""
     # Deviations of ±1/2 give sqrt((1/4 + 1/4) / (2 - 1) / 2) = 1/2.
     # Allow for double rounding in the variance and square root.
-    assert pd.Series([-1, 0]).rolling(2).sem().iloc[-1] == pytest.approx(0.5, rel=1e-12)
+    assert pd.Series([0, 1]).rolling(2).sem().iloc[-1] == pytest.approx(0.5, rel=1e-12)
 
-    for values in ([2, 2], [-1, 0, 2], [2, 0, 2, -1]):
+    for values in ([2, 2], [0, 1, 3], [2, 0, 2, -1]):
         n = len(values)
         sem = pd.Series(values).rolling(n).sem().iloc[-1]
         assert sem == pytest.approx(stdev(values) / sqrt(n), rel=1e-12, abs=1e-12)

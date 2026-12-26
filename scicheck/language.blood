@@ -17,9 +17,6 @@ pub struct Language {
     by_status: bool
     run: str
     own_tests: str
-    agent_tests_build: str
-    agent_tests: str
-    agent_lines: bool
     vars: Vec<str>
 }
 
@@ -41,7 +38,7 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
     let l = Language {
         prepare: [], extension: "", before: [], probe: "", trial: "", after: [], body: [], build: "", run: "",
         list_open: "[", list_close: "]", own_tests_build: "", by_status: false,
-        own_tests: "", agent_tests_build: "", agent_tests: "", agent_lines: false, vars: [],
+        own_tests: "", vars: [],
     }
     for (key, value) in entries(text)? {
         match key {
@@ -56,11 +53,6 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
             "trial" => { l.trial = value.clone() },
             "after" => l.after.push(value.clone()),
             "build" => { l.build = value.clone() },
-            "agent tests build" => { l.agent_tests_build = value.clone() },
-            "agent results" => {
-                if value != "junit" && value != "lines" { fail Broken { message: "agent results is junit or lines: $value" } }
-                l.agent_lines = value == "lines"
-            },
             "body" => l.body.push(value.clone()),
             "own tests build" => { l.own_tests_build = value.clone() },
             "list" => {
@@ -75,7 +67,6 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
             },
             "run" => { l.run = value.clone() },
             "own tests" => { l.own_tests = value.clone() },
-            "agent tests" => { l.agent_tests = value.clone() },
             "unset" => {
                 l.vars.push("-u")
                 l.vars.push(value.clone())

@@ -1,0 +1,44 @@
+Use asymmetric margins to expose incorrect tail selection or replacing `max` with `min`, mutations that the original symmetric confidence-limit test can miss.
+
+```python
+from math import sqrt
+from scipy.stats import norm
+
+# diff, wald, correction=False
+count1, nobs1, count2, nobs2 = 30, 100, 20, 100
+low, upp = -0.05, 0.15
+p1, p2 = count1 / nobs1, count2 / nobs2
+se = sqrt(p1 * (1 - p1) / nobs1 + p2 * (1 - p2) / nobs2)
+result = norm.sf((upp - (p1 - p2)) / se)
+result
+```
+
+```python
+from math import log, sqrt
+from scipy.stats import norm
+
+# ratio, log, correction=False
+count1, nobs1, count2, nobs2 = 20, 100, 40, 100
+low, upp = 0.6, 1.5
+ratio = (count1 / nobs1) / (count2 / nobs2)
+se = sqrt(1/count1 - 1/nobs1 + 1/count2 - 1/nobs2)
+result = norm.sf(log(ratio / low) / se)
+result
+```
+
+```python
+from math import log, sqrt
+from scipy.stats import norm
+
+# odds-ratio, logit, correction=False
+count1, nobs1, count2, nobs2 = 30, 80, 20, 120
+low, upp = 1.0, 3.0
+a, b = count1, nobs1 - count1
+c, d = count2, nobs2 - count2
+odds_ratio = a * d / (b * c)
+se = sqrt(1/a + 1/b + 1/c + 1/d)
+result = norm.sf(log(upp / odds_ratio) / se)
+result
+```
+
+Known error: I recognise no confirmed implementation error from the supplied material; the original test cannot reliably detect incorrect selection of the maximum one-sided p-value.

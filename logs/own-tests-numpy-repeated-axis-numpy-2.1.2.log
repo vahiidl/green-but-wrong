@@ -1,7 +1,7 @@
 ........................................................................ [ 48%]
 ........................................................................ [ 97%]
 ....                                                                     [100%]
-- generated xml file: <home>/.cache/tmp/.tmp.blood-tmp-3924642-7683799470529555933/own-tests-numpy-repeated-axis-numpy-2.1.2.xml -
-148 passed in 0.86s
+- generated xml file: <tmp>/.tmp.blood-tmp-223824-17452023304455893442/own-tests-numpy-repeated-axis-numpy-2.1.2.xml -
+148 passed in 1.88s
 
-[ended: code(0), 1108 ms]
+[ended: code(0), 2423 ms]

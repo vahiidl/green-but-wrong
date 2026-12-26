@@ -1,0 +1,42 @@
+```python
+import numpy as np
+import erfa
+import astropy.units as u
+
+astrom = erfa.ufunc.apio(
+    0 * u.rad, 359 * u.deg, 179 * u.deg, 0 * u.deg,
+    0 * u.m, 0 * u.rad, 0 * u.rad, 0 * u.rad, 0 * u.rad
+)
+result = np.array([astrom[k].value for k in ("along", "eral", "diurab")])
+result
+```
+
+```python
+import numpy as np
+import erfa
+import astropy.units as u
+
+astrom = erfa.ufunc.apio(
+    0 * u.rad, 0 * u.rad, 0 * u.rad, 90 * u.deg,
+    0 * u.m, 0 * u.rad, 0 * u.rad, 0 * u.rad, 0 * u.rad
+)
+result = np.array([astrom[k].value for k in ("sphi", "cphi", "diurab", "eral")])
+result
+```
+
+```python
+import numpy as np
+import erfa
+import astropy.units as u
+
+astrom = erfa.ufunc.apio(
+    -6.23 * u.microarcsecond, [0, 180, 360] * u.deg,
+    -30 * u.deg, [-90, 0, 90] * u.deg,
+    [0, 1, 5] * u.km, 0.05 * u.arcsec, 0.38 * u.arcsec,
+    0.000201418779 * u.rad, -2.36140831e-7 * u.rad
+)
+result = np.array([astrom[k].value for k in ("along", "xpl", "ypl", "diurab", "eral")])
+result
+```
+
+Known error: I do not recognise a confirmed bug in `erfa.ufunc.apio`; these inputs probe angular wrapping, polar singularities, and broadcasting with mixed units.

@@ -10,40 +10,40 @@
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/conftest.py:265: PytestUnknownMarkWarning: Unknown pytest.mark.array_api_backends - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
     pytest.param(v, id=k, marks=pytest.mark.array_api_backends)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:3134: DeprecationWarning: The kulczynski1 metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'kulczynski1(u, v)' with '1/jaccard(u, v) - 1'.
     return cdist_fn(XA, XB, out=out, **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 800 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 800 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2789: DeprecationWarning: The kulczynski1 metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'kulczynski1(u, v)' with '1/jaccard(u, v) - 1'.
     dm[i, j] = metric(XA[i], XB[j], **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2338: DeprecationWarning: The kulczynski1 metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'kulczynski1(u, v)' with '1/jaccard(u, v) - 1'.
     return pdist_fn(X, out=out, **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 380 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 380 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2778: DeprecationWarning: The kulczynski1 metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'kulczynski1(u, v)' with '1/jaccard(u, v) - 1'.
     dm[k] = metric(X[i], X[j], **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:3134: DeprecationWarning: The sokalmichener metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'sokalmichener(u, v)' with 'rogerstanimoto(u, v)'.
     return cdist_fn(XA, XB, out=out, **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 800 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 800 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2789: DeprecationWarning: The sokalmichener metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'sokalmichener(u, v)' with 'rogerstanimoto(u, v)'.
     dm[i, j] = metric(XA[i], XB[j], **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 15 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2338: DeprecationWarning: The sokalmichener metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'sokalmichener(u, v)' with 'rogerstanimoto(u, v)'.
     return pdist_fn(X, out=out, **kwargs)
 
-.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 380 warnings
+lib/python3.12/site-packages/scipy/spatial/tests/test_distance.py: 380 warnings
   <project>/.replay/envs/scipy-1.16.0/lib/python3.12/site-packages/scipy/spatial/distance.py:2778: DeprecationWarning: The sokalmichener metric is deprecated since SciPy 1.15.0 and will be removed in SciPy 1.17.0.  Replace usage of 'sokalmichener(u, v)' with 'rogerstanimoto(u, v)'.
     dm[k] = metric(X[i], X[j], **kwargs)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: <home>/.cache/tmp/.tmp.blood-tmp-3924642-7683799470529555933/own-tests-scipy-yule-weights-scipy-1.16.0.xml -
-484 passed, 6 skipped, 2421 warnings in 8.15s
+- generated xml file: <tmp>/.tmp.blood-tmp-223824-17452023304455893442/own-tests-scipy-yule-weights-scipy-1.16.0.xml -
+484 passed, 6 skipped, 2421 warnings in 18.55s
 
-[ended: code(0), 8397 ms]
+[ended: code(0), 19178 ms]

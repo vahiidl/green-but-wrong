@@ -1,0 +1,4 @@
+72 pieces Counter({'within': 56, 'flag': 9, 'failed': 7})
+9 hits, 0 other differences
+astra 1 12 5 1 8 2 0
+astra 2 12 1 1 8 0 0

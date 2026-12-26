@@ -10,7 +10,7 @@ not know the unit. [One change](https://github.com/MDAnalysis/mdanalysis/commit/
 first released in 2.1.0 (8 March 2022), added the short name `A/fs` and the
 speed test that expects 0.001. It did not introduce the factor. 2.10.0
 (17 October 2025) repaired it. The unit module of 0.15.0 and 0.16.0 was run
-alone, and 2.0.0, 2.1.0, 2.9.0 and 2.10.0 were installed and run. The study
+alone, and 2.0.0, 2.1.0, 2.9.0 and 2.10.0 were installed and run. The report
 suggested building the repaired revision. The replay uses 2.9.0 and 2.10.0,
 the releases next to the fix.
 
@@ -50,14 +50,14 @@ done
 
 [Report](https://github.com/pvlib/pvlib-python/issues/2238) · [Fix](https://github.com/pvlib/pvlib-python/pull/2820) · [BSD 3-Clause](https://github.com/pvlib/pvlib-python/blob/8cc4e838298734b46067e40f00bc24ddb653e5ec/LICENSE)
 
-The study cited 0.11.1. The adjacent stable releases around the fix are
+The report cited 0.11.1. The adjacent stable releases around the fix are
 0.15.2 and 0.16.0. The rule checks only the local day. At 40° N, 80° W
 there is a sunrise every day. At 19:00 UTC−05, adding five hours advances
 the UTC date. It cannot change which local sunrise was requested.
 The [fix](https://github.com/pvlib/pvlib-python/blob/cba326c859b1448731d520da999123769fc5ed78/pvlib/solarposition.py#L451-L464)
 takes the local date first.
 
-For 1 January 2000, 18:00 and 19:00 local, the study's rounded readings
+For 1 January 2000, 18:00 and 19:00 local, the report's rounded readings
 reproduced. Version 0.15.2 gave 1 January 07:41:51 and 2 January 07:41:58.
 Version 0.16.0 gave 1 January 07:41:51 twice. These are observations.
 Only the date is an independent answer.
@@ -138,7 +138,7 @@ above gave a failure before and a pass after.
 
 Both old tests come from the parent. Run the standalone header commands
 with only the standalone file present. They failed before and passed after.
-The audited array and scalar values reproduced. The random run had 0
+The array and scalar values reproduced. The random run had 0
 failures in 10,000 pairs on the fix.
 
 ```sh
@@ -198,8 +198,7 @@ as libRmath. Julia warned that OpenBLAS could not load. The scalar
 quantile calls ran.
 
 The fix clips values outside the interval. It can leave a quantile just
-inside it. With means 0.1 to 0.9 and deviations 0.01 to 0.2, 1,493 of
-10,000 missed 1 by more than 1e-12 on 0.25.96. For example, mean 0.8
+inside it. On 0.25.96, for example, mean 0.8
 and deviation 0.03 gave 0.9999999819348062. With both limits at least
 nine deviations away the normal CDF rounds to 1 at the upper end and
 the omitted lower tail is too small to affect that sum. Both corrected
@@ -224,13 +223,13 @@ fixture, reversing the request changed group 0's top feature from 1
 (score 0.60568) to 0 (0.66803), the result for group 2. On 1.9.4 group
 0 kept feature 1 and its score in both orders.
 
-The review first reproduced the swap in [1.0](https://pypi.org/project/scanpy/1.0/)
+We first reproduced the swap in [1.0](https://pypi.org/project/scanpy/1.0/)
 (29 March 2018), with newer dependencies. Version 0.4.4 rejected logistic
 regression. [1.9.4](https://pypi.org/project/scanpy/1.9.4/) (24 August 2023)
 fixed the swap.
 
 Run `./replay scanpy-group-scores` with Python 3.11. The adjacent releases
-1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. The study's counts 2, 4, 8
+1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. The report's counts 2, 4, 8
 gave −1.38629454 then +1.38629454 for C minus A. The target is ln(8/2).
 The old release missed 40 of 81 comparisons. The new one missed none.
 The two commands in `cases/scanpy-group-scores.py` use the same release
@@ -272,7 +271,7 @@ The first CRAN release, [0.1.0](https://github.com/cran/performance/tree/dc74611
 and 0.13.0 both returned 0.9. Version 0.14.0 returned 0. To check the
 first release use the same standalone command with argument `0.1.0`.
 
-The study's ordinal example reproduced. Each observed predictor has a
+The report's ordinal example reproduced. Each observed predictor has a
 third of its rows in each category. The best common distribution already
 attains the maximum in each group. Both log likelihoods should be
 −6 ln(3), giving zero improvement. Restoring six omitted rows in the
@@ -309,8 +308,8 @@ installed release.
 Rscript --vanilla -e 'options(warn=2); s <- MASS::survey; s$Exer <- ordered(s$Exer, levels=c("None","Some","Freq")); print(performance::r2_nagelkerke(MASS::polr(Exer ~ Wr.Hnd, s)))'
 ```
 
-Initially each observed group had one to ten triples. On 0.14.0, 18 of
-1,000 fits missed exact zero by 2.5e-16. The first failures had nine
+Initially each observed group had one to ten triples. On 0.14.0 some
+fits missed exact zero by 2.5e-16. The first failures had nine
 retained triples. The exact check now stops at eight triples in total
 to avoid rounding differences in larger sums. Each corrected run gave
 zero failures in 1,000. Run from the repository root with R 4.1.3.
@@ -332,7 +331,7 @@ Run `./replay stan-log-falling-factorial` or the two commands in
 `cases/stan-log-falling-factorial.cpp`. Stan Math 2.9.0 with Boost 1.58
 gave 1.38629436 and 2.10.0 with Boost 1.60 gave 3.17805383. The old
 formula divided 4! by 3! instead of (4 − 3)!. Three descending factors
-give 4 × 3 × 2 = 24. The study's example and control reproduced. For
+give 4 × 3 × 2 = 24. The report's example and control reproduced. For
 two picks from four both denominators are 2!. This was the only passing
 pair among the 20 replay inputs on 2.9.0.
 
@@ -350,15 +349,10 @@ published definition. We count the error from Stan 2.5.0
 
 The [2.9.0 manual, p. 343](https://github.com/stan-dev/stan/blob/b89288eb4763bfdda382a609d02a900a25c64064/src/docs/stan-reference/functions.tex#L1289-L1313)
 kept that definition. Stan [exposed the function to model authors](https://github.com/stan-dev/stan/blob/b89288eb4763bfdda382a609d02a900a25c64064/src/stan/lang/function_signatures.h#L432).
-In the review run, a compiled Stan 2.9.0 model printed
+A compiled Stan 2.9.0 model printed
 1.3862943611198908, or ln(4), in its transformed data block.
 
-For older releases use the standalone program with Boost 1.58. In Stan
-2.0.0 through 2.6.1 use `-Isrc` and change the header directory to
-`stan/math/functions`. In 2.6.2 and 2.6.3 use `-Isrc` and keep
-`stan/math/prim/scal/fun`. From [Stan Math 2.7.0](https://github.com/stan-dev/math/blob/b63d08546d2cda87383428bcb0d9ca23d23758c8/RELEASE-NOTES.txt#L1-L9),
-the first independent release, use the Math checkout root as the
-include directory. Both 2.7.0 and 2.8.0 gave ln(4).
+Both 2.7.0 and 2.8.0 gave ln(4).
 
 **Accepted.** Both [old tests](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L5-L18)
 passed on 2.9.0. The first required ln(4) on line 8. The second checked
@@ -422,7 +416,7 @@ without warning. On the same input the restored network predicted 0
 on the parent and 3 on the fix. In-memory binary archives gave the
 same results.
 
-This reproduces the study's smaller example. I did not rerun the
+This reproduces the report's smaller example. I did not rerun the
 classifier or verify the reported 88.4481% and 19.7533% accuracies.
 
 I [ran the layer](../../logs/history-mlpack-batch-norm.log) on all 16
@@ -449,16 +443,6 @@ It was the first release to give a wrong prediction without warning
 on the same steps. Both probes gave 0 instead of 3, contrary to its
 [documentation](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/doc/tutorials/ann/ann.txt#L624-L647).
 The layer probe gave the same pair on every subsequent 3.x release.
-
-For those releases use Boost.Serialization 1.74 binary archives in
-place of cereal. Run a training pass on the row `[-1, 1]` to set the
-mean before setting the shift. Predict at zero in deterministic mode
-before saving and after restoring. Check `Parameters().n_elem` before
-assigning the saved weights. Pass inputs with `std::move` and do the
-same for outputs through 3.2.1. Use the release's `src` as the first
-include directory and link with `-lboost_serialization -llapack -lblas`.
-The log includes the 3.2.0 rerun with the missing stb image headers
-and the whole network runs on the parent and fix, in that order.
 
 **Never tried.** The missing input was a nonzero shift. The parent's
 [BatchNormSerializationTest](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3611-L3656)
@@ -510,20 +494,6 @@ for t in serial shift; do
         echo "exit $?"
     done
 done
-```
-
-To print the scales, shifts and largest absolute differences before
-Catch stops, run the following in the same directory.
-
-```sh
-sed '/model.Train(input, output, opt);/a\  if (std::getenv("SHIFT")) model.Parameters()(70) = 3;\n  model.Parameters().rows(60,79).t().raw_print("original");
- /binaryModel.Predict(input, binaryOutput);/a\  binaryModel.Parameters().rows(60,79).t().raw_print("binary");\n  std::cout << "maxima XML JSON binary " << arma::abs(originalOutput-xmlOutput).max() << " " << arma::abs(originalOutput-jsonOutput).max() << " " << arma::abs(originalOutput-binaryOutput).max() << std::endl;
-' serial.cpp > diagnostic.cpp
-clang++ -std=c++17 -w -isystem .replay/envs/mlpack-parent/include -isystem deps diagnostic.cpp -lblas -llapack -o diagnostic || exit 2
-./diagnostic
-echo "exit $?"
-SHIFT=1 ./diagnostic
-echo "exit $?"
 ```
 
 All 10,000 random pairs passed exactly on the fix. Each of five

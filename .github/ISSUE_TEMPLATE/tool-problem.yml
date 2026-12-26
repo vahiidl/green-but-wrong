@@ -1,0 +1,17 @@
+name: A command does not work
+description: A test, check-case or replay does not run on your machine
+title: "Does not run: "
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: What did you run, and what came out?
+      description: Copy the command and the last lines of its output. Remove private paths and names first.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: For example Ubuntu 24.04, the versions of uv, git or Docker if the command uses them, and any settings of your own such as PYTEST_ADDOPTS.

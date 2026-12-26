@@ -106,4 +106,3 @@ Run this command from the project root. Two of four inputs break the rule and th
 | prepare * | Additional installation command following the language's steps. |
 | probe * | `label \| expression \| answer …` compares exact output text with one answer per run. |
 | own tests | Target in the project's test suite. |
-| agent tests * | Directory and test filename for recorded agent runs. |

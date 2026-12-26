@@ -1,6 +1,6 @@
 name: r-array-variance
 rule: specifying the same rows and their means must give the same variance for array and matrix storage
-scope: Four finite observations in column-major order, one row and its true mean. A different center or a different row grouping changes the result.
+scope: One row of four finite readings in column-major order, centered on its mean. The largest magnitude is at most 1,000 times the sample standard deviation, or all four are the same whole number up to 1,000. The offset limit keeps the two variance calculations close.
 units: Squared sample units.
 bug: https://github.com/HenrikBengtsson/matrixStats/issues/185
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f

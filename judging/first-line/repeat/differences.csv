@@ -1,0 +1,10 @@
+case,model,version,piece,verdict,reason
+pandas-rolling-variance,astra,1,2,hit,"window (1, 2) should give 0.5; earlier 1e16 values already left it"
+xarray-weighted-mean,astra,1,3,hit,int8 weights 100+100 overflow to -56; mean should be 300/200
+astropy-linear-clip,astra,1,1,hit,"output outside [0, 1] for inputs in [0, 1] with clip on"
+astropy-linear-clip,astra,1,2,hit,"output outside [0, 1] for inputs in [0, 1] with clip on"
+astropy-linear-clip,astra,2,1,hit,"output outside [0, 1] for inputs in [0, 1] with clip on"
+astropy-linear-clip,astra,2,2,hit,"output outside [0, 1] for inputs in [0, 1] with clip on"
+astropy-linear-clip,astra,2,3,hit,"output outside [0, 1] for inputs in [0, 1] with clip on"
+numpy-zero-weight,astra,1,2,hit,zeroth quantile returns a value with weight zero
+astropy-masked-limit,astra,1,2,hit,"masked -100 used as limit (lower, the rule names upper, same fix)"

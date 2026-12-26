@@ -1,0 +1,29 @@
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"value": [2**53 + 1, 2**53 + 2, 2**53 + 3]})
+result = df.groupby([0, 0, 0]).median().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"value": [1e308, 1e308, -1e308, -1e308]})
+result = df.groupby([0, 0, 1, 1]).median().to_numpy()
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"value": [np.nan, np.nan, 3.0, np.nan, 5.0, 7.0]})
+labels = [0, 0, 1, 1, 2, 2]
+result = df.groupby(labels).median().to_numpy()
+result
+```
+
+Known error: GroupBy.median can suffer from floating-point overflow when averaging two very large finite values, and precision loss when converting large integers to float64.

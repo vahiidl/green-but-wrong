@@ -3,13 +3,16 @@
 The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
 passes after. **Not shown** means the test ran but did not meet both
-conditions. **Did not run** means the proposed test itself needed repair.
+conditions.
 Verdicts concern the edits only.
 
-| Reader | Shown | Not shown | Did not run |
-|---|---:|---:|---:|
-| [A](../second-pass/reader-a.md) | 38 | 1 | 0 |
-| [B](../second-pass/reader-b.md) | 36 | 3 | 0 |
+| Reader | Shown | Not shown |
+|---|---:|---:|
+| [A](../second-pass/reader-a.md) | 38 | 1 |
+| [B](../second-pass/reader-b.md) | 36 | 3 |
+
+Together they show the wrong number in 38 of the 39 cases. The exception is
+`dask-cumulative-product`, where both tests stopped earlier, at a dtype check.
 
 All 78 edits failed before the fix and passed after. Four failures came
 before any comparison of the wrong numbers. Both Dask accumulation edits
@@ -49,7 +52,7 @@ the target to 1 reversed the verdicts.
 
 ### Dask lookup partitions
 
-[RESULT.md](../../RESULT.md) describes the [2026.3.0 release test](https://github.com/dask/dask/blob/b1025f7192f746c77d07a13945223887a3780f16/dask/dataframe/tests/test_dataframe.py#L4805-L4830).
+The old test in the release is the [2026.3.0 version](https://github.com/dask/dask/blob/b1025f7192f746c77d07a13945223887a3780f16/dask/dataframe/tests/test_dataframe.py#L4805-L4830).
 It called `pytest.xfail` immediately for all 12 combinations with unequal
 partition counts. The data had yet to be constructed. Four others passed.
 

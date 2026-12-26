@@ -1,5 +1,5 @@
 name: pvlib-sunrise
-rule: The local date of sunrise equals the local date requested, whatever the hour
+rule: The local date of sunrise equals the local date requested at every hour of a day with a fixed UTC offset
 scope: Latitude 40° N, longitude 80° W, fixed UTC−05, hourly local inputs in 2000–2025 at microsecond or nanosecond resolution. Sunrise occurs every day here.
 units: local calendar day as YYYYMMDD
 bug: https://github.com/pvlib/pvlib-python/issues/2238

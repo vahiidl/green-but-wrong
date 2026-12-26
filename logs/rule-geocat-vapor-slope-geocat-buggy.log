@@ -1,8 +1,8 @@
-0.14466954868434512
-0.14466954868434512 0.1447462277835135
-0.04604162381665924 0.04606602722615776
-0.14272298873333344 0.1427986360986997
-0.3543204068678333 0.3545082070639539
+0.14466954868434512 0.1447462277835135 differ
+0.14466954868434512 0.1447462277835135 differ
+0.04604162381665924 0.04606602722615776 differ
+0.14272298873333344 0.1427986360986997 differ
+0.3543204068678333 0.3545082070639539 differ
 <project>/.replay/envs/geocat-buggy/lib/python3.12/site-packages/geocat/comp/meteorology.py:1270: SyntaxWarning: invalid escape sequence '\D'
   \Delta p = p_{k+1/2} - p_{k-1/2}
 <project>/.replay/envs/geocat-buggy/lib/python3.12/site-packages/properscoring/_crps.py:257: SyntaxWarning: invalid escape sequence '\i'
@@ -12,4 +12,4 @@
 <project>/.replay/envs/geocat-buggy/lib/python3.12/site-packages/properscoring/_brier.py:102: SyntaxWarning: invalid escape sequence '\i'
   CRPS(F, x) = \int_z BS(F(z), H(z - x)) dz
 
-[ended: code(0), 3997 ms]
+[ended: code(0), 3979 ms]

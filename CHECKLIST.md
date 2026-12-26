@@ -1,0 +1,93 @@
+# Could this test pass with the wrong number?
+
+Take one function and its tests, and answer each question for them. Skip what
+does not fit. The answers below come from real cases, and **this checklist is
+[not shown to help](README.md#does-advice-help-to-find-such-errors)**.
+
+Each project name opens a small test of that case. You do not have to run it.
+The groups say [what happened to the wrong number](reasons/RESULT.md), most frequent first.
+
+## The test never tried an input that goes wrong
+
+**Which input would make this go wrong, and does any test use it?**
+The old [NumPy](cases/numpy-zero-weight.py) test for weighted quantiles never gave the smallest value a weight of zero.
+Take the values 0, 1 and 2 with weights 0, 0 and 1: no copies of 0 and 1, so only 2 is left and the smallest is 2. NumPy gave **0**.
+Decide also what should happen for bad input, such as an empty list or a missing value. An error can be the right answer.
+In pytest, `with pytest.raises(ValueError):` above the call passes only if that error comes.
+
+**Could this input hide a mistake?**
+The old [mlpack](cases/mlpack-batch-norm.cpp) test saved a trained layer and loaded it again. Loading put its shift back to 0 and its scale to 1.
+In the test they still had those values, so all 2,008 comparisons passed. A saved shift of **3** came back as **0**.
+The old [Astropy](cases/astropy-linear-clip.py) test used pixels that stayed in range.
+Doubling 0.75 gave **1.5** instead of stopping at **1**.
+
+## The test accepted the wrong number
+
+**Can you get the expected number by hand?**
+There are 4 × 3 × 2 = 24 ways to pick three of four items in order.
+[Stan](cases/stan-log-falling-factorial.cpp) and its test used **ln(4)** instead of **ln(24)**.
+
+**Where did the expected value come from?**
+The old [pvlib](cases/pvlib-sunrise.py) test compared two calls to the same sunrise function.
+For 19:00 US Eastern on 1 January 2019, both microsecond and nanosecond inputs gave **2 January**
+instead of **1 January**. The [comparison](docs/candidates/new-cases.md#pvlib-sunrise) passed.
+
+**How far off could the answer be and still pass?**
+At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of
+**0.142723** against the [old reference](docs/candidates/new-cases.md#single-value) of
+**0.142793** kPa/°C. The error was about 0.00007 kPa/°C. The test allowed 0.005, seventy times as much.
+Allow what rounding needs, not what makes the test pass. For a short calculation
+`pytest.approx(expected, rel=1e-9)` is a wide enough start. Add `abs=0` if the expected number is very small. For an expected zero, `rel` does nothing:
+give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
+first test the function on data without noise, where you know the exact answer.
+
+**Is converting there and back your only check?** 1 Å/fs is **1000** Å/ps.
+The [MDAnalysis](cases/mdanalysis-speed.py) conversion gave **0.001** Å/ps.
+The old test expected the wrong speed. [Converting back](docs/candidates/new-cases.md#mdanalysis-speed)
+gave 1 Å/fs because the errors cancelled.
+
+## The test never looked at the number
+
+**Does it compare the number you use?**
+The old [pandas](cases/pandas-quantile-bins.py) test checked labels.
+The first bin included 1 on its label. The code put 1 in the [second bin](reasons/trials/python.txt#L79-L83).
+
+## Failure was expected or the check was switched off
+
+**Did the comparison run, and would a failure count?**
+In the old [matrixStats](cases/r-frequency-variance.R) test the weighted calculation gave **10.43398**.
+Repeating the observations gave **9.91228**. The [script](reasons/trials/native.txt#L7-L11)
+finished because the equality check was commented out.
+
+In [scikit-learn](cases/3-sklearn-bayesian-ridge.py) the old [prediction check](reasons/trials/python.txt#L13-L17) ran and failed.
+Its authors had told pytest to expect that, so the run still counted as a success (`XFAIL`).
+Run your own tests with `pytest -ra -v`. It lists every test that ran and marks these as `XFAIL` or `SKIPPED`.
+Look for each of your tests in that list. Pytest says nothing about a file that is not named
+`test_*.py` or `*_test.py`, or a function whose name does not start with `test`.
+
+## What to do next
+
+Write down one thing that must always be true of your result, and for which inputs.
+For a rolling variance: a value that has left the window no longer matters.
+[Hypothesis](https://hypothesis.readthedocs.io/) then picks inputs from the range you give
+and calls the test once for each, normally 100 times. Save this as `test_old_value.py`:
+
+```python
+import pandas as pd, pytest
+from hypothesis import given, strategies as st
+
+@given(st.floats(-1e150, 1e150))
+def test_old_value_does_not_matter(old):
+    var = pd.Series([old, 1, 2, 1]).rolling(3).var().iloc[-1]
+    assert var == pytest.approx(1 / 3, rel=0.01)
+```
+
+```bash
+uv run --python 3.12 --with pandas==2.3.3 --with hypothesis --with pytest pytest test_old_value.py
+```
+
+It should fail, because pandas 2.3.3 has the error. With 3.0.0 it passes.
+Make the range as wide as what your function should accept. In a [similar test](bench/RESULT.md) of ours it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
+
+We read selected tests with AI agents, not whole test suites, and have not tried this
+page with people.
