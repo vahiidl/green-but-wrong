@@ -68,6 +68,7 @@ priv fn load_jobs(root: str, only: Vec<str>, work: str, isolated: bool) -> Vec<J
         let program = "$root/generated/${c.name}.${l.extension}"
         out.push(Job { work: work.clone(), isolated: isolated, c: c, l: l, grid: grid, program: program })
     }
+    if files.is_empty() { fail Broken { message: "no .case files found in cases/" } }
     for name in only {
         let known = false
         for j in out { if j.c.name == name { known = true } }
@@ -582,5 +583,16 @@ test "replay prints both expanded expressions beside a failing input" {
         judge(mut r, j, 0, o)?
         assert r.text.contains("3 from bad(2)")
         assert r.text.contains("2 from good(2)")
+    }
+}
+
+test "an empty cases directory cannot replay successfully" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("cases")?
+        let error = try {
+            let _ = load_jobs("", [], "", true)?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert error.contains("cases") && error.contains(".case")
     }
 }
