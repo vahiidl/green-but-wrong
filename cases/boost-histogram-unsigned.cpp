@@ -11,14 +11,15 @@ using boost::histogram::axis::integer;
 
 int main() {
     // Nonnegative readings must land in the same signed and unsigned bins.
-    integer<unsigned> counts(1, 4);
-    integer<int> readings(1, 4);
-    // Zero lies one bin below the first bin, at index 0 - 1 = -1.
-    auto underflow = counts.index(0);
-    std::cout << "Index of zero: " << underflow << '\n';
-    if (underflow != -1) return 1;
-
-    // Even one index of error changes the bin.
-    for (int x : {0, 1, 3, 4, 5})
-        if (counts.index(x) != readings.index(x)) return 1;
+    integer<unsigned> counts(2, 5);
+    integer<int> readings(2, 5);
+    for (int x : {1, 0, 2, 4, 5}) {
+        // One lies just below the first edge, at underflow index 0 - 1 = -1.
+        auto expected = x == 1 ? -1 : readings.index(x);
+        auto actual = counts.index(x);
+        std::cout << "Axis [2,5) maps " << x << " to " << actual
+                  << ", expected " << expected << '\n';
+        // Even one index of error changes the bin.
+        if (actual != expected) return 1;
+    }
 }

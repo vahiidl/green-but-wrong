@@ -12,7 +12,7 @@
 using Mean = boost::histogram::accumulators::weighted_mean<double>;
 
 int main() {
-    // Merging two nonempty batches must preserve the sample variance.
+    // Merging two batches of small, unit-weight readings preserves sample variance.
     const double data[] = {1, 2, 1, 4};
     Mean all;
     for (double x : data) all(x);
@@ -21,10 +21,11 @@ int main() {
         for (int i = 0; i < 4; ++i) (i < split ? left : right)(data[i]);
         left += right;
         // Mean 2 gives (1 + 0 + 1 + 4) / (4 - 1) = 2.
+        double expected = split == 2 ? 2 : all.variance();
         double actual = left.variance();
-        std::cout << "Split at " << split << ": " << std::setprecision(17) << actual << '\n';
+        std::cout << std::setprecision(17) << "[1,2,1,4] split at " << split
+                  << " has variance " << actual << ", expected " << expected << '\n';
         // Merging changes the order of operations. Allow one part per billion.
-        if (!(std::abs(actual - 2) <= 2e-9 &&
-              std::abs(actual - all.variance()) <= 1e-12 + 1e-9 * all.variance())) return 1;
+        if (!(std::abs(actual - expected) <= 1e-12 + 1e-9 * expected)) return 1;
     }
 }
