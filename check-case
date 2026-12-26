@@ -16,7 +16,7 @@ case $name in
 esac
 # The header is the block of comments at the top.
 header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
-grep -Eq '^Fix: https://' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
+grep -Eq '^(Report and f|F)ix: https://' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
 grep -Eq '(affected|introduced).*repaired' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
 wrong=$(grep -E '^Wrong values?: ' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
 mapfile -t commands < <(grep -E "^($start)" <<< "$header")
@@ -31,6 +31,7 @@ for tool in uv git docker g++ curl; do
 done
 
 mkdir -p "$(dirname "$0")/.replay" || exit 2
+unset PYTEST_ADDOPTS
 work=$(cd "$(dirname "$0")/.replay" && mktemp -d "$PWD/check-case.XXXXXX") || exit 2
 run() {
   mkdir "$work/$1" && cp "$file" "$work/$1/" || exit 2
@@ -39,6 +40,7 @@ run() {
   status=$?
 }
 run affected "${commands[0]}"
+before=$problems
 if [ $status -eq 0 ]; then
   problem "the first command passed. It must fail on the affected version"
 elif [ $status -eq 124 ]; then
@@ -51,7 +53,13 @@ else
     problem "the first command failed, but its output does not show the wrong value $number. Did it fail for another reason?"
   fi
 fi
-[ $problems -eq 0 ] || { echo "Last lines of the first command:"; tail -n 15 "$work/affected.txt"; }
+if [ $problems -gt $before ]; then
+  echo "Last lines of the first command:"; tail -n 15 "$work/affected.txt"
+else
+  echo "The affected version said:"
+  if [[ $name == *.py ]]; then grep '^E  ' "$work/affected.txt" | head -n 4; else tail -n 4 "$work/affected.txt"; fi | cut -c1-200
+  echo "The top of the test says: $wrong"
+fi
 run repaired "${commands[1]}"
 if [ $status -ne 0 ]; then
   problem "the second command failed (exit $status). It must pass on the repaired version. Its last lines:"
@@ -59,5 +67,5 @@ if [ $status -ne 0 ]; then
 fi
 if [ $problems -gt 0 ]; then echo "$problems to repair. Full output: $work"; exit 1; fi
 rm -rf "$work"
-echo "Good: the first version fails and shows the wrong value, the second passes."
-echo "Not checked: whether the rule and the right number are correct. Please say in the comment how you worked it out."
+echo "Good: the first version fails, the second passes."
+echo "Please check yourself: is the wrong value above the same, also its sign? Do the links open? Does a comment show how to work out the right number?"

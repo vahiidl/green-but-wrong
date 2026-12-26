@@ -5,8 +5,8 @@ from this repository. Copy it to an empty folder and run the two commands at
 its top. The first fails and prints the wrong number. The second passes.
 
 Each rule is short here. The `scope` line in the `.case` file says for which inputs and
-settings it holds. Every scope also assumes that all numbers in the calculation,
-including squares, products, sums and quotients, stay well inside the range of their number type.
+settings it holds. Every scope also assumes ordinary sizes: in the repaired version's calculation all squares,
+products, sums and quotients stay well inside the range of their number type.
 
 "Wrong" and "Right" come from that test, rounded to at most six digits. The exact
 number and how to work it out by hand are in the test. "The old test" says what the

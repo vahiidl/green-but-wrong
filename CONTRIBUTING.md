@@ -23,12 +23,12 @@ That already helps.
 
 ## Your steps
 
-1. Find the last version with the error and the first one without it. The repair
-   often names them, or look in the release notes.
+1. Find the last normal release with the error and the first one without it, leaving out
+   release candidates. The repair often names them, or look in the release notes.
 2. Copy [this test](cases/pandas-rolling-sem.py) to `cases/<project>-<topic>.py`. For
    other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
    [Julia](cases/distributions-truncated-quantile.jl) or [R](cases/performance-nagelkerke.R) test.
-3. Change the lines at the top: links to the report and the repair, both versions,
+3. Change the lines at the top: links to the repair and to the report if there is one, both versions,
    the wrong number, and one command per version.
 4. Write the test. Put the arithmetic for the right number in a comment. Is that number close
    to zero? Then give `pytest.approx` an `abs=0` too. Otherwise it accepts anything within 10⁻¹².
@@ -39,7 +39,7 @@ That already helps.
    ```
 
    It copies the file to two empty folders, runs one command in each and tells you what
-   is missing. "Good" means that you can send it.
+   is missing. At the end it lists what only you can check. After that you can send it.
 6. Open a pull request with this one file. **That is all we need from you.**
 
 You keep the credit. The commit stays in your name, and if you want we list your
@@ -59,8 +59,7 @@ write the [`.case` file](docs/rules.md) that repeats the check on many inputs, a
 - **Is something here wrong?** [Tell us](../../issues/new?template=wrong-statement.yml).
   A rule that fails for an input inside its scope is the most useful report we can get.
 - **Does a command not work?** [Tell us](../../issues/new?template=tool-problem.yml) what you ran and what came out.
-- **Do you want to change the program?** It is written in Blood. Run `blood check`, `blood lint`
-  and `blood test` in `scicheck/`. [How it works](docs/checker.md)
+- **Do you want to change the program?** It is written in Blood. [How to build and test it](docs/checker.md)
 
 Link to other people's code and issues, do not copy them. Describe the
 calculation, not the people. Report failures as plainly as successes.

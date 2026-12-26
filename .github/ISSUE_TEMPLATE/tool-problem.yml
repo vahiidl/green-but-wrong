@@ -14,4 +14,4 @@ body:
     id: system
     attributes:
       label: Your system
-      description: For example Ubuntu 24.04, and the versions of uv, git or Docker if the command uses them.
+      description: For example Ubuntu 24.04, the versions of uv, git or Docker if the command uses them, and any settings of your own such as PYTEST_ADDOPTS.

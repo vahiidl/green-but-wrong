@@ -9,7 +9,7 @@ body:
     id: fix
     attributes:
       label: Link to the repair
-      description: A pull request, commit or release note.
+      description: A pull request, commit or release note. Is there a report too, or a second repair? Put it in the next field.
     validations:
       required: true
   - type: textarea

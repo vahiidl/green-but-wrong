@@ -65,6 +65,10 @@ show that the project helps people. Their reports are not stored here. Problems 
 | 3 | Check every claim outside the README against the raw files (Claude) | The page about judging warnings said that a doubt about one label came up after the trial. Both readers had noted it before | Corrected. The page also says now that 681 titles were passed over without a reason |
 | 3 | same | The page on the repeated trial left out that advice about expected values found 1 of 12 | Added |
 | 3 | same | About twenty sentences described an older state, used a number without a stored run, or named a thing nowhere explained | Corrected or removed |
+| 4 | Follow the new contribution guide from a clean copy, Python (Codex) | `check-case` said "Good" for a wrong value with the wrong sign, and the reader took that as ready to send | It shows what the old version said next to the value in the header, and lists what only a person can check |
+| 4 | same | The check depended on the reader's own pytest settings | It ignores them |
+| 4 | same | The new sentence about number ranges seemed to exclude a case whose old version overflowed | It speaks of the repaired version |
+| 4 | same | Unclear whether release candidates count, and where a second link goes | Both are stated |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
@@ -74,4 +78,5 @@ case: a conversion that lost one unit from very large numbers.
 In round 3 the first reader found two errors in their own new code with our cases,
 and the third built a working case from a fixed SciPy error in two minutes. The second
 found with the checklist that two readings at almost the same time gave their growth
-rate a meaningless number.
+rate a meaningless number. In round 4 the first reader
+built a working case from a fixed scikit-learn error in about two minutes.

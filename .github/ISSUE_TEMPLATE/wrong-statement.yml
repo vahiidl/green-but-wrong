@@ -6,7 +6,7 @@ body:
     id: place
     attributes:
       label: Where is it?
-      description: The file or a link to the line.
+      description: A link to the line. On GitHub, press y first so that the link keeps pointing to this version.
     validations:
       required: true
   - type: textarea
