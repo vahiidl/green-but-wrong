@@ -39,6 +39,8 @@ show that the project helps people. Problems from real users go first.
 | 2 | same | The README shortened the question we asked the models and did not say that each warning was judged three times | Both are there |
 | 2 | Add a case (Claude) | Steps 5 to 8 needed a compiler download, guesses about logs, totals and marks, and a second reader | A contributor sends one test. The rest is ours and is listed as such |
 | 2 | same | `BLOOD` could name the compiler, but the build ignored it | Removed. `blood` must be on the PATH |
+| 2 | Try your own advice, all steps (Claude) | The script could not read numbers with units and scored a found error as zero | Repaired. Results it cannot read are shown to a person. All 216 scores of our own trial stay the same: its 20 failures were in the answers' code |
+| 2 | same | No example of a threshold, "the walkthrough" was never explained, scoring took five minutes in silence | Four is suggested, the run is named, scoring takes about one minute |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.

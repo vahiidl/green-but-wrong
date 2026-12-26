@@ -5,10 +5,10 @@ the function under test.** With [advice about expected values](repeat/),
 18 of 36 pieces just did the arithmetic. They could never score.
 
 The same plain request found 7 of 12 cases in [our trial](README.md)
-and 5 of 12 in the walkthrough with GPT-6.3-Astra. Two cases are within
-that variation. Set a larger threshold before starting and repeat the
-comparison. Twelve cases can show only a large effect. Finding an input
-doesn't show that anyone would notice the wrong answer without the fix.
+and 5 of 12 in a [second run](repeat/) with GPT-6.3-Astra. So a
+difference of two means nothing. Write down a larger threshold before you
+start, for example four. One comparison costs 24 model calls. If it
+reaches the threshold, run a second one before you believe it.
 
 **1. Set up.** Start in Bash at the root of a clean clone. Use
 Linux x86-64 with Git, Python 3.12+, [uv](https://docs.astral.sh/uv/),
@@ -28,7 +28,7 @@ Save the printed `run=…` line. In a new shell at the clone root, paste
 that line and repeat the last three commands above.
 
 **2. Install both releases.** The 15 [environments](../../envs/) took
-44 seconds in the walkthrough with all three Python versions installed.
+44 seconds in our second run with all three Python versions installed.
 
 ```bash
 install_pins() {
@@ -47,13 +47,14 @@ install_pins 3.13 xarray-{buggy,fixed}
 
 **3. Write only your advice.** Request 1 says “Suggest up to three further
 inputs for this test.” Request 2 puts your text before that sentence.
-Both show the same old test, signature and documentation.
+Both show the same old test, signature and documentation, and both ask
+that each piece calls the function. Our own trial did not ask that.
 
 ```bash
 vi "$run/advice.txt"
 ```
 
-**4. Collect** (about five minutes in the walkthrough). Sign in to Codex
+**4. Collect** (about five minutes). Sign in to Codex
 CLI (`astra`) or Claude Code (`opus`). For another model run only the
 second line without the `#`. Replace `mine` with a label and `my-model`
 with a command on PATH or an absolute path plus arguments. It must read
@@ -78,7 +79,7 @@ for f in "$run"/answers/*/*.txt; do echo "$f"; cat -v "$f"; done | less
 vi "$run/recognised.csv"
 ```
 
-**6. Score after review** (about two minutes without progress messages).
+**6. Score after review** (about one minute, no messages).
 Each piece runs in an offline Linux sandbox for up to 30 seconds per release.
 
 ```bash
@@ -88,7 +89,11 @@ python3 score.py "$run"
 
 **7. Judge each flag by hand.** The script flags [numerical differences](PLAN.md#scoring)
 and an `AssertionError` on the affected release followed by a numeric
-result on the repaired release. Other failures score zero. Check the
+result on the repaired release. A result it cannot read is flagged as `unreadable`.
+Other failures score zero. The table shows only the first difference, which
+can be rounding or an unset field. If in doubt, run the reviewed piece with
+`"$ENVS/PIN/bin/python"` for both releases and print the result. Our own
+[decisions](differences.csv) show what we counted. Check the
 piece in `$run/answers/CASE/MODEL-VERSION.txt` (use the retry if present).
 Enter `hit` for the recorded error, even if the same mask error changes
 the lower limit instead of the upper one. Otherwise enter `other`.

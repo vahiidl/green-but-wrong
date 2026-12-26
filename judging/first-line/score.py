@@ -1,5 +1,6 @@
 """Run only answers whose exact text was reviewed. Write one row per piece."""
 import csv
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import math
@@ -18,7 +19,14 @@ import numpy as np
 ns = {}
 try:
     exec(sys.stdin.read(), ns)
-    value = np.ma.asarray(ns["result"])
+except Exception as error:
+    print(json.dumps(type(error).__name__))
+    sys.exit()
+try:
+    value = ns["result"]
+    if hasattr(value, "unit"):
+        value = np.asarray(value)
+    value = np.ma.asarray(value)
     if value.dtype.names:
         from numpy.lib.recfunctions import structured_to_unstructured
         value = np.ma.asarray(structured_to_unstructured(value))
@@ -26,8 +34,8 @@ try:
         raise TypeError
     data = value.astype(complex).filled(np.nan).ravel()
     print(json.dumps([value.shape, [[z.real, z.imag] for z in data]]))
-except Exception as error:
-    print(json.dumps(type(error).__name__))
+except Exception:
+    print(json.dumps("unreadable"))
 """
 
 
@@ -70,6 +78,8 @@ def show(z):
 
 
 def compare(old, new):
+    if "unreadable" in (old, new):
+        return "flag", "", *[v if isinstance(v, str) else "numeric" for v in (old, new)]
     if old == "AssertionError" and not isinstance(new, str):
         return "flag", "", old, "numeric"
     if isinstance(old, str) or isinstance(new, str):
@@ -115,9 +125,10 @@ def score(checked, output, decisions=None):
     if decisions:
         flags = csv.writer(decisions, lineterminator="\n")
         flags.writerow(["case", "model", "version", "piece", "verdict", "reason"])
-    for key, code in checked:
-        values = [run(pin, code) for pin in PINS[key[0]]]
-        result = compare(*values)
+    with ThreadPoolExecutor(4) as pool:
+        results = pool.map(lambda c: compare(*[run(pin, c[1]) for pin in PINS[c[0][0]]]), checked)
+        rows = [(key, result) for (key, _), result in zip(checked, results)]
+    for key, result in rows:
         out.writerow([*key, *result])
         if decisions and result[0] == "flag":
             flags.writerow([*key, "", ""])
