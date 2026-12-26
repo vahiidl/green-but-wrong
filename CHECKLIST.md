@@ -85,5 +85,5 @@ it never found an [error in a rolling variance](bench/RESULT.md) in 20 runs, and
 
 Two AI agents read selected checks. We counted 39 cases and 8 later ones separately. We did not review whole suites.
 [Two AI models](judging/first-line/README.md) tried a similar missing-input question. Neither found more cases than when asked for extra inputs alone.
-When two AI models [judged 24 real warnings](judging/RESULT.md), our rule and worked answer did not improve their answers.
+When two AI models [judged 24 warnings](judging/RESULT.md), our rule and worked answer did not improve their answers.
 We have not tried this checklist with people.

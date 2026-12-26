@@ -81,7 +81,7 @@ We tried twice, with AI models in place of people, and **could not show that it 
   numbers before and after the fix. In real work nobody has the repaired version,
   so this does not show that anyone would notice. [Result](judging/first-line/README.md) ·
   [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
-- **Explaining a warning.** Models judged 24 real warnings, half of them false
+- **Explaining a warning.** Models judged 24 warnings, half of them false
   alarms. With only the failing test they were right 85.4% of the time, with
   our rule and worked answer 83.3%, with a free explanation 86.8%.
   [Result](judging/RESULT.md)
@@ -115,8 +115,9 @@ the errors, and these are errors we already knew.
   fails for a median error with a weight of 0.3, because the sum of the weights
   rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
 - **That a person has checked everything.** AI agents wrote and reviewed most
-  of this, and every number comes from a run you can repeat. Found a mistake?
-  Please open an issue.
+  of this. You can run every case again. The answers of the AI models are stored
+  here, because a new run would give other answers. Found a mistake? Please open
+  an issue.
 
 ## Learned from
 
