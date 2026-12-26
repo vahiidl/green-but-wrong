@@ -14,11 +14,29 @@ read-only mounts. Each pair uses a fix and its first parent.
 
 ## Julia
 
-Julia 1.11.7 loads the checked-out Statistics.jl project via `--project=.`.
+Julia loads the checked-out Statistics.jl project via `--project=.`.
 The upstream command runs the complete `test/runtests.jl` in each checkout.
 Counts below are rule violations before and after the fix.
 
 - `julia-quantile-shape` — [report](https://github.com/JuliaStats/Statistics.jl/issues/204),
   [fix](https://github.com/JuliaStats/Statistics.jl/pull/205). 156/351 → 0/351.
   For [1, 2] at probability 0.5 with alpha 0 and beta 1, the column returned
-  1.5 and the vector 1. Both suites passed (quantile test set 119 → 120).
+  1.5 and the vector 1. Julia 1.11.7. Both suites passed (quantile test set 119 → 120).
+- `julia-quantile-width` — [report](https://github.com/JuliaStats/Statistics.jl/issues/144),
+  [fix](https://github.com/JuliaStats/Statistics.jl/pull/145). 30/240 → 0/240.
+  The first quartile of [-68, 60] was -100 instead of -36. Both suites passed
+  on Julia 1.9.4 (117 quantile checks each and 12 new overflow checks after).
+  Julia 1.11.7 reproduced the numbers but both suites stopped at an unrelated
+  exception type for `middle(Int[])`.
+- `julia-range-mean` — [report](https://github.com/JuliaLang/julia/issues/50982),
+  [fix](https://github.com/JuliaStats/Statistics.jl/pull/150). 8/20 → 0/20.
+  A singleton range at 2^62 returned −2^62. Both suites passed on Julia 1.9.4
+  (range test set 18 → 25).
+- `julia-integer-mean` — [report](https://github.com/JuliaStats/Statistics.jl/issues/22),
+  [fix](https://github.com/JuliaStats/Statistics.jl/pull/25). 75/336 → 0/336.
+  Averaging two copies of 2^62 gave −2^62. Julia 1.9.4 reproduced the numbers
+  but the old suites expected another exception type for `mean(())`. Julia
+  1.4.2 initially loaded its bundled Statistics on both sides (75/336 each,
+  both suites failed). Following [upstream CI](https://github.com/JuliaStats/Statistics.jl/blob/97c743d/.travis.yml),
+  the replay changes only the project UUID and checks the loaded source path.
+  Both suites then passed (mean test set 54 → 64).

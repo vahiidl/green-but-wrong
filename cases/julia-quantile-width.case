@@ -1,0 +1,25 @@
+name: julia-quantile-width
+rule: widening signed integers must preserve the sample quantile
+bug: https://github.com/JuliaStats/Statistics.jl/issues/144
+fix: https://github.com/JuliaStats/Statistics.jl/pull/145
+language: julia
+toolchain: julia:1.9.4-bookworm@sha256:e4356f2b4e91401f693d0f4e471ac14ec5e5145829f40a0d9fd94914628509c7
+run: jl-quantile-width-before broken bb7063d77a47e3fdc782d33b586d02c12908791e
+run: jl-quantile-width-after holds 35ca0a0fc9debefc5245ffb86721ebd25feda701
+prepare: git init -q {env}
+prepare: git -C {env} fetch -q --depth 1 https://github.com/JuliaStats/Statistics.jl {version}
+prepare: git -C {env} checkout -q --detach FETCH_HEAD
+
+setup: using Statistics
+probe: median quantile of two signed bytes | quantile(Int8[-68, 60], 0.5) | -132.0 | -4.0
+sizes: 2 3
+each sample: -68 | 0 | 60 | 100
+one p: 0.25 | 0.5 | 0.75
+result: quantile(Int8.({sample}), {p})
+reference: quantile(Int64.({sample}), {p})
+# Quarter steps between small integers are exact.
+rtol: 0
+show: sample {sample} at probability {p}
+show result: Int8 quantile
+show reference: Int64 quantile
+own tests: test/runtests.jl
