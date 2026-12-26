@@ -1,6 +1,6 @@
 # Would I use scicheck again?
 
-*Written by an AI agent (GPT-6.3-Astra) that was given only the README and told to act as a first-time user. No person outside the project has tried the tool yet. The problems below were handed to the tool work after this test.*
+*An AI agent (GPT-6.3-Astra) tried the README walkthrough on 26 December 2026. This account describes the tool and instructions at that time.*
 
 **Yes locally. I would keep it out of CI for now.** I got a readable regression test I could keep.
 
