@@ -1,0 +1,45 @@
+namespace scicheck
+
+test "the rule reference runs both examples and compiles the kept C++ test before and after the fix" {
+    provide { std.sys.Host } {
+        let doc = read_input("../docs/rules.md")?
+        let blocks = doc.split("```")
+        assert blocks.len() == 9
+        let py = parse_rule(blocks[1].strip_prefix("case\n") ?? "")?
+        let header = blocks[3].strip_prefix("cpp\n") ?? ""
+        let cpp = parse_rule(blocks[5].strip_prefix("case\n") ?? "")?
+        let commands = blocks[7].lines()
+        let project = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".")?, "demo")?
+        let dir = project.path()
+        defer std.r#test.TempDir.close(move project)?
+        let scratch = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move scratch)?
+        let good = check_rule(py, scratch.path(), Options {})?
+        assert good.outcome == "holds" && good.counts.grid == 64 && good.counts.selected == 32
+        assert good.worked_examples.len() == 2
+        std.sys.Fs.make_dir_all("$dir/include")?
+        let path = "$dir/include/reading.hpp"
+        std.sys.write_text(path, header)?
+        let args = commands[1].split(" ")
+        let opts = options(args.slice(1, args.len()))?
+        opts.flags = ["-I$dir/include"]
+        opts.tests = "$dir/${opts.tests}"
+        let bad = check_rule(cpp, scratch.path(), opts)?
+        assert bad.outcome == "broken" && bad.origin.path == path
+        assert bad.counts.broken == 2 && bad.counts.ran == 4
+        let words = commands[2].split(" ")
+        assert words[0] == "g++" && commands[3] == "./test_midpoint"
+        let compile = std.sys.command("g++")
+        compile.cwd = dir.clone()
+        compile.args = words.slice(1, words.len())
+        std.sys.timeout(mut compile, 30000000000)
+        let run = std.sys.command("$dir/test_midpoint")
+        std.sys.timeout(mut run, 5000000000)
+        let _ = bounded(compile)?
+        let failed = std.sys.run_batch([run.clone()], 1)?
+        assert failed[0].status == .Code(1) && failed[0].stderr.contains("1 != 1.5")
+        std.sys.write_text(path, header.replace("/ 2;", "/ 2.0;"))?
+        let _ = bounded(compile)?
+        let _ = bounded(run)?
+    }
+}

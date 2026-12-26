@@ -84,6 +84,8 @@ The report records the project directory, Git revision and working tree state be
 
 ## Read the numbers
 
+The [rule reference](docs/rules.md) lists every key and includes runnable Python and C++ examples.
+
 The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. Zero comparable pairs makes a check incomplete, even if a separate worked example matches.
 
 Two NaNs or two infinities of the same sign match. The report counts them separately. If the rule justifies including either in the comparable total, document why in `scope` and specify `nonfinite pairs: nan`, `nonfinite pairs: infinity` or `nonfinite pairs: nan | infinity`. Every other nonfinite pairing breaks the rule. For finite values the allowed gap is 1e-12 plus `rtol` times the magnitude of the reference. The default `rtol` is zero.
