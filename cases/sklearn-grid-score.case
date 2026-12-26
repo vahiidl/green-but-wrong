@@ -1,6 +1,6 @@
 name: sklearn-grid-score
 rule: a grid search scoring a constant zero prediction must include the validation weights in the mean squared error
-scope: One validation fold and a scorer that accepts weights. The weights are positive float64 numbers or integers. The targets are float64, or integers whose type can hold their squares. The weights and the weighted squares have finite sums.
+scope: One validation fold, with the positive weights of its rows passed to the scorer. Targets and weights are float64 or integers.
 # With several folds the mean of fold scores can differ from a pooled weighted error.
 units: squared target units, with dimensionless targets here
 bug: https://github.com/scikit-learn/scikit-learn/pull/30743

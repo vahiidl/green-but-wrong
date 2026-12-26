@@ -1,5 +1,6 @@
 # Random inputs for cases/3-sklearn-bayesian-ridge.case. See METHOD.md. Arguments: seed, then written or corrected.
 # One nonconstant predictor, any finite response, positive integer weights, default priors and stopping.
+# Corrected: several stopping settings, and the second fit makes as many updates as the first.
 import collections, math, sys, warnings
 import numpy as np
 from sklearn.linear_model import BayesianRidge
@@ -43,12 +44,15 @@ def draw():
         a, b = np.std(np.repeat(x, weights)), np.std(np.repeat(y, weights))
         if not (1e-50 < a and 1e-50 < b and np.abs(x).max() < min(1e50, 1000 * a) and np.abs(y).max() < min(1e50, 1000 * b)): return None
         if abs(np.corrcoef(np.repeat(x / a, weights), np.repeat(y / b, weights))[0, 1]) < 0.01: return None
-    return f"predictor {family}", (x.tolist(), y.tolist(), weights.tolist())
+    first = {}
+    if corrected: first = dict(max_iter=int(rng.choice([1, 2, 5, 300])), tol=float(rng.choice([1e-1, 1e-3, 1e-10])))
+    return f"predictor {family}", (x.tolist(), y.tolist(), weights.tolist(), first)
 
-def pair(x, y, weights):
+def pair(x, y, weights, settings):
     x = np.array(x).reshape(-1, 1)
-    one = BayesianRidge().fit(x, y, sample_weight=np.array(weights)).coef_[0]
-    return float(one), float(BayesianRidge().fit(np.repeat(x, weights, axis=0), np.repeat(y, weights)).coef_[0])
+    one = BayesianRidge(**settings).fit(x, y, sample_weight=np.array(weights))
+    if corrected: settings = dict(max_iter=one.n_iter_, tol=5e-324)
+    return float(one.coef_[0]), float(BayesianRidge(**settings).fit(np.repeat(x, weights, axis=0), np.repeat(y, weights)).coef_[0])
 
 
 drawn, failed, undefined, worst, failures = collections.Counter(), collections.Counter(), 0, 0.0, []

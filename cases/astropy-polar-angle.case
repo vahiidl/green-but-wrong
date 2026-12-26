@@ -1,6 +1,6 @@
 name: astropy-polar-angle
 rule: converting cylindrical coordinates to spherical coordinates and back must preserve distance from the axis
-scope: Float64 coordinates with a positive radius and height between 1e-300 and 1e300 metres, and a height of at most 1e8 times the radius.
+scope: Float64 coordinates with a positive radius and height, and a height of at most 1e8 times the radius.
 # A negative height gives an angle near pi, where rounding the angle moves the radius by up to about 4e-16 times the height.
 units: metres for radius and height. The example measures the polar angle in nanoradians.
 bug: https://github.com/astropy/astropy/pull/17693

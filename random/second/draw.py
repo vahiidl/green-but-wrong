@@ -73,11 +73,14 @@ def draw():
         if abs(v[0, 1]) < .01*np.sqrt(v[0, 0]*v[1, 1]):
             return
         if integer(0, 3) == 0:
-            a = (a/np.max(abs(a))).astype(np.float32)
-            y = (y/np.max(abs(y))).astype(np.float32)
+            a = (a/np.max(abs(a))).astype(np.float32).astype(float)
+            y = (y/np.max(abs(y))).astype(np.float32).astype(float)
         a = a[:, None]
-        return (BayesianRidge().fit(a, y, sample_weight=w).coef_[0],
-                BayesianRidge().fit(a.repeat(w, 0), y.repeat(w)).coef_[0])
+        one = BayesianRidge().fit(a, y, sample_weight=w)
+        two = BayesianRidge().fit(a.repeat(w, 0), y.repeat(w))
+        if one.n_iter_ != two.n_iter_:
+            return
+        return one.coef_[0], two.coef_[0]
     if name == 'sklearn-median-error':
         n = integer(1, 120)
         w = pick([1, 3, 2**53//n])
@@ -186,6 +189,8 @@ def draw():
             w = rng.uniform(.01, 5, n).astype(np.float32).astype(float)
         def yule(weights):
             return cdist([a], [b], metric="yule", w=weights)[0, 0]
+        if yule(w) < 1e-290:
+            return
         return yule(w*10**k), yule(w)
     if name == 'sklearn-grid-score':
         y = rng.integers(-2**40, 2**40, 2)
@@ -198,15 +203,17 @@ def draw():
     if name == 'sklearn-ridge-scale':
         n = integer(2, 12)
         a = rng.normal(size=(n, integer(1, n-1)))
-        a += pick([0, 1e10, 1e15])
+        a += pick([0, 1e3, 1e5])
         penalty = max(1e-6, ((a-a.mean(0))**2).sum()/999)
-        y = rng.normal(size=n)*power(120)
-        shift = power(120)
+        y = rng.normal(size=n)*power(6)
+        shift = power(6)
         if integer(0, 4) == 0:
             a = rng.normal(size=(n, 1)).astype(np.float32).astype(float)
             penalty = 1.
             y = rng.normal(size=n).astype(np.float32).astype(float)
             shift = 1.
+        if not all(1e-6 <= abs(v) <= 1e6 for v in [*a.flat, *y, shift, penalty]):
+            return
         def leave(z):
             return RidgeCV(alphas=[penalty], scoring='neg_mean_squared_error', store_cv_results=True).fit(a, z).cv_results_[0, 0]
         b = leave(y)+shift

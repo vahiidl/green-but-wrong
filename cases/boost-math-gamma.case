@@ -1,6 +1,6 @@
 name: boost-math-gamma
 rule: a gamma distribution with shape one must have the same density as an exponential with the same mean
-scope: Shape one, a scale from 1e-300 to 1e300 and an exponential rate equal to its reciprocal. x runs from zero to 700 times the scale where the density is at least 1e-300. At zero use the right-hand limit.
+scope: Shape one, and an exponential rate equal to the reciprocal of the scale. x runs from zero to 700 times the scale. At zero use the right-hand limit.
 units: reciprocal units of x, because integrating density over x gives a probability
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
@@ -26,7 +26,7 @@ one x: 0 | 0.5 | 1 | 2
 result: pdf(gamma_distribution<double>(1, {scale}), {x})
 reference: pdf(exponential_distribution<double>(1.0 / {scale}), {x})
 rtol: 1e-12
-tolerance reason: The two formulas can round differently when evaluating the exponential. Its exponent is at most 700 and rounds by a few parts in 1e16, which changes the density by at most a few times 1e-13. A relative allowance of 1e-12 is small compared with the complete loss of density at zero.
+tolerance reason: This is an estimate. The two formulas can round differently when evaluating the exponential. Its exponent is at most 700 and rounds by a few parts in 1e16, which changes the density by at most a few times 1e-13. A relative allowance of 1e-12 is small compared with the complete loss of density at zero.
 show: mean {scale}, x = {x}
 show result: gamma density
 show reference: exponential density

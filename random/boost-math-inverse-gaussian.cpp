@@ -1,5 +1,5 @@
 // Random inputs for cases/boost-math-inverse-gaussian.case. See METHOD.md. Arguments: seed, then written or corrected.
-// Any positive finite mean and scale.
+// Any positive finite mean and scale. Corrected: their ratio stays between 1e-290 and 1e290.
 #define BOOST_MATH_STANDALONE
 #include <boost/math/distributions/inverse_gaussian.hpp>
 #include <cmath>
@@ -15,6 +15,7 @@
 const long COUNT = 100000;
 const double RTOL = 0;
 const double TOP = std::numeric_limits<double>::max(), TINY = std::numeric_limits<double>::denorm_min();
+bool corrected;
 std::mt19937_64 rng;
 double uniform(double a, double b) { return a + (b - a) * ((rng() >> 11) * 0x1p-53); }
 long whole(long a, long b) { return a + long(rng() % (std::uint64_t(b - a) + 1)); }
@@ -43,6 +44,7 @@ std::string show(const std::vector<double>& x) {
 bool draw(std::string& family, std::string& inputs, double& a, double& b) {
   std::string other;
   double mean = positive(family), scale = positive(other);
+  if (corrected && !(mean / scale > 1e-290 && mean / scale < 1e290)) return false;
   family = "mean " + family + ", scale " + other;
   inputs = "mean, scale: " + show({mean, scale});
   boost::math::inverse_gaussian_distribution<double> d(mean, scale);
@@ -53,6 +55,7 @@ bool draw(std::string& family, std::string& inputs, double& a, double& b) {
 
 int main(int, char** arguments) {
   rng.seed(std::stoull(arguments[1]));
+  corrected = arguments[2] == std::string("corrected");
   std::map<std::string, std::pair<long, long>> families;
   std::vector<std::string> first;
   std::string shortest;
