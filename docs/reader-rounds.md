@@ -37,6 +37,8 @@ show that the project helps people. Problems from real users go first.
 | 2 | same | Two tests needed Julia or R on the machine, two Python tests needed git, and one was no pytest test | The first two use Docker, git is named, the last is a pytest test |
 | 2 | same | The median error rule fails for 32-bit numbers within its scope | The scope is being corrected |
 | 2 | same | The README shortened the question we asked the models and did not say that each warning was judged three times | Both are there |
+| 2 | Add a case (Claude) | Steps 5 to 8 needed a compiler download, guesses about logs, totals and marks, and a second reader | A contributor sends one test. The rest is ours and is listed as such |
+| 2 | same | `BLOOD` could name the compiler, but the build ignored it | Removed. `blood` must be on the PATH |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.

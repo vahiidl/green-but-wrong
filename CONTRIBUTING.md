@@ -6,7 +6,8 @@ link to the fix. That already helps.
 
 ## What a case needs
 
-1. **The error and its fix**, both public and linked. Never describe an error
+1. **The error and its fix**, both public and linked. One pull request that
+   describes and repairs it is enough. Never describe an error
    here that its maintainers have not heard about.
 2. **A rule** that must hold for anyone who knows the subject, without knowing
    the error. Example: "the standard error in a complete window equals its
@@ -18,20 +19,22 @@ link to the fix. That already helps.
    work in a folder that contains only that file. The first fails with the wrong
    number, the second passes.
 
-Send these as a pull request. We can do the rest, or you can:
+Send this one file as a pull request. **That is all we need from you.**
 
-5. **A case file** with the same name ending in `.case`, which says where the
-   rule holds. Copy [this one](cases/pandas-rolling-sem.case). The
-   [rule reference](docs/rules.md) explains each line, and
-   `./replay <project>-<topic>` runs it ([what you need](docs/checker.md)).
-6. **What the old test did** with the wrong number, with a link to the line, and
-   the smallest change to it that shows the error. Use the four answers from the
-   [list of cases](cases/README.md). We ask a second reader before we count it.
-7. **Random inputs** within the scope on the repaired version, 10,000 if they
-   are quick ([method](random/METHOD.md), scripts in the same folder). If the rule fails,
-   say more exactly where it holds, or leave the case out.
-8. A row in the [list of cases](cases/README.md) under its kind of calculation and a note in
-   `docs/candidates/`, also if the error did not reproduce.
+## What we add afterwards
+
+You can do this too, but you do not have to.
+
+- A `.case` file that says where the rule holds, so that `./replay` can run both
+  versions on many inputs. Copy [this one](cases/pandas-rolling-sem.case). Each
+  name after `run:` is a file in [envs/](envs/) with the pinned packages.
+  [Every line explained](docs/rules.md) · [how to run it](docs/checker.md#replay-recorded-cases)
+- [Random inputs](random/METHOD.md) within that scope on the repaired version. If
+  the rule fails, the scope must say more exactly where it holds, or the case stays out.
+- What the old test did with the wrong number, read by two readers separately,
+  and the smallest change to it that shows the error ([method](reasons/METHOD.md)).
+- A row in the [list of cases](cases/README.md), a note in
+  [docs/candidates/](docs/candidates/) and the new totals.
 
 ## Rules
 
