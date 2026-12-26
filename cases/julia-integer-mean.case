@@ -1,0 +1,30 @@
+name: julia-integer-mean
+rule: converting exactly representable integers to double precision must preserve their mean
+scope: Two to four multiples of 2^61 with magnitude at most 2^62. Arbitrary Int64 values can lose information on conversion to Float64.
+units: Same units as the observations.
+bug: https://github.com/JuliaStats/Statistics.jl/issues/22
+fix: https://github.com/JuliaStats/Statistics.jl/pull/25
+language: julia
+toolchain: julia:1.4.2-buster@sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a
+run: jl-integer-mean-before broken 542f57eabb869099880fdb925c83617199d21bc7
+run: jl-integer-mean-after holds 97c743d14951d788c9f31abe3dc5074298292ad1
+prepare: git init -q {env}
+prepare: git -C {env} fetch -q --depth 1 https://github.com/JuliaStats/Statistics.jl {version}
+prepare: git -C {env} checkout -q --detach FETCH_HEAD
+# Julia 1.4 preloads Statistics. As in upstream CI, give this checkout its own UUID.
+prepare: sed -i s/10745b16-79ce-11e8-11f9-7d13ad32a3b2/2448a416-1819-4025-9a07-2ca44e53d00c/ {env}/Project.toml
+
+setup: using Statistics
+setup: @assert pathof(Statistics) == joinpath(pwd(), "src", "Statistics.jl")
+example: mean of two copies of 2^62 | mean([2^62, 2^62]) | 4611686018427387904
+example source: Two copies of 2^62 have sum 2^63. Dividing by 2 gives exactly 4611686018427387904.
+sizes: 2 3 4
+each sample: 0 | 2^61 | 2^62 | -2^62
+result: mean({sample})
+reference: mean(Float64.({sample}))
+tolerance reason: The sums are exact in Float64. Only division by three can round.
+rtol: 1e-15
+show: sample {sample}
+show result: integer mean
+show reference: floating-point mean
+own tests: test/runtests.jl
