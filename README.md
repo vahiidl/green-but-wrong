@@ -91,12 +91,14 @@ The grid is exhaustive up to 50,000 combinations before filtering, with list len
 
 ## Read a test report
 
-Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, followed by new failures and other changes. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
+Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, then new failures, missing tests, marked tests and finally the count of tests now passing. JSON and HTML also list those newly passing tests. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
 
     "$SCICHECK" audit after.xml
     "$SCICHECK" audit before.xml after.xml --before-exit 0 --runner-exit 1 --format html > review.html
 
-The reader matches classname and test name, using the suite path when classname is absent. Duplicate identities stop the comparison. Use UTF-8 JUnit with a testsuite or testsuites root and no DTD. The reader recognizes pytest's `pytest.xfail` and `[XPASS(strict)]` markers. An unmarked test can be an ordinary pass or a non-strict unexpected pass. The report counts these together and names an unmarked test only when it previously had a marker. A reasonless skip, a missing test or a failure that became unmarked has unknown outcome. None establishes a repair.
+A testcase without a result marker passed. A non-strict unexpected pass looks the same in JUnit XML, so both count as plain passes. If a previously failing, skipped or expected-failure test now passes, it no longer sets exit 1. For a previous expected failure, the XML cannot tell whether the mark remains. A skip without a reason or a test missing from the second report stays unknown and outstanding. Missing information never establishes a repair.
+
+The reader matches classname and test name, using the suite path when classname is absent. Duplicate identities stop the comparison. A report with zero testcases is incomplete and sets exit 2, even if the other report contains tests. Use UTF-8 JUnit with a testsuite or testsuites root and no DTD. The reader recognizes pytest's `pytest.xfail` and `[XPASS(strict)]` markers.
 
 ## Review and share evidence
 

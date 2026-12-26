@@ -114,44 +114,54 @@ pub struct AuditInfo {
     before_exit: str = "unknown"
     unmarked: u64 = 0
     before_unmarked: u64 = 0
+    now_passing: u64 = 0
 }
 
-/// A testcase with no marker looks like a pass in JUnit. Keep it separate from
-/// an explicit success, and only name it when a previously visible outcome changed.
+priv fn passing_note(before: str) -> str {
+    if before == "expected failure" { return "now passes. The report cannot show whether the expected-failure mark is still there." }
+    if before == "skipped" { return "now runs and passes" }
+    "now passes"
+}
+
+/// Keep changed passes for detailed reports. Unchanged and newly added plain
+/// passes contribute only to the overall count.
 pub fn changes(before: Map<str, Finding>, after: Map<str, Finding>, mut info: AuditInfo) -> Vec<Finding> {
-    let failures: Vec<Finding> = []
+    let findings: Vec<Finding> = []
     let new_failures: Vec<Finding> = []
-    let others: Vec<Finding> = []
+    let marked: Vec<Finding> = []
+    let passing: Vec<Finding> = []
     for id in after.keys_view() {
         let .Some(f) = after.lookup(id) else { continue }
         if f.outcome == "passed" { info.unmarked += 1 }
         let prior = before.lookup(id)
         if prior is .Some(old) {
             if f.outcome == "passed" && old.outcome == "passed" { continue }
-            f.before = if old.outcome == "passed" { "unknown (unmarked)" } else { old.outcome.clone() }
+            f.before = old.outcome.clone()
         } else if f.outcome == "passed" {
             continue
         } else if info.compare {
             f.before = "absent"
         }
         if f.outcome == "passed" {
-            f.outcome = "unknown"
-            f.reason = "now unmarked, repair unconfirmed"
+            f.reason = passing_note(f.before)
+            passing.push(f)
+            continue
         }
-        if f.outcome == "failed" && f.before == "failed" { failures.push(f) }
+        if f.outcome == "failed" && f.before == "failed" { findings.push(f) }
         else if f.outcome == "failed" { new_failures.push(f) }
-        else { others.push(f) }
+        else { marked.push(f) }
     }
+    for f in new_failures { findings.push(f.clone()) }
     for id in before.keys_view() {
         let .Some(old) = before.lookup(id) else { continue }
         if old.outcome == "passed" { info.before_unmarked += 1 }
         if after.contains(id) { continue }
-        let prior = if old.outcome == "passed" { "unknown (unmarked)" } else { old.outcome.clone() }
-        others.push(Finding { id: id.clone(), outcome: "unknown", before: prior, reason: "missing in the second report" })
+        findings.push(Finding { id: id.clone(), outcome: "unknown", before: old.outcome.clone(), reason: "missing in the second report" })
     }
-    for f in new_failures { failures.push(f.clone()) }
-    for f in others { failures.push(f.clone()) }
-    failures
+    for f in marked { findings.push(f.clone()) }
+    info.now_passing = passing.len()
+    for f in passing { findings.push(f.clone()) }
+    findings
 }
 
 pub fn audit(opts: Options, dir: str, mut info: AuditInfo) -> Vec<Finding> needs { std.sys.Fs, std.sys.Process } fails { Broken, std.sys.IoError } {
@@ -163,7 +173,11 @@ pub fn audit(opts: Options, dir: str, mut info: AuditInfo) -> Vec<Finding> needs
     if !info.compare { reports.push(Map.new()) }
     for path in opts.files {
         try {
-            reports.push(junit(read_input(path)?, dir)?)
+            let tests = junit(read_input(path)?, dir)?
+            if tests.is_empty() {
+                return [Finding { id: path.clone(), outcome: "incomplete", reason: "JUnit report contains zero testcases" }]
+            }
+            reports.push(tests)
         } catch { Broken { message } => fail Broken { message: "$path: $message" }, _ => ? }
     }
     changes(reports[0], reports[1], mut info)

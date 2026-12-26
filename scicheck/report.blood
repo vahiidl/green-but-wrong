@@ -80,15 +80,29 @@ pub fn render(findings: Vec<Finding>, format: str, status: u8, info: AuditInfo) 
         let passes = if info.compare { "${info.before_unmarked} -> " } else { "" }
         let br = if html { "<br>" } else { "" }
         out.push("${br}Runner exit status $before${info.runner_exit}\n")
-        out.push("${br}Unmarked tests $passes${info.unmarked}. Outcome unknown because XML cannot distinguish a pass from a non-strict unexpected pass.\n")
+        if status != 2 {
+            out.push("${br}Plain passes $passes${info.unmarked}. A non-strict unexpected pass looks the same in this format.\n")
+        }
     }
     if findings.is_empty() { out.push("No findings.\n") }
+    let expected: u64 = 0
+    let skipped: u64 = 0
     for f in findings {
+        if info.active && f.outcome == "passed" {
+            if f.before == "expected failure" { expected += 1 }
+            if f.before == "skipped" { skipped += 1 }
+            if !html { continue }
+        }
         let text = describe(f)
         if html {
             let escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
             out.push("<pre>$escaped</pre>\n")
         } else { out.push("$text\n") }
+    }
+    if info.compare && status != 2 {
+        out.push("Now passing: ${info.now_passing}.\n")
+        if !html && skipped > 0 { out.push("Previously skipped and now running and passing: $skipped.\n") }
+        if !html && expected > 0 { out.push("Previously expected failures: $expected. The report cannot show whether the expected-failure mark is still there.\n") }
     }
     out
 }

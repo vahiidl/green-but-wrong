@@ -125,7 +125,7 @@ priv fn run_local(args: Vec<str>, opts: Options, root: str) -> u8 needs { std.sy
     let info = AuditInfo {}
     let findings = if args[0] == "audit" { audit(opts, dir, mut info)? } else { check_files(opts, dir)? }
     let status = apply_reviews(mut findings, reviews)
-    if info.runner_exit != "unknown" && info.runner_exit != "0" { status = 1 }
+    if status == 0 && info.runner_exit != "unknown" && info.runner_exit != "0" { status = 1 }
     std.sys.write_text("$root/report.json", render(findings, "json", status, info))?
     std.sys.Stdio.eprintln("Report saved in ${safe(root)}")
     std.sys.Stdio.write_out(render(findings, opts.format, status, info))?
