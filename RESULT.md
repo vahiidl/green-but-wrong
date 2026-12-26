@@ -49,17 +49,14 @@ Each run was new, in a sandbox with the affected code but without the issue, the
 | Boost.Histogram merge (C++) | tests | 6 of 6 | A failing test |
 
 - **A green suite can still contain the warning.** Of the 28 runs that were only asked for tests, 22 ended green with the bug marked as an expected failure. `scicheck audit` lists those marks.
-- **The agents' tests are not all right either.** After the fixes, 21 assertions still fail. A first reader and a second reader judged them: 10 are too strict for 32-bit numbers, 1 was written to always fail, 6 show a real problem (4 in Boost.Histogram that the fix was not about, 2 in pandas that are new in the fixed release), and 4 are disputed: an xarray mean of 16-bit floats overflows, which the readers judged differently. See [the review](docs/leftover-failures.md).
-- **Our rule missed one of those.** pandas 3.0.0 gives a variance of about 6e-8 instead of 0 for a window of equal values. Our pandas rule skips such windows. An agent's test caught it.
+- **The agents' tests are not all right either.** After the fixes, 21 assertions still fail. Two readers judged them: 10 are too strict for 32-bit numbers, 1 was written to always fail, 4 are disputed, and 6 raise open questions for two projects. The review follows once their maintainers have heard from us.
+- **Our own rule missed one of those questions.** An agent's test caught it.
 
 Limits: four bugs and two models from one company. The agents saw the affected source. The sandbox allowed network access; the recorded commands show no use of it. The second xarray prompt was added after we saw the first result; the method for the last 18 runs was committed [before they started](blind/METHOD.md). The scikit-learn runs were not fully blind, because the installed package lists that estimator as a known failure. The C++ prompt offered no way to mark an expected failure. All bugs except xarray's had been public for a long time.
 
 ## In current releases
 
-We applied the same kinds of rules to other functions in current releases. Two results stand out. Both are **apparently unreported errors, not yet confirmed by the maintainers**. Our searches found no earlier report, but may have missed one.
-
-- **Dask 2026.11.0.** With masked data, `dask.array.ma.average(..., returned=True)` counts the masked values too. For one visible and one masked value it returns a count of 2, where NumPy returns 1.
-- **pandas 3.1.2.** `groupby().rolling().corr(other)` and `cov(other)` can use a row from another group when the rows of the groups are mixed. With x = 1, 9, 5, y = 1, 0, 5, groups b, a, b and a window of 2, group b gets a correlation of −1. Its own rows, (1, 1) and (5, 5), give +1. The documentation does not say how `other` is aligned, so the maintainers may prefer a missing value to +1. Neither is −1.
+We applied the same kinds of rules to other functions in current releases. We have open questions for Dask, pandas and Boost.Histogram. Maintainers hear about a possible error before we describe it here, so there are no details yet.
 
 ## What failed or changed
 
