@@ -1,0 +1,19 @@
+name: dask-cumulative-product
+rule: a chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator
+bug: https://github.com/dask/dask/issues/12054
+fix: https://github.com/dask/dask/pull/12097
+language: python
+toolchain: 3.12
+run: dask-202509 broken
+run: dask-202510 holds
+setup: import dask.array as da, numpy as np
+sizes: 2 3
+each factors: 1.0 | 1.5 | 2.5
+one chunk: 1 | 2
+result: da.cumprod(da.from_array(np.array({factors}), chunks={chunk}), dtype=np.int64).compute()[-1]
+reference: np.cumprod({factors}, dtype=np.int64)[-1]
+# All integer products and binary fractions in this grid are exact.
+rtol: 0
+show: factors {factors}, chunk size {chunk}
+show result: last cumulative product from Dask
+show reference: last cumulative product from NumPy

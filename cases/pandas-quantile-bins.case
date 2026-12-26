@@ -1,0 +1,18 @@
+name: pandas-quantile-bins
+rule: dividing n equal steps into n right-closed quantile bins puts both first endpoints in the first bin
+bug: https://github.com/pandas-dev/pandas/issues/59355
+fix: https://github.com/pandas-dev/pandas/pull/59409
+language: python
+toolchain: 3.12
+run: pandas-buggy broken
+run: pandas-fixed holds
+setup: import pandas as pd, numpy as np
+sizes: 2 3 4 5 6 7 8 9 10
+one step: 1 | 2 | 10
+result: np.count_nonzero(pd.qcut(np.arange({n}+1) * {step}, {n}, labels=False) == 0)
+reference: 2
+# Counts are exact.
+rtol: 0
+show: 0 through {n} times {step}, split into {n} bins
+show result: observations in the first bin
+show reference: endpoints of the first step

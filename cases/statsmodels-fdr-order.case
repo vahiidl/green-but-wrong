@@ -1,0 +1,20 @@
+name: statsmodels-fdr-order
+rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis
+bug: https://github.com/statsmodels/statsmodels/issues/8619
+fix: https://github.com/statsmodels/statsmodels/pull/8623
+language: python
+toolchain: 3.11
+run: statsmodels-013 broken
+run: statsmodels-014 holds
+setup: from statsmodels.stats.multitest import fdrcorrection_twostage
+setup: adjusted = lambda p: fdrcorrection_twostage(p, method="bky")[1]
+sizes: 2 3 4
+each p: 0.001 | 0.1 | 0.5
+distinct p: 2
+result: adjusted({p})[0]
+reference: adjusted({p}[::-1])[-1]
+# The same sorted data give the same arithmetic.
+rtol: 0
+show: raw p-values {p}, tracking the first hypothesis
+show result: adjusted p-value in original order
+show reference: adjusted p-value in reverse order

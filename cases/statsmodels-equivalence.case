@@ -1,0 +1,21 @@
+name: statsmodels-equivalence
+rule: proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two
+bug: https://github.com/statsmodels/statsmodels/issues/8213
+fix: https://github.com/statsmodels/statsmodels/pull/8333
+language: python
+toolchain: 3.11
+run: statsmodels-013 broken
+run: statsmodels-014 holds
+setup: from statsmodels.stats.proportion import tost_proportions_2indep
+setup: test = lambda counts, margin: tost_proportions_2indep(counts[0], 100, counts[1], 100, -margin, margin, method="wald")
+setup: larger = lambda tests: max(tests.results_larger.pvalue, tests.results_smaller.pvalue)
+sizes: 2
+each counts: 20 | 30 | 50 | 70
+one margin: 0.1 | 0.2
+result: test({counts}, {margin}).pvalue
+reference: larger(test({counts}, {margin}))
+# The result should select one of the two numbers exactly.
+rtol: 0
+show: successes {counts} in two groups of 100, equivalence margin {margin}
+show result: reported equivalence p-value
+show reference: larger one-sided p-value
