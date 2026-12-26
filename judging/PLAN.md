@@ -1,0 +1,42 @@
+# Plan: do our facts help to judge a numerical warning?
+
+Written before any warning was selected. Later changes go in a section "Changes to the plan" with the reason and what was known at that time.
+
+A test fails and shows two different numbers. Is it a real error or a false alarm? We ask fresh AI models, with and without the facts that scicheck asks for. Models stand in for people here. The result says nothing direct about people.
+
+## Warnings
+The maintainers' decision is the measure, not our opinion.
+- **Real errors:** issues about a wrong number that maintainers confirmed and fixed. Target 12.
+- **False alarms:** issues about a supposedly wrong number that maintainers closed as expected, documented or ordinary rounding. Target 12.
+- Sources: NumPy, SciPy, pandas, xarray, scikit-learn, Astropy, statsmodels and Dask. Created after 1 September 2026, newest first, taking the first that qualify, at most 4 per project and side. If a side has fewer than 12, go back in time by one month at a time, to 1 June 2026 at the latest.
+- Two readers select and sort independently. If they disagree, or the maintainers did not clearly decide, the warning is left out. A bot closing an issue is not a decision.
+- Left out: bugs from our collection, and anything we have an open question about.
+- The list has a link and a reason for every candidate, also the skipped ones. No text or names from issues are copied.
+- With fewer than 8 on a side we stop and say so.
+
+## Three versions of each warning
+1. **Test only:** a short failing test with both numbers.
+2. **Test and facts:** plus rule, scope, units, tolerance with a reason, and a worked example.
+3. **Test and free explanation:** plus an explanation of about the same length, within 20%, by the same writer. This separates our format from simply having more text.
+
+The writer sees the failing test and the function's documentation, but not the issue, its answers or the label. Another reader checks the texts for hints other than facts, such as wording that sounds sure or refers to an issue, and for differences in form between the two sides. Texts are fixed and committed before judging.
+
+After scoring, a reader checks the facts in versions 2 and 3 for errors. We report how many were wrong and repair none.
+
+## Judges
+Claude Opus 5.6 and GPT-6.3-Astra, in fresh sessions without tools or web. Three sessions per model for each warning and version. With 24 warnings that is 432 answers. A session sees one warning once.
+
+Each answers "real error" or "not a real error", a confidence from 50 to 100, and whether it recognised the issue. Judges are not told how many are real. The prompt is tried on two extra warnings that do not count, then fixed.
+
+A separate check gives the facts without the test, once per model and warning. It is reported and disqualifies nothing, because good facts may well be enough by themselves.
+
+An unreadable answer is asked for once more, then counted as wrong.
+
+## Reading the result, decided now
+- **Main measure:** share of right answers in version 2 minus version 1. First average the answers within each warning, then over warnings.
+- Warnings from one project are treated as related. The 95% interval draws whole projects again and again (10,000 times). With at most eight projects such an interval tends to be too narrow, so we also flip the sign of the difference per project in all combinations and give that p-value.
+- **"The facts help"** only if version 2 is at least 10 points better, the interval stays above 0, and the p-value is below 0.05.
+- **"Our format helps"** only if version 2 also beats version 3 by the same three conditions.
+- Anything else is "not shown". This many warnings can only show a large effect.
+- Also reported: real errors dismissed, false alarms accepted, each model separately, confidence, and the result without recognised issues.
+- One run. Nothing is added after seeing results, and the result is published either way.
