@@ -1,10 +1,11 @@
 # All cases
 
-Each link in the second column opens one small test that needs nothing else
+Each link in the first column opens one small test that needs nothing else
 from this repository. Copy it to an empty folder and run the two commands at
 its top. The first fails and prints the wrong number. The second passes.
 
-"Wrong" and "Right" come from that test. "The old test" says what the
+"Wrong" and "Right" come from that test, rounded to six digits. The exact
+number and how to work it out by hand are in the test. "The old test" says what the
 project's closest test did with the wrong number before the fix
 ([how we decided](../reasons/METHOD.md), versions and full results of the [first 39](TESTED.md) and the
 [eight later ones](../docs/candidates/new-cases.md)):
@@ -43,6 +44,7 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [The zeroth quantile with integer weights must equal the minimum after repeating each value by its weight](numpy-zero-weight.py) | numpy, Python | 0 | 2 | never tried it | [fix](https://github.com/numpy/numpy/pull/27549) · [case](numpy-zero-weight.case) |
+| [Giving every sample the same weight must give the same median error as giving no weights](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
 | [The median duration of one group ignores missing observations](pandas-duration-median.py) | pandas, Python | 1 s | 5 s | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
 | [Reshaping a sample into one column must preserve its quantiles with the same interpolation settings](julia-quantile-shape.jl) | Statistics.jl, Julia | 4 | 3 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/205) · [case](julia-quantile-shape.case) |
 | [Widening signed integers must preserve the sample quantile](julia-quantile-width.jl) | Statistics.jl, Julia | −32768 | 0 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/145) · [case](julia-quantile-width.case) |
@@ -75,8 +77,7 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [Proving equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two](statsmodels-equivalence.py) | statsmodels, Python | 1.84326e-09 | 0.5 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8333) · [case](statsmodels-equivalence.case) |
-| [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis](statsmodels-fdr-order.py) | statsmodels, Python | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
-| [Giving every sample the same weight must equal giving no weights](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
+| [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis (two-stage false discovery rate)](statsmodels-fdr-order.py) | statsmodels, Python | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
 | [A grid search scoring a constant zero prediction must include the validation weights in the mean squared error](sklearn-grid-score.py) | scikit-learn, Python | 0.5 | 0.75 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/30743) · [case](sklearn-grid-score.case) |
 | [Positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times](3-sklearn-bayesian-ridge.py) | scikit-learn, Python | 0.717949 | 0.784314 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30644) · [case](3-sklearn-bayesian-ridge.case) |
 | [Adding a constant to all targets shifts each leave-one-out prediction by that constant when fitting an intercept](sklearn-ridge-scale.py) | scikit-learn, Python | −0.583333 | 4.66667 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/29842) · [case](sklearn-ridge-scale.case) |
