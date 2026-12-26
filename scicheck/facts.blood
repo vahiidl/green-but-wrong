@@ -1,0 +1,38 @@
+namespace scicheck
+
+pub struct Worked { label: str, expr: str, expected: f64 }
+
+/// The expression can itself contain a bitwise or logical OR.
+pub fn worked(value: str) -> Worked fails { Broken } {
+    let p = value.split("|")
+    if p.len() < 3 { fail Broken { message: "example needs label | expression | expected number" } }
+    let label = p[0].trim()
+    let expr = std.text.join(p.slice(1, p.len() - 1), "|").trim()
+    let expected = read_float(p[p.len() - 1].trim())?
+    if label.is_empty() || expr.is_empty() || !(std.f64.abs(expected) < 1.0 / 0.0) {
+        fail Broken { message: "example needs label | expression | finite expected number" }
+    }
+    Worked { label: label.clone(), expr: expr.clone(), expected: expected }
+}
+
+pub fn facts(c: Case) -> str {
+    let out = "Scope: ${c.scope}. Units: ${c.units}. Absolute tolerance 1e-12 plus relative tolerance ${c.rtol}. Reason: ${c.tolerance_reason}."
+    if c.examples.is_empty() { out.push(" Worked example: missing.") }
+    let sources = if c.sources.is_empty() { "missing" } else { std.text.join(c.sources, " / ") }
+    out.push(" Example source: $sources.")
+    out
+}
+
+pub fn check_worked(w: Worked, actual: str, rtol: f64) -> (bool, str) fails { Broken } {
+    let matches = agree(read_float(actual)?, w.expected, rtol)
+    let mark = if matches { "matches" } else { "differs" }
+    (matches, "${w.label} $mark (observed $actual, expected ${w.expected})")
+}
+
+test "worked examples support OR expressions and fixed expected numbers" {
+    let w = worked("union | 1 | 2 | 3")?
+    assert w.expr == "1 | 2" && w.expected == 3.0
+    for bad in ["no delimiters", "x | y", "x | | 4", "x | f() | g()", "x | y | inf"] {
+        assert (try worked(bad)).is_err()
+    }
+}

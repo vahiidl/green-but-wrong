@@ -129,14 +129,18 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     let c = j.c
     let env = c.runs[at].env.clone()
     let lines = o.stdout.trim().lines()
-    let probes = c.probes.len()
+    let probes = c.probes.len() + c.examples.len()
     if !succeeded(o) || lines.len() != probes + j.trials.len() {
         expect(mut r, false, "$env: the generated program did not finish, see ${r.root}/rule-${c.name}-$env.log")?
         return
     }
-    for i in 0..probes {
+    for i in 0..c.probes.len() {
         let p = c.probes[i]
         expect(mut r, lines[i] == p.expected[at], "$env: ${p.label} = ${lines[i]}")?
+    }
+    for i in 0..c.examples.len() {
+        let (matches, detail) = check_worked(c.examples[i], lines[c.probes.len() + i], c.rtol)?
+        expect(mut r, matches, "$env: $detail")?
     }
     let groups: u64 = if c.groups.is_empty() { 1 } else { c.groups.len() }
     let broken: u64 = 0
@@ -307,6 +311,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
     let next: u64 = 0
     for j in jobs {
         say(mut r, "\n${j.c.name} (${j.c.language})\n  Rule: ${j.c.rule}.\n  Bug: ${j.c.bug}\n  Fix: ${j.c.fix}")?
+        say(mut r, "  ${safe(facts(j.c))}")?
         for at in 0..j.c.runs.len() {
             save(r.root, "rule-${j.c.name}-${j.c.runs[at].env}", done[next])?
             judge(mut r, j, at, done[next])?

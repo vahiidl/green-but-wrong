@@ -112,6 +112,7 @@ pub fn generate(l: Language, c: Case, trials: Vec<Trial>) -> str {
     for s in c.setup { out.push("$s\n") }
     for s in l.body { out.push("$s\n") }
     for p in c.probes { out.push("${l.probe.replace("{expression}", p.expr)}\n") }
+    for w in c.examples { out.push("${l.probe.replace("{expression}", w.expr)}\n") }
     for t in trials { out.push("${l.trial.replace("{result}", t.result).replace("{reference}", t.reference)}\n") }
     for s in l.after { out.push("$s\n") }
     out

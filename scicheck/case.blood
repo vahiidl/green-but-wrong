@@ -34,6 +34,10 @@ pub struct Case {
     reference: str
     rtol: f64
     tolerance_reason: str = "missing"
+    scope: str = "missing"
+    units: str = "missing"
+    sources: Vec<str> = []
+    examples: Vec<Worked> = []
     show: str
     show_result: str
     show_reference: str
@@ -69,7 +73,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
         inputs: [], result: "", reference: "", rtol: 0.0, show: "", show_result: "", show_reference: "",
         own_tests: "", agent_tests: [],
     }
-    let repeatable: Vec<str> = ["run", "setup", "prepare", "probe", "group", "agent tests"]
+    let repeatable: Vec<str> = ["run", "setup", "prepare", "probe", "group", "agent tests", "example", "example source"]
     let reserved: Vec<str> = ["group", "n", "top"]
     let seen: Set<str> = Set.new()
     for (key, value) in entries(text)? {
@@ -92,6 +96,10 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
             "show reference" => { c.show_reference = value.clone() },
             "own tests" => { c.own_tests = value.clone() },
             "agent tests" => c.agent_tests.push(value.clone()),
+            "scope" => { c.scope = value.clone() },
+            "units" => { c.units = value.clone() },
+            "example source" => c.sources.push(value.clone()),
+            "example" => c.examples.push(worked(value)?),
             "tolerance reason" => { c.tolerance_reason = value.clone() },
             "rtol" => { c.rtol = std.num.parse_f64(value) catch { _ => fail Broken { message: "bad rtol: $value" } } },
             "sizes" => { for s in value.split(" ") { c.sizes.push(number(s)?) } },

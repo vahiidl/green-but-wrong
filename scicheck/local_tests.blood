@@ -74,3 +74,18 @@ test "bubblewrap hides credentials, project writes and external routes" {
         assert check_rule(python_rule("f = abs")?, dir, unconfined)?.isolation == "not isolated"
     }
 }
+
+test "independent examples can break a passing grid and missing facts are visible" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = "name: count\nlanguage: python\nresult: 1\nreference: 1"
+        assert facts(parse_rule(rule)?).contains("Scope: missing")
+        let c = parse_rule("$rule\nscope: integers\nunits: bits\ntolerance reason: exact\nexample source: by hand\nexample: union | 1 | 2 | 3\nexample: defect | 2+2 | 5")?
+        let f = check_rule(c, dir, Options {})?
+        assert !f.facts.contains("missing") && f.facts.contains("by hand")
+        assert f.outcome == "broken" && f.failures == 0 && f.actual == "4.0"
+        assert f.worked_examples[0].contains("matches") && f.worked_examples[1].contains("expected 5")
+    }
+}
