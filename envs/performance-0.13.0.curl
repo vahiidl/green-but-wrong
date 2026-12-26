@@ -1,0 +1,6 @@
+url = "https://codeload.github.com/cran/insight/tar.gz/1fd71c55ce32bfc1aa090ca6a48ffd5690fa8dc5"
+output = "1-insight.tar.gz"
+url = "https://codeload.github.com/cran/datawizard/tar.gz/7da1e768cce5a5cc2abea0e80ab86c07dc0c611c"
+output = "2-datawizard.tar.gz"
+url = "https://codeload.github.com/cran/bayestestR/tar.gz/d53aca51bf25166863365ec70834d7c1b13693a0"
+output = "3-bayestestR.tar.gz"

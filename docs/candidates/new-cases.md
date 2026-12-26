@@ -77,3 +77,56 @@ From the repository root, run
 `.replay/envs/scanpy-1.9.4/bin/python random/scanpy-group-scores.py 20261226 written`.
 There were zero failures in 10,000 fits with shuffled rows. Tied counts
 gave exactly zero. The largest absolute gap was 0.000012.
+
+## performance 804
+
+[Report](https://github.com/easystats/performance/issues/803) ·
+[Fix](https://github.com/easystats/performance/pull/804) ·
+[GPL-3](https://github.com/cran/performance/blob/538ce30636a5b2377510782fdff9d364448ca449/DESCRIPTION#L70)
+
+Run `./replay performance-nagelkerke`. The two commands in
+`cases/performance-nagelkerke.R` also work with R 4.1.3 and MASS 7.3-56.
+Both runs use insight 1.2.0, datawizard 1.0.2 and bayestestR 0.15.3.
+The first CRAN release, [0.1.0](https://github.com/cran/performance/tree/dc746110d07773e1ae852fbc32a76a136a01cf86),
+and 0.13.0 both returned 0.9. Version 0.14.0 returned 0. To check the
+first release use the same standalone command with argument `0.1.0`.
+
+The study's ordinal example reproduced. Each observed predictor has a
+third of its rows in each category. The best common distribution already
+attains the maximum in each group. Both log likelihoods should be
+−6 ln(3), giving zero improvement. Restoring six omitted rows in the
+baseline alone doubles its deviance and gives (1 − 1/9)/(1 − 1/81) = 0.9.
+The report's unseeded multinomial decimals were not tested.
+
+**Never tried.** The [old ordinal test](https://github.com/easystats/performance/blob/e937846d83dab997191da9c7c6fdc7b38a028f92/tests/testthat/test-r2_nagelkerke.R#L9-L18)
+used complete data. All three expectations passed on both releases.
+Change only the data argument on line 15 to
+`rbind(housing, transform(housing, Infl = NA))`. The new rows must drop
+out of both fits. On 0.13.0 the old expectation of 0.1084083 then failed
+at about 0.909. It passed on 0.14.0. Assigning the extra rows to a local
+variable named housing instead did not expose the error. The old update
+could still find the original data by name.
+
+Use the 0.13.0 file with each installed release, then repeat after the edit.
+
+```sh
+Rscript --vanilla -e 'library(testthat); library(performance); test_file("test-r2_nagelkerke.R", package="performance", reporter="summary", stop_on_failure=TRUE)'
+```
+
+The test file gave the same verdicts with R 4.1.3, testthat 3.0.1 and
+withr 2.4.1, and with R 4.5.0, testthat 3.2.3 and withr 3.0.2. Running
+the file with plain `source` missed the package's testthat edition and
+produced an unrelated attribute mismatch in the first test.
+
+Initially each observed group had one to ten triples. On 0.14.0, 18 of
+1,000 fits missed exact zero by 2.5e-16. The first failures had nine
+retained triples. The exact check now stops at eight triples in total
+to avoid rounding differences in larger sums. Each corrected run gave
+zero failures in 1,000. Run from the repository root with R 4.1.3.
+
+```sh
+export R_LIBS=.replay/envs/performance-0.14.0/library
+Rscript --vanilla random/performance-nagelkerke.R 20261226 written
+Rscript --vanilla random/performance-nagelkerke.R 20261226 corrected
+Rscript --vanilla random/performance-nagelkerke.R 20261227 corrected
+```
