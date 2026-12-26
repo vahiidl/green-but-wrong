@@ -39,7 +39,8 @@ pytest 9.2.0 with 8.4.2 in copies for the other nine. We verified all other
 existing packages stayed unchanged. Mutmut was installed but never evaluated.
 
 For one case, keep only its file in `$W/cases` and build only the
-environments named in its `run:` lines before the last two commands.
+environments named in its `run:` lines before the last two commands. Build
+the matching `fair/` environments from the version list too, if there are any.
 
 [bounds.py](bounds.py) prints the rows of [bounds.csv](bounds.csv) for one
 bound. Its header has the command. We added it after a reviewer asked how
