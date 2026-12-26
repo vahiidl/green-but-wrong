@@ -35,3 +35,7 @@ Each affected version failed the worked example. Each repaired version passed th
 | [boost-math-hypergeometric](boost-math-hypergeometric.cpp) | e52e4c485f32 | 1 | b8c1f01dde84 | Pass (-2) | 2026-12-26 |
 | [boost-math-inverse-gaussian](boost-math-inverse-gaussian.cpp) | cd27c0bbb55d | 12 | faab8e6ce7d7 | Pass (18) | 2026-12-26 |
 | [boost-math-mad](boost-math-mad.cpp) | 7ce0570e4475 | 2 | 0852c16a2a23 | Pass (1) | 2026-12-26 |
+| [julia-integer-mean](julia-integer-mean.jl) | 542f57eabb86 | -4.611686018427388e18 | 97c743d14951 | Pass (4.611686018427388e18) | 2026-12-26 |
+| [julia-quantile-shape](julia-quantile-shape.jl) | ad4a0cd12d0a | 3 | e14c8f8ec37f | Pass (2.5) | 2026-12-26 |
+| [julia-quantile-width](julia-quantile-width.jl) | bb7063d77a47 | -132 | 35ca0a0fc9de | Pass (-4) | 2026-12-26 |
+| [julia-range-mean](julia-range-mean.jl) | a88ae4f3bb1a | -1 | b8ea3d20eae9 | Pass (9.223372036854776e18) | 2026-12-26 |
