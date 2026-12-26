@@ -12,7 +12,7 @@ import pytest
 
 
 def test_rolling_sem_uses_observation_count():
-    """With ddof=1, a full window's standard error is its sample deviation over sqrt(n)."""
+    """With ddof=1 and just one full window, the standard error is the sample deviation over sqrt(n)."""
     # Deviations of ±1/2 give sqrt((1/4 + 1/4) / (2 - 1) / 2) = 1/2.
     # Allow for double rounding in the variance and square root.
     assert pd.Series([-1, 0]).rolling(2).sem().iloc[-1] == pytest.approx(0.5, rel=1e-12)

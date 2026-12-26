@@ -9,7 +9,7 @@ import pandas as pd
 
 
 def test_partitioned_lookup_preserves_each_price():
-    """Partitioning preserves prices for independent orders and a complete, unique catalog."""
+    """Partitioning preserves prices when orders differ from a complete, unique catalog."""
     prices = pd.Series([2, 5, 11], index=[0, 1, 2])
 
     def lookup(order, parts):

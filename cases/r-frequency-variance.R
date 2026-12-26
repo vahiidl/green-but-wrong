@@ -6,7 +6,8 @@
 
 library(matrixStats)
 
-# Integer frequency weights must give the sample variance of repeated observations.
+# With at least two different values, positive integer counts must give the
+# sample variance of the repeated observations.
 # For 1, 1, 3, 3 the mean is 2. Four squared distances of 1 give 4/(4 - 1).
 observed <- weightedVar(c(1, 3), c(2, 2))
 cat(sprintf("Weighted variance = %.17g\n", observed))

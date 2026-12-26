@@ -9,10 +9,10 @@ import pytest
 
 
 def test_rolling_variance_forgets_expired_readings():
-    """A reading outside the trailing window cannot affect its sample variance."""
+    """One earlier reading outside a short trailing window cannot affect its sample variance."""
     readings = pd.Series([1e7, 1, 2, 1])
     # Mean 4/3 gives (1/9 + 4/9 + 1/9) / (3 - 1) = 1/3.
-    # Allow 0.1% for cancellation when subtracting a large reading.
+    # Allow 0.1% for cancellation. That is enough for the readings here.
     assert readings.rolling(3).var().iloc[-1] == pytest.approx(1 / 3, rel=1e-3)
 
     for earlier, window in [(10, [2, 4]), (1e8, [1, 4, 2, 2]), (1e12, [4, 1, 1])]:

@@ -14,7 +14,8 @@ double mad(std::vector<double> sample) {
 }
 
 int main() {
-    // A common shift that preserves differences leaves the median absolute deviation unchanged.
+    // Adding a small whole number to small whole numbers leaves their median absolute
+    // deviation unchanged.
     // The median of 1 and 3 is 2. Both distances from 2 are 1.
     double spread = mad({1, 3});
     std::cout << "MAD of [1,3] is " << spread << ", expected 1\n";
