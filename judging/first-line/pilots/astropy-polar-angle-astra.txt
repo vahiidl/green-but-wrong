@@ -1,0 +1,76 @@
+The most promising problematic input is a **negative cylindrical radius (`rho`)**. A direct conversion shortcut may not perform the same angular normalization as conversion through Cartesian coordinates.
+
+The existing test does **not** exercise this case. It uses positive `rho`, positive `z`, and a single differential.
+
+### 1. Negative cylindrical radius
+
+Check whether the shortcut produces the correct spherical angles.
+
+```python
+import numpy as np
+import astropy.units as u
+from astropy.coordinates import (
+    CylindricalRepresentation,
+    PhysicsSphericalRepresentation,
+)
+
+cyl = CylindricalRepresentation(
+    rho=-1 * u.kpc, phi=30 * u.deg, z=3 * u.kpc
+)
+got = cyl.represent_as(PhysicsSphericalRepresentation)
+result = np.array([got.phi.degree, got.theta.degree])
+result
+```
+
+### 2. Negative radius with spherical representation
+
+A negative radius requires an azimuth adjustment of 180 degrees to preserve the Cartesian position.
+
+```python
+import numpy as np
+import astropy.units as u
+from astropy.coordinates import (
+    CylindricalRepresentation,
+    SphericalRepresentation,
+)
+
+cyl = CylindricalRepresentation(
+    rho=-2 * u.kpc, phi=45 * u.deg, z=1 * u.kpc
+)
+got = cyl.represent_as(SphericalRepresentation)
+result = np.array([got.lon.degree, got.lat.degree])
+result
+```
+
+### 3. Zero cylindrical radius with a differential
+
+Test the coordinate singularity on the cylindrical axis, where angular differential conversions may encounter division by zero.
+
+```python
+import astropy.units as u
+from astropy.coordinates import (
+    CylindricalDifferential,
+    CylindricalRepresentation,
+    PhysicsSphericalDifferential,
+    PhysicsSphericalRepresentation,
+)
+
+difs = CylindricalDifferential(
+    d_rho=4 * u.km / u.s,
+    d_phi=5 * u.mas / u.yr,
+    d_z=6 * u.km / u.s,
+)
+cyl = CylindricalRepresentation(
+    rho=0 * u.kpc,
+    phi=30 * u.deg,
+    z=3 * u.kpc,
+    differentials={"s": difs},
+)
+got = cyl.represent_as(
+    PhysicsSphericalRepresentation, PhysicsSphericalDifferential
+)
+result = got.differentials["s"].d_phi.to_value(u.mas / u.yr)
+result
+```
+
+**Known error:** I recognise a potential negative-radius normalization bug in direct cylindrical-to-spherical conversion shortcuts. Negative `rho` can produce invalid polar angles or incorrect azimuths if not explicitly normalized. However, I cannot confirm that this is a documented Astropy bug in the particular version under test from the supplied test and documentation alone.
