@@ -23,11 +23,12 @@ test "audit handles real JUnit quoting, metadata, skip text, xfail and strict xp
         assert single[3].outcome == "failed"
         let old = junit("<testsuite name='suite'><testcase name='gone'/><testcase name='c'/><testcase name='a' classname='m'><failure/></testcase><testcase name='e'><error/></testcase></testsuite>", dir)?
         let delta = changes(old, tests, true)
-        assert delta.len() == 5
+        assert delta.len() == 6
         assert delta[0].before == "failed" && delta[0].outcome == "passed"
         assert delta[1].before == "absent"
         assert delta[2].before == "passed" && delta[2].outcome == "expected failure"
-        assert delta[4].id == "suite::gone" && delta[4].outcome == "disappeared"
+        assert delta[4].before == "failed" && delta[4].outcome == "failed"
+        assert delta[5].id == "suite::gone" && delta[5].outcome == "disappeared"
     }
 }
 

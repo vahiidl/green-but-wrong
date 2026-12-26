@@ -13,6 +13,8 @@ pub struct Finding {
     failures: u64 = 0
     example: str = ""
     test_file: str = ""
+    actual: str = ""
+    reference: str = ""
     decision: Decision = Decision {}
 }
 
@@ -55,12 +57,16 @@ priv fn describe(f: Finding) -> str {
     out
 }
 
-pub fn render(findings: Vec<Finding>, format: str) -> str {
-    if format == "json" { return "${std.json.encode(findings)}\n" }
+@derive(std.Json)
+pub struct Evidence { exit_status: u8, findings: Vec<Finding> }
+
+pub fn render(findings: Vec<Finding>, format: str, status: u8) -> str {
+    if format == "json" { return "${std.json.encode(Evidence { exit_status: status, findings: findings.clone() })}\n" }
     let html = format == "html"
     let out = if html {
         r#"<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>scicheck</title><style>body{margin:3em auto;max-width:60em;padding:1em;font:16px/1.6 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #999;padding-top:1em}</style><h1>scicheck</h1>"#
     } else { "" }
+    out.push("scicheck exit status $status\n")
     if findings.is_empty() { out.push("No findings.\n") }
     for f in findings {
         let text = describe(f)

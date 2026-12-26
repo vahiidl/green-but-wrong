@@ -91,6 +91,9 @@ pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.E
             if f.failures == 1 {
                 f.outcome = "broken"
                 f.example = example(trials[i], lines[i])
+                let pair = lines[i].trim().split(" ")
+                f.actual = pair[0].clone()
+                f.reference = pair[1].clone()
                 if !opts.tests.is_empty() { f.test_file = write_test(opts.tests, c, trials[i])? }
             }
         }

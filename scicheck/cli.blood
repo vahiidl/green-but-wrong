@@ -83,6 +83,6 @@ pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Proc
     defer std.r#test.TempDir.close(move temp)?
     let findings = if args[0] == "audit" { audit(opts.files, dir)? } else { check_files(opts, dir)? }
     let status = apply_reviews(mut findings, reviews)
-    std.sys.Stdio.write_out(render(findings, opts.format))?
+    std.sys.Stdio.write_out(render(findings, opts.format, status))?
     status
 }

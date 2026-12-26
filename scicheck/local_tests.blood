@@ -11,6 +11,7 @@ test "offline rule checks all inputs and reports both numbers for the first fail
         defer std.r#test.TempDir.close(move t)?
         let f = check_rule(python_rule("f = lambda x: x*x")?, dir, Options { seconds: 5 })?
         assert f.tried == 2 && f.failures == 1
+        assert f.actual == "4.0" && f.reference == "2.0"
         assert f.example.contains("x=2") && f.example.contains("result = 4.0") && f.example.contains("reference = 2.0")
         assert check_rule(python_rule("f = abs")?, dir, Options { seconds: 5 })?.outcome == "holds"
     }

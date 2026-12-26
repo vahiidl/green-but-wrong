@@ -95,7 +95,7 @@ pub fn junit(xml: str, dir: str) -> Map<str, Finding> needs { std.sys.Fs, std.sy
         let outcome = marker(tag, reason)
         if current.outcome == "passed" || outcome == "failed" {
             current.outcome = outcome
-            current.reason = reason
+            current.reason = if reason.is_empty() { "reason not reported" } else { reason.clone() }
         }
     }
     if !root { fail Broken { message: "missing XML root" } }
@@ -108,7 +108,7 @@ pub fn changes(before: Map<str, Finding>, after: Map<str, Finding>, compare: boo
         let .Some(f) = after.lookup(id) else { continue }
         let prior = before.lookup(id)
         if prior is .Some(old) {
-            if f.outcome == old.outcome { continue }
+            if f.outcome == "passed" && old.outcome == "passed" { continue }
             f.before = old.outcome.clone()
         } else if compare {
             f.before = "absent"
