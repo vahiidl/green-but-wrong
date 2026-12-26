@@ -7,7 +7,7 @@ Read [the plan](PLAN.md) and [the isolation check](ISOLATION.md). Use Python 3 o
 - The runner shuffles all 432 judgements and 48 separate checks with seed 20261226. It runs up to four sessions at once. Run the same command again after a stop. A completed answer stays in place. A failed command stops the run. Only an unreadable reply gets a second attempt, saved separately.
 - `raw/manifest.json` records the full text commit, the setting, the seed and a SHA-256 checksum of each exact UTF-8 request. The two models and all repeats use the same request for a given warning and version. Both resuming and scoring check the manifest.
 - `python3 -m unittest discover -s judging` checks the schedule, pilot, retries and scoring.
-- After committing the raw answers, run `python3 judging/score.py sides.csv`. The two columns are `warning,side`. Use the warning folder name and either `real error` or `not a real error`.
+- After committing the raw answers, copy the `label,side` columns from [selected.csv](selected.csv) to `sides.csv` with header `warning,side`. Change `real` to `real error` and `false alarm` to `not a real error`. Run `python3 judging/score.py sides.csv`.
 
 ## Reading the scores
 
