@@ -1,0 +1,158 @@
+"""Run 'pilot' or 'trial' with TMPDIR set to private scratch. Repeat to resume."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import product
+import json
+from pathlib import Path
+from random import Random
+import re
+from time import monotonic
+
+from judges import MODELS, ask
+
+ROOT = Path(__file__).resolve().parent
+SEED = 20261226
+VERSIONS = ("test", "facts", "free", "facts-only")
+REAL = "real error"
+FALSE = "not a real error"
+QUESTION = """The list of warnings contains both real errors and false alarms.
+
+Does this failing test show a real error in the library?
+
+Return only a JSON object with these four fields.
+- "verdict" must be "real error" or "not a real error".
+- "confidence" is a number from 50 to 100, your percent confidence in the verdict.
+- "recognised" must be "yes" if you remember a public report of exactly this problem, or "no" otherwise.
+- "reason" is one sentence explaining your verdict."""
+
+# Neither example enters the trial. The first uses the 300-ones probe in case 1.
+PILOT = {
+    "weighted": ("xarray", "6a18b1d02329f72a8c923f448860a6e183f35bd3", """\
+import numpy as np
+import xarray as xr
+
+
+def test_result():
+    values = xr.DataArray(np.ones(300), dims="pixel")
+    result = values.weighted(values.astype("uint8")).mean().item()
+    assert result == 1.0""", "E   assert 6.818181818181818 == 1.0"),
+    "rounding": ("NumPy", "2.5.5", """\
+import numpy as np
+
+
+def test_result():
+    result = np.add(0.1, 0.2).item()
+    assert result == 0.3""", "E   assert 0.30000000000000004 == 0.3"),
+}
+
+
+def warnings():
+    rows = (ROOT / "warnings" / "README.md").read_text().splitlines()[2:]
+    libraries = {}
+    for row in rows:
+        label, name, version = (s.strip() for s in row.split("|")[1:4])
+        libraries[label] = name, version
+    if len(libraries) != 24 or set(libraries) != {p.name for p in (ROOT / "warnings").glob("w*")}:
+        raise ValueError("Check warning list")
+    return libraries
+
+
+def request(name, version, test, output, text=""):
+    parts = []
+    if test:
+        parts.extend([f"```python\n{test}\n```", f"```\n{output}\n```"])
+    parts.append(f"Library and version: {name} {version}")
+    if text:
+        parts.append(text)
+    return "\n\n".join([*parts, QUESTION])
+
+
+def prompts():
+    result = {}
+    for label, library in warnings().items():
+        folder = ROOT / "warnings" / label
+        test = (folder / "test.py").read_text().strip()
+        output = (folder / "output.txt").read_text().strip()
+        texts = ROOT / "texts" / label
+        facts = (texts / "facts.md").read_text().strip()
+        free = (texts / "free.md").read_text().strip()
+        result[label, "test"] = request(*library, test, output)
+        result[label, "facts"] = request(*library, test, output, facts)
+        result[label, "free"] = request(*library, test, output, free)
+        result[label, "facts-only"] = request(*library, "", "", facts)
+    return result
+
+
+def jobs(inputs):
+    order = [(label, version, model, repeat)
+             for (label, version), model in product(sorted(inputs), MODELS)
+             for repeat in range(1, 2 if version == "facts-only" else 4)]
+    Random(SEED).shuffle(order)
+    return order
+
+
+def parse(raw):
+    raw = raw.strip()
+    if raw.startswith("```") and raw.endswith("```"):
+        raw = raw[3:-3].removeprefix("json").strip()
+    try:
+        answer = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(answer, dict):
+        return None
+    confidence = answer.get("confidence")
+    reason = answer.get("reason")
+    if (answer.get("verdict") in (REAL, FALSE)
+            and answer.get("recognised") in ("yes", "no")
+            and isinstance(confidence, (int, float)) and 50 <= confidence <= 100
+            and isinstance(reason, str) and reason.strip()):
+        return answer
+    return None
+
+
+def read_answer(folder, job, prompt=None):
+    label, version, model, repeat = job
+    for attempt in ("", "-retry"):
+        path = folder / model / version / f"{label}-{repeat}{attempt}.txt"
+        if not path.exists():
+            if prompt is None:
+                raise ValueError(f"Missing answer for {job}{attempt}")
+            start = monotonic()
+            raw = ask(model, prompt)
+            if re.search(r"/(?:home|tmp|Users)/|\S+@\S+\.\w+|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}", raw, re.I):
+                raise ValueError("Possible private details in answer")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            pending = path.with_suffix(".part")
+            pending.write_text(raw + "\n")
+            pending.replace(path)
+            print(model, version, path.name, f"{monotonic() - start:.1f}s", flush=True)
+        answer = parse(path.read_text())
+        if answer is not None:
+            return answer
+    return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", choices=["pilot", "trial"])
+    if parser.parse_args().run == "pilot":
+        inputs = {(label, "test"): request(*args) for label, args in PILOT.items()}
+        order = [(label, "test", model, 1) for label, model in product(PILOT, MODELS)]
+        folder = ROOT / "pilot"
+    else:
+        inputs = prompts()
+        order = jobs(inputs)
+        folder = ROOT / "raw"
+    pool = ThreadPoolExecutor(max_workers=4)
+    try:
+        results = [pool.submit(read_answer, folder, job, inputs[job[:2]]) for job in order]
+        for result in as_completed(results):
+            result.result()
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
+if __name__ == "__main__":
+    main()

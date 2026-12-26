@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 99, "recognised": "yes", "reason": "0.1 and 0.2 have no exact binary representation, so IEEE 754 double-precision addition correctly yields 0.30000000000000004, the same as plain Python, and the test is wrong to use exact equality instead of a tolerance-based comparison such as np.isclose."}
