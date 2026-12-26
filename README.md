@@ -187,6 +187,8 @@ What you get here:
 - Each replay case is tied to a real bug and shown to break before the fix and hold after it.
 - The same program checks projects in Python and C++, names the copy it tested, and leaves a test that works without it.
 
+Commercial products go further in their own area: [Simulink Test](https://www.mathworks.com/products/simulink-test.html) for models, [Polyspace](https://www.mathworks.com/products/polyspace-code-prover.html) for proofs about C and C++, the [NAG compiler](https://nag.com/fortran-compiler/) for Fortran. We read their documentation and did not try them.
+
 We have not compared our results with any of these tools, and we do not claim to find more bugs or run faster.
 
 ## Add a case
