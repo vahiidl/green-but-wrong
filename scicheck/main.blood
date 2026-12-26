@@ -128,6 +128,8 @@ priv fn run_all(root: str, cmds: Vec<std.sys.Command>, logs: Vec<str>) needs { s
 priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys.Stdio } fails { std.sys.IoError, Broken } {
     let c = j.c
     let env = c.runs[at].env.clone()
+    let mode = if j.l.docker { "Docker, network disabled, read-only" } else if j.isolated { "bubblewrap" } else { "not isolated" }
+    say(mut r, "  $env isolation: $mode")?
     let lines = o.stdout.trim().lines()
     let probes = c.probes.len() + c.examples.len()
     if !succeeded(o) || lines.len() != probes + j.trials.len() {
@@ -280,12 +282,13 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
     defer std.r#test.TempDir.close(move temp)?
     std.sys.Fs.make_dir_all("$work/agent")?
     let jobs = load_jobs(root, only, work, isolated)?
-    if isolated {
+    let needs_bwrap = false
+    for j in jobs { if j.isolated && !j.l.docker { needs_bwrap = true } }
+    if needs_bwrap {
         let probe = std.sys.command("/usr/bin/true")
         std.sys.timeout(mut probe, 5000000000)
         let _ = bounded(isolate(probe, work, "", [])?)?
     }
-    say(mut r, if isolated { "Replay checks use bubblewrap." } else { "Replay checks are not isolated." })?
     for d in ["setup", "agent", "generated"] { std.sys.Fs.make_dir_all("$root/$d")? }
     if fresh {
         let started = std.sys.Clock.now()
@@ -458,8 +461,13 @@ test "partial replay replaces only chosen logs and labels earlier summaries" {
     }
 }
 
-priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command needs { std.sys.Fs, std.sys.Env } fails { Broken, std.sys.IoError } {
+priv fn command_for(j: Job, run: Run, template: str, target: str, results: str, seconds: u64) -> std.sys.Command needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { Broken, std.sys.IoError } {
     let cmd = template_for(j, run, template, target, results, seconds)
+    if j.l.docker {
+        let docker = docker_check(cmd, j.c.language, "$ENVS/${run.env}", j.program)?
+        local_docker(mut docker)?
+        return docker
+    }
     if !j.isolated { return cmd }
     let python = if j.c.language == "python" { "$ENVS/${run.env}/bin/python" } else { "" }
     isolate(cmd, j.work, python, [])?

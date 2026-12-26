@@ -1,0 +1,93 @@
+namespace scicheck
+
+/// Only the pinned Julia and R runners can use this path. Build a fresh argv from
+/// allowed arguments so unknown Docker options cannot silently weaken isolation.
+pub fn docker_check(child: std.sys.Command, language: str, env: str, program: str) -> std.sys.Command needs { std.sys.Fs } fails { Broken, std.sys.IoError } {
+    let a = child.args
+    if (language != "julia" && language != "r") || child.program != "/usr/bin/env" ||
+        a.len() < 6 || a[0] != "docker" || a[1] != "run" || a[2] != "--rm" || a[3] != "--network=none" {
+        fail Broken { message: "container isolation requires a Julia or R docker run --rm --network=none command" }
+    }
+    let project = std.sys.Fs.resolve(".")?
+    let cmd = std.sys.command("/usr/bin/docker")
+    cmd.timeout_ns = child.timeout_ns
+    for arg in ["run", "--rm", "--network=none", "--pull=never", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev", "-e", "HOME=/tmp"] {
+        std.sys.arg(mut cmd, arg)
+    }
+    let i: u64 = 4
+    while i + 1 < a.len() && a[i].starts_with("-") {
+        let flag = a[i]
+        let value = a[i+1]
+        if flag == "-v" {
+            let mount = value.split(":")
+            if mount.len() != 3 || mount[2] != "ro" || value.contains("docker.sock") { fail Broken { message: "unsafe Docker mount: $value" } }
+            let src = mount[0]
+            let dest = mount[1]
+            let trial = src == program && (dest == "/trial.jl" || dest == "/trial.R")
+            let package = (src == "./$env" && dest == "/project") || (src == "./$env/library" && dest == "/library") || (src == "./$env/tests" && dest == "/tests")
+            if !trial && !package { fail Broken { message: "unexpected Docker mount: $value" } }
+            let path = std.sys.Fs.resolve(src)?
+            let root = if trial { "$project/.replay/runs/" } else { "$project/.replay/envs/" }
+            if !path.starts_with(root) || path.contains("docker.sock") { fail Broken { message: "Docker mount escapes $root" } }
+            std.sys.arg(mut cmd, "-v")
+            std.sys.arg(mut cmd, "$path:$dest:ro")
+        } else if (flag == "-e" && (value == "OPENBLAS_NUM_THREADS=1" || value == "R_LIBS=/library")) ||
+                  (flag == "-w" && (value == "/project" || value == "/tests")) {
+            std.sys.arg(mut cmd, flag)
+            std.sys.arg(mut cmd, value)
+        } else { fail Broken { message: "unsupported Docker option: $flag" } }
+        i += 2
+    }
+    let image = if language == "r" { "r-base:" } else { "julia:" }
+    let entry = if language == "r" { "Rscript" } else { "julia" }
+    if i + 1 >= a.len() || !a[i].starts_with(image) || !a[i].contains("@sha256:") || a[i+1] != entry {
+        fail Broken { message: "expected a pinned $image image running $entry" }
+    }
+    for k in i..a.len() { std.sys.arg(mut cmd, a[k]) }
+    cmd
+}
+
+test "Docker isolation rejects other languages, writable mounts and unrecognized options" {
+    provide { std.sys.Host } {
+        for extra in ["--privileged", "--pid=host", "--ipc=host", "--cap-add=SYS_ADMIN", "--net=host", "--network=host", "--entrypoint /bin/sh", "-v /var/run/docker.sock:/docker.sock:ro", "-v ./.replay/envs/test:/project:rw", "-v /:/project:ro", "-e SECRET"] {
+            let cmd = std.sys.command("/usr/bin/env")
+            cmd.args = "docker run --rm --network=none $extra julia:x@sha256:abc julia".split(" ")
+            let refused = try {
+                let _ = docker_check(cmd, "julia", ".replay/envs/test", "")?
+                false
+            } catch { Broken { .. } => true, _ => ? }
+            assert refused
+        }
+        for (language, command) in [("python", "docker run --rm --network=none julia:x@sha256:abc julia"), ("julia", "docker run --rm --network=host julia:x@sha256:abc julia"), ("julia", "python3 -c print(1)")] {
+            let cmd = std.sys.command("/usr/bin/env")
+            cmd.args = command.split(" ")
+            let refused = try {
+                let _ = docker_check(cmd, language, "", "")?
+                false
+            } catch { Broken { .. } => true, _ => ? }
+            assert refused
+        }
+        let cmd = std.sys.command("/usr/bin/env")
+        cmd.args = "docker run --rm --network=none julia:x@sha256:abc julia".split(" ")
+        let run = docker_check(cmd, "julia", "", "")?
+        assert run.program == "/usr/bin/docker" && run.args.contains("--cap-drop=ALL") && run.args.contains("--read-only")
+    }
+}
+
+/// Resolve the local daemon before clearing the client environment. Only the host CLI sees the socket.
+pub fn local_docker(mut cmd: std.sys.Command) needs { std.sys.Process } fails { Broken } {
+    let context = std.sys.command("/usr/bin/docker")
+    context.args = ["context", "inspect", "--format", r"{{.Endpoints.docker.Host}}"]
+    std.sys.timeout(mut context, 5000000000)
+    let host = bounded(context)?.trim()
+    if !host.starts_with("unix:///") { fail Broken { message: "Docker replay requires a local Unix socket" } }
+    cmd.env = .Some(["PATH=/usr/bin:/bin", "HOME=/nonexistent", "DOCKER_HOST=$host"])
+    let id = std.sys.command("/usr/bin/id")
+    std.sys.arg(mut id, "-u")
+    std.sys.timeout(mut id, 5000000000)
+    let uid = number(bounded(id)?.trim())?
+    let args: Vec<str> = ["run", "--user=$uid"]
+    for i in 1..cmd.args.len() { args.push(cmd.args[i].clone()) }
+    cmd.args = args
+}

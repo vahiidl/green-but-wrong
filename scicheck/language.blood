@@ -2,6 +2,7 @@
 namespace scicheck
 
 pub struct Language {
+    docker: bool = false
     prepare: Vec<str>
     extension: str
     before: Vec<str>
@@ -47,6 +48,10 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
     for (key, value) in entries(text)? {
         match key {
             "prepare" => l.prepare.push(value.clone()),
+            "isolation" => {
+                if value != "docker" { fail Broken { message: "unsupported isolation: $value" } }
+                l.docker = true
+            },
             "extension" => { l.extension = value.clone() },
             "before" => l.before.push(value.clone()),
             "probe" => { l.probe = value.clone() },
