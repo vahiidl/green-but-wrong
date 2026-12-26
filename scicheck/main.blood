@@ -133,7 +133,17 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     let lines = o.stdout.trim().lines()
     let probes = c.probes.len() + c.examples.len()
     if !succeeded(o) || lines.len() != probes + j.grid.trials.len() {
-        expect(mut r, false, "$env: the generated program did not finish, see ${r.root}/rule-${c.name}-$env.log")?
+        let why = if o.timed_out { "timed out" } else if !succeeded(o) { "command failed (${o.status})" } else { "unexpected output line count" }
+        let where = if succeeded(o) {
+            "expected ${probes + j.grid.trials.len()}, got ${lines.len()}"
+        } else if lines.is_empty() {
+            "No output, setup may have stopped before the first expression. ${stopped_at(c, j.grid.trials, 0, false)}"
+        } else {
+            let partial = !o.stdout.ends_with("\n")
+            let done = if partial { lines.len() - 1 } else { lines.len() }
+            stopped_at(c, j.grid.trials, done, partial)
+        }
+        expect(mut r, false, "$env: $why. ${safe(where)}. See ${r.root}/rule-${c.name}-$env.log")?
         return
     }
     for i in 0..c.probes.len() {
@@ -514,5 +524,12 @@ test "replay rejects a fixed version with no comparable input" {
         j.c.runs[0].broken = true
         judge(mut r, j, 0, o)?
         assert r.surprises == 2
+        o.timed_out = true
+        o.stdout = "1 "
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 3 && r.text.contains("timed out") && r.text.contains("reference 1")
+        o.stdout = ""
+        judge(mut r, j, 0, o)?
+        assert r.text.contains("setup may have stopped") && r.text.contains("result 1")
     }
 }

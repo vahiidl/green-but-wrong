@@ -2,8 +2,8 @@
 prepare: docker pull {toolchain}
 isolation: docker
 extension: jl
-probe: println(Float64({expression}))
-trial: println(Float64({result}), " ", Float64({reference}))
+probe: println(Float64({expression})); flush(stdout)
+trial: print(Float64({result}), " "); flush(stdout); println(Float64({reference})); flush(stdout)
 run: docker run --rm --network=none -e OPENBLAS_NUM_THREADS=1 -v ./{env}:/project:ro -v {program}:/trial.jl:ro -w /project {toolchain} julia --startup-file=no --project=. /trial.jl
 own tests: docker run --rm --network=none -e OPENBLAS_NUM_THREADS=1 -v ./{env}:/project:ro -w /project {toolchain} julia --startup-file=no --project=. {target}
 results: exit status

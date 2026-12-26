@@ -12,7 +12,11 @@ priv const IMPORT_HELP: str = "Choose the project environment with --python .ven
 
 priv fn local_language(name: str, opts: Options) -> Language needs { std.sys.Env, std.sys.Fs } fails { Broken, std.sys.IoError } {
     if name == "python" {
-        let l = parse_language("extension: py\nprobe: print(float({expression}))\ntrial: print(float({result}), float({reference}))\nrun: {python} -B {program}")?
+        let l = parse_language(r#"extension: py
+body: _sc_log = open(_sc_sys.argv[1], "xb", buffering=0)
+probe: print(float({expression}), flush=True); _sc_log.write(b"..")
+trial: _sc_a = float({result}); _sc_log.write(b"."); print(_sc_a, float({reference}), flush=True); _sc_log.write(b".")
+run: {python} -B {program}"#)?
         let paths = "."
         if !opts.import_dir.is_empty() {
             let folder = std.sys.Fs.resolve(opts.import_dir)?
@@ -37,9 +41,10 @@ _sc_sys.excepthook = _sc_exception"#)
 list: { }
 before: #include <iostream>
 before: #include <iomanip>
-body: int main() { std::cout << std::setprecision(17);
-probe: std::cout << double({expression}) << "\n";
-trial: std::cout << double({result}) << " " << double({reference}) << "\n";
+before: #include <fstream>
+body: int main(int, char** argv) { std::cout << std::setprecision(17); std::ofstream sc_log(argv[1]); sc_log << std::unitbuf;
+probe: std::cout << double({expression}) << std::endl; sc_log << "..";
+trial: std::cout << double({result}) << " "; sc_log << "."; std::cout << double({reference}) << std::endl; sc_log << ".";
 after: }
 build: {compiler} -std=c++17 -I. -Iinclude {program} -o {binary}
 run: {binary}"#)?
@@ -99,10 +104,24 @@ pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>, mut origin: Origin) -> V
         }
     }
     let cmd = command_of(l, l.run, names, values, r.opts.seconds)
+    // run_bytes may discard captured streams on timeout. One byte per completed
+    // expression in scratch keeps the last input available even after a hard kill.
+    let progress = "${r.dir}/progress"
+    if std.sys.Fs.exists(progress)? { std.sys.Fs.remove(progress)? }
+    std.sys.arg(mut cmd, progress)
     let python = if c.language == "python" { r.opts.python.clone() } else { "" }
     let run = if r.opts.isolated { isolate(cmd, r.dir, python, [])? } else { cmd.clone() }
     record(mut origin, run)
-    let text = bounded(run)?
+    let text = bounded(run) catch {
+        Broken { message } => {
+            if message.starts_with("timed out") || message.starts_with("command failed") {
+                if !std.sys.Fs.exists(progress)? { fail Broken { message: "$message. During setup, 0 inputs finished." } }
+                let bytes = std.sys.Fs.stat(progress)?.len
+                fail Broken { message: "$message. ${stopped_at(c, trials, bytes / 2, bytes % 2 == 1)}" }
+            }
+            fail Broken { message: message }
+        },
+    }
     let lines = text.lines()
     if c.language == "python" && !lines.is_empty() {
         let meta = lines.pop() ?? ""

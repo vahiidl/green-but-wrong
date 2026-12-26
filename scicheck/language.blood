@@ -122,3 +122,20 @@ pub fn generate(l: Language, c: Case, trials: Vec<Trial>) -> str {
     for s in l.after { out.push("$s\n") }
     out
 }
+
+pub fn stopped_at(c: Case, trials: Vec<Trial>, done: u64, reference: bool) -> str {
+    if done < c.probes.len() {
+        let p = c.probes[done]
+        return "0 inputs finished. Probe ${p.label}, expression ${p.expr}"
+    }
+    let index = done - c.probes.len()
+    if index < c.examples.len() {
+        let w = c.examples[index]
+        return "0 inputs finished. Worked example ${w.label}, expression ${w.expr}"
+    }
+    let i = index - c.examples.len()
+    if i >= trials.len() { return "${trials.len()} inputs finished. Stopped after the grid." }
+    let t = trials[i]
+    let expression = if reference { "reference ${t.reference}" } else { "result ${t.result}" }
+    "$i of ${trials.len()} inputs finished. Input ${i + 1} (${t.shown}), $expression"
+}

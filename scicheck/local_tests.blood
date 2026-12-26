@@ -43,6 +43,29 @@ test "bad project processes produce bounded actionable errors" {
     }
 }
 
+test "a timeout or crash preserves the last input and which expression was running" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move t)?
+        let rule = python_rule("import time; f = lambda x: 1 if x == 1 else time.sleep(20)")?
+        rule.examples.push(worked("known | 1 | 1")?)
+        let timeout = try {
+            let _ = check_rule(rule, t.path(), Options { seconds: 1 })?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert timeout.contains("timed out") && timeout.contains("1 of 2 inputs finished")
+        assert timeout.contains("x=2") && timeout.contains("result f(2)")
+        let cpp = parse_rule("name: crash\nlanguage: cplusplus\nsetup: #include <cstdlib>\none x: 1 | 2\nresult: {x}\nreference: {x} == 1 ? 1 : (std::abort(), 0)")?
+        let crash = try {
+            let _ = check_rule(cpp, t.path(), Options {})?
+            ""
+        } catch { Broken { message } => message, _ => ? }
+        assert crash.contains("1 of 2 inputs finished") && crash.contains("x=2")
+        assert crash.contains("reference 2 == 1") && crash.contains("abort")
+        assert stopped_at(rule, [], 0, false).contains("Worked example known")
+    }
+}
+
 test "local checks use the requested interpreter and compiler flags" {
     provide { std.sys.Host } {
         let temp = std.r#test.TempDir.new()?
