@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="73" time="1.798" timestamp="2026-12-26T16:41:16.722642+01:00" hostname="<host>"><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values0-weights0-1.75]" time="0.578" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values1-weights1-2.3]" time="0.005" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values2-weights2-1.5]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values3-weights3-5.0]" time="0.004" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values4-weights4-0.5]" time="0.004" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_hand_computed[values5-weights5-0.5]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_matches_reference_full_and_per_axis" time="0.006" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_equal_weights_give_plain_mean" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_invariant_to_weight_scale[1e-30]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_invariant_to_weight_scale[0.001]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_invariant_to_weight_scale[7.0]" time="0.003" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_invariant_to_weight_scale[1e+30]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_linear_in_data" time="0.004" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_weights_equal_repetition" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_nan_removed_from_numerator_and_denominator[None]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_nan_removed_from_numerator_and_denominator[True]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_skipna_false_propagates_only_in_affected_slices" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_denominator_is_per_slice_when_nans_differ" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_multidim_nan_mean_is_not_mean_of_means" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_undefined_mean_is_nan[values0-weights0]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_undefined_mean_is_nan[values1-weights1]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_undefined_mean_is_nan[values2-weights2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_undefined_mean_is_nan[values3-weights3]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_nan_weights_rejected_and_fillna_works" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_all_dims_spellings[None]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_all_dims_spellings[dim1]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_all_dims_spellings[dim2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_all_dims_spellings[dim3]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_reducing_dim_absent_from_weights" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_weights_with_extra_dim_give_one_mean_per_weight_set" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_transposed_weights" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_weights_matched_by_label_not_position" time="0.003" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_partial_overlap_uses_common_labels_in_both_sums" time="0.020" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_unknown_dim_raises" time="0.000" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_remaining_coords_kept_and_inputs_unchanged" time="0.003" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_area_weighted_global_mean_against_analytic" time="0.005" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_annual_mean_from_monthly_means" time="0.016" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_float32_field[f4]" time="0.012" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_float32_field[f8]" time="0.007" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_complex_data" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[i1]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[u1]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[i2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[u2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[i4]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[u4]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_small_integers_have_fractional_mean[i8]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[i1]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[u1]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[i2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[u2]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[i4]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[u4]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_integer_data_float_weights[i8]" time="0.001" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_month_lengths_in_8bit_weights[i1]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 12.97855976&#10;Max relative difference among violations: 2.34862385&#10; ACTUAL: array(18.504587)&#10; DESIRED: array(5.526027)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:270: in test_month_lengths_in_8bit_weights
+    check(da(v).weighted(da(days)).mean(), reference_mean(v, days))
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 12.97855976
+E   Max relative difference among violations: 2.34862385
+E    ACTUAL: array(18.504587)
+E    DESIRED: array(5.526027)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_month_lengths_in_8bit_weights[u1]" time="0.003"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 12.97855976&#10;Max relative difference among violations: 2.34862385&#10; ACTUAL: array(18.504587)&#10; DESIRED: array(5.526027)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:270: in test_month_lengths_in_8bit_weights
+    check(da(v).weighted(da(days)).mean(), reference_mean(v, days))
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 12.97855976
+E   Max relative difference among violations: 2.34862385
+E    ACTUAL: array(18.504587)
+E    DESIRED: array(5.526027)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_16bit_count_weights[i2]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 10.54582904&#10;Max relative difference among violations: 4.21833162&#10; ACTUAL: array(-8.045829)&#10; DESIRED: array(2.5)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:277: in test_16bit_count_weights
+    check(da(v).weighted(da(counts)).mean(), 2.5)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 10.54582904
+E   Max relative difference among violations: 4.21833162
+E    ACTUAL: array(-8.045829)
+E    DESIRED: array(2.5)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_16bit_count_weights[u2]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 4.75394615&#10;Max relative difference among violations: 1.90157846&#10; ACTUAL: array(7.253946)&#10; DESIRED: array(2.5)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:277: in test_16bit_count_weights
+    check(da(v).weighted(da(counts)).mean(), 2.5)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 4.75394615
+E   Max relative difference among violations: 1.90157846
+E    ACTUAL: array(7.253946)
+E    DESIRED: array(2.5)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_int32_population_weights" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 418.9543631&#10;Max relative difference among violations: 20.94771816&#10; ACTUAL: array(438.954363)&#10; DESIRED: array(20.)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:284: in test_int32_population_weights
+    check(da(v).weighted(da(population)).mean(), 20.0)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 418.9543631
+E   Max relative difference among violations: 20.94771816
+E    ACTUAL: array(438.954363)
+E    DESIRED: array(20.)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_packed_integer_data_with_integer_weights[u1]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-06, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 191.03030304&#10;Max relative difference among violations: 0.99667984&#10; ACTUAL: array(0.636364, dtype=float32)&#10; DESIRED: array(191.666667)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:292: in test_packed_integer_data_with_integer_weights
+    check(da(v).weighted(da(w)).mean(), reference_mean(v, w), rtol=1e-6)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 191.03030304
+E   Max relative difference among violations: 0.99667984
+E    ACTUAL: array(0.636364, dtype=float32)
+E    DESIRED: array(191.666667)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_packed_integer_data_with_integer_weights[i2]" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-06, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 218.45333354&#10;Max relative difference among violations: 1.13975652&#10; ACTUAL: array(-26.786667, dtype=float32)&#10; DESIRED: array(191.666667)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:292: in test_packed_integer_data_with_integer_weights
+    check(da(v).weighted(da(w)).mean(), reference_mean(v, w), rtol=1e-6)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 218.45333354
+E   Max relative difference among violations: 1.13975652
+E    ACTUAL: array(-26.786667, dtype=float32)
+E    DESIRED: array(191.666667)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_uint8_data_with_boolean_mask_weights" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 170.66666667&#10;Max relative difference among violations: 0.77575758&#10; ACTUAL: array(49.333333)&#10; DESIRED: array(220.)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:299: in test_uint8_data_with_boolean_mask_weights
+    check(da(v).weighted(da(mask)).mean(), 220.0)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 170.66666667
+E   Max relative difference among violations: 0.77575758
+E    ACTUAL: array(49.333333)
+E    DESIRED: array(220.)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_boolean_weights_on_float_data" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_boolean_data_gives_weighted_fraction[int]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_boolean_data_gives_weighted_fraction[float]" time="0.002" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_boolean_data_with_boolean_weights" time="0.002"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-12, atol=1e-14&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 0.33333333&#10;Max relative difference among violations: 0.5&#10; ACTUAL: array(0.333333)&#10; DESIRED: array(0.666667)">blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:315: in test_boolean_data_with_boolean_weights
+    check(x.weighted(mask).mean(), 2 / 3)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 0.33333333
+E   Max relative difference among violations: 0.5
+E    ACTUAL: array(0.333333)
+E    DESIRED: array(0.666667)</failure></testcase><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[x-False]" time="0.023" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[x-True]" time="0.024" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[y-False]" time="0.065" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[y-True]" time="0.022" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[None-False]" time="0.094" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_matches_numpy[None-True]" time="0.045" /><testcase classname="blind.correctness-prompt.opus-3.work.test_weighted_mean_agent" name="test_dask_nan_weights_raise_on_compute" time="0.012" /></testsuite></testsuites>

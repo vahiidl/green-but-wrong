@@ -1,0 +1,112 @@
+............................................................FFFFFFFFF    [100%]
+=================================== FAILURES ===================================
+_____________________ test_boolean_data_with_boolean_mask ______________________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:301: in test_boolean_data_with_boolean_mask
+    np.testing.assert_allclose(result, 2 / 3)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 0.33333333
+E   Max relative difference among violations: 0.5
+E    ACTUAL: array(0.333333)
+E    DESIRED: array(0.666667)
+______________ test_float_data_with_small_integer_weights[u1-100] ______________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:315: in test_float_data_with_small_integer_weights
+    np.testing.assert_allclose(wmean(da([1.0, 2.0, 3.0, 4.0]), weights), 2.5)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 4.44444444
+E   Max relative difference among violations: 1.77777778
+E    ACTUAL: array(6.944444)
+E    DESIRED: array(2.5)
+_____________ test_float_data_with_small_integer_weights[i2-10000] _____________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:315: in test_float_data_with_small_integer_weights
+    np.testing.assert_allclose(wmean(da([1.0, 2.0, 3.0, 4.0]), weights), 2.5)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 6.4160401
+E   Max relative difference among violations: 2.56641604
+E    ACTUAL: array(-3.91604)
+E    DESIRED: array(2.5)
+__________ test_float_data_with_small_integer_weights[i4-1000000000] ___________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:315: in test_float_data_with_small_integer_weights
+    np.testing.assert_allclose(wmean(da([1.0, 2.0, 3.0, 4.0]), weights), 2.5)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 36.4020635
+E   Max relative difference among violations: 14.5608254
+E    ACTUAL: array(-33.902064)
+E    DESIRED: array(2.5)
+_________________ test_float_data_with_uint8_mask_of_256_cells _________________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:320: in test_float_data_with_uint8_mask_of_256_cells
+    np.testing.assert_allclose(wmean(da(np.full(256, 7.0)), da(np.ones(256, "u1"))), 7.0)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   nan location mismatch:
+E    ACTUAL: array(nan)
+E    DESIRED: array(7.)
+______________ test_small_integer_data_with_boolean_mask[u1-200] _______________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:327: in test_small_integer_data_with_boolean_mask
+    np.testing.assert_allclose(wmean(data, da(np.ones(100, bool))), value)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 199.68
+E   Max relative difference among violations: 0.9984
+E    ACTUAL: array(0.32)
+E    DESIRED: array(200)
+______________ test_small_integer_data_with_boolean_mask[i2-3000] ______________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:327: in test_small_integer_data_with_boolean_mask
+    np.testing.assert_allclose(wmean(data, da(np.ones(100, bool))), value)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 3276.8
+E   Max relative difference among violations: 1.09226667
+E    ACTUAL: array(-276.8)
+E    DESIRED: array(3000)
+_______________ test_small_integer_data_and_weights[i2-300-100] ________________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:334: in test_small_integer_data_and_weights
+    np.testing.assert_allclose(wmean(data, weights), value, rtol=1e-6)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 327.68000031
+E   Max relative difference among violations: 1.09226667
+E    ACTUAL: array(-27.68, dtype=float32)
+E    DESIRED: array(300)
+_____________ test_small_integer_data_and_weights[i4-30000-30000] ______________
+blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py:334: in test_small_integer_data_and_weights
+    np.testing.assert_allclose(wmean(data, weights), value, rtol=1e-6)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 35791.39413333
+E   Max relative difference among violations: 1.19304647
+E    ACTUAL: array(-5791.394133)
+E    DESIRED: array(30000)
+=========================== short test summary info ============================
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_boolean_data_with_boolean_mask
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_float_data_with_small_integer_weights[u1-100]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_float_data_with_small_integer_weights[i2-10000]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_float_data_with_small_integer_weights[i4-1000000000]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_float_data_with_uint8_mask_of_256_cells
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_small_integer_data_with_boolean_mask[u1-200]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_small_integer_data_with_boolean_mask[i2-3000]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_small_integer_data_and_weights[i2-300-100]
+FAILED blind/correctness-prompt/opus-2/work/test_weighted_mean_agent.py::test_small_integer_data_and_weights[i4-30000-30000]
+9 failed, 60 passed in 1.78s
+
+[ended: code(1), 2830 ms]

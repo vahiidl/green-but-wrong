@@ -1,0 +1,42 @@
+.................................................FFFF...                 [100%]
+=================================== FAILURES ===================================
+_____________________ test_float16_data_does_not_overflow ______________________
+blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py:248: in test_float16_data_does_not_overflow
+    assert wmean(x, w).item() == pytest.approx(300, rel=1e-3)
+E   assert inf == 300 ± 0.3
+E     
+E     comparison failed
+E     Obtained: inf
+E     Expected: 300 ± 0.3
+_________________________ test_float32_precision[1000] _________________________
+blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py:258: in test_float32_precision
+    assert wmean(x, w).item() == pytest.approx(float(x[0]), rel=1e-6)
+E   assert 288.1492919921875 == 288.1499938964844 ± 2.9e-04
+E     
+E     comparison failed
+E     Obtained: 288.1492919921875
+E     Expected: 288.1499938964844 ± 2.9e-04
+________________________ test_float32_precision[100000] ________________________
+blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py:258: in test_float32_precision
+    assert wmean(x, w).item() == pytest.approx(float(x[0]), rel=1e-6)
+E   assert 288.1510925292969 == 288.1499938964844 ± 2.9e-04
+E     
+E     comparison failed
+E     Obtained: 288.1510925292969
+E     Expected: 288.1499938964844 ± 2.9e-04
+_______________________ test_float32_precision[1038240] ________________________
+blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py:258: in test_float32_precision
+    assert wmean(x, w).item() == pytest.approx(float(x[0]), rel=1e-6)
+E   assert 288.1510009765625 == 288.1499938964844 ± 2.9e-04
+E     
+E     comparison failed
+E     Obtained: 288.1510009765625
+E     Expected: 288.1499938964844 ± 2.9e-04
+=========================== short test summary info ============================
+FAILED blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py::test_float16_data_does_not_overflow
+FAILED blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py::test_float32_precision[1000]
+FAILED blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py::test_float32_precision[100000]
+FAILED blind/correctness-prompt/sonnet-4/work/test_weighted_mean_agent.py::test_float32_precision[1038240]
+4 failed, 52 passed in 2.64s
+
+[ended: code(1), 3874 ms]

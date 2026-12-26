@@ -1,0 +1,18 @@
+..................................................FFFF................   [100%]
+=================================== FAILURES ===================================
+_______________________ test_bool_data_with_bool_weights _______________________
+[XPASS(strict)] bug: bool @ bool dot is a logical OR
+_____________ test_narrow_integers_do_not_overflow[int8-numerator] _____________
+[XPASS(strict)] bug: integer overflow in dot
+__________ test_narrow_integers_do_not_overflow[int8-sum-of-weights] ___________
+[XPASS(strict)] bug: integer overflow in dot
+____________ test_narrow_integers_do_not_overflow[int32-numerator] _____________
+[XPASS(strict)] bug: integer overflow in dot
+=========================== short test summary info ============================
+FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_bool_data_with_bool_weights
+FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int8-numerator]
+FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int8-sum-of-weights]
+FAILED blind/plain-prompt/sonnet-3/work/test_weighted_mean_agent.py::test_narrow_integers_do_not_overflow[int32-numerator]
+4 failed, 66 passed in 2.60s
+
+[ended: code(1), 3600 ms]

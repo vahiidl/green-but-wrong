@@ -1,0 +1,34 @@
+........................................................................ [ 80%]
+...F.FF...........                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_large_float32_array_is_accurate[float32] _________________
+blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py:246: in test_large_float32_array_is_accurate
+    assert data.weighted(weights).mean().item() == pytest.approx(
+E   assert 300.1039733886719 == 300.1000061035156 ± 9.0e-04
+E     
+E     comparison failed
+E     Obtained: 300.1039733886719
+E     Expected: 300.1000061035156 ± 9.0e-04
+__________________ test_large_float32_array_is_accurate[bool] __________________
+blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py:246: in test_large_float32_array_is_accurate
+    assert data.weighted(weights).mean().item() == pytest.approx(
+E   assert 300.1039616 == 300.1000061035156 ± 9.0e-04
+E     
+E     comparison failed
+E     Obtained: 300.1039616
+E     Expected: 300.1000061035156 ± 9.0e-04
+_____________________ test_float16_data_does_not_overflow ______________________
+blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py:254: in test_float16_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(1000.0)
+E   assert inf == 1000.0 ± 0.001
+E     
+E     comparison failed
+E     Obtained: inf
+E     Expected: 1000.0 ± 0.001
+=========================== short test summary info ============================
+FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[float32]
+FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[bool]
+FAILED blind/correctness-prompt/sonnet-5/work/test_weighted_mean_agent.py::test_float16_data_does_not_overflow
+3 failed, 87 passed in 3.62s
+
+[ended: code(1), 4663 ms]

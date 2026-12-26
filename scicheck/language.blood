@@ -14,6 +14,8 @@ pub struct Language {
     list_close: str
     own_tests_build: str
     by_status: bool
+    expected: str
+    mended: str
     run: str
     own_tests: str
     agent_tests: str
@@ -37,7 +39,7 @@ pub fn entries(text: str) -> Vec<(str, str)> fails { Broken } {
 pub fn parse_language(text: str) -> Language fails { Broken } {
     let l = Language {
         prepare: [], extension: "", before: [], probe: "", trial: "", after: [], body: [], build: "", run: "",
-        list_open: "[", list_close: "]", own_tests_build: "", by_status: false,
+        list_open: "[", list_close: "]", own_tests_build: "", by_status: false, expected: "", mended: "",
         own_tests: "", agent_tests: "", vars: [],
     }
     for (key, value) in entries(text)? {
@@ -49,6 +51,8 @@ pub fn parse_language(text: str) -> Language fails { Broken } {
             "trial" => { l.trial = value.clone() },
             "after" => l.after.push(value.clone()),
             "build" => { l.build = value.clone() },
+            "expected failure" => { l.expected = value.clone() },
+            "unexpected pass" => { l.mended = value.clone() },
             "body" => l.body.push(value.clone()),
             "own tests build" => { l.own_tests_build = value.clone() },
             "list" => {

@@ -1,0 +1,114 @@
+.......................................................F.FFFFFFF..F.     [100%]
+=================================== FAILURES ===================================
+____________________ test_boolean_data_with_boolean_weights ____________________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:249: in test_boolean_data_with_boolean_weights
+    assert_allclose(wmean([True, True, False], [True, True, True]), 2 / 3)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 0.33333333
+E   Max relative difference among violations: 0.5
+E    ACTUAL: array(0.333333)
+E    DESIRED: array(0.666667)
+______________ test_integer_weights_with_large_total[int16-20000] ______________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:269: in test_integer_weights_with_large_total
+    assert_allclose(wmean([10.0, 20.0], w), 15.0)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 38.4962406
+E   Max relative difference among violations: 2.56641604
+E    ACTUAL: array(-23.496241)
+E    DESIRED: array(15.)
+_____________ test_integer_weights_with_large_total[uint16-40000] ______________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:269: in test_integer_weights_with_large_total
+    assert_allclose(wmean([10.0, 20.0], w), 15.0)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 67.96460177
+E   Max relative difference among violations: 4.53097345
+E    ACTUAL: array(82.964602)
+E    DESIRED: array(15.)
+___________ test_integer_weights_with_large_total[int32-1500000000] ____________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:269: in test_integer_weights_with_large_total
+    assert_allclose(wmean([10.0, 20.0], w), 15.0)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 49.74991233
+E   Max relative difference among violations: 3.31666082
+E    ACTUAL: array(-34.749912)
+E    DESIRED: array(15.)
+___________ test_integer_weights_with_large_total[uint32-3000000000] ___________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:269: in test_integer_weights_with_large_total
+    assert_allclose(wmean([10.0, 20.0], w), 15.0)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 37.78491127
+E   Max relative difference among violations: 2.51899408
+E    ACTUAL: array(52.784911)
+E    DESIRED: array(15.)
+______ test_integer_data_and_weights_with_large_products[int16-1000-100] _______
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:285: in test_integer_data_and_weights_with_large_products
+    assert_allclose(wmean(x, w), value)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 983.04000092
+E   Max relative difference among violations: 0.98304
+E    ACTUAL: array(16.96, dtype=float32)
+E    DESIRED: array(1000)
+______ test_integer_data_and_weights_with_large_products[uint16-1000-100] ______
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:285: in test_integer_data_and_weights_with_large_products
+    assert_allclose(wmean(x, w), value)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 983.04000092
+E   Max relative difference among violations: 0.98304
+E    ACTUAL: array(16.96, dtype=float32)
+E    DESIRED: array(1000)
+____ test_integer_data_and_weights_with_large_products[int32-50000-100000] _____
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:285: in test_integer_data_and_weights_with_large_products
+    assert_allclose(wmean(x, w), value)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-07, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 42949.67296
+E   Max relative difference among violations: 0.85899346
+E    ACTUAL: array(7050.32704)
+E    DESIRED: array(50000)
+_________________ test_float32_large_array_precision[float32] __________________
+blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py:304: in test_float32_large_array_precision
+    assert_allclose(wmean(x, w), float(x[0]), rtol=1e-6)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=0
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 0.00363159
+E   Max relative difference among violations: 1.2101272e-05
+E    ACTUAL: array(300.09637, dtype=float32)
+E    DESIRED: array(300.100006)
+=========================== short test summary info ============================
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_boolean_data_with_boolean_weights
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_weights_with_large_total[int16-20000]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_weights_with_large_total[uint16-40000]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_weights_with_large_total[int32-1500000000]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_weights_with_large_total[uint32-3000000000]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_data_and_weights_with_large_products[int16-1000-100]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_data_and_weights_with_large_products[uint16-1000-100]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_integer_data_and_weights_with_large_products[int32-50000-100000]
+FAILED blind/correctness-prompt/sonnet-2/work/test_weighted_mean_agent.py::test_float32_large_array_precision[float32]
+9 failed, 59 passed in 1.52s
+
+[ended: code(1), 2912 ms]

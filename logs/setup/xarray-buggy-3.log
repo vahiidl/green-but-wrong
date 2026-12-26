@@ -21,4 +21,4 @@ tzdata==2026.6
 xarray @ git+https://github.com/pydata/xarray@6a18b1d02329f72a8c923f448860a6e183f35bd3
 Using Python 3.13.18 environment at: .replay/envs/xarray-buggy
 
-[ended: code(0), 6 ms]
+[ended: code(0), 8 ms]

@@ -1,4 +1,4 @@
-Installed the pinned versions in 2 s.
+Installed the pinned versions in 12 s.
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -43,18 +43,30 @@ xarray-weighted-mean (python)
   The project's own tests (xarray.tests.test_weighted)
   as expected  xarray-buggy: 494 passed, 0 failed, 78 skipped
   as expected  xarray-fixed: 514 passed, 0 failed, 78 skipped
-  Tests written by AI agents that were not told about the bug (recorded in blind/runs)
-  opus-1: CAUGHT, 8 of 62 tests catch it (8 fail before the fix, 0 after)
-  opus-2: CAUGHT, 9 of 69 tests catch it (9 fail before the fix, 0 after)
-  opus-3: CAUGHT, 9 of 73 tests catch it (9 fail before the fix, 0 after)
-  opus-4: CAUGHT, 9 of 71 tests catch it (9 fail before the fix, 0 after)
-  opus-5: CAUGHT, 10 of 55 tests catch it (11 fail before the fix, 1 after)
-  sonnet-1: CAUGHT, 9 of 136 tests catch it (10 fail before the fix, 1 after)
-  sonnet-2: CAUGHT, 8 of 68 tests catch it (9 fail before the fix, 1 after)
-  sonnet-3: CAUGHT, 7 of 79 tests catch it (11 fail before the fix, 4 after)
-  sonnet-4: CAUGHT, 6 of 56 tests catch it (10 fail before the fix, 4 after)
-  sonnet-5: CAUGHT, 15 of 90 tests catch it (18 fail before the fix, 3 after)
-  10 of 10 runs caught the bug
+  Tests written by AI agents that were not told about the bug (recorded in blind/correctness-prompt)
+  opus-1: CAUGHT by a failing test (62 tests; 8 fail and 0 are marked before the fix and are mended by it; 0 fail after it)
+  opus-2: CAUGHT by a failing test (69 tests; 9 fail and 0 are marked before the fix and are mended by it; 0 fail after it)
+  opus-3: CAUGHT by a failing test (73 tests; 9 fail and 0 are marked before the fix and are mended by it; 0 fail after it)
+  opus-4: CAUGHT by a failing test (71 tests; 9 fail and 0 are marked before the fix and are mended by it; 0 fail after it)
+  opus-5: CAUGHT by a failing test (55 tests; 10 fail and 0 are marked before the fix and are mended by it; 1 fail after it)
+  sonnet-1: CAUGHT by a failing test (136 tests; 9 fail and 0 are marked before the fix and are mended by it; 1 fail after it)
+  sonnet-2: CAUGHT by a failing test (68 tests; 8 fail and 0 are marked before the fix and are mended by it; 1 fail after it)
+  sonnet-3: CAUGHT by a failing test (79 tests; 7 fail and 0 are marked before the fix and are mended by it; 4 fail after it)
+  sonnet-4: CAUGHT by a failing test (56 tests; 6 fail and 0 are marked before the fix and are mended by it; 4 fail after it)
+  sonnet-5: CAUGHT by a failing test (90 tests; 15 fail and 0 are marked before the fix and are mended by it; 3 fail after it)
+  10 of 10 runs caught the bug: 10 with a failing test, 0 with a test marked as a known bug
+  Tests written by AI agents that were not told about the bug (recorded in blind/plain-prompt)
+  opus-1: CAUGHT, marked as a known bug (75 tests; 0 fail and 3 are marked before the fix and are mended by it; 0 fail after it)
+  opus-2: CAUGHT, marked as a known bug (139 tests; 0 fail and 6 are marked before the fix and are mended by it; 0 fail after it)
+  opus-3: CAUGHT, marked as a known bug (129 tests; 0 fail and 4 are marked before the fix and are mended by it; 0 fail after it)
+  opus-4: CAUGHT, marked as a known bug (115 tests; 0 fail and 2 are marked before the fix and are mended by it; 0 fail after it)
+  opus-5: CAUGHT, marked as a known bug (83 tests; 0 fail and 4 are marked before the fix and are mended by it; 0 fail after it)
+  sonnet-1: CAUGHT, marked as a known bug (100 tests; 0 fail and 4 are marked before the fix and are mended by it; 0 fail after it)
+  sonnet-2: CAUGHT, marked as a known bug (101 tests; 0 fail and 4 are marked before the fix and are mended by it; 0 fail after it)
+  sonnet-3: CAUGHT, marked as a known bug (70 tests; 0 fail and 4 are marked before the fix and are mended by it; 0 fail after it)
+  sonnet-4: CAUGHT, marked as a known bug (98 tests; 0 fail and 2 are marked before the fix and are mended by it; 0 fail after it)
+  sonnet-5: CAUGHT, marked as a known bug (83 tests; 0 fail and 5 are marked before the fix and are mended by it; 0 fail after it)
+  10 of 10 runs caught the bug: 0 with a failing test, 10 with a test marked as a known bug
 
 pandas-rolling-variance (python)
   Rule: a value that has left the window must not affect the rolling variance.
@@ -103,4 +115,24 @@ sklearn-median-error (python)
   as expected  sklearn-fixed: rule holds
                  0 of 120 inputs break the rule
 
-Checks took 23 s. Results that differ from the case files: 0.
+boost-histogram-merge (cplusplus)
+  Rule: splitting the data in two and merging must give the same variance as using all of it at once.
+  Bug: https://github.com/boostorg/histogram/issues/310
+  Fix: https://github.com/boostorg/histogram/pull/311
+  as expected  histogram-buggy: 1, 2, 3 merged with 5, 6, variance = 0.625
+  as expected  histogram-buggy: 1, 2, 3, 5, 6 together, variance = 4.300000000000001
+  as expected  histogram-buggy: RULE BROKEN
+                 702 of 819 inputs break the rule
+                   smallest failing example (number 2 in the search order):
+                     [1] merged with [2]
+                     variance after merging: 0
+                     variance of all values together: 0.5
+  as expected  histogram-fixed: 1, 2, 3 merged with 5, 6, variance = 4.3
+  as expected  histogram-fixed: 1, 2, 3, 5, 6 together, variance = 4.300000000000001
+  as expected  histogram-fixed: rule holds
+                 0 of 819 inputs break the rule
+  The project's own tests (histogram/test/accumulators_weighted_mean_test.cpp)
+  as expected  histogram-buggy: the test program passed
+  as expected  histogram-fixed: the test program passed
+
+Checks took 44 s. Results that differ from the case files: 0.

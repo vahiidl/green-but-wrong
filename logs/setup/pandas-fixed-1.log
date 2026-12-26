@@ -2,4 +2,4 @@ Using CPython 3.12.16
 Creating virtual environment at: .replay/envs/pandas-fixed
 Activate with: source .replay/envs/pandas-fixed/bin/activate
 
-[ended: code(0), 27 ms]
+[ended: code(0), 16 ms]

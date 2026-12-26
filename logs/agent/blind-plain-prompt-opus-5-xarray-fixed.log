@@ -1,0 +1,19 @@
+........................................................................ [ 86%]
+.......FFFF                                                              [100%]
+=================================== FAILURES ===================================
+_______________________ test_bool_data_with_bool_weights _______________________
+[XPASS(strict)] dot(bool, bool) is a logical any, so the weighted sum saturates at 1
+________________ test_small_integers_do_not_overflow[int8-both] ________________
+[XPASS(strict)] sums are accumulated in the narrow input integer dtype and overflow
+_______________ test_small_integers_do_not_overflow[uint8-bool] ________________
+[XPASS(strict)] sums are accumulated in the narrow input integer dtype and overflow
+_______________ test_small_integers_do_not_overflow[float-int8] ________________
+[XPASS(strict)] sums are accumulated in the narrow input integer dtype and overflow
+=========================== short test summary info ============================
+FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_bool_data_with_bool_weights
+FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[int8-both]
+FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[uint8-bool]
+FAILED blind/plain-prompt/opus-5/work/test_weighted_mean_agent.py::test_small_integers_do_not_overflow[float-int8]
+4 failed, 79 passed in 1.41s
+
+[ended: code(1), 2527 ms]

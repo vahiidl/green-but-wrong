@@ -11,4 +11,4 @@ scipy==1.15.3
 threadpoolctl==3.8.0
 Using Python 3.12.16 environment at: .replay/envs/sklearn-mid
 
-[ended: code(0), 5 ms]
+[ended: code(0), 14 ms]

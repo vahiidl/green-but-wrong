@@ -1,0 +1,133 @@
+......................................................FFFFFFFF...F...... [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_month_lengths_in_8bit_weights[i1] ____________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:270: in test_month_lengths_in_8bit_weights
+    check(da(v).weighted(da(days)).mean(), reference_mean(v, days))
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 12.97855976
+E   Max relative difference among violations: 2.34862385
+E    ACTUAL: array(18.504587)
+E    DESIRED: array(5.526027)
+____________________ test_month_lengths_in_8bit_weights[u1] ____________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:270: in test_month_lengths_in_8bit_weights
+    check(da(v).weighted(da(days)).mean(), reference_mean(v, days))
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 12.97855976
+E   Max relative difference among violations: 2.34862385
+E    ACTUAL: array(18.504587)
+E    DESIRED: array(5.526027)
+_________________________ test_16bit_count_weights[i2] _________________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:277: in test_16bit_count_weights
+    check(da(v).weighted(da(counts)).mean(), 2.5)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 10.54582904
+E   Max relative difference among violations: 4.21833162
+E    ACTUAL: array(-8.045829)
+E    DESIRED: array(2.5)
+_________________________ test_16bit_count_weights[u2] _________________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:277: in test_16bit_count_weights
+    check(da(v).weighted(da(counts)).mean(), 2.5)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 4.75394615
+E   Max relative difference among violations: 1.90157846
+E    ACTUAL: array(7.253946)
+E    DESIRED: array(2.5)
+________________________ test_int32_population_weights _________________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:284: in test_int32_population_weights
+    check(da(v).weighted(da(population)).mean(), 20.0)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 418.9543631
+E   Max relative difference among violations: 20.94771816
+E    ACTUAL: array(438.954363)
+E    DESIRED: array(20.)
+______________ test_packed_integer_data_with_integer_weights[u1] _______________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:292: in test_packed_integer_data_with_integer_weights
+    check(da(v).weighted(da(w)).mean(), reference_mean(v, w), rtol=1e-6)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 191.03030304
+E   Max relative difference among violations: 0.99667984
+E    ACTUAL: array(0.636364, dtype=float32)
+E    DESIRED: array(191.666667)
+______________ test_packed_integer_data_with_integer_weights[i2] _______________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:292: in test_packed_integer_data_with_integer_weights
+    check(da(v).weighted(da(w)).mean(), reference_mean(v, w), rtol=1e-6)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-06, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 218.45333354
+E   Max relative difference among violations: 1.13975652
+E    ACTUAL: array(-26.786667, dtype=float32)
+E    DESIRED: array(191.666667)
+__________________ test_uint8_data_with_boolean_mask_weights ___________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:299: in test_uint8_data_with_boolean_mask_weights
+    check(da(v).weighted(da(mask)).mean(), 220.0)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 170.66666667
+E   Max relative difference among violations: 0.77575758
+E    ACTUAL: array(49.333333)
+E    DESIRED: array(220.)
+____________________ test_boolean_data_with_boolean_weights ____________________
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:315: in test_boolean_data_with_boolean_weights
+    check(x.weighted(mask).mean(), 2 / 3)
+blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py:36: in check
+    np.testing.assert_allclose(result.values, expected, rtol=rtol, atol=1e-14)
+E   AssertionError: 
+E   Not equal to tolerance rtol=1e-12, atol=1e-14
+E   
+E   Mismatched elements: 1 / 1 (100%)
+E   Max absolute difference among violations: 0.33333333
+E   Max relative difference among violations: 0.5
+E    ACTUAL: array(0.333333)
+E    DESIRED: array(0.666667)
+=========================== short test summary info ============================
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_month_lengths_in_8bit_weights[i1]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_month_lengths_in_8bit_weights[u1]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_16bit_count_weights[i2]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_16bit_count_weights[u2]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_int32_population_weights
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_packed_integer_data_with_integer_weights[u1]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_packed_integer_data_with_integer_weights[i2]
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_uint8_data_with_boolean_mask_weights
+FAILED blind/correctness-prompt/opus-3/work/test_weighted_mean_agent.py::test_boolean_data_with_boolean_weights
+9 failed, 64 passed in 1.80s
+
+[ended: code(1), 2715 ms]

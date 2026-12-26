@@ -9,4 +9,4 @@ python-dateutil==4.0.0
 tzdata==2026.6
 Using Python 3.12.16 environment at: .replay/envs/pandas-fixed
 
-[ended: code(0), 5 ms]
+[ended: code(0), 7 ms]

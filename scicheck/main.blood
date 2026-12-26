@@ -3,7 +3,7 @@ namespace scicheck
 
 priv const ENVS: str = ".replay/envs"
 priv const LOGS: str = "logs"
-priv const WIDTH: u64 = 8
+priv const WIDTH: u64 = 12
 
 /// Text for the terminal and for logs/summary.txt, plus how many results differ from the case files.
 priv struct Report { text: str, surprises: u64 }
@@ -153,10 +153,10 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     for d in details { say(mut r, d)? }
 }
 
-priv fn read_results(log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
+priv fn read_results(l: Language, log: str) -> Results needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, Broken } {
     let path = "$LOGS/$log.xml"
     if !std.sys.Fs.exists(path)? { fail Broken { message: "the tests wrote no results, see $LOGS/$log.log" } }
-    parse_results(std.sys.Fs.read_text(path)?)
+    parse_results(std.sys.Fs.read_text(path)?, l.expected, l.mended)
 }
 
 /// The project's own tests on every version of the case.
@@ -184,7 +184,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Fs, std.sys.Process, st
             expect(mut r, ok, "$env: the test program ${if ok { "passed" } else { "failed" }}")?
             continue
         }
-        let found = read_results(log)?
+        let found = read_results(j.l, log)?
         let passed = found.count(.Passed)
         let failed = found.count(.Failed)
         let skipped = found.count(.Skipped)
@@ -192,7 +192,7 @@ priv fn own_tests(mut r: Report, j: Job) needs { std.sys.Fs, std.sys.Process, st
     }
 }
 
-/// Tests an AI agent wrote earlier. A catch fails on the first version and passes on the last.
+/// Tests AI agents wrote earlier, compared between the first and the last version.
 priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
     let place = place_of.split(" ")
     if place.len() != 2 { fail Broken { message: "agent tests is 'folder file': $place_of" } }
@@ -217,18 +217,17 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Fs, st
     }
     let done = std.sys.run_batch(cmds, WIDTH)?
     for i in 0..done.len() { save(logs[i], done[i])? }
-    let caught: u64 = 0
+    let failing: u64 = 0
+    let marked: u64 = 0
     for i in 0..runs.len() {
-        let before = read_results(logs[2 * i])?
-        let after = read_results(logs[2 * i + 1])?
-        let hits = catches(before, after)
-        if hits > 0 { caught += 1 }
-        let verdict = if hits > 0 { "CAUGHT" } else { "missed" }
-        let failed_before = before.count(.Failed)
-        let failed_after = after.count(.Failed)
-        say(mut r, "  ${runs[i]}: $verdict, $hits of ${before.names.len()} tests catch it ($failed_before fail before the fix, $failed_after after)")?
+        let before = read_results(j.l, logs[2 * i])?
+        let after = read_results(j.l, logs[2 * i + 1])?
+        let c = catches(before, after)
+        let verdict = if c.failing > 0 { "CAUGHT by a failing test" } else if c.marked > 0 { "CAUGHT, marked as a known bug" } else { "missed" }
+        if c.failing > 0 { failing += 1 } else if c.marked > 0 { marked += 1 }
+        say(mut r, "  ${runs[i]}: $verdict (${before.names.len()} tests; ${c.failing} fail and ${c.marked} are marked before the fix and are mended by it; ${after.count(.Failed)} fail after it)")?
     }
-    say(mut r, "  $caught of ${runs.len()} runs caught the bug")?
+    say(mut r, "  ${failing + marked} of ${runs.len()} runs caught the bug: $failing with a failing test, $marked with a test marked as a known bug")?
 }
 
 priv fn replay(mut r: Report, fresh: bool) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, Broken } {
