@@ -1,6 +1,6 @@
 name: sklearn-bayesian-ridge
 rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times
-scope: One float64 predictor and response, an intercept, the same priors and the same number of updates in both fits. The counts are positive integers that total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
+scope: One float64 predictor and response, an intercept, scikit-learn's default priors and starting values, and the same number of updates in both fits. The counts are positive integers that total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
 # With the same stopping settings one fit can still stop an update earlier. Compare n_iter_ or fix max_iter.
 units: none. Both predictor and response are dimensionless. The slope measures response per predictor unit.
 bug: https://github.com/scikit-learn/scikit-learn/issues/16298
