@@ -1,0 +1,23 @@
+name: mdanalysis-speed
+rule: A constant speed covers 1000 times as much distance in a picosecond as in a femtosecond
+scope: Nonnegative binary64 speeds in Å/fs whose product with 1000 is finite.
+units: Å/ps
+bug: https://github.com/MDAnalysis/mdanalysis/issues/5051
+fix: https://github.com/MDAnalysis/mdanalysis/pull/5053
+language: python
+toolchain: 3.12
+run: mdanalysis-buggy broken
+run: mdanalysis-fixed holds
+setup: from MDAnalysis import units
+example: one angstrom per femtosecond | units.convert(1, "A/fs", "A/ps") | 1000
+example source: SI prefixes give 10^-12 / 10^-15 = 1000 femtoseconds in a picosecond. At 1 Å per femtosecond the distance is 1000 Å.
+sizes: 1
+one speed: 1.0 | 0.0 | 0.125 | 2.75
+result: units.convert({speed}, "A/fs", "A/ps")
+reference: {speed} * 1000
+rtol: 0
+tolerance reason: The factor 1000 is exactly representable. One binary64 multiplication gives the reference.
+show: {speed} Å/fs
+show result: converted speed
+show reference: distance in one picosecond
+own tests: MDAnalysisTests.utils.test_units::TestConversion::test_speed
