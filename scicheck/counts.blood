@@ -5,6 +5,7 @@ pub struct Counts {
     grid: u64 = 0
     selected: u64 = 0
     ran: u64 = 0
+    both_finite: u64 = 0
     comparable: u64 = 0
     matching_nan: u64 = 0
     matching_infinity: u64 = 0
@@ -20,6 +21,7 @@ pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
     n.ran += 1
     let infinity = 1.0 / 0.0
     if std.f64.abs(a) < infinity && std.f64.abs(b) < infinity {
+        n.both_finite += 1
         n.comparable += 1
     } else if std.f64.is_nan(a) && std.f64.is_nan(b) {
         n.matching_nan += 1
@@ -34,8 +36,22 @@ pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
 }
 
 pub fn coverage(n: Counts) -> str {
-    let mark = if n.comparable == 0 { "incomplete" } else if n.comparable < n.selected { "partial" } else { "complete" }
-    "$mark — grid ${n.grid}, selected ${n.selected}, ran ${n.ran}, comparable ${n.comparable}, matching NaN ${n.matching_nan}, matching infinity ${n.matching_infinity}, broken ${n.broken}"
+    let mark = if n.comparable == 0 && n.broken == 0 { "incomplete" } else if n.comparable < n.selected { "partial" } else { "complete" }
+    let extra = if n.comparable > n.both_finite { ", comparable including documented matches ${n.comparable}" } else { "" }
+    "$mark — grid ${n.grid}, selected ${n.selected}, ran ${n.ran}, both finite ${n.both_finite}$extra, matching NaN ${n.matching_nan}, matching infinity ${n.matching_infinity}, broken ${n.broken}"
+}
+
+test "a nonfinite result against a finite reference breaks an otherwise noncomparable grid" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: python\none x: 'nan' | 'inf'\nresult: float({x})\nreference: 2")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.outcome == "broken" && f.counts.broken == 2 && f.counts.comparable == 0
+        assert coverage(f.counts).contains("both finite 0") && !coverage(f.counts).contains("incomplete")
+        let findings: Vec<Finding> = [f]
+        assert apply_reviews(mut findings, Map.new()) == 1
+    }
 }
 
 test "nonfinite mismatches break the rule and special matches require documentation to count" {

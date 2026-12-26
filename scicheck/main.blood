@@ -169,8 +169,8 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         details.push("                 $label$failing of $tried inputs break the rule")
         for e in example { details.push(e.clone()) }
     }
-    let verdict = if counts.comparable == 0 { "" } else if counts.broken > 0 { "RULE BROKEN — " } else { "rule holds — " }
-    let ok = counts.comparable > 0 && (counts.broken > 0) == c.runs[at].broken
+    let verdict = if counts.broken > 0 { "RULE BROKEN — " } else if counts.comparable == 0 { "" } else { "rule holds — " }
+    let ok = if c.runs[at].broken { counts.broken > 0 } else { counts.broken == 0 && counts.comparable > 0 }
     expect(mut r, ok, "$env: $verdict${coverage(counts)}")?
     for d in details { say(mut r, d)? }
 }
@@ -506,6 +506,12 @@ test "replay rejects a fixed version with no comparable input" {
         let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
         let o = std.sys.Output { status: .Code(0), stdout: "nan nan\n", stderr: "" }
         judge(mut r, j, 0, o)?
-        assert r.surprises == 1 && r.text.contains("comparable 0") && !r.text.contains("rule holds")
+        assert r.surprises == 1 && r.text.contains("both finite 0") && !r.text.contains("rule holds")
+        o.stdout = "inf 2\n"
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 2 && r.text.contains("RULE BROKEN")
+        j.c.runs[0].broken = true
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 2
     }
 }
