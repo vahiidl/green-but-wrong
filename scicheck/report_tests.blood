@@ -36,3 +36,28 @@ test "options reject typos and out of range timeouts" {
     assert (try options(["check", "a", "--typo", "b"])).is_err()
     assert options(["check", "a", "--format", "html", "b"])?.files.len() == 2
 }
+
+test "repeated runs preserve prior evidence and record errors separately" {
+    provide { std.sys.Host } {
+        let t = std.r#test.TempDir.new()?
+        let dir = t.path()
+        defer std.r#test.TempDir.close(move t)?
+        let path = "$dir/rule"
+        std.sys.write_text(path, "name: ok\nlanguage: python\nresult: 2\nreference: 2")?
+        let args: Vec<str> = ["check", path.clone(), "--log-dir", "$dir/logs"]
+        assert local(args)? == 0
+        std.sys.write_text(path, "malformed")?
+        let refused = try {
+            let _ = local(args)?
+            false
+        } catch { Broken { .. } => true, _ => ? }
+        assert refused
+        let reports: u64 = 0
+        let errors: u64 = 0
+        for e in std.sys.Fs.list("$dir/logs")? {
+            if std.sys.Fs.exists("$dir/logs/${e.name}/report.json")? { reports += 1 }
+            if std.sys.Fs.exists("$dir/logs/${e.name}/error.txt")? { errors += 1 }
+        }
+        assert reports == 1 && errors == 1
+    }
+}

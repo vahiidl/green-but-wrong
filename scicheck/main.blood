@@ -244,7 +244,7 @@ priv fn agent_tests(mut r: Report, j: Job, place_of: str) needs { std.sys.Env, s
     let logs: Vec<str> = []
     for name in runs {
         for v in versions {
-            let log = "agent/${folder.replace("/", "-")}-$name-${j.c.runs[v].env}"
+            let log = "agent/${j.c.name}-${folder.replace("/", "-")}-$name-${j.c.runs[v].env}"
             let target = "$folder/$name/work/$file"
             if !j.l.agent_tests_build.is_empty() {
                 builds.push(command_for(j, j.c.runs[v], j.l.agent_tests_build, target, "${j.work}/$log.xml", 300)?)
@@ -343,9 +343,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
         }
-        std.sys.Fs.make_dir_all(".replay/runs")?
-        let temp = std.r#test.TempDir.new_in(std.sys.Fs.resolve(".replay/runs")?, "run")?
-        r.root = std.r#test.TempDir.keep(move temp)
+        r.root = run_dir(".replay/runs")?
         std.sys.Stdio.eprintln("Replay log folder ${r.root}")
         replay(mut r, !again, only, isolated)?
         clean_folder(local_details()?, r.root)?
