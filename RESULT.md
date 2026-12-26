@@ -55,7 +55,7 @@ The [xarray notes](docs/candidates/python-b.md) describe a chunked `cumsum` diff
 
 - That we found a confirmed new bug.
 - That AI agents miss these errors, or that our rules or instructions help them.
-- That the tool saves review time or improves decisions. Nobody outside this project has used it.
+- That the tool saves review time or improves decisions.
 - That these 39 cases represent numerical bugs in general. We chose each rule knowing the bug.
-- That it finds more than Hypothesis, GeMTest or mutation tools, or that the idea is new. It is not; see the [comparison of existing tools](docs/landscape-open-source.md).
+- That it finds more bugs than Hypothesis, GeMTest or mutation tools. The [comparison](docs/landscape-open-source.md) describes their features.
 - That it is fast, or that passing means a project is correct.
