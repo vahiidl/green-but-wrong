@@ -38,7 +38,8 @@ That does not make each calculation right for all inputs: a pandas rolling varia
 ## Use a case in your own project
 
 1. Look for a calculation you also have in the [list](cases/README.md), which is
-   sorted by kind of calculation. Its link opens the test.
+   sorted by kind of calculation. Its link opens the test. If nothing fits, try the
+   [checklist](CHECKLIST.md) on your function instead.
 2. Ask whether the rule should hold for your function too. The `scope` line in the
    `.case` file next to the test says where it holds for the library. Your own
    function may promise more or less, and sometimes only a part fits.
@@ -53,7 +54,6 @@ That does not make each calculation right for all inputs: a pandas rolling varia
    otherwise pytest skips it without a word.
 
 If your function is in another language, copy all the inputs and the right numbers.
-If nothing in the list fits, try the [checklist](CHECKLIST.md) on your function.
 Know an error that is missing? [Add it](CONTRIBUTING.md).
 
 Only step 3 needs more than your own setup. It is written for Linux. Python tests need

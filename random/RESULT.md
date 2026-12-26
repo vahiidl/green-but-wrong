@@ -61,7 +61,7 @@ The share of failures depends on how we mixed the draws. It is not a probability
 
 ## Tolerances that changed
 
-- **pandas-rolling-variance, 0.1% to 1%.** This is an empirical margin. pandas recomputes a window when fewer than about three digits remain after one step, and rounding in the steps before can use up more than that. The largest error was 0.24% in our corrected runs and 0.40% in those of the second agent. For windows of 30, outside the scope, a separate search gave 0.52%.
+- **pandas-rolling-variance, 0.1% to 1%.** This is an empirical margin. pandas recomputes a window when fewer than about three digits remain after one step, and rounding in the steps before can use up more than that. The largest error was 0.24% in our corrected runs and 0.40% in those of the second agent.
 - **boost-math-hypergeometric, 1e-12 to 1e-9.** The first draws up to a population of 1,000 all passed. Trying every pair up to 1,000 found an error of 7e-11 for 209 successes in 989. The generator now also draws close to that point.
 - **scipy-tukey-support, 0 to 4e-16.** Three roundings in float64.
 - **boost-math-binomial and scipy-noncentral-t** no longer need an absolute allowance.
@@ -71,7 +71,7 @@ The share of failures depends on how we mixed the draws. It is not a probability
 - **Dask lookup.** A reviewer tried identical order and price data. The draws had omitted them.
 - **Dask cumulative product and Astropy polar angle.** The same reviewer tried a float32 accumulator and a negative height. Both were outside the old scopes, so they were not drawn.
 - **Number types.** Several generators turned their numbers into Python floats, so float32 was not drawn for those rules.
-- **Hypergeometric kurtosis.** See above. A rule can pass 25,000 draws and still fail in one narrow place.
+- **Hypergeometric kurtosis.** See above. The first draws passed and a search of every pair found one narrow place where the old allowance was too small.
 
 ## A second check
 

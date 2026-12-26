@@ -4,16 +4,16 @@ Take one function and its tests, and answer each question for them. Skip what
 does not fit. The answers below come from real cases, and **this checklist is
 [not shown to help](README.md#does-advice-help-to-find-such-errors)**.
 
-Each project name opens a small test. Copy it to an empty folder and run the two
-commands at its top: the first fails and shows the wrong number, the second passes.
+Each project name opens a small test of that case. You do not have to run it.
 The groups say [what happened to the wrong number](reasons/RESULT.md), most frequent first.
 
 ## The test never tried an input that goes wrong
 
 **Which input would make this go wrong, and does any test use it?**
 The old [NumPy](cases/numpy-zero-weight.py) test for weighted quantiles never gave the smallest value a weight of zero.
-For the values 0, 1 and 2 with weights 0, 0 and 1 the smallest is 2. NumPy gave **0**.
+Take the values 0, 1 and 2 with weights 0, 0 and 1: no copies of 0 and 1, so only 2 is left and the smallest is 2. NumPy gave **0**.
 Decide also what should happen for bad input, such as an empty list or a missing value. An error can be the right answer.
+In pytest, `with pytest.raises(ValueError):` above the call passes only if that error comes.
 
 **Could this input hide a mistake?**
 The old [mlpack](cases/mlpack-batch-norm.cpp) test saved settings and loaded them again. Loading put every setting back to its default.
@@ -36,7 +36,9 @@ instead of **1 January**. The [comparison](docs/candidates/new-cases.md#pvlib-su
 At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of
 **0.142723** against the [old reference](docs/candidates/new-cases.md#single-value) of
 **0.142793** kPa/°C. The error was about 0.00007 kPa/°C. The test allowed 0.005, seventy times as much.
-Allow what rounding needs, not what makes the test pass. If your data are noisy,
+Allow what rounding needs, not what makes the test pass. For a short calculation
+`pytest.approx(expected, rel=1e-9)` is a wide enough start. For an expected zero, `rel` does nothing:
+give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
 first test the function on data without noise, where you know the exact answer.
 
 **Is converting there and back your only check?** 1 Å/fs is **1000** Å/ps.
@@ -59,14 +61,16 @@ finished because the equality check was commented out.
 
 In [scikit-learn](cases/3-sklearn-bayesian-ridge.py) the old [prediction check](reasons/trials/python.txt#L13-L17) ran and failed.
 Its authors had told pytest to expect that, so the run still counted as a success (`XFAIL`).
-Add `-ra` to your own pytest command to see such tests and skipped ones.
-Pytest runs only files named `test_*.py` or `*_test.py`, unless you name the file. It does not mention the others.
+Run your own tests with `pytest -ra -v`. It lists every test that ran and marks these as `XFAIL` or `SKIPPED`.
+Look for each of your tests in that list. Pytest says nothing about a file that is not named
+`test_*.py` or `*_test.py`, or a function whose name does not start with `test`.
 
 ## What to do next
 
 Write down one thing that must always be true of your result, and for which inputs.
 For a rolling variance: a value that has left the window no longer matters.
-[Hypothesis](https://hypothesis.readthedocs.io/) then tries many inputs for you:
+[Hypothesis](https://hypothesis.readthedocs.io/) then picks inputs from the range you give
+and calls the test once for each, normally 100 times. Save this as `test_old_value.py`:
 
 ```python
 import pandas as pd, pytest
@@ -82,7 +86,8 @@ def test_old_value_does_not_matter(old):
 uv run --python 3.12 --with pandas==2.3.3 --with hypothesis --with pytest pytest test_old_value.py
 ```
 
-Give it every value your function should accept. In [our runs](bench/RESULT.md) for this
+It should fail, because pandas 2.3.3 has the error. With 3.0.0 it passes.
+Make the range as wide as what your function should accept. In [our runs](bench/RESULT.md) for this
 error it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
 
 We read selected tests with AI agents, not whole test suites, and have not tried this

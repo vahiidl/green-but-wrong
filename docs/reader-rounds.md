@@ -51,6 +51,11 @@ show that the project helps people. Problems from real users go first.
 | 3 | same | 19 rules that held and 25 changed ones do not add up to 39 | The README says which overlap |
 | 3 | same | The results of the first trial took three readings | A small table, now with the third request too |
 | 3 | Add a case (Codex) | `pytest.approx` accepts zero for a right number near 10⁻¹⁸ | The guide says to set `abs=0` |
+| 3 | Checklist on an own function, as a scientist who hardly knows testing (Codex) | A test without `test_` in its function name was never run, and `-ra` did not show that | The checklist says to use `-ra -v` and look for each test |
+| 3 | same | "Allow what rounding needs" and "an error can be the right answer" did not say how | One line of pytest for each, also for an expected zero |
+| 3 | same | The example failed as intended, but looked like a mistake. "Every value" sounded like a list to write | The page says what should happen and that Hypothesis picks the values |
+| 3 | same | "Copy it and run the two commands" sounded like work for each of ten links | The page says that running them is optional |
+| 3 | Look again at the corrected scopes (Codex) | The ridge rule fails for targets near 10⁻¹⁷⁴, inside its new scope | The scope now limits small sizes too |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
@@ -62,4 +67,6 @@ planted in their function. After the checklist their eight tests caught all five
 It is one AI agent with one function, so this is no evidence that the page helps.
 
 In round 3 the first reader found two errors in their own new code with our cases,
-and the third built a working case from a fixed SciPy error in two minutes.
+and the third built a working case from a fixed SciPy error in two minutes. The second
+found with the checklist that two readings at almost the same time gave their growth
+rate a meaningless number.
