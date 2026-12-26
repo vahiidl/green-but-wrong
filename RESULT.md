@@ -49,7 +49,7 @@ The [xarray notes](docs/candidates/python-b.md) describe a chunked `cumsum` diff
 
 - We replayed 39 real, fixed numerical bugs from 12 projects in 4 languages with one command and raw logs.
 - For 21 of them, the selected upstream command exited 0 on the affected version in the same replay.
-- For a user's own project, the tool checks rules in Python and C++, names the copy it tested, and writes a small test they can keep.
+- For Python and C++, `under test` identifies the module or header to check. On a mismatch, `--write-tests` can save a standalone test.
 
 ## Not safe to claim
 
