@@ -12,8 +12,15 @@ import run
 class Runner(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.commit = run.text_commit("b350af3")
-        cls.full = run.prompts(cls.commit, True)
+        cls.saved = json.loads((run.ROOT / "raw/manifest.json").read_text())
+        cls.commit = cls.saved["text_commit"]
+        cls.full = run.prompts(None, True)
+
+    def test_archived_prompts_without_git(self):
+        with patch("run.subprocess.check_output", side_effect=AssertionError("Git called")):
+            include = self.saved["existing_tests"]
+            prompts = run.prompts(None, include)
+            self.assertEqual(self.saved, run.manifest(prompts, self.commit, include))
 
     def test_schedule(self):
         prompts = self.full
@@ -31,7 +38,7 @@ class Runner(unittest.TestCase):
             self.assertTrue(prompts[label, "facts"].endswith(check))
 
     def test_omit_existing_tests(self):
-        short = run.prompts(self.commit, False)
+        short = run.prompts(None, False)
         self.assertEqual(run.jobs(short), run.jobs(self.full))
         for key, prompt in self.full.items():
             if key[1] == "test":

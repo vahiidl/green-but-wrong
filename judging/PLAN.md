@@ -62,3 +62,7 @@ An unreadable answer is asked for once more, then counted as wrong.
 - The new descriptions no longer say what the failing test does, so the topic alone may give the side away. The failing test shows the topic in all three versions. The difference between the versions stays fair, but the plain scores say little, and a high score for version 1 leaves less room for the facts to help.
 - The trial therefore tests a rule and a worked answer. It says nothing about a description of the existing tests.
 - One explanation (w23) lost two words, so that all pairs stay within 20% without this part.
+
+**26 December 2026, after the independent review.** We recorded two departures from the plan.
+- Selection. The readers screened 997 titles from August through December and opened 316 distinct issues. Contrary to the plan, neither [reader 1](reader-1.csv) nor [reader 2](reader-2.csv) recorded an individual reason for the other 681 titles.
+- Judging. Before the run we added a stop after eleven answers remained unreadable on retry. All 480 first replies were readable, so the stop never fired.

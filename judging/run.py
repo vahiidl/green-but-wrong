@@ -82,11 +82,14 @@ def text_commit(revision):
 
 
 def explanation(commit, label, version, existing_tests):
-    path = f"judging/texts/{label}/{version}.md"
-    text = subprocess.check_output(
-        ["git", "show", f"{commit}:{path}"], cwd=ROOT,
-        stderr=subprocess.DEVNULL, timeout=10, text=True,
-    ).strip()
+    path = f"texts/{label}/{version}.md"
+    if commit is None:
+        text = (ROOT / path).read_text(encoding="utf-8").strip()
+    else:
+        text = subprocess.check_output(
+            ["git", "show", f"{commit}:judging/{path}"], cwd=ROOT,
+            stderr=subprocess.DEVNULL, timeout=10, encoding="utf-8",
+        ).strip()
     paragraphs = text.split("\n\n")
     if (len(paragraphs) != 3 or not all(p.strip() for p in paragraphs)
             or (version == "facts" and not paragraphs[-1].startswith("**Existing tests:**"))):

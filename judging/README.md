@@ -1,6 +1,6 @@
 # Running the trial
 
-Read [the plan](PLAN.md) and [the isolation check](ISOLATION.md). Use Python 3 on Linux. Set `TMPDIR` to an existing private scratch folder and sign in to both command line clients.
+Read [the plan](PLAN.md) and [the isolation check](ISOLATION.md). Use Python 3 on Linux. Scoring uses the archived texts and replies. It checks every request hash without Git or a model login. To run new sessions, set `TMPDIR` to an existing private scratch folder and sign in to both command line clients.
 
 - `python3 judging/run.py pilot` uses only the two examples in the script. Both judges returned readable answers. We kept the wording.
 - `python3 judging/run.py trial COMMIT --existing-tests include` reads both texts from the named Git commit. Use `omit` to remove the final paragraph about existing tests from both texts and the facts-only check.
