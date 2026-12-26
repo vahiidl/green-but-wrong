@@ -1,5 +1,7 @@
 name: julia-range-mean
 rule: listing every element of an integer range must preserve its mean
+scope: Nonempty unit-step Int64 ranges of at most four values whose endpoints fit in Int64. Empty ranges have no finite mean.
+units: Same units as the integers in the range.
 bug: https://github.com/JuliaLang/julia/issues/50982
 fix: https://github.com/JuliaStats/Statistics.jl/pull/150
 language: julia
@@ -12,12 +14,13 @@ prepare: git -C {env} checkout -q --detach FETCH_HEAD
 
 setup: using Statistics
 setup: sample(a, n) = a:(a + (n - 1))
-probe: mean of the largest Int alone | mean(typemax(Int):typemax(Int)) | -1.0 | 9.223372036854776e18
+example: mean of the largest Int alone | mean(typemax(Int):typemax(Int)) | 9.223372036854776e18
+example source: A singleton has its own mean. The largest Int64 is 2^63 - 1, which rounds to 2^63 as a Float64.
 sizes: 1 2 3 4
 one start: 0 | 2^61 | 2^62 | -2^62 | typemin(Int)
 result: mean(sample({start}, {n}))
 reference: mean(collect(sample({start}, {n})))
-# Near 2^62 the float spacing exceeds one. Allow several rounding steps.
+tolerance reason: Near 2^62 the float spacing exceeds one. Allow several rounding steps.
 rtol: 1e-15
 show: integer range starting at {start}, length {n}
 show result: range mean

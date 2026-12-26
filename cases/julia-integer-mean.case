@@ -1,5 +1,7 @@
 name: julia-integer-mean
 rule: converting exactly representable integers to double precision must preserve their mean
+scope: Two to four multiples of 2^61 with magnitude at most 2^62. Arbitrary Int64 values can lose information on conversion to Float64.
+units: Same units as the observations.
 bug: https://github.com/JuliaStats/Statistics.jl/issues/22
 fix: https://github.com/JuliaStats/Statistics.jl/pull/25
 language: julia
@@ -14,12 +16,13 @@ prepare: sed -i s/10745b16-79ce-11e8-11f9-7d13ad32a3b2/2448a416-1819-4025-9a07-2
 
 setup: using Statistics
 setup: @assert pathof(Statistics) == joinpath(pwd(), "src", "Statistics.jl")
-probe: mean of two maximum integers | mean(fill(typemax(Int), 2)) | -1.0 | 9.223372036854776e18
+example: mean of two copies of 2^62 | mean([2^62, 2^62]) | 4611686018427387904
+example source: Two copies of 2^62 have sum 2^63. Dividing by 2 gives exactly 4611686018427387904.
 sizes: 2 3 4
 each sample: 0 | 2^61 | 2^62 | -2^62
 result: mean({sample})
 reference: mean(Float64.({sample}))
-# The sums are exact in Float64. Only division by three can round.
+tolerance reason: The sums are exact in Float64. Only division by three can round.
 rtol: 1e-15
 show: sample {sample}
 show result: integer mean

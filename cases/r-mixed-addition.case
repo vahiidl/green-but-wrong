@@ -1,5 +1,7 @@
 name: r-mixed-addition
 rule: reversing the operands must preserve the sum of a matrix and an integer
+scope: Finite quarter steps and small integers in a single cell. Operand order cannot be reversed this way for subtraction or division.
+units: Both addends and the result have the same units.
 bug: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
 language: r
@@ -8,13 +10,14 @@ run: r-mixed-addition-before broken e93156780b17468b6aa63b91cd61f7869984c830
 run: r-mixed-addition-after holds 9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
 
 setup: library(matrixStats)
-probe: reversed sum of 1.5 and 1 | x_OP_y(matrix(1.5), 1L, "+", commute=TRUE) | 2 | 2.5
+example: reversed sum of 1.5 and 1 | x_OP_y(matrix(1.5), 1L, "+", commute=TRUE) | 2.5
+example source: One whole plus three halves gives five halves, or 2.5.
 sizes: 1
 one value: 1 | 1.5 | -0.5 | 2.25 | -2.75
 one offset: -2L | 0L | 1L | 5L
 result: x_OP_y(matrix({value}), {offset}, "+", commute=TRUE)
 reference: x_OP_y(matrix({value}), {offset}, "+")
-# Each sum is a small multiple of one quarter.
+tolerance reason: Each sum is a small multiple of one quarter.
 rtol: 0
 show: one-cell matrix containing {value} and integer {offset}
 show result: integer plus matrix

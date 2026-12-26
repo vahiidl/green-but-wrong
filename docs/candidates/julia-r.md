@@ -6,7 +6,7 @@ Each install replaces the environment folder. See `logs/summary.txt` and
 the corresponding `logs/rule-*` and `logs/own-tests-*` files after each run.
 
 These cases need Docker Engine with relative bind mounts (tested on Linux
-x86-64 with Docker 28) and git. The image digest pins the runtime and system
+x86-64 with Docker 28) and git. The Julia 1.4 case also uses GNU sed. The image digest pins the runtime and system
 libraries. Docker can reuse the same layers across environments. This avoids
 unpacking Julia for every commit and building R and its dependencies locally.
 Only setup needs the network. The trials and upstream tests run offline with
@@ -74,3 +74,21 @@ Some matrixStats scripts generate random inputs.
 - [matrixStats #170](https://github.com/HenrikBengtsson/matrixStats/issues/170) can select a missing index. [Weighted means with missing values](https://github.com/HenrikBengtsson/matrixStats/commit/c5f1b04) can return NaN. We wanted finite wrong numbers.
 - [Weighted median with zero weights](https://github.com/HenrikBengtsson/matrixStats/commit/e48e722) changed the handling of ties too. I did not isolate a finite example.
 - [zoo lag](https://github.com/cran/zoo/commit/74d0757830c6a88c66ce271a3c63b88aaeab963a) involved uninitialized memory. I excluded it because the value could vary.
+
+## Worked examples
+
+The parser did not yet accept the new example fields during these runs.
+Each expression ran directly as a probe in the generated program on both
+revisions. All eight missed the hand calculation on the parent and agreed
+within tolerance on the fix. See each case's `example source` for the arithmetic.
+
+| Case | Parent | Fix | Hand calculation |
+|---|---:|---:|---:|
+| julia-quantile-shape | 3 | 2.5 | 2.5 |
+| julia-quantile-width | −132 | −4 | −4 |
+| julia-range-mean | −1 | 9.223372036854776e18 | 2^63 − 1 rounded to Float64 |
+| julia-integer-mean | −4.611686018427388e18 | 4.611686018427388e18 | 2^62 |
+| r-mad-subset | 3 | 1 | 1 |
+| r-mixed-addition | 2 | 2.5 | 2.5 |
+| r-frequency-variance | 2 | 1.3333333333333333 | 4/3 |
+| r-array-variance | 2.5 | 1.6666666666666665 | 5/3 |

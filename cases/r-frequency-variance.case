@@ -1,5 +1,7 @@
 name: r-frequency-variance
 rule: frequency weights must give the same sample variance as repeating each observation
+scope: Positive integer counts with at least two observations in total. Reliability weights need a different variance correction.
+units: Squared sample units. Frequencies are counts.
 bug: https://github.com/HenrikBengtsson/matrixStats/issues/72
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0
 language: r
@@ -8,14 +10,15 @@ run: r-frequency-variance-before broken d4bbd78689dd0ad2b30faf559a06c996e6971f7a
 run: r-frequency-variance-after holds b121ae781446037d3d9bc43701c57d96584de1d0
 
 setup: library(matrixStats)
-probe: variance of 1 and 3 each observed twice | weightedVar(c(1,3), c(2,2)) | 2 | 1.3333333333333333
+example: variance of 1 and 3 each observed twice | weightedVar(c(1,3), c(2,2)) | 1.3333333333333333
+example source: For [1, 1, 3, 3] the mean is 2. Four squared deviations of 1 divided by 4 - 1 give 4/3.
 sizes: 2 3
 each sample: 1 | 3 | 4
 distinct sample: 2
 each counts: 1 | 2 | 3
 result: weightedVar({sample}, {counts})
 reference: var(rep({sample}, {counts}))
-# Normalizing weights and centering introduce rounding in different orders.
+tolerance reason: Normalizing weights and centering introduce rounding in different orders.
 rtol: 1e-12
 show: sample {sample} with frequencies {counts}
 show result: weighted variance

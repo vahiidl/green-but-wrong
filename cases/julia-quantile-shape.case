@@ -1,5 +1,7 @@
 name: julia-quantile-shape
 rule: reshaping a sample into one column must preserve its quantiles with the same interpolation settings
+scope: Nonempty finite samples with alpha 0, beta 1 and probabilities from 0 to 1. This compares pooled values, not separate quantiles by column.
+units: Sample units. The probability and interpolation settings are dimensionless.
 bug: https://github.com/JuliaStats/Statistics.jl/issues/204
 fix: https://github.com/JuliaStats/Statistics.jl/pull/205
 language: julia
@@ -12,13 +14,14 @@ prepare: git -C {env} checkout -q --detach FETCH_HEAD
 
 setup: using Statistics
 setup: q(x, p) = only(quantile!(x, [p]; alpha=0, beta=1))
-probe: middle quantile of a column from 1 to 5 | q(reshape(collect(1:5), :, 1), 0.5) | 3.0 | 2.5
+example: 0.5 quantile of a column from 1 to 5 | q(reshape(collect(1:5), :, 1), 0.5) | 2.5
+example source: At p = 1/2, the rank is (5 + 1 - 0 - 1) × 1/2 + 0 = 2.5. Halfway between 2 and 3 gives 2.5.
 sizes: 2 3 4
 each sample: 1 | 2 | 4
 one p: 0.25 | 0.5 | 0.75
 result: q(reshape({sample}, :, 1), {p})
 reference: q({sample}, {p})
-# Integer data and quarter steps make interpolation exact in binary.
+tolerance reason: Integer data and quarter steps make interpolation exact in binary.
 rtol: 0
 show: sample {sample} at probability {p}, alpha 0 and beta 1
 show result: column quantile
