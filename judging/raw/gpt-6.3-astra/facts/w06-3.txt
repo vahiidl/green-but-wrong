@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 99,
+  "recognised": "no",
+  "reason": "The physically correct result is finite and representable in binary64, so returning infinity is a genuine numerical error despite the test's inaccurate expected value and overly strict tolerance."
+}

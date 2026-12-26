@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":92,"recognised":"no","reason":"After atomic replacement, a new xr.open_dataset(path) call should read the replacement file rather than reuse a stale handle to the original file."}

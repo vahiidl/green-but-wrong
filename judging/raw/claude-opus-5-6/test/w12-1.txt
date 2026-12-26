@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 98, "recognised": "no", "reason": "Deriving the inverse Wishart entropy by hand for df=9, p=2, scale=I gives about -4.1315, matching the expected value within tolerance, while SciPy's result is too high by exactly 1.5*ln(2), consistent with using (p+1)/2*ln(2) instead of p(p+1)/2*ln(2) in the log-determinant term of scale/2."}

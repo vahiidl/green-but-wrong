@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 96, "recognised": "no", "reason": "The Fisk survival function for shape 2 is exactly 1/(1 + x²), so at x = 1e10 the correct value is about 1e-20, which binary64 represents easily, and the returned 0.0 is a total loss of relative accuracy consistent with cancellation from computing one minus a CDF that rounded to 1."}

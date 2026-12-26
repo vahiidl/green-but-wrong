@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The inverse link suffers catastrophic cancellation when computing exp(-z) - 1 near zero, producing a roughly 10% relative error that could be avoided with expm1, although the test's expected value is also slightly imprecise."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The analytical inverse-Wishart entropy formula gives approximately -4.1315, confirming that SciPy's reported value is incorrect."}

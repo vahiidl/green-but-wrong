@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The discrepancy is one binary64 rounding step, consistent with ordinary floating-point rounding in linear interpolation rather than a library defect."}

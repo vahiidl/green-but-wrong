@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The Paule–Mandel estimator is 0.9, but the implementation incorrectly returns zero when the initial tau2 exceeds the solution and produces a negative estimating equation."}

@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 93, "recognised": "no", "reason": "The Paule-Mandel equation 2/(0.1+tau2) = 2 has the unique positive solution tau2 = 0.9, but starting at 1.0 (above the root) makes the estimating equation negative, and the iterative routine appears to treat this as a boundary case and return 0 instead of stepping back down to the root."}

@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 70, "recognised": "no", "reason": "maxabs is meant to return the maximum absolute difference, but it subtracts the uint8 arrays without promoting them, so 1 - 3 silently wraps to 254 and gives a wrong result for valid numeric input, with no documented dtype restriction, although this follows standard NumPy unsigned arithmetic."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":85,"recognised":"no","reason":"The test demands near-correct rounding of an individual entry, whereas SciPy's adaptive Padé matrix exponential provides no such entrywise accuracy guarantee."}

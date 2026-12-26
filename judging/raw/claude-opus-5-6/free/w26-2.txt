@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 77, "recognised": "no", "reason": "maxabs is documented as returning the maximum absolute error, but it subtracts uint8 inputs without promoting them, so 1-3 wraps to 254 and it silently returns a wrong value for valid numeric inputs whose true answer of 2 is exactly representable."}

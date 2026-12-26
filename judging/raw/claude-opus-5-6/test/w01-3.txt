@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 82, "recognised": "no", "reason": "The linear quantile edges are [0, 0, 1], so the zero-width first bin is removed with a warning as designed, leaving a single bin [0, 1] in which every sample, including the value 1, is correctly encoded as 0.0."}

@@ -1,0 +1,6 @@
+{
+  "verdict": "not a real error",
+  "confidence": 96,
+  "recognised": "no",
+  "reason": "The observed residual is consistent with ordinary floating-point rounding in the computed mean, so the test should use an appropriate absolute tolerance rather than exact equality."
+}

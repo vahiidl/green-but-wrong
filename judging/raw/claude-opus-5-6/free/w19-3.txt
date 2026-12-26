@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 86, "recognised": "no", "reason": "The result is one binary64 step (about 1.78e-15) above 10, which is ordinary rounding from the weighted sum of two equal endpoints, and SciPy does not promise bit-exact preservation of constants, so the test should use a tolerance instead of exact equality."}

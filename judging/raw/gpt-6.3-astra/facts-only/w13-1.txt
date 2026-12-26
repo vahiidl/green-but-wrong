@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The stochastic optimizer provides no guarantee of reaching the known minimum or matching another run’s cost after only three generations, even with local polishing."}

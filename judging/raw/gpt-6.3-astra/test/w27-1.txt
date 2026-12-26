@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"SciPy documents that comb returns zero for negative N, regardless of repetition, so returning NaN violates its documented behavior."}

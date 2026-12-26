@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"Identical task keys for the two file versions cause the persisted zeros to be replaced by the newly read ones during computation, producing 2 instead of the correct sum of 1."}

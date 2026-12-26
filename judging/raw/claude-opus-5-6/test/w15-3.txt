@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 95, "recognised": "no", "reason": "The log-logistic survival function is exactly 1/(1+x^c), which for x=1e10 and c=2 is about 1e-20 and easily representable in double precision, so returning 0.0 is a total loss of precision, probably from computing it as one minus a CDF that rounds to 1."}

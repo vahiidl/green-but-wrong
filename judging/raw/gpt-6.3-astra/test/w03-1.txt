@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The library correctly evaluates MacKinnon's 2010 critical-value polynomial for N=2 and 20 observations, yielding -3.89644 - 10.9519/20 - 33.527/400 = -4.5278525, so the test's expected value is incorrect."}

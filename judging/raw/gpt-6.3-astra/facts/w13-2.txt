@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The reported cost exceeds the true minimum of 0.1, and SciPy does not guarantee a particular objective value after three generations, even with a fixed seed and local polishing."}

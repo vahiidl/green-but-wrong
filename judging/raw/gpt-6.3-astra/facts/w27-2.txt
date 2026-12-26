@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"The documented negative-input convention requires zero for a population of −1, regardless of repetition, so returning NaN violates the specification."}

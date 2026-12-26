@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":98,"recognised":"no","reason":"The thermodynamic temperature conversion should yield a finite, representable value in the Rayleigh–Jeans limit, but numerical underflow in intermediate calculations produces infinity."}

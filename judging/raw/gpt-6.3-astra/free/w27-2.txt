@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The documented convention requires zero for a negative population, regardless of repetition, so returning NaN violates the API contract."}

@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 93, "recognised": "no", "reason": "The result of about 2.2e-16 matches what a one-ULP rounding error in the computed mean of 1.81 would produce, so it is ordinary binary64 round-off, and the test wrongly demands exact equality with zero instead of using an absolute tolerance scaled to the spacing near the mean."}

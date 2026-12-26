@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":95,"recognised":"no","reason":"The isolated diagonal entry must exponentiate to exp(4), and the observed relative error of approximately 5.2e-13 is far larger than expected for this well-conditioned matrix in double precision."}

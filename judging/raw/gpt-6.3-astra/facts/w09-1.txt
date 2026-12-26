@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "Directly squaring the tiny frequencies causes severe precision loss in the subnormal range, whereas the mathematically equivalent ratio-based formula yields 89.95122806 km/s, within the specified tolerance."
+}

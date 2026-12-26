@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"ICRS is barycentric, so the transformation correctly accounts for the Sun’s displacement from the solar system barycenter, which the expected value neglects."}

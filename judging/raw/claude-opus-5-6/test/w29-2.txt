@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The result equals one ulp (2.22e-16) times sqrt(1448/1447), which is what you get when the computed mean of 1.81 is off by a single rounding step, so this is ordinary floating-point error and the test's exact comparison to 0.0 is too strict."}

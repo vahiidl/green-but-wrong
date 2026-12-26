@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 85, "recognised": "no", "reason": "The notes for scipy.special.comb say without qualification that a negative N or k returns 0, so comb(-1, 0, repetition=True) should be 0, and returning 1 (probably from a k == 0 shortcut for repetition that skips the negative-N check) contradicts the documented behaviour."}

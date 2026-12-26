@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":100,"recognised":"no","reason":"The median equals the minimum, so the zero-width bin is removed as documented, leaving a single bin with index 0 for every observation."}

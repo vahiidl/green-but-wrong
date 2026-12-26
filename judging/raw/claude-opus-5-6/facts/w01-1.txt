@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 96, "recognised": "no", "reason": "The linear quantile edges are 0, 0, 1, and the documented removal of bins with width at most 1e-8 leaves a single bin [0, 1] with no interior cut, so the returned label 0.0 is correct and the test's expected 1.0 is wrong."}

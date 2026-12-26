@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 90, "recognised": "no", "reason": "Working back from the returned value gives a 1/T^2 coefficient of -33.527 for the N=2, constant-only, 1% case, whereas the expected value matches -22.527, which is the coefficient I recall from MacKinnon's (2010) table, so the library's table appears to contain a transcription error."}

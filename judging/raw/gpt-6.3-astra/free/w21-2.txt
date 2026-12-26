@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":85,"recognised":"no","reason":"The discrepancy is consistent with the documented finite-sampling numerical optimization, which does not guarantee the accuracy required by the test's tolerance."}

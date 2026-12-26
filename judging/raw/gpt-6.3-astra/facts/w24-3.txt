@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":90,"recognised":"no","reason":"The test demands near-correct rounding, whereas SciPy's numerical Padé approximation does not guarantee entrywise accuracy within one machine epsilon."}

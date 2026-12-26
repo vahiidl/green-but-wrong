@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 90, "recognised": "no", "reason": "The true minimum is 0.1, so neither value is optimal, and 22.97 is a plausible best-found cost after only three generations, with gradient-based polishing able to stall at the steep nonsmooth penalty; the expected 1.1017 is just another run's output, which the documentation does not guarantee."}

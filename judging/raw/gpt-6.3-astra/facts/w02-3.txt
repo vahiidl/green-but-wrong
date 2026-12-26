@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":96,"recognised":"no","reason":"The calculation correctly obtains heliocentric speed, but the expected value and stringent tolerance are unsupported by the documented ephemeris accuracy, particularly for a date outside the guide’s comparison interval."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":95,"recognised":"no","reason":"Differential evolution with only three iterations and a nonsmooth penalty does not guarantee a particular objective value, and a fixed RNG seed does not guarantee identical results across SciPy versions."}

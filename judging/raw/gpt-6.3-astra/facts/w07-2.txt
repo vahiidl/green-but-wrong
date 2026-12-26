@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The endpoint additions overflow in int8 before division, producing an incorrect trapezoidal integral of -78.5 instead of 433.5."}

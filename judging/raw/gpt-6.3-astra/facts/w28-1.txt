@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":96,"recognised":"no","reason":"Pearson correlation is undefined for constant inputs, and NumPy does not guarantee NaN in this case, so floating-point rounding can produce 1.0 without violating the documented behavior."}

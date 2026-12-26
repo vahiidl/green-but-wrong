@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 85, "recognised": "no", "reason": "The documented convention says comb returns 0 when N < 0, with no exception for repetition=True, yet comb(-1, 0, repetition=True) returns nan, probably because the negative-input guard is not applied before binom is evaluated at a negative integer."}

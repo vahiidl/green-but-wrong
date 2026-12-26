@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 73, "recognised": "no", "reason": "For valid paired uint8 inputs, maxabs silently returns 254 instead of the true maximum distance of 2 because it subtracts in unsigned arithmetic and wraps around, and the documentation does not warn of this or exclude unsigned inputs."}

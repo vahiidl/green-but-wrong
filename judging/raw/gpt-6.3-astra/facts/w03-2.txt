@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"MacKinnon’s Table 2 gives the quadratic coefficient as −33.527, not −22.527, so the library correctly returns −4.5278525."}

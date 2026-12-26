@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The constant predictor's cross-validated mean squared error is mathematically invariant under these permutations, but floating-point rounding differences cause the library to incorrectly exclude tied scores and return a spuriously low p-value."}

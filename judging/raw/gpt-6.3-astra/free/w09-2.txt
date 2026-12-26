@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"Squaring the tiny frequencies produces subnormal values with insufficient precision, causing a substantial numerical error that the mathematically equivalent ratio-based formula avoids."}

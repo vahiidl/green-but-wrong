@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The one-ULP difference from 10 is consistent with ordinary binary64 rounding during interpolation, not a library error."}

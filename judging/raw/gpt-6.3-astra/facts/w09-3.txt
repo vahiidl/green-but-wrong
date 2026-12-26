@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"Directly squaring the tiny frequencies causes severe precision loss in binary64 subnormal arithmetic, yielding 74.0777 km/s instead of the mathematically correct 89.9512 km/s, which satisfies the test tolerance."}

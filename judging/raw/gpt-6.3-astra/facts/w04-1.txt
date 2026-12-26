@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The implementation incorrectly returns zero when the estimating equation is negative at a positive starting value, even though the unique positive solution is 0.9."}

@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":87,"recognised":"no","reason":"Astropy's built-in ephemeris uses an approximate planetary model, and the test supplies no independent justification for requiring the expected velocity to match at a relative tolerance of one part per million."}

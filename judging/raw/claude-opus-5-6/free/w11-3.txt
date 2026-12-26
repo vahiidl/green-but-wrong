@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 98, "recognised": "no", "reason": "With the default eps=0.5 and min_samples=5 on 100 uniform points in the unit square, every point is a core point and all are density-connected, so DBSCAN correctly returns one cluster and the test's expected value of 8 is wrong."}

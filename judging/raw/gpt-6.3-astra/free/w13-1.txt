@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"Differential evolution with only three generations and optional polishing provides no guarantee of reaching a particular objective value, even with a fixed seed, so the discrepancy does not establish a library error."}

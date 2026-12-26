@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":97,"recognised":"no","reason":"Differential evolution with only three iterations and a nonsmooth penalty is not guaranteed to converge or reproduce a specific objective value across SciPy versions, even with a fixed seed."}

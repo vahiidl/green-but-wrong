@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":85,"recognised":"no","reason":"Removing the zero-width bin correctly leaves a single bin with ordinal index 0, and no contrary library output is shown."}

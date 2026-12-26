@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":98,"recognised":"no","reason":"The returned value -4.5278525 correctly follows the MacKinnon (2010) critical-value regression coefficients for N=2 and 20 observations, so the test's expected value is incorrect."}

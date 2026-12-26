@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":90,"recognised":"no","reason":"Floating-point rounding creates spurious nonzero variances for exactly constant arrays, causing corrcoef to report perfect correlation instead of NaN for an undefined correlation."}

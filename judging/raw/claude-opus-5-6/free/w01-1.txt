@@ -1,0 +1,1 @@
+{"verdict": "not a real error", "confidence": 93, "recognised": "no", "reason": "With four zeros and a one, the linear quantile edges are [0, 0, 1], so the zero-width first bin is removed as documented (width <= 1e-8, with a warning), leaving a single bin in which every value is correctly encoded as 0, and the test's expectation of 1.0 contradicts this documented behaviour."}

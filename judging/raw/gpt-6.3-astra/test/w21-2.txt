@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"SciPy returns the probability at the nuisance parameter 0.5, which is a local minimum rather than the true maximum required by Barnard’s exact test."}

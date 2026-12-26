@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The conversion returns infinity even though the mathematically correct result is finite and representable in binary64, independently of the test's inaccurate expected value and overly strict tolerance."}

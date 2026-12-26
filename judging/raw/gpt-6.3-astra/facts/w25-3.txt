@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "The valid significance level produces a finite Goodman lower limit, but floating-point cancellation rounds the chi-square cumulative probability to 1, causing the library to return NaN instead."
+}

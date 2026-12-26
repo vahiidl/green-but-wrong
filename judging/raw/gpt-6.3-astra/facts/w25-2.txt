@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The valid significance level produces a finite Goodman lower limit of approximately 0.0188868949, but subtracting the tiny upper-tail probability from one causes floating-point rounding to one and an erroneous NaN."}

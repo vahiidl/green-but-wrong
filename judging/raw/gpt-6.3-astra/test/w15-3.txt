@@ -1,0 +1,6 @@
+{
+  "verdict": "real error",
+  "confidence": 100,
+  "recognised": "no",
+  "reason": "The Fisk survival function is 1/(1+x^c), which gives approximately 1e-20 here, so returning zero indicates avoidable numerical cancellation."
+}

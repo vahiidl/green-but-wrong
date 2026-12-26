@@ -1,0 +1,1 @@
+{"verdict":"not a real error","confidence":99,"recognised":"no","reason":"The observed result is consistent with ordinary binary64 rounding of the computed mean, so the test should use an absolute tolerance rather than exact equality to zero."}

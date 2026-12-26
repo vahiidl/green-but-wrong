@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":88,"recognised":"no","reason":"Although correctly rounded entries are not guaranteed, the approximately 5.15e-13 relative error on this well-conditioned, isolated scalar block is far larger than expected from a properly implemented binary64 Padé algorithm."}

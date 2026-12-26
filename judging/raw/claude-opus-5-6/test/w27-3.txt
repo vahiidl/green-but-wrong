@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 82, "recognised": "no", "reason": "As I recall them, the scipy.special.comb docs say 0 is returned when N < 0 or k < 0, so nan for N=-1, k=0 with repetition=True contradicts that contract and suggests the negative-N guard is bypassed in the repetition path, letting binom's nan for negative integers through."}

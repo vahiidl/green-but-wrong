@@ -1,0 +1,1 @@
+{"verdict": "real error", "confidence": 66, "recognised": "no", "reason": "maxabs computes np.max(np.abs(x1 - x2)) without promoting unsigned integers, so 1 - 3 wraps to 254 in uint8 and the function silently returns a wrong maximum absolute error for valid numeric input whose true answer, 2, is representable, although this could be argued to be ordinary NumPy dtype semantics."}

@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":99,"recognised":"no","reason":"The trapezoidal integration overflows during intermediate int8 additions before floating-point conversion, producing -78.5 instead of the mathematically correct 433.5."}

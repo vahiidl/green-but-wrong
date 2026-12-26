@@ -1,0 +1,1 @@
+{"verdict":"real error","confidence":100,"recognised":"no","reason":"The exact survival probability is 1/(1+10^20), approximately 1e-20 and representable in binary64, so returning zero indicates avoidable numerical cancellation."}
