@@ -1,5 +1,7 @@
 name: astropy-masked-limit
 rule: masking a pixel must give the same upper display limit as removing it
+scope: MinMaxInterval with a mask and at least one finite unmasked pixel. No upper limit exists if all pixels are masked. A visible outlier can change the maximum.
+units: pixel counts. The upper limit has the same unit as the readings.
 bug: https://github.com/astropy/astropy/pull/17927
 fix: https://github.com/astropy/astropy/pull/17927
 language: python
@@ -15,8 +17,10 @@ each pixels: 1 | 2
 one hidden: 0 | 2 | 10
 result: interval.get_limits(np.ma.array({pixels}+[{hidden}], mask=[False]*{n}+[True]))[1]
 reference: interval.get_limits({pixels})[1]
-# A maximum selects an existing pixel without rounding.
 rtol: 0
+tolerance reason: A maximum selects an existing pixel without rounding.
+example: Masked bright pixel | interval.get_limits(np.ma.array([1, 2, 10], mask=[False, False, True]))[1] | 2
+example source: Removing the masked 10 leaves [1, 2]. The greater count is 2.
 show: pixels {pixels} with one extra masked pixel {hidden}
 show result: upper limit with masked pixel
 show reference: upper limit without it

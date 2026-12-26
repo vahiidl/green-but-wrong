@@ -45,3 +45,26 @@ I searched the closed issues and fixes listed in the [1.15.0](https://github.com
 - For shape 0.25 and scale 1, the reported upper endpoint was infinity instead of 4. Selecting TestTukeyLambda collected nothing on 1.14.1 because the tests changed names. I ran `pytest --pyargs scipy.stats.tests.test_distributions -k 'tukeylambda or tukey_lambda'` separately on both releases. Both skipped the generic support regression test. The passing tests on 1.14.1 do not establish coverage of the endpoint.
 - Adding 2⁵³ to [1] and subtracting it from the minimum left 0. The subtraction happens before replay converts the numbers to doubles so the comparison itself retains the unit difference. The tests cover TestTrimmedStats.
 - Halving four unit weights changed the Yule distance from 1 to 0 for the two binary rows in the issue. The tests cover the distance module. Both versions marked six combinations as inapplicable. No selected SciPy test had an unexpected failure.
+
+## Worked examples on the pinned versions
+
+I evaluated the setup lines and each example expression directly in its pinned environment. The replay parser on this branch did not yet accept the new fields. All 15 affected runs missed the independent values. All 15 fixed runs agreed within the case tolerances. The extra runs come from testing three scikit-learn versions for each of two cases.
+
+| Case | Expected | Failed on | Returned | Passed on | Returned |
+|---|---:|---|---:|---|---:|
+| [xarray-weighted-mean](../../cases/1-xarray-weighted-mean.case) | 1.9922178988326849 | 6a18b1d | 512.0 | f12ea29 | 1.9922178988326849 |
+| [pandas-rolling-variance](../../cases/2-pandas-rolling-variance.case) | 0.3333333333333333 | 2.3.3 | 0.3294270831781129 | 3.0.0 | 0.3333333333333333 |
+| [sklearn-bayesian-ridge](../../cases/3-sklearn-bayesian-ridge.case) | 0.7843137254901961 | 1.6.1 | 0.7179487179487176 | 1.7.2, 1.8.0 | 0.7843137254901958 |
+| [sklearn-median-error](../../cases/4-sklearn-median-error.case) | 1.5 | 1.6.1, 1.7.2 | 1.0 | 1.8.0 | 1.5 |
+| [numpy-repeated-axis](../../cases/numpy-repeated-axis.case) | 6 | 2.1.1 | 4.0 | 2.1.2 | 6.0 |
+| [numpy-zero-weight](../../cases/numpy-zero-weight.case) | 2 | 2.1.2 | 0.0 | 2.1.3 | 2.0 |
+| [astropy-linear-clip](../../cases/astropy-linear-clip.case) | 1 | 7.0.1 | 1.5 | 7.0.2 | 1.0 |
+| [astropy-masked-limit](../../cases/astropy-masked-limit.case) | 2 | 7.0.1 | 10.0 | 7.0.2 | 2.0 |
+| [astropy-polar-angle](../../cases/astropy-polar-angle.case) | 10 | 7.0.0 | 0.0 | 7.0.1 | 9.999999999999998 |
+| [astropy-refraction-units](../../cases/astropy-refraction-units.case) | 0.0002 | 7.0.1 | 9.69627362219072e-10 | 7.0.2 | 0.0002 |
+| [scipy-integer-minimum](../../cases/scipy-integer-minimum.case) | 1 | 1.15.3 | 0.0 | 1.16.0 | 1.0 |
+| [scipy-noncentral-t](../../cases/scipy-noncentral-t.case) | 0.000005470301138228318 | 1.14.1 | 5.469783222631199e-06 | 1.15.0 | 5.470301138229096e-06 |
+| [scipy-tukey-support](../../cases/scipy-tukey-support.case) | 2 | 1.14.1 | inf | 1.15.0 | 2.0 |
+| [scipy-yule-weights](../../cases/scipy-yule-weights.case) | 1 | 1.15.3 | 0.0 | 1.16.0 | 1.0 |
+
+The ridge example fixes the starting precisions and takes one update so the slope can be derived by hand. The grid still uses the default stopping criteria. The noncentral t example checks the CDF directly using a normal probability. The polar angle example checks the forward conversion alone so that an inverse conversion cannot cancel its error.

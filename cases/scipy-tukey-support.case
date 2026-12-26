@@ -1,5 +1,7 @@
 name: scipy-tukey-support
 rule: for positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one
+scope: Zero location, positive scale and positive shape. For zero or negative shape the upper endpoint is infinite. A nonzero location shifts the endpoint.
+units: none. These standardized observations and scale factors are dimensionless.
 bug: https://github.com/scipy/scipy/issues/21369
 fix: https://github.com/scipy/scipy/pull/21371
 language: python
@@ -12,10 +14,11 @@ sizes: 1
 one shape: 0.25 | 0.5 | 1 | 2
 one scale: 1 | 2
 result: tukeylambda.support({shape}, scale={scale})[1]
-# The quantile is scale * (p**shape - (1-p)**shape) / shape.
 reference: {scale} / {shape}
-# All endpoints in this grid are powers of two.
 rtol: 0
+tolerance reason: All endpoints in this grid are powers of two, exactly representable in binary.
+example: Shape one half at unit scale | tukeylambda.support(0.5)[1] | 2
+example source: The quantile is scale × (p^shape − (1 − p)^shape)/shape. As p tends to 1 the numerator at unit scale tends to 1 − 0. Dividing by 1/2 gives 2.
 show: shape {shape} and scale {scale}
 show result: upper support endpoint
 show reference: limiting quantile

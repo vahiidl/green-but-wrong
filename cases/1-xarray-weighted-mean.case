@@ -1,5 +1,7 @@
 name: xarray-weighted-mean
 rule: widening the weights' number type must not change the weighted mean
+scope: Finite values with nonnegative integer weights preserved exactly by the cast. With total weight zero both means are undefined (NaN). A cast that rounds a weight can change the mean.
+units: none. Values are dimensionless and weights count occurrences.
 bug: https://github.com/pydata/xarray/issues/11867
 fix: https://github.com/pydata/xarray/pull/11868
 language: python
@@ -31,6 +33,9 @@ each values: 1.0 | 2.0
 result: mean({values}, {weights}, "{group}")
 reference: mean({values}, {weights}, "float64")
 rtol: 1e-9
+tolerance reason: The sums here fit exactly in float64. Allow one part per billion for division and changes in reduction order.
+example: Unequal values with 257 total occurrences | mean([1.0, 1.0, 2.0], [1, 1, 255], "uint8") | 1.9922178988326849
+example source: The weighted sum is 1 + 1 + 255 × 2 = 512. Divide by 1 + 1 + 255 = 257.
 show: values {values} with weights {weights}
 show result: mean with the weights stored as {group}
 show reference: mean with the same weights stored as float64

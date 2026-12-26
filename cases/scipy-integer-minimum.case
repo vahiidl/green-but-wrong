@@ -1,5 +1,7 @@
 name: scipy-integer-minimum
 rule: adding a common integer offset must shift the untrimmed minimum by that exact offset
+scope: Nonempty int64 samples with no trimming and all shifted values in range. Overflow can change the ordering. A fixed trimming threshold can change which values remain.
+units: none. The inputs and offsets are integer counts.
 bug: https://github.com/scipy/scipy/issues/22626
 fix: https://github.com/scipy/scipy/pull/22628
 language: python
@@ -12,10 +14,12 @@ setup: from scipy.stats import tmin
 sizes: 1 2 3
 each values: 1 | 2 | 3
 one offset: 0 | 2**53 | 2**62
-# Remove the offset in integer arithmetic before replay converts the answer to float.
 result: int(tmin(np.array({values}, dtype=np.int64) + {offset})) - {offset}
 reference: tmin({values})
 rtol: 0
+tolerance reason: An integer minimum and subtraction are exact. Remove the offset before conversion to double so a lost unit remains visible.
+example: Minimum above the consecutive integer range of float64 | int(tmin(np.array([2**53 + 1, 2**53 + 3], dtype=np.int64))) - 2**53 | 1
+example source: The smaller count is 9007199254740993. Subtracting 9007199254740992 leaves 1.
 show: values {values} shifted by {offset}
 show result: minimum after removing the offset
 show reference: original minimum
