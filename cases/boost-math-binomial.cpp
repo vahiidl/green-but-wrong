@@ -1,0 +1,23 @@
+// Fix: https://github.com/boostorg/math/pull/1607
+// Boost.Math affected: e52e4c485f32e0845e48c078f0efbfb49d5cee29 | repaired: b8c1f01dde84bc85c2051dc52614a0e1cc035c08
+// Wrong value: 0
+// git clone -q --depth 1 --revision=e52e4c485f32e0845e48c078f0efbfb49d5cee29 https://github.com/boostorg/math src-e52e4c485 && g++ -std=c++17 -Isrc-e52e4c485/include boost-math-binomial.cpp && ./a.out
+// git clone -q --depth 1 --revision=b8c1f01dde84bc85c2051dc52614a0e1cc035c08 https://github.com/boostorg/math src-b8c1f01dd && g++ -std=c++17 -Isrc-b8c1f01dd/include boost-math-binomial.cpp && ./a.out
+
+#define BOOST_MATH_STANDALONE
+#include <boost/math/distributions/binomial.hpp>
+#include <iostream>
+
+using boost::math::binomial;
+
+int main() {
+    // At least half the probability must lie at or below the median.
+    // For three trials at p=1/4, P(0) = 27/64 and P(0 or 1) = 54/64.
+    double middle = median(binomial(3, 0.25));
+    std::cout << "Median successes: " << middle << '\n';
+    if (middle != 1) return 1;
+
+    // Allow rounding at half. A real shortfall is at least 1/4^10.
+    for (auto law : {binomial(1, 0.5), binomial(4, 0.75), binomial(10, 0.25)})
+        if (!(cdf(law, median(law)) >= 0.5 - 1e-12)) return 1;
+}

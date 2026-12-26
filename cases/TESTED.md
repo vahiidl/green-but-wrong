@@ -30,3 +30,8 @@ Each affected version failed the worked example. Each repaired version passed th
 | [5-boost-histogram-merge](5-boost-histogram-merge.cpp) | 18b544c6adc3 | 1.6666666666666667 | f9920135c515 | Pass (2) | 2026-12-26 |
 | [boost-histogram-circular](boost-histogram-circular.cpp) | 5f7828d24c5e | 1 | 980e774cee40 | Pass (2) | 2026-12-26 |
 | [boost-histogram-unsigned](boost-histogram-unsigned.cpp) | f9017f946845 | 3 | 865fe36e5f11 | Pass (-1) | 2026-12-26 |
+| [boost-math-binomial](boost-math-binomial.cpp) | e52e4c485f32 | 0 | b8c1f01dde84 | Pass (1) | 2026-12-26 |
+| [boost-math-gamma](boost-math-gamma.cpp) | e52e4c485f32 | 0 | b8c1f01dde84 | Pass (2) | 2026-12-26 |
+| [boost-math-hypergeometric](boost-math-hypergeometric.cpp) | e52e4c485f32 | 1 | b8c1f01dde84 | Pass (-2) | 2026-12-26 |
+| [boost-math-inverse-gaussian](boost-math-inverse-gaussian.cpp) | cd27c0bbb55d | 12 | faab8e6ce7d7 | Pass (18) | 2026-12-26 |
+| [boost-math-mad](boost-math-mad.cpp) | 7ce0570e4475 | 2 | 0852c16a2a23 | Pass (1) | 2026-12-26 |
