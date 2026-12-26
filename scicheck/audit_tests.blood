@@ -1,0 +1,47 @@
+namespace scicheck
+
+test "audit handles real JUnit quoting, metadata, skip text, xfail and strict xpass" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let xml = r#"<testsuites><!-- <testcase name='fake'/> -->
+<testsuite name='suite'>
+<testcase name='a' classname='m'><system-out><![CDATA[<failure/>]]></system-out></testcase>
+<testcase name='b'><skipped>needs GPU &amp; RAM</skipped></testcase>
+<testcase name='c'><skipped message='a > b' type='pytest.xfail'/></testcase>
+<testcase name='d'><failure message='[XPASS(strict)] fixed'/></testcase>
+<testcase name='e'><error message='segfault'/></testcase>
+</testsuite></testsuites>"#
+        let tests = junit(xml, dir)?
+        assert tests.len() == 5
+        let single = changes(Map.new(), tests, false)
+        assert single.len() == 4 && single[0].reason == "needs GPU & RAM"
+        assert single[0].outcome == "skipped" && single[0].id == "suite::b"
+        assert single[1].outcome == "expected failure" && single[1].reason == "a > b"
+        assert single[2].outcome == "unexpected pass" && single[2].reason.contains("fixed")
+        assert single[3].outcome == "failed"
+        let old = junit("<testsuite name='suite'><testcase name='gone'/><testcase name='c'/><testcase name='a' classname='m'><failure/></testcase><testcase name='e'><error/></testcase></testsuite>", dir)?
+        let delta = changes(old, tests, true)
+        assert delta.len() == 5
+        assert delta[0].before == "failed" && delta[0].outcome == "passed"
+        assert delta[1].before == "absent"
+        assert delta[2].before == "passed" && delta[2].outcome == "expected failure"
+        assert delta[4].id == "suite::gone" && delta[4].outcome == "disappeared"
+    }
+}
+
+test "audit refuses malformed ambiguous and non-JUnit files without resolving entities" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        for xml in ["<testsuite>", "<testsuite><testcase/></testsuite>", "<x/>", "<!DOCTYPE testsuite><testsuite/>", "<testsuite><testcase name='a'/><testcase name='a'/></testsuite>"] {
+            let refused = try {
+                let _ = junit(xml, dir)?
+                false
+            } catch { Broken { .. } => true, _ => ? }
+            assert refused
+        }
+    }
+}

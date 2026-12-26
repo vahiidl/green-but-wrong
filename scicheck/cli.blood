@@ -1,6 +1,6 @@
 namespace scicheck
 
-pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS]\nOptions include --format text|json|html and --decisions FILE"
+pub const USAGE: str = "scicheck check RULEFILE... [--timeout SECONDS]\nscicheck audit [BEFORE.xml] AFTER.xml\nBoth accept --format text|json|html and --decisions FILE"
 
 pub struct Options {
     files: Vec<str> = []
@@ -73,7 +73,7 @@ pub fn local(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Proc
     let temp = std.r#test.TempDir.new()?
     let dir = temp.path()
     defer std.r#test.TempDir.close(move temp)?
-    let findings = check_files(opts, dir)?
+    let findings = if args[0] == "audit" { audit(opts.files, dir)? } else { check_files(opts, dir)? }
     let status = apply_reviews(mut findings, reviews)
     std.sys.Stdio.write_out(render(findings, opts.format))?
     status

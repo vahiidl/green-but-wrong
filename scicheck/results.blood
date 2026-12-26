@@ -17,13 +17,13 @@ pub fn Results.count(r: Results, wanted: Outcome) -> u64 {
     n
 }
 
-priv fn attribute(tag: str, name: str) -> str {
+pub fn attribute(tag: str, name: str) -> str {
     let mark = " $name=\""
     let from = tag.find(mark) ?? tag.len()
     if from == tag.len() { return "" }
     let start = from + mark.len()
     let end = tag.find_from("\"", start) ?? tag.len()
-    tag[start..end]
+    tag[start..end].clone()
 }
 
 /// The report escapes `<` in names and messages, so splitting on the opening tag is safe.
