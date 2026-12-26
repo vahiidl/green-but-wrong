@@ -21,7 +21,7 @@ You write one rule that must hold, such as "a count of 2 equals listing the valu
 
 ### 1. Build once
 
-Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. Replay of JUnit results needs `xmllint` from libxml2. The Blood test suite needs both of those tools.
+Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. Replay of JUnit results needs `xmllint` from libxml2. The Blood test suite needs both tools and NumPy.
 
 Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
 

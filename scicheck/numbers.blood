@@ -18,7 +18,11 @@ from fractions import Fraction as _sc_Fraction
 from numbers import Integral as _sc_Integral
 
 def _sc_number(x):
-    if type(x).__module__ == 'numpy' and type(x).__name__ == 'ndarray' and x.ndim == 0:
+    if type(x).__module__ == 'numpy' and x.ndim == 0:
+        if x.dtype.kind in 'biu':
+            return int(x)
+        if x.dtype.kind == 'f' and x.dtype.itemsize <= 8:
+            return float(x)
         x = x[()]
     if isinstance(x, _sc_Integral):
         return int(x)
@@ -35,12 +39,7 @@ def _sc_number(x):
             if x != x or x == float('inf') or x == -float('inf'):
                 return float(x)
             raise
-        exact = _sc_Fraction(int(n), int(d))
-        if type(x).__module__ == 'numpy' and x.dtype.itemsize <= 8:
-            rounded = float(exact)
-            if exact == rounded:
-                return rounded
-        return exact
+        return _sc_Fraction(int(n), int(d))
     raise TypeError('Cannot compare without rounding. Return int, Fraction or Decimal, or write float(expr) to request rounding.')
 
 def _sc_answer(a, text):
@@ -59,7 +58,7 @@ def _sc_compare(a, b):
         ok = _sc_math.isfinite(gap) and gap <= _sc_atol + _sc_rtol * abs(b)
     else:
         a, b = _sc_Fraction(a), _sc_Fraction(b)
-        ok = abs(a - b) <= _sc_Fraction(str(_sc_atol)) + _sc_Fraction(str(_sc_rtol)) * abs(b)
+        ok = abs(a - b) <= _sc_Fraction(_sc_atol) + _sc_Fraction(_sc_rtol) * abs(b)
     return 'match' if ok else 'differ'
 "#
 
