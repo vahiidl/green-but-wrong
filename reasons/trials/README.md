@@ -61,3 +61,36 @@ for display. An arrow in the old column separates the two releases.
 | [sklearn-ridge-scale](a-sklearn-ridge-scale.patch) | A | pass | pass | fail | pass | shape (8, 3) | 0.240639373362 | 0.102039390825 | shown | Named negative MSE scorer, first stored prediction against 0.102039390825. |
 | [statsmodels-equivalence](a-statsmodels-equivalence.patch) | A | pass | pass | fail | pass | Wald p ≈0.05 | 0.032555104249 | 0.05 | shown | Difference, Wald method. The changed upper limit leaves the target at 0.05. |
 | [statsmodels-fdr-order](a-statsmodels-fdr-order.patch) | A | pass | pass | fail | pass | 8 rejections | [0.21, 0.525] | [0.525, 0.21] | shown | Adjusted probabilities in input order. |
+
+## R, Julia and C++
+
+Use the case commits and Docker images. I ran the parent statements under
+the language file's interpreter on both revisions. I set the R seed to 0
+and used the parent test helpers with both installed libraries. The Julia
+excerpts use Statistics and Test. [Short outputs](native.txt) include
+selected values printed alongside the checks.
+
+For Boost.Histogram I compiled the parent test file using the headers of
+each case. For Boost.Math I compiled the linked checks and setup in isolation
+with double, the case headers and BOOST_MATH_STANDALONE. I used g++ with
+`-std=c++17 -O0` and Boost.Test or lightweight_test from Boost 1.83.
+The exit code is from the executable.
+
+| Case and patch | Reader | Old before | Old after | Edit before | Edit after | Old example | Number before | Number after | Verdict | Selection and observations |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [r-array-variance](a-r-array-variance.patch) | A | pass | pass | fail | pass | row 1 variance 1000 | 2.5 | 1.666667 | shown | First row, supplied centre. Use the first matrix block through line 87. |
+| [r-frequency-variance](a-r-frequency-variance.patch) | A | commented out | commented out | fail | pass | 10.43398 vs 9.91228 | 10.433979686 | 9.912280702 | shown | The script printed both numbers and exited 0. Line 71 was commented out. Enabling it tested equality. |
+| [r-mad-subset](a-r-mad-subset.patch) | A | pass | pass | fail | pass | weighted pair 0.4118333 | 3 | 1 | shown | The original subset helper supplied weights. The added call omits them. |
+| [r-mixed-addition](a-r-mixed-addition.patch) | A | pass | pass | fail | pass | first cell 2 | 2 | 2.5 | shown | Missing values in x only. Use + with commute true and na.rm false. |
+| [boost-histogram-merge](a-boost-histogram-merge.patch) | A | pass | pass | fail | pass | equal means, variance 0.615385 | 0 | 2 | shown | The original accumulator test merges identical samples. The added pair has different means. |
+| [boost-histogram-circular](a-boost-histogram-circular.patch) | A | pass | pass | fail | pass | value at 0 is −1 | −1 | 0 | shown | Circular variable axis, value at 0.5. |
+| [boost-histogram-unsigned](a-boost-histogram-unsigned.patch) | A | pass | pass | fail | pass | signed index −1 | 3 | −1 | shown | Unsigned axis beginning at 1, index of 0. |
+| [boost-math-binomial](a-boost-math-binomial.patch) | A | pass | pass | fail | pass | mode 2 | 0 | 1 | shown | Median for three trials with probability 0.25. |
+| [boost-math-gamma](a-boost-math-gamma.patch) | A | pass | pass | fail | pass | density 0.483941449 | 0 | 0.5 | shown | Seven positive arguments in the old PDF checks. The added argument is zero. |
+| [boost-math-hypergeometric](a-boost-math-hypergeometric.patch) | A | pass | fail | fail | pass | excess 2.96917 → −0.030826 | 5.969174036 | 2.969174036 | shown | The old reference rejected the repaired excess. The edit checks ordinary kurtosis. |
+| [boost-math-inverse-gaussian](a-boost-math-inverse-gaussian.patch) | A | pass | fail | fail | pass | kurtosis 7 → 13 | 7 | 13 | shown | The old reference rejected the repaired kurtosis. |
+| [boost-math-mad](a-boost-math-mad.patch) | A | pass | pass | fail | pass | MAD 1 | 2 | 1 | shown | Default centre on [1, 3], using the iterator overload. |
+| [julia-integer-mean](a-julia-integer-mean.patch) | A | pass | pass | fail | pass | mean 2 | −2^62 | 2^62 | shown | Mean of two large integers on 64-bit Julia. |
+| [julia-quantile-shape](a-julia-quantile-shape.patch) | A | pass | pass | fail | pass | first quartile 25.75 | 25.25 | 25 | shown | First quartile of the reshaped 1 through 100 with alpha 0 and beta 1. |
+| [julia-quantile-width](a-julia-quantile-width.patch) | A | pass | pass | fail | pass | median 2.5 | −132 | −4 | shown | Median of the two Int8 values. |
+| [julia-range-mean](a-julia-range-mean.patch) | A | pass | pass | fail | pass | mean of 2:5 is 3.5 | −1 | 9.22337203685e18 | shown | Singleton range at the largest Int against its collected value. |

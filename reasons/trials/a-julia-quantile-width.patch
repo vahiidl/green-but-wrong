@@ -1,0 +1,5 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -595 +595 @@
+-    @test quantile([1,2,3,4],0.5) ≈ 2.5
++    @test quantile(Int8[-68, 60], 0.5) == -4.0

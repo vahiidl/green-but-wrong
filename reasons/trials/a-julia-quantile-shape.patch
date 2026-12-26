@@ -1,0 +1,7 @@
+--- a/test/runtests.jl
++++ b/test/runtests.jl
+@@ -733,2 +733,2 @@
+-    @test quantile!(y, x, [0.00, 0.25, 0.50, 0.75, 1.00]) === y
+-    @test y ≈ [1.0, 25.75, 50.5, 75.25, 100.0]
++    @test quantile!(y, x, [0.00, 0.25, 0.50, 0.75, 1.00], alpha=0, beta=1) === y
++    @test y ≈ [1., 25., 50., 75., 100.]
