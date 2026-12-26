@@ -55,3 +55,12 @@ Test files are read at the commit just before the fix. Runs used the affected re
 - **julia-quantile-shape**, **julia-quantile-width** and **numpy-repeated-axis**: the faulty line runs and its result is compared, so I chose `blind-input`. The option, integer type or repeated axis that goes wrong is never used, so `untested` can be defended.
 - **r-mad-subset**: the faulty branch runs, but its result is only printed. No test uses `idxs` without weights, so I chose `untested`.
 - **pandas-duration-median**: a test has durations and asks for the median, but leaves that column out. I may have missed a test outside the group and resample folders.
+
+## What is wrong with the list
+
+- Hard to tell apart: `blind-input` and `untested`, when the function is tested but a branch, option or type is not. Decide by one question: does a test run the faulty line and compare its result?
+- Hard to tell apart: `wrong-answer` and `shared-source`. One says what is wrong, the other why. Use `wrong-answer` for a number written in the test and `shared-source` for one computed during the test. Record the origin separately.
+- Missing: `not-compared`, a test runs the faulty input but looks only at the shape, labels or absence of an error. It fits two cases here.
+- Missing as a note: the test was bent around the error, with an odd sample size or an option passed for one function only. It occurs in two cases, next to another reason.
+- `marked` mixes expected failures, exclusion lists and assertions that are commented out. Name all three, and run the marked test to see whether it shows the error.
+- Never needed here: `wide-tolerance`, `total-only` and `not-clear`. Keep `not-clear`. `total-only` could become part of `not-compared`.
