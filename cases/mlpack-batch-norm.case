@@ -4,6 +4,11 @@ scope: One channel, one input equal to its running mean, unit scale and variance
 units: Dimensionless activation, in the same units as the shift.
 bug: https://github.com/mlpack/mlpack/issues/2561
 fix: https://github.com/mlpack/mlpack/pull/2999
+# Never tried a nonzero shift. BatchNormSerializationTest reloaded XML, JSON
+# and binary models, but training left all ten scales at 1 and shifts at 0.
+# Reset wrote those same values, so all 2,008 assertions passed on both pins.
+# Setting model.Parameters()(70) = 3 after line 3626 exposes the error.
+# https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3611-L3656
 language: cplusplus
 under test: mlpack/methods/ann/layer/batch_norm.hpp
 run: mlpack-parent broken 0d9de4b541de12413dcd77d184390a3a59b2cb59
