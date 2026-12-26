@@ -9,7 +9,7 @@ import xarray as xr
 
 
 def test_weighted_mean_is_independent_of_weight_width():
-    """Widening small counts preserves the mean of float64 values if the counts' sum fits."""
+    """Widening small counts preserves the mean of float64 values if their positive sum fits."""
     values = xr.DataArray([1.0, 1.0, 2.0])
     counts = xr.DataArray([1, 1, 255]).astype("uint8")
     # (1 + 1 + 255 * 2) / (1 + 1 + 255) = 512 / 257.
