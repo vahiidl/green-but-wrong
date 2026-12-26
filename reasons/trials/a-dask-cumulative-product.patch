@@ -1,0 +1,13 @@
+--- a/dask/array/tests/test_reductions.py
++++ b/dask/array/tests/test_reductions.py
+@@ -636 +636 @@
+-    a = np.arange(np.prod(s), dtype=float).reshape(s)
++    a = np.array([1.5, 2.5])
+@@ -639 +639 @@
+-    d = da.from_array(a, chunks=(4, 5, 6))
++    d = da.from_array(a, chunks=1)
+@@ -645,2 +645,2 @@
+-    a_r = np_func(a, axis=axis)
+-    d_r = da_func(d, axis=axis, method=method)
++    a_r = np_func(a, axis=axis, dtype=np.int64)
++    d_r = da_func(d, axis=axis, dtype=np.int64, method=method)

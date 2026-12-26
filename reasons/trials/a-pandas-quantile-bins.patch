@@ -1,0 +1,4 @@
+--- a/pandas/tests/reshape/test_qcut.py
++++ b/pandas/tests/reshape/test_qcut.py
+@@ -188,0 +189 @@
++        assert result.codes[4] == 0

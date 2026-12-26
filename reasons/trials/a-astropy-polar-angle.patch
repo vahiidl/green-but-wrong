@@ -1,0 +1,13 @@
+--- a/astropy/coordinates/tests/test_representation.py
++++ b/astropy/coordinates/tests/test_representation.py
+@@ -1440 +1440 @@
+-            rho=0 * u.kpc,
++            rho=1 * u.m,
+@@ -1442 +1442 @@
+-            z=3 * u.kpc,
++            z=1e8 * u.m,
+@@ -1445,2 +1445,2 @@
+-        assert_allclose(sph.r, 3 * u.kpc)
+-        assert_allclose(sph.theta, 0 * u.deg)
++        assert_allclose(sph.r, 1e8 * u.m, rtol=1e-7, atol=0)
++        assert_allclose(sph.theta, 1e-8 * u.rad, rtol=1e-7, atol=0)

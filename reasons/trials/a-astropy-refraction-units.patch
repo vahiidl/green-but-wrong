@@ -1,0 +1,5 @@
+--- a/astropy/units/tests/test_quantity_erfa_ufuncs.py
++++ b/astropy/units/tests/test_quantity_erfa_ufuncs.py
+@@ -503 +503 @@
+-            sp.to(u.deg), theta, elong, phi, hm.to(u.km), xp, yp, refa, refb
++            sp.to(u.deg), theta, elong, phi, hm.to(u.km), xp.to(u.arcsec), yp, refa, refb

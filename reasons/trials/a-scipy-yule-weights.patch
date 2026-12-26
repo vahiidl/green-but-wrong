@@ -1,0 +1,7 @@
+--- a/scipy/spatial/tests/test_distance.py
++++ b/scipy/spatial/tests/test_distance.py
+@@ -2180,2 +2180,2 @@
+-    d = cdist(x[:1], x[:1], 'yule')
+-    assert_equal(d, [[0.0]])
++    d = cdist([[0,0,1,1]], [[0,1,1,0]], "yule", w=np.full(4, 0.5))
++    assert_equal(d, [[1.0]])

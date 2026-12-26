@@ -1,0 +1,5 @@
+--- a/sklearn/linear_model/tests/test_ridge.py
++++ b/sklearn/linear_model/tests/test_ridge.py
+@@ -1463,0 +1464,2 @@
++    if scoring == "neg_mean_squared_error":
++        assert_allclose(r.cv_results_[0, 0], Ridge(alpha=alphas[0]).fit(x[1:], y[1:]).predict(x[:1])[0], atol=1e-8)

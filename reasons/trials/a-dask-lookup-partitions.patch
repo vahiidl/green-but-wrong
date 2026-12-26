@@ -1,0 +1,11 @@
+--- a/dask/dataframe/tests/test_map.py
++++ b/dask/dataframe/tests/test_map.py
+@@ -16,3 +16,2 @@
+-def test_series_map(xfail, base_npart, map_npart, sorted_index, sorted_map_index):
+-    if (not sorted_index or not sorted_map_index) and map_npart != base_npart:
+-        xfail(reason="not yet implemented")
++def test_series_map(base_npart, map_npart, sorted_index, sorted_map_index):
++    np.random.seed(0)
+@@ -36 +35 @@
+-    assert_eq(expected, result)
++    assert result.compute(scheduler="synchronous").sum() == expected.sum()

@@ -1,0 +1,5 @@
+--- a/astropy/visualization/tests/test_interval.py
++++ b/astropy/visualization/tests/test_interval.py
+@@ -54 +54 @@
+-        vmin, vmax = interval.get_limits(self.data)
++        vmin, vmax = interval.get_limits(np.ma.array([-20., 60., 100.], mask=[False, False, True]))

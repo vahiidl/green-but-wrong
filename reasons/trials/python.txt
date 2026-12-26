@@ -1,0 +1,137 @@
+xarray-weighted-mean A
+  old xarray-buggy | exit 0 | 3 passed, 2 warnings
+  old xarray-fixed | exit 0 | 3 passed, 2 warnings
+  a xarray-buggy | exit 1 | array(257.) | array(1.) | 1 failed, 2 warnings
+  a xarray-fixed | exit 0 | array(1.) | array(1.) | 1 passed, 2 warnings
+
+pandas-rolling-variance A
+  old pandas-buggy | exit 0 | PAIR assert_series_equal [             nan              nan 1.33333333333333 0.              ] vs [             nan              nan 1.33333333333333 0.              ] | PAIR assert_series_equal [False False False  True] vs [False False False  True] | 1 passed
+  old pandas-fixed | exit 0 | 1 passed
+  a pandas-buggy | exit 1 | PAIR assert_allclose 0.3294270831781129 vs 0.3333333333333333 | E   Not equal to tolerance rtol=0, atol=1e-10 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 0.00390625 | 1 failed
+  a pandas-fixed | exit 0 | PAIR assert_allclose 0.3333333333333333 vs 0.3333333333333333 | 1 passed
+
+sklearn-bayesian-ridge A
+  old sklearn-buggy | exit 0 | first prediction 1.23391619699653e-07 vs 3.34920085220958e-07 | 1 xfailed
+  old sklearn-mid | exit 0 | first prediction 1.23391619699653e-07 vs 1.23391618367386e-07 | 1 xpassed
+  a sklearn-buggy | exit 1 | first prediction 1.23391619699653e-07 vs 3.34920085220958e-07 | E   Not equal to tolerance rtol=1e-07, atol=1e-09 | E   Comparing the output of BayesianRidge.predict revealed that fitting with `sample_weight` is not equivalent to fitting with removed or repeated data points. | E   Mismatched elements: 2 / 15 (13.3%) | E   Max absolute difference among violations: 2.11528466e-07 | 1 failed
+  a sklearn-mid | exit 0 | first prediction 1.23391619699653e-07 vs 1.23391618367386e-07 | 1 passed
+
+sklearn-median-error A
+  old sklearn-mid | exit 0 | 1 skipped
+  old sklearn-fixed | exit 0 | 1 skipped
+  a sklearn-mid | exit 1 | PAIR assert_allclose 0.3638861389389958 vs 0.3599706949195467 | E   Not equal to tolerance rtol=1e-07, atol=0 | E   For median_absolute_error sample_weight=None is not equivalent to sample_weight=ones | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 0.00391544 | 1 failed
+  a sklearn-fixed | exit 0 | PAIR assert_allclose 0.3638861389389958 vs 0.3638861389389958 | 1 passed
+
+astropy-linear-clip A
+  old astropy-7.0.1 | exit 0 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | VALUE slope 1 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | 13 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | VALUE slope 1 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | 13 passed
+  a astropy-7.0.1 | exit 1 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | VALUE slope 1 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.  0.5 1.  1.5 2. ] vs [0.  0.5 1.  1.  1. ] | VALUE slope 2 | E   Not equal to tolerance rtol=1e-07, atol=1e-06 | E   Mismatched elements: 2 / 5 (40%) | E   Max absolute difference among violations: 1. | 1 failed, 13 passed
+  a astropy-7.0.2 | exit 0 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | VALUE slope 1 | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.   0.25 0.5  0.75 1.  ] vs [0.   0.25 0.5  0.75 1.  ] | PAIR assert_allclose [0.  0.5 1.  1.  1. ] vs [0.  0.5 1.  1.  1. ] | VALUE slope 2 | 14 passed
+
+astropy-masked-limit A
+  old astropy-7.0.1 | exit 0 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 60.0 vs 60.0 | 1 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 60.0 vs 60.0 | 1 passed
+  a astropy-7.0.1 | exit 1 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 100.0 vs 60.0 | E   Not equal to tolerance rtol=1e-07, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 40. | 1 failed
+  a astropy-7.0.2 | exit 0 | PAIR assert_allclose -20.0 vs -20.0 | PAIR assert_allclose 60.0 vs 60.0 | 1 passed
+
+astropy-polar-angle A
+  old astropy-7.0.0 | exit 0 | PAIR assert_allclose 3.0 kpc vs 3.0 kpc | PAIR assert_allclose 0 rad vs 0.0 deg | 1 passed
+  old astropy-7.0.1 | exit 0 | PAIR assert_allclose 3.0 kpc vs 3.0 kpc | PAIR assert_allclose 0 rad vs 0.0 deg | 1 passed
+  a astropy-7.0.0 | exit 1 | PAIR assert_allclose 100000000.0 m vs 100000000.0 m | PAIR assert_allclose 0 rad vs 1e-08 rad | E   Not equal to tolerance rtol=1e-07, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 1.e-08 | 1 failed
+  a astropy-7.0.1 | exit 0 | PAIR assert_allclose 100000000.0 m vs 100000000.0 m | PAIR assert_allclose 1e-08 rad vs 1e-08 rad | 1 passed, 1 warning
+
+astropy-refraction-units A
+  old astropy-7.0.1 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+  old astropy-7.0.2 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+  a astropy-7.0.1 | exit 1 | PAIR assert_quantity_allclose -0.5278008060302111 rad vs -0.5278008060295996 rad | E   Not equal to tolerance rtol=1e-12, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 6.11510842e-13 | 1 failed
+  a astropy-7.0.2 | exit 0 | PAIR assert_quantity_allclose -0.5278008060296 rad vs -0.5278008060295996 rad | 1 passed
+
+dask-cumulative-product A
+  old dask-202509 | exit 0 | PAIR assert_eq ((10, 11, 12), np.float64(0.0), np.float64(5.699625597262205e+27)) vs (10, 11, 12) | VALUE products [0. 1.] 5.699625597262206e+27 True | 1 passed
+  old dask-202510 | exit 0 | PAIR assert_eq ((10, 11, 12), np.float64(0.0), np.float64(5.699625597262205e+27)) vs (10, 11, 12) | VALUE products [0. 1.] 5.699625597262206e+27 True | 1 passed
+  a dask-202509 | exit 1 | PAIR assert_eq [1 2] vs (2,) | VALUE products [1.5  3.75] 3.75 False | chunk.dtype == x.dtype | 1 failed
+  a dask-202510 | exit 0 | PAIR assert_eq [1 2] vs (2,) | VALUE products [1 2] 2 True | 1 passed
+
+dask-lookup-partitions A
+  old dask-202603 | exit 0 | PAIR assert_eq ((100,), np.float64(34.0), np.float64(nan)) vs (<dask_expr.expr.Scalar: expr=(MapAlign(frame=df, other=df)).size(), dtype=int64>,) | VALUE sums 37.0 311.0 | 1 xfailed
+  old dask-202606 | exit 0 | PAIR assert_eq ((100,), np.float64(34.0), np.float64(nan)) vs (<dask_expr.expr.Scalar: expr=(MapAlign(frame=df, other=df)).size(), dtype=int64>,) | VALUE sums 311.0 311.0 | 1 xpassed
+  a dask-202603 | exit 1 | VALUE sums 37.0 311.0 | E   AssertionError: assert np.float64(37.0) == np.float64(311.0) | 1 failed
+  a dask-202606 | exit 0 | VALUE sums 311.0 311.0 | 1 passed
+
+numpy-repeated-axis A
+  old numpy-2.1.1 | exit 0 | PAIR assert_allclose ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.3863609328731847+3.5441338663605997j)) vs ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.3863609328731776+3.544133866360611j)) | 1 passed
+  old numpy-2.1.2 | exit 0 | PAIR assert_allclose ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.3863609328731847+3.5441338663605997j)) vs ((30, 20, 6), np.complex128(2978.2473574169944+0j), np.complex128(3.386360932873182+3.544133866360612j)) | 1 passed
+  a numpy-2.1.1 | exit 1 | PAIR assert_allclose 6.0 vs 4.0 | E   Not equal to tolerance rtol=1e-07, atol=1e-06 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 2. | 1 failed
+  a numpy-2.1.2 | exit 0 | PAIR assert_allclose 6.0 vs 6.0 | 1 passed
+
+numpy-zero-weight A
+  old numpy-2.1.2 | exit 0 | PAIR assert_allclose 0.003068312066030643 vs 0.003068312066030643 | 1 passed
+  old numpy-2.1.3 | exit 0 | PAIR assert_allclose 0.003068312066030643 vs 0.003068312066030643 | 1 passed
+  a numpy-2.1.2 | exit 1 | PAIR assert_allclose 0 vs 2 | E   Not equal to tolerance rtol=1e-07, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 2 | 1 failed
+  a numpy-2.1.3 | exit 0 | PAIR assert_allclose 2 vs 2 | 1 passed
+
+pandas-duration-median A
+  old pandas-buggy | exit 0 | PAIR assert_series_equal [172800000000000] vs [172800000000000] | 1 passed
+  old pandas-fixed | exit 0 | 1 passed
+  a pandas-buggy | exit 1 | PAIR assert_series_equal [86400000000000] vs [172800000000000] | E   [left]:  [86400000000000] | E   [right]: [172800000000000] | 1 failed
+  a pandas-fixed | exit 0 | 1 passed
+
+pandas-quantile-bins A
+  old pandas-buggy | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 1 | 1 passed
+  old pandas-fixed | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 0 | 1 passed
+  a pandas-buggy | exit 1 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 1 | 1 failed
+  a pandas-fixed | exit 0 | PAIR assert_index_equal [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] vs [Interval(-0.001, 1.0, closed='right') Interval(1.0, 3.0, closed='right')] | VALUE code 0 | 1 passed
+
+pandas-rolling-sem A
+  old pandas-buggy | exit 0 | PAIR assert_series_equal [             nan 0.70710678118655 0.70710678118655] vs [             nan 0.70710678118655 0.70710678118655] | 1 passed
+  old pandas-fixed | exit 1 | E   [left]:  [nan, 0.5, 0.5] | E   [right]: [nan, 0.7071067811865476, 0.7071067811865476] | E   At positional index 1, first diff: 0.5 != 0.7071067811865476 | 1 failed
+  a pandas-buggy | exit 1 | PAIR assert_series_equal [             nan 0.70710678118655 0.70710678118655] vs [nan 0.5 0.5] | E   [left]:  [nan, 0.7071067811865476, 0.7071067811865476] | E   [right]: [nan, 0.5, 0.5] | E   At positional index 1, first diff: 0.7071067811865476 != 0.5 | 1 failed
+  a pandas-fixed | exit 0 | 1 passed
+
+scipy-integer-minimum A
+  old scipy-1.15.3 | exit 0 | PAIR xp_assert_equal [0 2 4 6 8] vs [0 2 4 6 8] | 1 passed
+  old scipy-1.16.0 | exit 0 | PAIR xp_assert_equal [0 2 4 6 8] vs [0 2 4 6 8] | 1 passed
+  a scipy-1.15.3 | exit 1 | PAIR xp_assert_equal [0 2 4 6 8] vs [0 2 4 6 8] | PAIR xp_assert_equal 9007199254740992 vs 9007199254740993 | E   Arrays are not equal | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 1 | 1 failed
+  a scipy-1.16.0 | exit 0 | PAIR xp_assert_equal [0 2 4 6 8] vs [0 2 4 6 8] | PAIR xp_assert_equal 9007199254740993 vs 9007199254740993 | 1 passed
+
+scipy-noncentral-t A
+  old scipy-1.14.1 | exit 0 | PAIR assert_allclose ((64,), np.float64(0.9999276519560749), np.float64(0.0)) vs ((64,), np.float64(0.9999276519560749), np.float64(0.0)) | VALUE index9 7.234804392512006e-05 | 1 passed
+  old scipy-1.15.0 | exit 1 | PAIR assert_allclose ((64,), np.float64(0.9999279987514815), np.float64(5.407535300713721e-105)) vs ((64,), np.float64(0.9999276519560749), np.float64(0.0)) | VALUE index9 0.00012416481147589113 | E   Not equal to tolerance rtol=1e-06, atol=0 | 1 failed
+  a scipy-1.14.1 | exit 1 | PAIR assert_allclose 7.234804392512006e-05 vs 0.00012416481147589105 | VALUE index9 7.234804392512006e-05 | E   Not equal to tolerance rtol=1e-06, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 5.18167676e-05 | 1 failed
+  a scipy-1.15.0 | exit 0 | PAIR assert_allclose 0.00012416481147589113 vs 0.00012416481147589105 | VALUE index9 0.00012416481147589113 | 1 passed
+
+scipy-tukey-support A
+  old scipy-1.14.1 | exit 0 | VALUE support (np.float64(-inf), np.float64(inf)) | 1 passed
+  old scipy-1.15.0 | exit 0 | VALUE support (np.float64(-0.3192697370711285), np.float64(0.3192697370711285)) | 1 passed
+  a scipy-1.14.1 | exit 1 | PAIR assert_allclose inf vs 0.3192697370711285 | VALUE support (np.float64(-inf), np.float64(inf)) | E   Not equal to tolerance rtol=1e-12, atol=0 | 1 failed
+  a scipy-1.15.0 | exit 0 | PAIR assert_allclose 0.3192697370711285 vs 0.3192697370711285 | VALUE support (np.float64(-0.3192697370711285), np.float64(0.3192697370711285)) | 1 passed
+
+scipy-yule-weights A
+  old scipy-1.15.3 | exit 0 | PAIR assert_equal [0.] vs [0.] | PAIR assert_equal [[0.]] vs [[0.]] | 1 passed, 33 warnings
+  old scipy-1.16.0 | exit 0 | PAIR assert_equal [0.] vs [0.] | PAIR assert_equal [[0.]] vs [[0.]] | 1 passed, 34 warnings
+  a scipy-1.15.3 | exit 1 | PAIR assert_equal [0.] vs [0.] | PAIR assert_equal [[0.]] vs [[1.]] | E   Arrays are not equal | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 1. | 1 failed, 33 warnings
+  a scipy-1.16.0 | exit 0 | PAIR assert_equal [0.] vs [0.] | PAIR assert_equal [[1.]] vs [[1.]] | 1 passed, 34 warnings
+
+sklearn-grid-score A
+  old sklearn-buggy | exit 0 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9964452176898263 | VALUE score 0.9962264250059031 | 1 xpassed
+  old sklearn-170 | exit 0 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9962264250059031 | VALUE score 0.9962264250059031 | 1 xpassed
+  a sklearn-buggy | exit 1 | PAIR assert_allclose 0.9964452176898263 vs 0.9962264250059031 | VALUE score 0.9964452176898263 | VALUE score 0.9962264250059031 | E   Not equal to tolerance rtol=1e-07, atol=0 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 0.00021879 | 1 failed
+  a sklearn-170 | exit 0 | PAIR assert_allclose 0.9962264250059031 vs 0.9962264250059031 | first prediction 3.52443908136317e-02 vs 3.52443908136318e-02 | VALUE score 0.9962264250059031 | VALUE score 0.9962264250059031 | 1 passed
+
+sklearn-ridge-scale A
+  old sklearn-152 | exit 0 | VALUE cv 0.2406393733617589 | 1 passed
+  old sklearn-160 | exit 0 | VALUE cv 0.10203939082486435 | 1 passed
+  a sklearn-152 | exit 1 | PAIR assert_allclose 0.2406393733617589 vs 0.10203939082485797 | VALUE cv 0.2406393733617589 | E   Not equal to tolerance rtol=1e-07, atol=1e-08 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference among violations: 0.13859998 | 1 failed
+  a sklearn-160 | exit 0 | PAIR assert_allclose 0.10203939082486435 vs 0.10203939082485797 | VALUE cv 0.10203939082486435 | 1 passed
+
+statsmodels-equivalence A
+  old statsmodels-013 | exit 0 | PAIR assert_allclose 0.049999999999999975 vs 0.05 | VALUE p 0.04999999999999941 | 1 passed
+  old statsmodels-014 | exit 0 | PAIR assert_allclose 0.050000000000000024 vs 0.05 | VALUE p 0.0500000000000005 | 1 passed
+  a statsmodels-013 | exit 1 | PAIR assert_allclose 0.032555104248676005 vs 0.05 | VALUE p 0.032555104248676005 | E   Not equal to tolerance rtol=1e-07, atol=1e-10 | E   Mismatched elements: 1 / 1 (100%) | E   Max absolute difference: 0.0174449 | 1 failed
+  a statsmodels-014 | exit 0 | PAIR assert_allclose 0.049999999999999975 vs 0.05 | VALUE p 0.049999999999999975 | 1 passed
+
+statsmodels-fdr-order A
+  old statsmodels-013 | exit 0 | PAIR assert_equal 8 vs 8 | 1 passed
+  old statsmodels-014 | exit 0 | PAIR assert_equal 8 vs 8 | 1 passed, 1 warning
+  a statsmodels-013 | exit 1 | PAIR assert_equal 8 vs 8 | PAIR assert_allclose [0.21  0.525] vs [0.525 0.21 ] | E   Not equal to tolerance rtol=1e-07, atol=0 | E   Mismatched elements: 2 / 2 (100%) | E   Max absolute difference: 0.315 | 1 failed
+  a statsmodels-014 | exit 0 | PAIR assert_equal 8 vs 8 | PAIR assert_allclose [0.525 0.21 ] vs [0.525 0.21 ] | 1 passed, 1 warning
