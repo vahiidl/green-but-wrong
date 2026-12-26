@@ -27,3 +27,6 @@ Each affected version failed the worked example. Each repaired version passed th
 | [scipy-yule-weights](scipy-yule-weights.py) | 1.15.3 | 0 | 1.16.0 | Pass (1) | 2026-12-26 |
 | [statsmodels-equivalence](statsmodels-equivalence.py) | 0.13.5 | 1.8432597073163945e-9 | 0.14.0 | Pass (0.5) | 2026-12-26 |
 | [statsmodels-fdr-order](statsmodels-fdr-order.py) | 0.13.5 | 0.21000000000000002 | 0.14.0 | Pass (0.525) | 2026-12-26 |
+| [5-boost-histogram-merge](5-boost-histogram-merge.cpp) | 18b544c6adc3 | 1.6666666666666667 | f9920135c515 | Pass (2) | 2026-12-26 |
+| [boost-histogram-circular](boost-histogram-circular.cpp) | 5f7828d24c5e | 1 | 980e774cee40 | Pass (2) | 2026-12-26 |
+| [boost-histogram-unsigned](boost-histogram-unsigned.cpp) | f9017f946845 | 3 | 865fe36e5f11 | Pass (-1) | 2026-12-26 |
