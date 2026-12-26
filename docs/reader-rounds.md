@@ -24,6 +24,13 @@ show that the project helps people. Problems from real users go first.
 | 1 | Try your own advice, all steps (Claude) | The page can only measure advice about choosing inputs. The reader's was about the expected number and could hardly score | The page says so first, and the request now demands the call |
 | 1 | same | An answer whose own check caught the error scored zero | Such an answer is now shown for a person to judge |
 | 1 | same | The plain request found 5 of 12 cases, against 7 in our run. A difference of two is no sign of anything | The page asks for a larger difference and a repeat. The [run](../judging/first-line/repeat/) is stored |
+| 2 | Checklist on an own function (Claude) | "Allow what rounding needs" would fail a correct function on noisy data | The page says to test without noise first |
+| 2 | same | The pvlib test failed without showing the wrong date | It shows it |
+| 2 | same | "State when the rule holds" and Hypothesis were not usable without an example | An example to copy, tried on both pandas versions |
+| 2 | same | The opening exercise, the case counts and the trial results changed nothing for the reader | Removed from the checklist |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
+In round 2 the checklist reader's two tests missed all five mistakes they had
+planted in their function. After the checklist their eight tests caught all five.
+It is one AI agent with one function, so this is no evidence that the page helps.

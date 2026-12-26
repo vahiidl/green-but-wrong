@@ -14,4 +14,4 @@ def test_sunrise_local_day():
         for unit in ("us", "ns"):
             times = pd.date_range(day, periods=24, freq="h", tz="-05:00", unit=unit)
             sunrise = sun_rise_set_transit_spa(times, 40, -80).sunrise
-            assert (sunrise.dt.date == times.date).all()
+            assert list(sunrise.dt.date) == list(times.date)
