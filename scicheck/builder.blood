@@ -1,0 +1,14 @@
+namespace scicheck.builder
+/// Build from scicheck/ without editing tracked files or reading the user's project at runtime.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    scicheck.compile_checker() catch {
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("${kind.message()} ${scicheck.safe(path)}")
+            2
+        },
+        scicheck.Broken { message } => {
+            std.sys.Stdio.eprintln(scicheck.safe(message))
+            2
+        },
+    }
+}

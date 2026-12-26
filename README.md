@@ -79,20 +79,25 @@ The generated test contains the setup, expressions, rule, input and tolerance. I
 
 ## Check the intended copy
 
+Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. To embed the checker's Git revision and Blood version, build from `scicheck/` with `blood run scicheck.builder.main -- ../scicheck-bin`. A plain `blood build` reports the revision as unknown and shows the target Blood version.
+
 Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
 
     under test: mypackage.stats
 
 For C++, use the include path without quotes or brackets, for example `under test: myproject/variance.hpp`. The program reads Python's loaded module `__file__` in the same process, or the compiler's dependency file. It refuses an unloaded module, a missing or ambiguous header, and any resolved copy outside the current folder. Python packages in `site-packages` or `dist-packages` also require explicit permission even inside a project virtual environment. To deliberately test an installed release, add `--allow-installed`. The report labels the external copy. Omitting the key leaves the path unknown.
 
-The defaults are `python3` and `g++`. Use a project virtual environment or pass compiler arguments one at a time.
+Python checks use `--python` first, then the active environment's `$VIRTUAL_ENV/bin/python`, then `python3`. The report says which one was selected. In a project with a `src/` layout, use an editable install in that environment or add `--import-dir src` to search that folder before the project root. Import errors list the interpreter and search paths. Use `--allow-installed` only when the installed copy is your intended target. C++ checks use `g++` by default. Pass compiler arguments one at a time.
 
     "$SCICHECK" check variance.case --python .venv/bin/python
+    "$SCICHECK" check variance.case --import-dir src
     "$SCICHECK" check variance.case --compiler /usr/bin/g++ --flag -O2 --flag -Iinclude
 
 The report records the project directory, Git revision and working tree state before this run, tool version and exact command arguments. Untracked files count as changes. Put `.scicheck/` in your project's ignore file or use `--log-dir` outside the checkout. Without Git information, the revision and working tree state are unknown. Command arguments include temporary paths that expire at the end of the run.
 
 ## Read the numbers
+
+The [rule reference](docs/rules.md) lists every key and includes runnable Python and C++ examples.
 
 The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. Zero comparable pairs makes a check incomplete, even if a separate worked example matches.
 

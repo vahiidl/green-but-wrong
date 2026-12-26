@@ -8,11 +8,32 @@ pub fn read_input(path: str) -> str needs { std.sys.Fs } fails { Broken, std.sys
     std.sys.Fs.read_text(path) catch { std.Malformed { .. } => fail Broken { message: "$path is not UTF-8" }, _ => ? }
 }
 
-/// Use the caller's interpreter and import paths. No replay setup or environment cleaning.
-priv fn local_language(name: str, isolated: bool) -> Language needs { std.sys.Env } fails { Broken } {
+priv const IMPORT_HELP: str = "Choose the project environment with --python .venv/bin/python and install the project there in editable mode, or add --import-dir src."
+
+priv fn local_language(name: str, opts: Options) -> Language needs { std.sys.Env, std.sys.Fs } fails { Broken, std.sys.IoError } {
     if name == "python" {
-        let l = parse_language("extension: py\nprobe: print(float({expression}))\ntrial: print(float({result}), float({reference}))\nrun: {python} -B {program}")?
-        l.vars.push(if isolated { "PYTHONPATH=." } else { "PYTHONPATH=.:${std.sys.Env.var("PYTHONPATH") ?? ""}" })
+        let l = parse_language(r#"extension: py
+body: _sc_log = open(_sc_sys.argv[1], "xb", buffering=0)
+probe: print(float({expression}), flush=True); _sc_log.write(b"..")
+trial: _sc_a = float({result}); _sc_log.write(b"."); print(_sc_a, float({reference}), flush=True); _sc_log.write(b".")
+run: {python} -B {program}"#)?
+        let paths = "."
+        if !opts.import_dir.is_empty() {
+            let folder = std.sys.Fs.resolve(opts.import_dir)?
+            let project = std.sys.Fs.resolve(".")?
+            if !folder.starts_with("$project/") || std.sys.Fs.stat(folder)?.kind != .Dir {
+                fail Broken { message: "--import-dir must name a folder inside $project" }
+            }
+            paths = "$folder:."
+        }
+        if !opts.isolated { paths.push(":${std.sys.Env.var("PYTHONPATH") ?? ""}") }
+        l.vars.push("PYTHONPATH=$paths")
+        l.before.push(r#"import sys as _sc_sys
+def _sc_exception(kind, value, trace):
+    _sc_sys.__excepthook__(kind, value, trace)
+    if issubclass(kind, ImportError):
+        print("Import failure:", kind.__name__, str(value).replace("\n", " "), "Interpreter:", _sc_sys.executable, "Paths searched:", _sc_sys.path, file=_sc_sys.stderr)
+_sc_sys.excepthook = _sc_exception"#)
         return l
     }
     if name == "cplusplus" {
@@ -20,9 +41,10 @@ priv fn local_language(name: str, isolated: bool) -> Language needs { std.sys.En
 list: { }
 before: #include <iostream>
 before: #include <iomanip>
-body: int main() { std::cout << std::setprecision(17);
-probe: std::cout << double({expression}) << "\n";
-trial: std::cout << double({result}) << " " << double({reference}) << "\n";
+before: #include <fstream>
+body: int main(int, char** argv) { std::cout << std::setprecision(17); std::ofstream sc_log(argv[1]); sc_log << std::unitbuf;
+probe: std::cout << double({expression}) << std::endl; sc_log << "..";
+trial: std::cout << double({result}) << " "; sc_log << "."; std::cout << double({reference}) << std::endl; sc_log << ".";
 after: }
 build: {compiler} -std=c++17 -I. -Iinclude {program} -o {binary}
 run: {binary}"#)?
@@ -41,6 +63,7 @@ pub fn bounded(cmd: std.sys.Command) -> str needs { std.sys.Process } fails { Br
         let err = std.text.from_utf8(out.stderr) ?? "invalid UTF-8 in error output"
         let lines = err.trim().lines()
         let last = if lines.is_empty() { "" } else if lines[lines.len() - 1].trim() == "^" { lines[0].clone() } else { lines[lines.len() - 1].clone() }
+        if last.starts_with("Import failure:") { fail Broken { message: "$last. $IMPORT_HELP" } }
         let reason = if err.starts_with("bwrap:") { "isolation unavailable" } else if out.status == .Code(127) { "missing tool" } else { "command failed (${out.status})" }
         fail Broken { message: "$reason ${last[0..last.floor_char_boundary(std.num.min(last.len(), 300))]}" }
     }
@@ -57,7 +80,7 @@ pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>, mut origin: Origin) -> V
     let source = generate(l, c, trials)
     if c.language == "python" {
         let module = std.json.encode(c.target)
-        source.push("import sys as _sys, json as _json\nprint(_json.dumps([_sys.executable, _sys.version.split()[0], getattr(_sys.modules.get($module), '__file__', None) or '']))\n")
+        source.push("import sys as _sys, json as _json\nprint(_json.dumps([_sys.executable, _sys.version.split()[0], getattr(_sys.modules.get($module), '__file__', None) or '', repr(_sys.path)]))\n")
     }
     std.sys.write_text(program, source)?
     if !c.target.is_empty() { origin.target = c.target.clone() }
@@ -81,18 +104,38 @@ pub fn evaluate(r: Runner, c: Case, trials: Vec<Trial>, mut origin: Origin) -> V
         }
     }
     let cmd = command_of(l, l.run, names, values, r.opts.seconds)
+    // run_bytes may discard captured streams on timeout. One byte per completed
+    // expression in scratch keeps the last input available even after a hard kill.
+    let progress = "${r.dir}/progress"
+    if std.sys.Fs.exists(progress)? { std.sys.Fs.remove(progress)? }
+    std.sys.arg(mut cmd, progress)
     let python = if c.language == "python" { r.opts.python.clone() } else { "" }
     let run = if r.opts.isolated { isolate(cmd, r.dir, python, [])? } else { cmd.clone() }
     record(mut origin, run)
-    let text = bounded(run)?
+    let text = bounded(run) catch {
+        Broken { message } => {
+            if message.starts_with("timed out") || message.starts_with("command failed") {
+                if !std.sys.Fs.exists(progress)? { fail Broken { message: "$message. During setup, 0 inputs finished." } }
+                let bytes = std.sys.Fs.stat(progress)?.len
+                fail Broken { message: "$message. ${stopped_at(c, trials, bytes / 2, bytes % 2 == 1)}" }
+            }
+            fail Broken { message: message }
+        },
+    }
     let lines = text.lines()
     if c.language == "python" && !lines.is_empty() {
         let meta = lines.pop() ?? ""
         let fields: Vec<str> = std.json.decode(meta) catch { _ => fail Broken { message: "missing interpreter metadata" } }
-        if fields.len() != 3 { fail Broken { message: "unexpected interpreter metadata" } }
+        if fields.len() != 4 { fail Broken { message: "unexpected interpreter metadata" } }
         origin.tool = fields[0].clone()
+        origin.python_source = r.opts.python_source.clone()
         origin.version = fields[1].clone()
-        if !c.target.is_empty() { verify_copy(mut origin, fields[2], r.opts.allow_installed)? }
+        if !c.target.is_empty() {
+            verify_copy(mut origin, fields[2], r.opts.allow_installed) catch {
+                Broken { message } => fail Broken { message: "$message Interpreter: ${origin.tool} (${origin.python_source}). Paths searched: ${fields[3]}. $IMPORT_HELP" },
+                _ => ?,
+            }
+        }
     }
     if lines.len() != trials.len() + c.examples.len() {
         fail Broken { message: "expected ${trials.len() + c.examples.len()} output lines, got ${lines.len()}" }
@@ -107,7 +150,7 @@ pub fn example(t: Trial, line: str) -> str {
 }
 
 pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Broken } {
-    let l = local_language(c.language, opts.isolated)?
+    let l = local_language(c.language, opts)?
     let runner = Runner { lang: l.clone(), dir: dir.clone(), opts: opts.clone() }
     let grid = grid_of(c, l.list_open, l.list_close)?
     let trials = grid.trials
@@ -116,6 +159,7 @@ pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.E
     let output = evaluate(runner, c, trials, mut origin)?
     let lines = output.slice(c.examples.len(), output.len())
     let f = Finding { id: c.name.clone(), outcome: "holds", reason: c.rule.clone(), counts: Counts { grid: grid.size, selected: trials.len() } }
+    if trials.is_empty() { f.reason = "${grid.empty_reason} ${c.rule}" }
     f.isolation = if opts.isolated { "bubblewrap" } else { "not isolated" }
     f.origin = origin
     f.facts = facts(c)
@@ -144,6 +188,6 @@ pub fn check_rule(c: Case, dir: str, opts: Options) -> Finding needs { std.sys.E
             f.test_file = write_test(opts.tests, c, t)?
         }
     }
-    if f.counts.comparable == 0 { f.outcome = "incomplete" }
+    if f.counts.comparable == 0 && f.outcome != "broken" { f.outcome = "incomplete" }
     f
 }

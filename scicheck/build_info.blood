@@ -1,0 +1,5 @@
+namespace scicheck
+
+/// Plain blood build has no Git or compiler metadata. The stamped build replaces these in a temporary copy.
+pub const CHECKER_REVISION: str = "unknown"
+pub const BLOOD_VERSION: str = "0.0.23 (target)"

@@ -133,7 +133,17 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
     let lines = o.stdout.trim().lines()
     let probes = c.probes.len() + c.examples.len()
     if !succeeded(o) || lines.len() != probes + j.grid.trials.len() {
-        expect(mut r, false, "$env: the generated program did not finish, see ${r.root}/rule-${c.name}-$env.log")?
+        let why = if o.timed_out { "timed out" } else if !succeeded(o) { "command failed (${o.status})" } else { "unexpected output line count" }
+        let where = if succeeded(o) {
+            "expected ${probes + j.grid.trials.len()}, got ${lines.len()}"
+        } else if lines.is_empty() {
+            "No output, setup may have stopped before the first expression. ${stopped_at(c, j.grid.trials, 0, false)}"
+        } else {
+            let partial = !o.stdout.ends_with("\n")
+            let done = if partial { lines.len() - 1 } else { lines.len() }
+            stopped_at(c, j.grid.trials, done, partial)
+        }
+        expect(mut r, false, "$env: $why. ${safe(where)}. See ${r.root}/rule-${c.name}-$env.log")?
         return
     }
     for i in 0..c.probes.len() {
@@ -169,9 +179,10 @@ priv fn judge(mut r: Report, j: Job, at: u64, o: std.sys.Output) needs { std.sys
         details.push("                 $label$failing of $tried inputs break the rule")
         for e in example { details.push(e.clone()) }
     }
-    let verdict = if counts.comparable == 0 { "" } else if counts.broken > 0 { "RULE BROKEN — " } else { "rule holds — " }
-    let ok = counts.comparable > 0 && (counts.broken > 0) == c.runs[at].broken
+    let verdict = if counts.broken > 0 { "RULE BROKEN — " } else if counts.comparable == 0 { "" } else { "rule holds — " }
+    let ok = if c.runs[at].broken { counts.broken > 0 } else { counts.broken == 0 && counts.comparable > 0 }
     expect(mut r, ok, "$env: $verdict${coverage(counts)}")?
+    if !j.grid.empty_reason.is_empty() { say(mut r, "  ${safe(j.grid.empty_reason)}")? }
     for d in details { say(mut r, d)? }
 }
 
@@ -330,7 +341,7 @@ priv fn replay(mut r: Report, fresh: bool, only: Vec<str>, isolated: bool) needs
 /// `scicheck blind GROUP MODEL LABEL COUNT` records new agent runs.
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let args = std.os.args()
-    let checking = !args.is_empty() && (args[0] == "check" || args[0] == "--help" || args[0] == "audit")
+    let checking = !args.is_empty() && (args[0] == "check" || informational(args[0]) || args[0] == "audit")
     let recording = args.len() == 5 && args[0] == "blind"
     let again = !args.is_empty() && args[0] == "again"
     let only: Vec<str> = []
@@ -350,6 +361,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             let failed = blind(args[1], args[2], args[3], number(args[4])?)?
             return if failed == 0 { 0 } else { 1 }
         }
+        say(mut r, checker())?
         r.root = run_dir(".replay/runs")?
         std.sys.Stdio.eprintln("Replay log folder ${r.root}")
         replay(mut r, !again, only, isolated)?
@@ -506,6 +518,19 @@ test "replay rejects a fixed version with no comparable input" {
         let j = Job { work: "", isolated: true, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "" }
         let o = std.sys.Output { status: .Code(0), stdout: "nan nan\n", stderr: "" }
         judge(mut r, j, 0, o)?
-        assert r.surprises == 1 && r.text.contains("comparable 0") && !r.text.contains("rule holds")
+        assert r.surprises == 1 && r.text.contains("both finite 0") && !r.text.contains("rule holds")
+        o.stdout = "inf 2\n"
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 2 && r.text.contains("RULE BROKEN")
+        j.c.runs[0].broken = true
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 2
+        o.timed_out = true
+        o.stdout = "1 "
+        judge(mut r, j, 0, o)?
+        assert r.surprises == 3 && r.text.contains("timed out") && r.text.contains("reference 1")
+        o.stdout = ""
+        judge(mut r, j, 0, o)?
+        assert r.text.contains("setup may have stopped") && r.text.contains("result 1")
     }
 }
