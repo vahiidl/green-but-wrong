@@ -17,6 +17,11 @@ body:
     attributes:
       label: Which input gave which wrong number, and what is the right one?
       description: If you can, say how to work out the right number without the library.
+  - type: textarea
+    id: rule
+    attributes:
+      label: Which rule must hold, and did the library give a warning?
+      description: A rule is something anyone in the field accepts, such as "reversing the data must not change the mean".
   - type: input
     id: versions
     attributes:

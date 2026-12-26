@@ -1,5 +1,5 @@
 name: Something here is wrong
-description: A rule that does not hold, a wrong number, or a false or unclear sentence
+description: A rule that does not hold, a wrong number or result, or a false or unclear sentence
 title: "Wrong: "
 body:
   - type: input

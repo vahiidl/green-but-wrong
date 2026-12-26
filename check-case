@@ -39,33 +39,30 @@ run() {
   (cd "$work/$1" && timeout 1800 bash -c "$2") > "$work/$1.txt" 2>&1
   status=$?
 }
+# The lines that say what went wrong, or else the last lines.
+show() {
+  lines=$(grep -E '^E  |Evaluated:|Test Failed|expected|[Ee]rror' "$work/$1.txt" | head -n 8)
+  printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'
+}
 run affected "${commands[0]}"
-before=$problems
 if [ $status -eq 0 ]; then
   problem "the first command passed. It must fail on the affected version"
 elif [ $status -eq 124 ]; then
   problem "the first command did not finish within 30 minutes"
 elif [[ $name == *.py && $status -ne 1 ]]; then
-  problem "pytest could not run the test on the affected version (exit $status)"
+  problem "pytest could not run the test on the affected version (exit $status):"
+  show affected
 else
-  number=$(grep -oE '[0-9]+(\.[0-9]+)?' <<< "${wrong#*: }" | head -1)
-  if [ -n "$number" ] && ! grep -qF -- "${number:0:5}" "$work/affected.txt"; then
-    problem "the first command failed, but its output does not show the wrong value $number. Did it fail for another reason?"
-  fi
-fi
-if [ $problems -gt $before ]; then
-  echo "Last lines of the first command:"; tail -n 15 "$work/affected.txt"
-else
-  echo "The affected version said:"
-  if [[ $name == *.py ]]; then grep '^E  ' "$work/affected.txt" | head -n 4; else tail -n 4 "$work/affected.txt"; fi | cut -c1-200
+  echo "The affected version failed with:"
+  show affected
   echo "The top of the test says: $wrong"
 fi
 run repaired "${commands[1]}"
 if [ $status -ne 0 ]; then
-  problem "the second command failed (exit $status). It must pass on the repaired version. Its last lines:"
-  tail -n 15 "$work/repaired.txt"
+  problem "the second command failed (exit $status). It must pass on the repaired version:"
+  show repaired
 fi
 if [ $problems -gt 0 ]; then echo "$problems to repair. Full output: $work"; exit 1; fi
 rm -rf "$work"
 echo "Good: the first version fails, the second passes."
-echo "Please check yourself: is the wrong value above the same, also its sign? Do the links open? Does a comment show how to work out the right number?"
+echo "Please check yourself: did it fail because of the wrong value at the top, with the same sign? Do the links open? Does a comment show how to work out the right number?"

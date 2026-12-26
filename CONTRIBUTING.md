@@ -29,8 +29,9 @@ That already helps.
    other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
    [Julia](cases/distributions-truncated-quantile.jl) or [R](cases/performance-nagelkerke.R) test.
 3. Change the lines at the top: links to the repair and to the report if there is one, both versions,
-   the wrong number, and one command per version.
-4. Write the test. Put the arithmetic for the right number in a comment. Is that number close
+   the wrong number, and one command per version. Julia and R tests run in a Docker image. Choose
+   one that both versions support.
+4. Write the test. Say the rule in its name or first line. Put the arithmetic for the right number in a comment. Is that number close
    to zero? Then give `pytest.approx` an `abs=0` too. Otherwise it accepts anything within 10⁻¹².
 5. Check it from the root of this repository. This needs Bash and what your two commands need:
 
@@ -40,7 +41,7 @@ That already helps.
 
    It copies the file to two empty folders, runs one command in each and tells you what
    is missing. At the end it lists what only you can check. After that you can send it.
-6. Open a pull request with this one file. **That is all we need from you.**
+6. Open a pull request with this one file, from a branch in your fork. **That is all we need from you.**
 
 You keep the credit. The commit stays in your name, and if you want we list your
 name, with a link of your choice, in the README. If you used an AI tool, say so
