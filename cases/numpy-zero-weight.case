@@ -1,0 +1,21 @@
+name: numpy-zero-weight
+rule: the zeroth quantile with integer weights must equal the minimum after repeating each value by its weight
+bug: https://github.com/numpy/numpy/pull/27549
+fix: https://github.com/numpy/numpy/pull/27549
+language: python
+toolchain: 3.12
+run: numpy-2.1.2 broken
+run: numpy-2.1.3 holds
+
+setup: import numpy as np
+sizes: 1 2 3
+each weights: 0 | 1 | 2
+# One observation always has weight one so the sample cannot be empty.
+result: np.quantile(np.arange({n}+1), 0, weights={weights}+[1], method="inverted_cdf")
+reference: np.repeat(np.arange({n}+1), {weights}+[1]).min()
+# Small integer order statistics are exact.
+rtol: 0
+show: observations 0 through {n} with weights {weights} followed by 1
+show result: weighted zeroth quantile
+show reference: minimum of the expanded sample
+own tests: numpy.lib.tests.test_function_base::TestQuantile

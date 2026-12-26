@@ -1,0 +1,21 @@
+name: numpy-repeated-axis
+rule: the real and complex FFTs of a real image must agree at zero frequency for the same sequence of axes
+bug: https://github.com/numpy/numpy/issues/27159
+fix: https://github.com/numpy/numpy/pull/27471
+language: python
+toolchain: 3.12
+run: numpy-2.1.1 broken
+run: numpy-2.1.2 holds
+
+setup: import numpy as np
+setup: image = np.ones((2, 2))
+sizes: 2 3 4
+one length: 2 | 3 | 4
+result: np.fft.rfftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
+reference: np.fft.fftn(image, s=({n}, {length}, 2), axes=(0, 0, 1))[0, 0].real
+# Allow double precision roundoff in the three short transforms.
+rtol: 1e-12
+show: transform lengths ({n}, {length}, 2) along axes (0, 0, 1)
+show result: real FFT zero frequency
+show reference: complex FFT zero frequency
+own tests: numpy.fft.tests.test_pocketfft

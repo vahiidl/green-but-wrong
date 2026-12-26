@@ -1,0 +1,35 @@
+name: boost-histogram-circular
+rule: within one period, circular and ordinary axes with the same edges must give the same coordinates
+bug: https://github.com/boostorg/histogram/pull/438
+fix: https://github.com/boostorg/histogram/commit/980e774cee404c9394146107db08200d83d30711
+language: cplusplus
+run: circular-before broken 5f7828d24c5e0e4b8dd7333c7f343122939d5793
+run: circular-after holds 980e774cee404c9394146107db08200d83d30711
+
+prepare: git init -q {env}/histogram
+prepare: git -C {env}/histogram fetch -q --depth 1 https://github.com/boostorg/histogram {version}
+prepare: git -C {env}/histogram -c advice.detachedHead=false checkout FETCH_HEAD
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/config {env}/config
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/core {env}/core
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/assert {env}/assert
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/static_assert {env}/static_assert
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/throw_exception {env}/throw_exception
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/mp11 {env}/mp11
+prepare: git clone -q --depth 1 --branch boost-1.92.0 https://github.com/boostorg/variant2 {env}/variant2
+prepare: cp -r {env}/config/include {env}/core/include {env}/assert/include {env}/static_assert/include {env}/throw_exception/include {env}/mp11/include {env}/variant2/include {env}/histogram/include {env}
+
+setup: #include <boost/histogram/axis/variable.hpp>
+setup: namespace axis = boost::histogram::axis;
+setup: using Circular = axis::variable<double, axis::null_type, axis::option::circular_t>;
+
+sizes: 1
+one edges: 0, 1, 2, 3 | 0, 1, 3, 4 | 0, 2, 3, 5
+one i: 0 | 0.5 | 1 | 1.5 | 2 | 2.5
+result: Circular{{edges}}.value({i})
+reference: axis::variable<double>{{edges}}.value({i})
+rtol: 0
+show: edges {edges}, bin position {i}
+show result: circular coordinate
+show reference: ordinary coordinate
+
+own tests: histogram/test/axis_variable_test.cpp

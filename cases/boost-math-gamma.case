@@ -1,0 +1,26 @@
+name: boost-math-gamma
+rule: a gamma distribution with shape one must have the same density as an exponential with the same mean
+bug: https://github.com/boostorg/math/issues/1606
+fix: https://github.com/boostorg/math/pull/1607
+language: cplusplus
+run: math-1606-before broken e52e4c485f32e0845e48c078f0efbfb49d5cee29
+run: math-1606-after holds b8c1f01dde84bc85c2051dc52614a0e1cc035c08
+
+prepare: git init -q {env}
+prepare: git -C {env} fetch -q --depth 1 https://github.com/boostorg/math {version}
+prepare: git -C {env} -c advice.detachedHead=false checkout FETCH_HEAD -- include
+
+setup: #define BOOST_MATH_STANDALONE
+setup: #include <boost/math/distributions/gamma.hpp>
+setup: #include <boost/math/distributions/exponential.hpp>
+setup: using namespace boost::math;
+
+sizes: 1
+one scale: 0.5 | 1 | 2 | 4
+one x: 0 | 0.5 | 1 | 2
+result: pdf(gamma_distribution<double>(1, {scale}), {x})
+reference: pdf(exponential_distribution<double>(1.0 / {scale}), {x})
+rtol: 1e-12
+show: mean {scale}, x = {x}
+show result: gamma density
+show reference: exponential density
