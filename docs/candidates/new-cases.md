@@ -42,3 +42,38 @@ julia --project=. ../../../random/distributions-truncated-quantile.jl 20261226 w
 julia --project=. ../../../random/distributions-truncated-quantile.jl 20261226 corrected
 julia --project=. ../../../random/distributions-truncated-quantile.jl 20261227 corrected
 ```
+
+## Scanpy 2589
+
+[Report and fix](https://github.com/scverse/scanpy/pull/2589) ·
+[BSD-3-Clause](https://github.com/scverse/scanpy/blob/ed3b277b2f498e3cab04c9416aaddf97eec8c3e2/LICENSE#L1-L18)
+
+Run `./replay scanpy-group-scores` with Python 3.11. The adjacent releases
+1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. The study's counts 2, 4, 8
+gave −1.38629454 then +1.38629454 for C minus A. The target is ln(8/2).
+The old release missed 40 of 81 comparisons. The new one missed none.
+The two commands in `cases/scanpy-group-scores.py` use the same release
+cutoff as the dependency lists.
+
+**Never tried.** The [old test](https://github.com/scverse/scanpy/blob/ed3b277b2f498e3cab04c9416aaddf97eec8c3e2/scanpy/tests/test_rank_genes_groups_logreg.py#L21-L26)
+renamed the groups in place and checked feature names. It never requested
+a different order or inspected the numeric scores. All three tests passed
+on both releases with the old file. On line 24 add
+`groups=['Two','One','Zero']` and reverse both expected tuples on lines
+25 and 26. The logistic regression test then got top features 1, 3, 0
+instead of 0, 3, 1 on 1.9.3 and passed on 1.9.4.
+
+Run in an empty directory with the corresponding replay Python on PATH.
+The old fixture generates synthetic blobs locally.
+
+```sh
+curl -fsSLo test_rank.py https://raw.githubusercontent.com/scverse/scanpy/ed3b277b2f498e3cab04c9416aaddf97eec8c3e2/scanpy/tests/test_rank_genes_groups_logreg.py
+python -m pytest -q test_rank.py
+# Apply the three edits above.
+python -m pytest -q 'test_rank.py::test_rank_genes_groups_with_renamed_categories[logreg]'
+```
+
+From the repository root, run
+`.replay/envs/scanpy-1.9.4/bin/python random/scanpy-group-scores.py 20261226 written`.
+There were zero failures in 10,000 fits with shuffled rows. Tied counts
+gave exactly zero. The largest absolute gap was 0.000012.
