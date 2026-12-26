@@ -1,94 +1,138 @@
 # science-test-review
 
-`scicheck` compares two calculations that should agree. It shows the inputs and both numbers when they differ. It can also read a green test report and show which tests were skipped or marked as expected failures.
+`scicheck` checks scientific rules against a project you already have. When two calculations disagree, it shows the input and both values. It can write a regression test you can keep. It also reads JUnit XML to show what a green test report can hide.
 
-## Try a rule in your project
+**Language support.** `check` supports Python and C++. R and Julia are replay only.
 
-On Linux x86-64, install [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer and bubblewrap. Build once from this repository. The test suite also needs Python 3, g++ and xmllint from libxml2.
+## First ten minutes
 
+### 1. Build once
+
+Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. For the last step use an environment with [pytest](https://docs.pytest.org/en/stable/getting-started.html). C++ checks need a C++17 compiler. JUnit audits need `xmllint` from libxml2. The Blood test suite needs both of those tools.
+
+Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
+
+    blood --version
     cd scicheck
-    blood check
-    blood lint
-    blood test
     blood build -o ../scicheck-bin
+    cd ..
+    export SCICHECK="$PWD/scicheck-bin"
+    "$SCICHECK" --help
 
-Use the absolute path to `scicheck-bin` from your own project directory. Make a file called `mean.case` there. This first check only needs Python 3 and its standard library.
+To run the tool's own tests, use `blood check`, `blood lint` and `blood test` inside `scicheck/`.
+
+### 2. Check one rule
+
+Change to a small project folder of your choice. Save these lines in `mean.case` there. This rule uses only the Python standard library. The check runs offline.
 
     name: mean-order
     language: python
     rule: reversing observations preserves their mean
+    scope: finite integer observations from 1 to 2
+    units: metres
+    rtol: 0
+    tolerance reason: these means are exact halves, so no relative allowance is needed
     setup: from statistics import mean
     sizes: 1 2
     each x: 1 | 2
     result: mean({x})
     reference: mean({x}[::-1])
-
-Run it from the folder where you normally import your project.
-
-    /path/to/scicheck-bin check mean.case
-
-Expect 0 of 6 grid inputs to break the rule and exit status 0. Missing facts appear in the report. Try replacing `mean({x})` on the result line with `int(mean({x}))`. Two inputs now differ. The first is `[1, 2]`, with 1 instead of 1.5. To keep the example, use the following command.
-
-    /path/to/scicheck-bin check mean.case --write-tests tests
-
-This creates `tests/test_mean_order.py` for pytest. Existing files are never overwritten. For `language: cplusplus`, the generated file is a C++17 program that exits 1 on a mismatch. Review generated tests before running them. They include the rule's setup and expressions.
-
-For your own project, replace the setup and expressions with your calls. No package installation, pinned environment or second version is needed. The default commands are `python3` and `g++`. Use a project virtual environment or pass flags one argument at a time.
-
-    /path/to/scicheck-bin check mean.case --python .venv/bin/python
-    /path/to/scicheck-bin check variance.case --compiler /usr/bin/g++ --flag -O2 --flag -Iinclude
-
-### Explain the comparison
-
-Add these lines to the original mean rule. The expected number must be a finite numeric literal. Use an independent calculation and state its source. Repeat `example` for additional checks. Only the first and last vertical bars separate the fields.
-
-    scope: finite integer observations from 1 to 2
-    units: metres
-    rtol: 0
-    tolerance reason: these means are exact halves, so no relative allowance is needed
     example: two observations | mean([1, 2]) | 1.5
     example source: by hand, (1 + 2) / 2 = 1.5
 
-The tool checks these examples independently of the grid. It cannot verify the independence of the source. It reports absent facts as missing. The comparison allows an absolute gap of 1e-12 plus `rtol` times the magnitude of the reference. The default `rtol` is zero. Two NaNs match, as do infinities with the same sign.
+Run the check.
 
-The grid is exhaustive up to 50,000 combinations before filtering, with list lengths up to 4,096. Use small grids. The six inputs above cover both orders that expose truncation. Random draws could repeat the same order. The tool does not sample or shrink inputs. List sizes and choices from simplest to most complex. The first failure follows that order within each group. `one` selects a whole value, `each` fills a list, and `distinct` requires a minimum number of different elements. A missing `sizes` defaults to 1. Replay-only setup steps, probes and expected outcomes are ignored by `check`.
+    "$SCICHECK" check mean.case
+
+Expect 6 comparable inputs, 0 broken, a worked answer of 1.5 and exit 0. The path under test is unknown because the rule names no project module.
+
+### 3. Break the rule and keep a test
+
+Replace the entire `result` line in `mean.case` with this line. Leave the reference unchanged.
+
+    result: int(mean({x}))
+
+Run it again.
+
+    "$SCICHECK" check mean.case --write-tests tests
+
+Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 instead of 1.5. The tool writes `tests/test_mean_order.py` and refuses to overwrite an existing file. Read the file, then run it in a Python environment with pytest installed.
+
+    python3 -m pytest -q tests/test_mean_order.py
+
+Expect one failure. In this example the truncation is in the rule itself. Remove the `int(...)` around the calculation in the generated test and run pytest again. Expect one pass. For a bug inside your project, leave the test unchanged and fix the project code instead.
+
+The generated test contains the setup, expressions, rule, input and tolerance. It runs without scicheck. For `language: cplusplus`, the test is a C++17 program that exits 1 on a mismatch. Review any generated test before running it outside isolation.
+
+## Check the intended copy
+
+Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
+
+    under test: mypackage.stats
+
+For C++, use the include path without quotes or brackets, for example `under test: myproject/variance.hpp`. The program reads Python's loaded module `__file__` in the same process, or the compiler's dependency file. It refuses an unloaded module, a missing or ambiguous header, and any resolved copy outside the current folder. Python packages in `site-packages` or `dist-packages` also require explicit permission even inside a project virtual environment. To deliberately test an installed release, add `--allow-installed`. The report labels the external copy. Omitting the key leaves the path unknown.
+
+The defaults are `python3` and `g++`. Use a project virtual environment or pass compiler arguments one at a time.
+
+    "$SCICHECK" check variance.case --python .venv/bin/python
+    "$SCICHECK" check variance.case --compiler /usr/bin/g++ --flag -O2 --flag -Iinclude
+
+The report records the project directory, Git revision and working tree state before this run, tool version and exact command arguments. Untracked files count as changes. Put `.scicheck/` in your project's ignore file or use `--log-dir` outside the checkout. Without Git information, the revision and working tree state are unknown. Command arguments include temporary paths that expire at the end of the run.
+
+## Read the numbers
+
+The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. Zero comparable pairs makes a check incomplete, even if a separate worked example matches.
+
+Two NaNs or two infinities of the same sign match. The report counts them separately. If the rule justifies including either in the comparable total, document why in `scope` and specify `nonfinite pairs: nan`, `nonfinite pairs: infinity` or `nonfinite pairs: nan | infinity`. Every other nonfinite pairing breaks the rule. For finite values the allowed gap is 1e-12 plus `rtol` times the magnitude of the reference. The default `rtol` is zero.
+
+Each `example` has a label, an expression and an independently calculated finite number. Only the first and last vertical bars separate fields. Repeat the key for additional examples. State where the answer came from in `example source`. The tool checks the number but cannot verify that the source was independent. Missing facts appear as missing.
+
+The grid is exhaustive up to 50,000 combinations before filtering, with list lengths up to 4,096. List sizes and choices from simplest to most complex. The first failure follows that order within each group. `one` selects a whole value, `each` fills a list, and `distinct` requires a minimum number of different elements. A missing `sizes` defaults to 1. Replay installation steps, probes and expected outcomes are ignored by `check`.
 
 ## Read a test report
 
-Install `xmllint` from libxml2. Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see changes, additions, disappearances and unresolved outcomes.
+Pass one JUnit XML file to list skips, expected failures, unexpected passes and failures with the reasons the runner supplied. Pass two in chronological order to see persistent failures first, followed by new failures and other changes. Supply the actual test runner exit codes when known. Omitted codes appear as unknown.
 
-    /path/to/scicheck-bin audit after.xml
-    /path/to/scicheck-bin audit before.xml after.xml --format html > review.html
+    "$SCICHECK" audit after.xml
+    "$SCICHECK" audit before.xml after.xml --before-exit 0 --runner-exit 1 --format html > review.html
 
-The reader matches classname and test name, using the suite path when classname is absent. Duplicate identities are ambiguous and stop the comparison. Use UTF-8 JUnit with a testsuite or testsuites root and no DTD. The reader recognizes pytest's `pytest.xfail` and `[XPASS(strict)]` markers. Pytest can record a non-strict unexpected pass as an ordinary pass. XML alone cannot recover that distinction or the test runner's process exit code. Replay records the process statuses separately.
+The reader matches classname and test name, using the suite path when classname is absent. Duplicate identities stop the comparison. Use UTF-8 JUnit with a testsuite or testsuites root and no DTD. The reader recognizes pytest's `pytest.xfail` and `[XPASS(strict)]` markers. An unmarked test can be an ordinary pass or a non-strict unexpected pass. The report counts these together and names an unmarked test only when it previously had a marker. A reasonless skip, a missing test or a failure that became unmarked has unknown outcome. None establishes a repair.
 
 ## Review and share evidence
 
-Both commands accept multiple output formats. Text is the default. Use `--format json` for a JSON object with `exit_status` and `findings`, or `--format html` for a single offline page. Reports go to stdout. Each invocation also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data before sharing them.
+Text is the default. Use `--format json` for a JSON object with `exit_status`, `findings` and audit metadata, or `--format html` for a single offline page. Reports go to stdout. Each run also saves JSON or an error in a new directory under `.scicheck/runs`. Set `--log-dir DIR` to change the parent. Check these files for private project data and machine paths before sharing them.
 
-Keep decisions in a plain file and pass it with `--decisions decisions.txt`. Use the rule name or the test ID from the report. The three fields are status, reviewer and reason. Status can be accepted, rejected or undecided.
+Keep decisions in a plain file and pass it with `--decisions decisions.txt`. Use the rule name or the test ID from the report. Status can be accepted, rejected or undecided.
 
     mean-order: rejected | Iris | this instrument reports whole metres
     module::test_sum: accepted | Lee | investigate overflow before release
 
-Exit 0 means no outstanding finding requires action under the recorded decisions. Exit 1 means a rule broke or an audit found a failure, skip, expected failure, unexpected pass or disappearance. Rejected findings stay visible and do not set exit 1. Exit 2 means the check could not run, for example because input was malformed, a command crashed or output was incomplete. A passing grid says nothing about untested inputs.
+| Exit | Meaning |
+|---|---|
+| 0 | No outstanding finding requires action under the recorded decisions. A passing grid says nothing about untested inputs. |
+| 1 | A rule broke, an audit found a failure, skip, marked test or unresolved change, or the supplied final runner status was nonzero. Rejected findings stay visible and do not set exit 1. |
+| 2 | The check was incomplete, used an unintended copy or could not run. Examples include malformed input, a crash or incomplete output. |
 
 ## Isolation and limits
 
-Treat rules, language files, compiler flags and generated tests as executable code. By default project checks use Linux bubblewrap with a cleared environment, no external network, a read-only project, system tools, a temporary home and a writable scratch directory. The selected virtual environment, uv interpreter directory and absolute `-I/path` include directories can be visible read-only. Files inside mounted folders, including project secrets, remain readable. Choose a narrow project directory free of secrets. This reduces accidental exposure. It is not a security boundary against hostile code. The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`. Rule files are limited to 64 KiB, individual expanded fields to 1 MiB, and the grid to 32 MiB of expressions and labels. Other local input files and captured streams are limited to 8 MiB each.
+**Checked code can read every file in the project, including secrets. This isolation does not protect against hostile code.** Choose a narrow project folder free of secrets. Treat rules, language files, compiler flags and generated tests as executable code.
 
-If bubblewrap cannot run, project checks stop. Only use `--no-isolation` with trusted code. This exposes the host environment, writable files and network. Reports label this mode. Replay installation runs on the host and may download packages. The subsequent checks use isolation by default.
+Python and C++ project checks use Linux bubblewrap by default with a cleared environment, no external network, a read-only project, system tools, a temporary home and a writable scratch directory. The selected virtual environment, uv interpreter directory and absolute `-I/path` include directories can be visible read-only. If bubblewrap cannot run, checks stop. Only use `--no-isolation` with trusted code. This exposes the host environment, writable files and network. Reports label this mode.
+
+R and Julia replay checks use pinned Docker images with a local Unix socket on the host. Containers have no network, a read-only root and input mounts, no added privileges and a writable temporary filesystem. Replay installation steps run on the host and may download packages.
+
+The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`. Rule files are limited to 64 KiB, individual expanded fields to 1 MiB, and the grid to 32 MiB of expressions and labels. Other local input files and captured streams are limited to 8 MiB each.
 
 ## Replay recorded cases
 
-[RESULT.md](RESULT.md) describes the initial five bugs and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, [uv](https://docs.astral.sh/uv/) and the relevant compiler.
+[RESULT.md](RESULT.md) describes the initial five bugs and the limits of that evidence. From this repository, use the following commands. Fresh installs also need git, uv for Python, g++ for C++, and Docker for R and Julia.
 
     ./replay list                         # validate and count inputs without running projects
     ./replay xarray-weighted-mean         # install and replay one case
     ./replay again xarray-weighted-mean   # use the existing versions
     ./replay                              # install and check every case
 
-`SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
+`SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
 
 ## How it works
 
@@ -98,14 +142,13 @@ If bubblewrap cannot run, project checks stop. Only use `--no-isolation` with tr
 | `cases/` | One file per bug: the rule, the inputs to try, the versions, the expected outcome |
 | `languages/` | One file per language: how to install, call and test a project |
 | `envs/` | Pinned Python packages |
-| `blind/` | Prompts, sandbox and full record of 20 AI agent runs |
+| `blind/` | Prompts, sandbox and records of AI agent runs |
 | `logs/` | Latest recorded output by case |
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
 
-**Generated code.** We write everything in Blood, but a Python or C++ library can only be called from its own language. The program therefore writes a short Python or C++ file per case: the setup lines from the case file, then one print line per input. They are in `logs/generated/`. The tests in `blind/` are Python written by AI agents; they are evidence, not part of the tool.
+Each replay generates a short program in the project language under `logs/generated/`. The agent tests under `blind/` are recorded evidence.
 
-**Languages with a recorded working run:** Python and C++. R, Julia and Fortran are planned.
 
 ## What is new, and what is not
 

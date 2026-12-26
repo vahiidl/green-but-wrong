@@ -89,3 +89,18 @@ test "independent examples can break a passing grid and missing facts are visibl
         assert f.worked_examples[0].contains("matches") && f.worked_examples[1].contains("expected 5")
     }
 }
+
+test "the introductory mean rule finds both truncations and keeps the first test" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let dir = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = "name: mean-order\nlanguage: python\nsetup: from statistics import mean\nsizes: 1 2\neach x: 1 | 2\nresult: mean({x})\nreference: mean({x}[::-1])\nexample: two observations | mean([1, 2]) | 1.5"
+        let opts = Options { tests: "$dir/tests" }
+        let good = check_rule(parse_rule(rule)?, dir, opts)?
+        assert good.counts.comparable == 6 && good.counts.broken == 0 && good.test_file.is_empty()
+        let bad = check_rule(parse_rule(rule.replace("result: mean({x})", "result: int(mean({x}))"))?, dir, opts)?
+        assert bad.counts.broken == 2 && bad.actual == "1.0" && bad.reference == "1.5"
+        assert std.sys.Fs.read_text("$dir/tests/test_mean_order.py")?.contains("int(mean([1, 2]))")
+    }
+}
