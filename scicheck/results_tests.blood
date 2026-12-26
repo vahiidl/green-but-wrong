@@ -1,0 +1,12 @@
+namespace scicheck
+
+test "outcomes are read from JUnit XML and catches counted" {
+    let before = parse_results("<testsuite><testcase classname=\"m\" name=\"a\" time=\"0\"><failure message=\"x &lt;testcase\">t</failure></testcase><testcase classname=\"m\" name=\"b\"/><testcase classname=\"m\" name=\"c\"><skipped/></testcase><testcase classname=\"m\" name=\"d\"><error/></testcase></testsuite>")
+    assert before.names.len() == 4
+    assert before.names[0] == "m::a"
+    assert before.count(.Failed) == 2
+    assert before.count(.Passed) == 1
+    assert before.count(.Skipped) == 1
+    let after = parse_results("<testcase classname=\"m\" name=\"a\"/><testcase classname=\"m\" name=\"d\"><failure/></testcase>")
+    assert catches(before, after) == 1
+}

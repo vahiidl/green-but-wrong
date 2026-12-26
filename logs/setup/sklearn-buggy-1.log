@@ -1,0 +1,5 @@
+Using CPython 3.12.16
+Creating virtual environment at: .replay/envs/sklearn-buggy
+Activate with: source .replay/envs/sklearn-buggy/bin/activate
+
+[ended: code(0), 27 ms]

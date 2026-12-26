@@ -1,0 +1,20 @@
+name: pandas-rolling-variance
+rule: a value that has left the window must not affect the rolling variance
+bug: https://github.com/pandas-dev/pandas/issues/52407
+fix: https://github.com/pandas-dev/pandas/pull/63048
+language: python
+toolchain: 3.12
+run: pandas-buggy broken
+run: pandas-fixed holds
+setup: import pandas as pd
+sizes: 2 3 4
+one earlier: 1.0 | 10.0 | 100.0 | 1000.0 | 1e4 | 1e5 | 1e6 | 1e7 | 1e8 | 1e9 | 1e10 | 1e11 | 1e12
+each window: 1.0 | 2.0 | 4.0
+distinct window: 2
+result: pd.Series([{earlier}] + {window}).rolling({n}).var().iloc[-1]
+reference: pd.Series({window}).rolling({n}).var().iloc[-1]
+# Some rounding is expected after a large value, so only errors above 0.1% count.
+rtol: 1e-3
+show: window {window}
+show result: variance with {earlier} just before the window
+show reference: variance of the window on its own

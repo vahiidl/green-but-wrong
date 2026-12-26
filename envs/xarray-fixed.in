@@ -1,7 +1,0 @@
-xarray @ git+https://github.com/pydata/xarray@f12ea29d55a6e3a8851a9490918c43d455e201cb
-numpy==2.5.4
-pandas==3.1.1
-dask==2026.8.0
-scipy==1.18.1
-pytest
-hypothesis

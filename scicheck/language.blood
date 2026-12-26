@@ -1,0 +1,107 @@
+/// Language files: everything specific to one programming language, as data.
+namespace scicheck
+
+pub struct Language {
+    prepare: Vec<str>
+    extension: str
+    before: Vec<str>
+    probe: str
+    trial: str
+    after: Vec<str>
+    body: Vec<str>
+    build: str
+    list_open: str
+    list_close: str
+    own_tests_build: str
+    by_status: bool
+    run: str
+    own_tests: str
+    agent_tests: str
+    vars: Vec<str>
+}
+
+/// Split a data file into its `key: value` lines, skipping blanks and comments.
+pub fn entries(text: str) -> Vec<(str, str)> fails { Broken } {
+    let out: Vec<(str, str)> = []
+    for raw in text.lines() {
+        let line = raw.trim()
+        if line.is_empty() || line.starts_with("#") { continue }
+        let at = line.find(": ") catch { _ => fail Broken { message: "expected 'key: value' in: $line" } }
+        let key = line[0..at].clone()
+        let value = line[at + 2..line.len()].trim().clone()
+        out.push((key, value))
+    }
+    out
+}
+
+pub fn parse_language(text: str) -> Language fails { Broken } {
+    let l = Language {
+        prepare: [], extension: "", before: [], probe: "", trial: "", after: [], body: [], build: "", run: "",
+        list_open: "[", list_close: "]", own_tests_build: "", by_status: false,
+        own_tests: "", agent_tests: "", vars: [],
+    }
+    for (key, value) in entries(text)? {
+        match key {
+            "prepare" => l.prepare.push(value.clone()),
+            "extension" => { l.extension = value.clone() },
+            "before" => l.before.push(value.clone()),
+            "probe" => { l.probe = value.clone() },
+            "trial" => { l.trial = value.clone() },
+            "after" => l.after.push(value.clone()),
+            "build" => { l.build = value.clone() },
+            "body" => l.body.push(value.clone()),
+            "own tests build" => { l.own_tests_build = value.clone() },
+            "list" => {
+                let ends = value.split(" ")
+                if ends.len() != 2 { fail Broken { message: "list is the opening and closing text: $value" } }
+                l.list_open = ends[0].clone()
+                l.list_close = ends[1].clone()
+            },
+            "results" => {
+                if value != "junit" && value != "exit status" { fail Broken { message: "results is junit or exit status: $value" } }
+                l.by_status = value == "exit status"
+            },
+            "run" => { l.run = value.clone() },
+            "own tests" => { l.own_tests = value.clone() },
+            "agent tests" => { l.agent_tests = value.clone() },
+            "unset" => {
+                l.vars.push("-u")
+                l.vars.push(value.clone())
+            },
+            "set" => l.vars.push(value.clone()),
+            _ => fail Broken { message: "unknown key: $key" },
+        }
+    }
+    if l.extension.is_empty() || l.probe.is_empty() || l.trial.is_empty() || l.run.is_empty() {
+        fail Broken { message: "a language needs extension, probe, trial and run" }
+    }
+    l
+}
+
+/// Replace each `{name}` with its value.
+pub fn fill(template: str, names: Vec<str>, values: Vec<str>) -> str {
+    let out = template.clone()
+    for i in 0..names.len() { out = out.replace("{${names[i]}}", values[i]) }
+    out
+}
+
+/// A command without a shell: words are split on spaces first, so values may contain spaces.
+pub fn command_of(l: Language, template: str, names: Vec<str>, values: Vec<str>, seconds: u64) -> std.sys.Command {
+    let cmd = std.sys.command("/usr/bin/env")
+    for v in l.vars { std.sys.arg(mut cmd, v) }
+    for word in template.split(" ") { std.sys.arg(mut cmd, fill(word, names, values)) }
+    std.sys.timeout(mut cmd, seconds * 1_000_000_000)
+    cmd
+}
+
+/// The program that asks the project for its numbers.
+pub fn generate(l: Language, c: Case, trials: Vec<Trial>) -> str {
+    let out = ""
+    for s in l.before { out.push("$s\n") }
+    for s in c.setup { out.push("$s\n") }
+    for s in l.body { out.push("$s\n") }
+    for p in c.probes { out.push("${l.probe.replace("{expression}", p.expr)}\n") }
+    for t in trials { out.push("${l.trial.replace("{result}", t.result).replace("{reference}", t.reference)}\n") }
+    for s in l.after { out.push("$s\n") }
+    out
+}

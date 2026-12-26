@@ -1,0 +1,5 @@
+Package {
+    name: "scicheck"
+    version: "0.1.0"
+    entry: "scicheck.main"
+}

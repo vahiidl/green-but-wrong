@@ -1,0 +1,19 @@
+namespace scicheck
+
+priv const COMPILED: str = "extension: x\nlist: < >\nbefore: top\nbody: begin\nprobe: P {expression}\ntrial: T {result} {reference}\nafter: end\nrun: {binary}\nresults: exit status\nunset: A\nset: B=1\n"
+
+test "a program is written in the language's own terms" {
+    let l = parse_language(COMPILED)?
+    let c = parse_case("name: t\nlanguage: x\nrun: a holds abc\nsetup: use\nsizes: 2\neach w: 1\none v: [9]\nprobe: p | q | 1\nresult: f({w}, {v})\nreference: g({w})\nshow: w {w}\n")?
+    let t = trials_of(c, l.list_open, l.list_close)
+    assert generate(l, c, t) == "top\nuse\nbegin\nP q\nT f(<1, 1>, [9]) g(<1, 1>)\nend\n"
+    assert t[0].shown == "w [1, 1]"
+    assert l.by_status
+    assert c.runs[0].version == "abc"
+}
+
+test "values with spaces stay one argument" {
+    let l = parse_language(COMPILED)?
+    let cmd = command_of(l, "run {x} -o{y}", ["x", "y"], ["a b", "c"], 5)
+    assert std.text.join(cmd.args, "|") == "-u|A|B=1|run|a b|-oc"
+}

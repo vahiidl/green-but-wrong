@@ -1,0 +1,18 @@
+name: sklearn-median-error
+rule: giving every sample the same weight must equal giving no weights
+bug: https://github.com/scikit-learn/scikit-learn/pull/30787
+fix: https://github.com/scikit-learn/scikit-learn/pull/30787
+language: python
+toolchain: 3.12
+run: sklearn-buggy broken
+run: sklearn-mid broken
+run: sklearn-fixed holds
+setup: from sklearn.metrics import median_absolute_error as error
+sizes: 1 2 3 4
+each errors: 1.0 | 2.0 | 3.0
+result: error([0.0] * {n}, {errors}, sample_weight=[1.0] * {n})
+reference: error([0.0] * {n}, {errors})
+rtol: 1e-9
+show: errors {errors}
+show result: median error with every weight 1
+show reference: median error without weights

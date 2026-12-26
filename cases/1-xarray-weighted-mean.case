@@ -1,0 +1,40 @@
+name: xarray-weighted-mean
+rule: widening the weights' number type must not change the weighted mean
+bug: https://github.com/pydata/xarray/issues/11867
+fix: https://github.com/pydata/xarray/pull/11868
+language: python
+toolchain: 3.13
+
+# An environment, whether the rule should break there, and the pinned install list.
+run: xarray-buggy broken
+run: xarray-fixed holds
+
+setup: import numpy as np, xarray as xr
+setup: mean = lambda values, weights, kind: xr.DataArray(np.array(values), dims="x").weighted(xr.DataArray(np.array(weights, dtype=kind), dims="x")).mean().item()
+setup: ones = xr.DataArray(np.ones(300), dims="pixel")
+
+# The example from the issue: label | expression | value in each run above.
+probe: 300 ones, uint8 weights of 1, sum of weights | ones.weighted(ones.astype("uint8")).sum_of_weights().item() | 44.0 | 300.0
+probe: 300 ones, uint8 weights of 1, weighted mean | ones.weighted(ones.astype("uint8")).mean().item() | 6.818181818181818 | 1.0
+probe: 300 ones, float64 weights of 1, weighted mean | ones.weighted(ones).mean().item() | 1.0 | 1.0
+probe: 300 ones, uint8 weights of 1, chunked mean | ones.chunk(pixel=1).weighted(ones.astype("uint8").chunk(pixel=1)).mean().compute().item() | 1.0 | 1.0
+
+# Every combination is tried, shortest lists first.
+sizes: 1 2 3
+group: bool | 1
+group: uint8 | 255
+group: int8 | 127
+group: uint16 | 65535
+group: int16 | 32767
+each weights: 0 | 1 | {top}
+each values: 1.0 | 2.0
+result: mean({values}, {weights}, "{group}")
+reference: mean({values}, {weights}, "float64")
+rtol: 1e-9
+show: values {values} with weights {weights}
+show result: mean with the weights stored as {group}
+show reference: mean with the same weights stored as float64
+
+own tests: xarray.tests.test_weighted
+agent tests: blind/correctness-prompt test_weighted_mean_agent.py
+agent tests: blind/plain-prompt test_weighted_mean_agent.py

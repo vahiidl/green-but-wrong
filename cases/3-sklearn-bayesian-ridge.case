@@ -1,0 +1,23 @@
+name: sklearn-bayesian-ridge
+rule: giving a row weight 2 must equal listing that row twice
+bug: https://github.com/scikit-learn/scikit-learn/issues/16298
+fix: https://github.com/scikit-learn/scikit-learn/pull/30644
+language: python
+toolchain: 3.12
+run: sklearn-buggy broken
+run: sklearn-mid holds
+run: sklearn-fixed holds
+setup: import numpy as np
+setup: from sklearn.linear_model import BayesianRidge
+setup: x = np.array([[0.0], [1.0], [2.0], [4.0]])
+sizes: 4
+each y: 0.0 | 1.0 | 3.0
+distinct y: 3
+one weights: [1, 1, 1, 2] | [1, 2, 1, 3]
+result: BayesianRidge().fit(x, {y}, sample_weight=np.array({weights})).coef_[0]
+reference: BayesianRidge().fit(np.repeat(x, {weights}, axis=0), np.repeat({y}, {weights})).coef_[0]
+# The fit is iterative and stops at a tolerance of 1e-3.
+rtol: 1e-3
+show: x [0, 1, 2, 4], y {y}, weights {weights}
+show result: fitted slope using the weights
+show reference: fitted slope with each row repeated that many times

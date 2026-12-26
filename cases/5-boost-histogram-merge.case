@@ -1,0 +1,42 @@
+name: boost-histogram-merge
+rule: splitting the data in two and merging must give the same variance as using all of it at once
+bug: https://github.com/boostorg/histogram/issues/310
+fix: https://github.com/boostorg/histogram/pull/311
+language: cplusplus
+# The fix's parent commit and its merge commit.
+run: histogram-buggy broken 18b544c6adc3f099c0e36afbf01a7add413da548
+run: histogram-fixed holds f9920135c515b6ac2b51ca7ba6fafeebe24c9873
+
+prepare: git init -q {env}/histogram
+prepare: git -C {env}/histogram fetch -q --depth 1 https://github.com/boostorg/histogram {version}
+prepare: git -C {env}/histogram -c advice.detachedHead=false checkout FETCH_HEAD
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/config {env}/config
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/core {env}/core
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/assert {env}/assert
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/static_assert {env}/static_assert
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/throw_exception {env}/throw_exception
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/mp11 {env}/mp11
+prepare: git clone -q --depth 1 --branch boost-1.76.0 https://github.com/boostorg/variant2 {env}/variant2
+prepare: cp -r {env}/config/include {env}/core/include {env}/assert/include {env}/static_assert/include {env}/throw_exception/include {env}/mp11/include {env}/variant2/include {env}/histogram/include {env}
+
+setup: #include <boost/histogram/accumulators/weighted_mean.hpp>
+setup: #include <vector>
+setup: using Mean = boost::histogram::accumulators::weighted_mean<double>;
+setup: Mean of(std::vector<double> data) { Mean m; for (double x : data) m(x); return m; }
+setup: Mean merged(std::vector<double> a, std::vector<double> b) { Mean m = of(a); m += of(b); return m; }
+setup: Mean together(std::vector<double> a, std::vector<double> b) { a.insert(a.end(), b.begin(), b.end()); return of(a); }
+
+probe: 1, 2, 3 merged with 5, 6, variance | merged({1, 2, 3}, {5, 6}).variance() | 0.625 | 4.3
+probe: 1, 2, 3, 5, 6 together, variance | together({1, 2, 3}, {5, 6}).variance() | 4.300000000000001 | 4.300000000000001
+
+sizes: 1 2 3
+each first: 1 | 2 | 4
+each second: 1 | 2 | 4
+result: merged({first}, {second}).variance()
+reference: together({first}, {second}).variance()
+rtol: 1e-9
+show: {first} merged with {second}
+show result: variance after merging
+show reference: variance of all values together
+
+own tests: histogram/test/accumulators_weighted_mean_test.cpp

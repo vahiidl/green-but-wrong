@@ -1,0 +1,47 @@
+/// Starts fresh AI agents in a sandbox and records what they do. Costs money, so the replay never does this.
+namespace scicheck
+
+/// Run `count` agents side by side with the prompt in `blind/<group>.txt`, saving each under `blind/<group>/<label>-<i>`.
+pub fn blind(group: str, model: str, label: str, count: u64) -> u64 needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, Broken } {
+    let prompt = std.sys.Fs.read_text("blind/$group.txt")?
+    let login = std.sys.Env.var("CLAUDE_CONFIG_DIR") ?? "${std.sys.Env.var("HOME") ?? ""}/.claude"
+    let env = std.sys.Fs.resolve(".replay/envs/xarray-buggy")?
+    // uv keeps interpreters side by side and links between them, so mount the folder that holds them all.
+    let python = std.sys.Fs.resolve("$env/bin/python")?
+    let interpreters = up(up(up(python)?)?)?
+    let names: Vec<str> = ["resolv", "interpreters", "login", "work", "env", "prompt", "model"]
+    let template = std.sys.Fs.read_text("blind/sandbox.args")?
+    let cmds: Vec<std.sys.Command> = []
+    for i in 1..=count {
+        let out = "blind/$group/$label-$i"
+        if std.sys.Fs.exists(out)? { fail Broken { message: "$out already exists; recorded runs are never overwritten" } }
+        std.sys.Fs.make_dir_all("$out/work")?
+        let values: Vec<str> = [
+            std.sys.Fs.resolve("/etc/resolv.conf")?, interpreters.clone(), login.clone(), std.sys.Fs.resolve("$out/work")?,
+            env.clone(), prompt.trim().clone(), model.clone(),
+        ]
+        let argv: Vec<str> = []
+        for line in template.lines() {
+            if line.is_empty() || line.starts_with("#") { continue }
+            argv.push(fill(line, names, values))
+        }
+        let cmd = std.sys.command(argv[0])
+        for k in 1..argv.len() { std.sys.arg(mut cmd, argv[k]) }
+        cmd.stdout = .File { path: "$out/transcript.jsonl" }
+        cmd.stderr = .File { path: "$out/stderr.log" }
+        std.sys.timeout(mut cmd, 900 * 1_000_000_000)
+        cmds.push(cmd)
+    }
+    let done = std.sys.run_batch(cmds, count)?
+    let failed: u64 = 0
+    for i in 0..done.len() {
+        let ended = if succeeded(done[i]) { "finished" } else { "FAILED" }
+        if !succeeded(done[i]) { failed += 1 }
+        std.sys.Stdio.write_out("$group/$label-${i + 1}: $ended after ${done[i].elapsed_ms / 1000} s\n")?
+    }
+    failed
+}
+
+priv fn up(path: str) -> str fails { Broken } {
+    std.path.parent(path) catch { _ => fail Broken { message: "no folder above $path" } }
+}

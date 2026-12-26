@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="55" time="2.366" timestamp="2026-12-26T16:35:04.280569+01:00" hostname="<host>"><properties><property name="hypothesis-statistics-blind/runs/opus-5/work/test_weighted_mean_agent.py::test_matches_exact_reference" value="YmxpbmQvcnVucy9vcHVzLTUvd29yay90ZXN0X3dlaWdodGVkX21lYW5fYWdlbnQucHk6OnRlc3RfbWF0Y2hlc19leGFjdF9yZWZlcmVuY2U6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgwLjI4IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDAtMyBtcywgb2Ygd2hpY2ggfiAwLTEgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDEwMCBwYXNzaW5nLCAwIGZhaWxpbmcsIGFuZCAxMCBpbnZhbGlkIHRlc3QgY2FzZXMKCiAgLSBTdG9wcGVkIGJlY2F1c2Ugc2V0dGluZ3MubWF4X2V4YW1wbGVzPTEwMA==" /></properties><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_hand_computed" time="0.299" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_equal_weights_match_plain_mean" time="0.007" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_weights_act_as_repeat_counts" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_rescaling_weights_changes_nothing[1e-200]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_rescaling_weights_changes_nothing[1e-12]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_rescaling_weights_changes_nothing[1000000000000.0]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_rescaling_weights_changes_nothing[1e+200]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_seasonal_mean_weighted_by_month_length" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_matches_exact_reference" time="0.279" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[lat-1]" time="0.004" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[lon-2]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[time-0]" time="0.007" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[dim3-axis3]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[dim4-axis4]" time="0.005" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[None-None]" time="0.004" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_latitude_weights_over_dims[dim6-None]" time="0.004" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_weights_matched_by_dimension_name" time="0.004" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_weights_with_extra_dimension" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_nan_removed_from_both_sums[None]" time="0.001" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_nan_removed_from_both_sums[True]" time="0.001" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_skipna_false_propagates_nan_only_where_present" time="0.001" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_all_missing_slice_is_nan_not_zero" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_zero_total_weight_is_nan" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_zero_weight_excludes_value" time="0.001" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_nan_weights_rejected" time="0.000" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_reversed_coordinate_is_aligned_by_label" time="0.007" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_partial_overlap_uses_common_labels_in_both_sums" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_boolean_mask_selects_values" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_boolean_data_gives_weighted_fraction[bool]" time="0.003"><failure message="assert 0.25 == 0.5 ± 5.0e-07&#10;  &#10;  comparison failed&#10;  Obtained: 0.25&#10;  Expected: 0.5 ± 5.0e-07">blind/runs/opus-5/work/test_weighted_mean_agent.py:242: in test_boolean_data_gives_weighted_fraction
+    assert event.weighted(mask).mean().item() == pytest.approx(0.5)
+E   assert 0.25 == 0.5 ± 5.0e-07
+E     
+E     comparison failed
+E     Obtained: 0.25
+E     Expected: 0.5 ± 5.0e-07</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_boolean_data_gives_weighted_fraction[int64]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_boolean_data_gives_weighted_fraction[float64]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_small_integer_mask_over_many_cells[int8]" time="0.002"><failure message="assert 1019.3181818181819 == 149.5 ± 1.5e-04&#10;  &#10;  comparison failed&#10;  Obtained: 1019.3181818181819&#10;  Expected: 149.5 ± 1.5e-04">blind/runs/opus-5/work/test_weighted_mean_agent.py:253: in test_small_integer_mask_over_many_cells
+    assert result.item() == pytest.approx(149.5)
+E   assert 1019.3181818181819 == 149.5 ± 1.5e-04
+E     
+E     comparison failed
+E     Obtained: 1019.3181818181819
+E     Expected: 149.5 ± 1.5e-04</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_small_integer_mask_over_many_cells[uint8]" time="0.002"><failure message="assert 1019.3181818181819 == 149.5 ± 1.5e-04&#10;  &#10;  comparison failed&#10;  Obtained: 1019.3181818181819&#10;  Expected: 149.5 ± 1.5e-04">blind/runs/opus-5/work/test_weighted_mean_agent.py:253: in test_small_integer_mask_over_many_cells
+    assert result.item() == pytest.approx(149.5)
+E   assert 1019.3181818181819 == 149.5 ± 1.5e-04
+E     
+E     comparison failed
+E     Obtained: 1019.3181818181819
+E     Expected: 149.5 ± 1.5e-04</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_small_integer_mask_over_many_cells[int16]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_small_integer_mask_over_many_cells[int32]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_int32_cell_areas" time="0.002"><failure message="assert -30.511857151784042 == 2.25 ± 2.3e-06&#10;  &#10;  comparison failed&#10;  Obtained: -30.511857151784042&#10;  Expected: 2.25 ± 2.3e-06">blind/runs/opus-5/work/test_weighted_mean_agent.py:260: in test_int32_cell_areas
+    assert da.weighted(area).mean().item() == pytest.approx(2.25)
+E   assert -30.511857151784042 == 2.25 ± 2.3e-06
+E     
+E     comparison failed
+E     Obtained: -30.511857151784042
+E     Expected: 2.25 ± 2.3e-06</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[uint8-values0-bool]" time="0.002"><failure message="assert 49.333333333333336 == 220.0 ± 2.2e-04&#10;  &#10;  comparison failed&#10;  Obtained: 49.333333333333336&#10;  Expected: 220.0 ± 2.2e-04">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 49.333333333333336 == 220.0 ± 2.2e-04
+E     
+E     comparison failed
+E     Obtained: 49.333333333333336
+E     Expected: 220.0 ± 2.2e-04</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[uint8-values0-same]" time="0.005"><failure message="assert 49.33333206176758 == 220.0 ± 2.2e-04&#10;  &#10;  comparison failed&#10;  Obtained: 49.33333206176758&#10;  Expected: 220.0 ± 2.2e-04">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 49.33333206176758 == 220.0 ± 2.2e-04
+E     
+E     comparison failed
+E     Obtained: 49.33333206176758
+E     Expected: 220.0 ± 2.2e-04</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[uint8-values0-int64]" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[uint8-values0-float64]" time="0.003" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int16-values1-bool]" time="0.004"><failure message="assert 7154.666666666667 == 29000.0 ± 0.029&#10;  &#10;  comparison failed&#10;  Obtained: 7154.666666666667&#10;  Expected: 29000.0 ± 0.029">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 7154.666666666667 == 29000.0 ± 0.029
+E     
+E     comparison failed
+E     Obtained: 7154.666666666667
+E     Expected: 29000.0 ± 0.029</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int16-values1-same]" time="0.002"><failure message="assert 7154.66650390625 == 29000.0 ± 0.029&#10;  &#10;  comparison failed&#10;  Obtained: 7154.66650390625&#10;  Expected: 29000.0 ± 0.029">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 7154.66650390625 == 29000.0 ± 0.029
+E     
+E     comparison failed
+E     Obtained: 7154.66650390625
+E     Expected: 29000.0 ± 0.029</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int16-values1-int64]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int16-values1-float64]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int32-values2-bool]" time="0.002"><failure message="assert 568344334.6666666 == 2000000100.0 ± 2.0e+03&#10;  &#10;  comparison failed&#10;  Obtained: 568344334.6666666&#10;  Expected: 2000000100.0 ± 2.0e+03">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 568344334.6666666 == 2000000100.0 ± 2.0e+03
+E     
+E     comparison failed
+E     Obtained: 568344334.6666666
+E     Expected: 2000000100.0 ± 2.0e+03</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int32-values2-same]" time="0.002"><failure message="assert 568344334.6666666 == 2000000100.0 ± 2.0e+03&#10;  &#10;  comparison failed&#10;  Obtained: 568344334.6666666&#10;  Expected: 2000000100.0 ± 2.0e+03">blind/runs/opus-5/work/test_weighted_mean_agent.py:276: in test_integer_data
+    assert result.item() == pytest.approx(sum(values) / 3, rel=1e-6)
+E   assert 568344334.6666666 == 2000000100.0 ± 2.0e+03
+E     
+E     comparison failed
+E     Obtained: 568344334.6666666
+E     Expected: 2000000100.0 ± 2.0e+03</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int32-values2-int64]" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_integer_data[int32-values2-float64]" time="0.001" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_float16_data_with_boolean_mask" time="0.007"><failure message="assert inf == 300 ± 0.3&#10;  &#10;  comparison failed&#10;  Obtained: inf&#10;  Expected: 300 ± 0.3">blind/runs/opus-5/work/test_weighted_mean_agent.py:286: in test_float16_data_with_boolean_mask
+    assert da.weighted(mask).mean().item() == pytest.approx(300, rel=1e-3)
+E   assert inf == 300 ± 0.3
+E     
+E     comparison failed
+E     Obtained: inf
+E     Expected: 300 ± 0.3</failure></testcase><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_float32_large_grid" time="0.028" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_complex_data" time="0.002" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_dask_matches_numpy[lat]" time="0.050" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_dask_matches_numpy[dim1]" time="0.055" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_dask_matches_numpy[None]" time="0.033" /><testcase classname="blind.runs.opus-5.work.test_weighted_mean_agent" name="test_inputs_not_modified" time="0.003" /></testsuite></testsuites>

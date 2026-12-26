@@ -1,0 +1,106 @@
+Installed the pinned versions in 2 s.
+
+xarray-weighted-mean (python)
+  Rule: widening the weights' number type must not change the weighted mean.
+  Bug: https://github.com/pydata/xarray/issues/11867
+  Fix: https://github.com/pydata/xarray/pull/11868
+  as expected  xarray-buggy: 300 ones, uint8 weights of 1, sum of weights = 44.0
+  as expected  xarray-buggy: 300 ones, uint8 weights of 1, weighted mean = 6.818181818181818
+  as expected  xarray-buggy: 300 ones, float64 weights of 1, weighted mean = 1.0
+  as expected  xarray-buggy: 300 ones, uint8 weights of 1, chunked mean = 1.0
+  as expected  xarray-buggy: RULE BROKEN
+                 bool: 0 of 84 inputs break the rule
+                 uint8: 140 of 258 inputs break the rule
+                   smallest failing example (number 27 in the search order):
+                     values [1.0, 1.0] with weights [1, 255]
+                     mean with the weights stored as uint8: nan
+                     mean with the same weights stored as float64: 1.0
+                 int8: 140 of 258 inputs break the rule
+                   smallest failing example (number 27 in the search order):
+                     values [1.0, 1.0] with weights [1, 127]
+                     mean with the weights stored as int8: -1.0
+                     mean with the same weights stored as float64: 1.0
+                 uint16: 140 of 258 inputs break the rule
+                   smallest failing example (number 27 in the search order):
+                     values [1.0, 1.0] with weights [1, 65535]
+                     mean with the weights stored as uint16: nan
+                     mean with the same weights stored as float64: 1.0
+                 int16: 140 of 258 inputs break the rule
+                   smallest failing example (number 27 in the search order):
+                     values [1.0, 1.0] with weights [1, 32767]
+                     mean with the weights stored as int16: -1.0
+                     mean with the same weights stored as float64: 1.0
+  as expected  xarray-fixed: 300 ones, uint8 weights of 1, sum of weights = 300.0
+  as expected  xarray-fixed: 300 ones, uint8 weights of 1, weighted mean = 1.0
+  as expected  xarray-fixed: 300 ones, float64 weights of 1, weighted mean = 1.0
+  as expected  xarray-fixed: 300 ones, uint8 weights of 1, chunked mean = 1.0
+  as expected  xarray-fixed: rule holds
+                 bool: 0 of 84 inputs break the rule
+                 uint8: 0 of 258 inputs break the rule
+                 int8: 0 of 258 inputs break the rule
+                 uint16: 0 of 258 inputs break the rule
+                 int16: 0 of 258 inputs break the rule
+  The project's own tests (xarray.tests.test_weighted)
+  as expected  xarray-buggy: 494 passed, 0 failed, 78 skipped
+  as expected  xarray-fixed: 514 passed, 0 failed, 78 skipped
+  Tests written by AI agents that were not told about the bug (recorded in blind/runs)
+  opus-1: CAUGHT, 8 of 62 tests catch it (8 fail before the fix, 0 after)
+  opus-2: CAUGHT, 9 of 69 tests catch it (9 fail before the fix, 0 after)
+  opus-3: CAUGHT, 9 of 73 tests catch it (9 fail before the fix, 0 after)
+  opus-4: CAUGHT, 9 of 71 tests catch it (9 fail before the fix, 0 after)
+  opus-5: CAUGHT, 10 of 55 tests catch it (11 fail before the fix, 1 after)
+  sonnet-1: CAUGHT, 9 of 136 tests catch it (10 fail before the fix, 1 after)
+  sonnet-2: CAUGHT, 8 of 68 tests catch it (9 fail before the fix, 1 after)
+  sonnet-3: CAUGHT, 7 of 79 tests catch it (11 fail before the fix, 4 after)
+  sonnet-4: CAUGHT, 6 of 56 tests catch it (10 fail before the fix, 4 after)
+  sonnet-5: CAUGHT, 15 of 90 tests catch it (18 fail before the fix, 3 after)
+  10 of 10 runs caught the bug
+
+pandas-rolling-variance (python)
+  Rule: a value that has left the window must not affect the rolling variance.
+  Bug: https://github.com/pandas-dev/pandas/issues/52407
+  Fix: https://github.com/pandas-dev/pandas/pull/63048
+  as expected  pandas-buggy: RULE BROKEN
+                 494 of 1404 inputs break the rule
+                   smallest failing example (number 249 in the search order):
+                     window [1.0, 2.0, 1.0]
+                     variance with 1e7 just before the window: 0.3294270831781129
+                     variance of the window on its own: 0.3333333333333333
+  as expected  pandas-fixed: rule holds
+                 0 of 1404 inputs break the rule
+
+sklearn-bayesian-ridge (python)
+  Rule: giving a row weight 2 must equal listing that row twice.
+  Bug: https://github.com/scikit-learn/scikit-learn/issues/16298
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/30644
+  as expected  sklearn-buggy: RULE BROKEN
+                 71 of 72 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     x [0, 1, 2, 4], y [0.0, 0.0, 1.0, 3.0], weights [1, 1, 1, 2]
+                     fitted slope using the weights: 0.8148583614516492
+                     fitted slope with each row repeated that many times: 0.8181750689563965
+  as expected  sklearn-mid: rule holds
+                 0 of 72 inputs break the rule
+  as expected  sklearn-fixed: rule holds
+                 0 of 72 inputs break the rule
+
+sklearn-median-error (python)
+  Rule: giving every sample the same weight must equal giving no weights.
+  Bug: https://github.com/scikit-learn/scikit-learn/pull/30787
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/30787
+  as expected  sklearn-buggy: RULE BROKEN
+                 48 of 120 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     errors [1.0, 2.0]
+                     median error with every weight 1: 1.0
+                     median error without weights: 1.5
+  as expected  sklearn-mid: RULE BROKEN
+                 48 of 120 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     errors [1.0, 2.0]
+                     median error with every weight 1: 1.0
+                     median error without weights: 1.5
+  as expected  sklearn-fixed: rule holds
+                 0 of 120 inputs break the rule
+
+Checks took 23 s. Results that differ from the case files: 0.

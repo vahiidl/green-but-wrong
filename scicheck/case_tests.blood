@@ -1,0 +1,37 @@
+namespace scicheck
+
+priv fn sample() -> str {
+    "name: t\nlanguage: python\nrun: a broken\nrun: b holds\nsizes: 1 2\ngroup: bool | 1\ngroup: uint8 | 255\neach w: 0 | 1 | {top}\none v: 5 | 6\nresult: f({w}, {v}, {group}, {n})\nreference: g({w})\nrtol: 1e-9\n"
+}
+
+test "trials cover the grid, smallest first, without repeated choices" {
+    let t = trials_of(parse_case(sample())?, "[", "]")
+    // bool: (2 + 4) * 2, uint8: (3 + 9) * 2
+    assert t.len() == 36
+    assert t[0].result == "f([0], 5, bool, 1)"
+    assert t[1].result == "f([0], 6, bool, 1)"
+    assert t[35].result == "f([255, 255], 6, uint8, 2)"
+    assert t[35].group == 1
+}
+
+test "distinct drops constant lists" {
+    let t = trials_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")
+    assert t[0].result == "f([0, 1], 5, bool, 2)"
+}
+
+test "an unknown key is refused" {
+    let refused = try {
+        let _ = parse_case("nmae: x")?
+        false
+    } catch { Broken { .. } => true }
+    assert refused
+}
+
+test "comparison handles NaN, infinity and tolerance" {
+    assert agree(read_float("nan")?, read_float("nan")?, 1e-9)
+    assert !agree(read_float("nan")?, 1.0, 1e-9)
+    assert !agree(read_float("inf")?, 1.0, 1e-9)
+    assert agree(1.0005, 1.0, 1e-3)
+    assert !agree(1.002, 1.0, 1e-3)
+    assert read_float("9.313225746154785e-10")? > 0.0
+}

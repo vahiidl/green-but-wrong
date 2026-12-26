@@ -1,0 +1,169 @@
+................................................F..FFFFFFFFFF..........F [ 80%]
+FFFF.FF...........                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_boolean_data_gives_weighted_fraction[bool] ________________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:213: in test_boolean_data_gives_weighted_fraction
+    assert data.weighted(weights).mean().item() == pytest.approx(2.0 / 3.0)
+E   assert 0.3333333333333333 == 0.6666666666666666 ± 6.7e-07
+E     
+E     comparison failed
+E     Obtained: 0.3333333333333333
+E     Expected: 0.6666666666666666 ± 6.7e-07
+____________ test_narrow_integer_data_does_not_overflow[bool-uint8] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert 51.666666666666664 == 137 ± 1.4e-04
+E     
+E     comparison failed
+E     Obtained: 51.666666666666664
+E     Expected: 137 ± 1.4e-04
+____________ test_narrow_integer_data_does_not_overflow[bool-int8] _____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -12.333333333333334 == 73 ± 7.3e-05
+E     
+E     comparison failed
+E     Obtained: -12.333333333333334
+E     Expected: 73 ± 7.3e-05
+____________ test_narrow_integer_data_does_not_overflow[bool-int16] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -5452.333333333333 == 16393 ± 0.016393
+E     
+E     comparison failed
+E     Obtained: -5452.333333333333
+E     Expected: 16393 ± 0.016393
+___________ test_narrow_integer_data_does_not_overflow[bool-uint16] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert 10931.666666666666 == 32777 ± 0.032777
+E     
+E     comparison failed
+E     Obtained: 10931.666666666666
+E     Expected: 32777 ± 0.032777
+____________ test_narrow_integer_data_does_not_overflow[bool-int32] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -357913932.3333333 == 1073741833 ± 1.1e+03
+E     
+E     comparison failed
+E     Obtained: -357913932.3333333
+E     Expected: 1073741833 ± 1.1e+03
+____________ test_narrow_integer_data_does_not_overflow[same-uint8] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert 51.66666793823242 == 137 ± 1.4e-04
+E     
+E     comparison failed
+E     Obtained: 51.66666793823242
+E     Expected: 137 ± 1.4e-04
+____________ test_narrow_integer_data_does_not_overflow[same-int8] _____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -12.333333015441895 == 73 ± 7.3e-05
+E     
+E     comparison failed
+E     Obtained: -12.333333015441895
+E     Expected: 73 ± 7.3e-05
+____________ test_narrow_integer_data_does_not_overflow[same-int16] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -5452.33349609375 == 16393 ± 0.016393
+E     
+E     comparison failed
+E     Obtained: -5452.33349609375
+E     Expected: 16393 ± 0.016393
+___________ test_narrow_integer_data_does_not_overflow[same-uint16] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert 10931.6669921875 == 32777 ± 0.032777
+E     
+E     comparison failed
+E     Obtained: 10931.6669921875
+E     Expected: 32777 ± 0.032777
+____________ test_narrow_integer_data_does_not_overflow[same-int32] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:224: in test_narrow_integer_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(value)
+E   assert -357913932.3333333 == 1073741833 ± 1.1e+03
+E     
+E     comparison failed
+E     Obtained: -357913932.3333333
+E     Expected: 1073741833 ± 1.1e+03
+____________ test_narrow_integer_weights_do_not_overflow[int8-100] _____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:235: in test_narrow_integer_weights_do_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(2.0)
+E   assert 13.636363636363637 == 2.0 ± 2.0e-06
+E     
+E     comparison failed
+E     Obtained: 13.636363636363637
+E     Expected: 2.0 ± 2.0e-06
+____________ test_narrow_integer_weights_do_not_overflow[uint8-200] ____________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:235: in test_narrow_integer_weights_do_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(2.0)
+E   assert 13.636363636363637 == 2.0 ± 2.0e-06
+E     
+E     comparison failed
+E     Obtained: 13.636363636363637
+E     Expected: 2.0 ± 2.0e-06
+___________ test_narrow_integer_weights_do_not_overflow[int16-20000] ___________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:235: in test_narrow_integer_weights_do_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(2.0)
+E   assert -21.67630057803468 == 2.0 ± 2.0e-06
+E     
+E     comparison failed
+E     Obtained: -21.67630057803468
+E     Expected: 2.0 ± 2.0e-06
+________ test_narrow_integer_weights_do_not_overflow[int32-1500000000] _________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:235: in test_narrow_integer_weights_do_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(2.0)
+E   assert 43.8954363104922 == 2.0 ± 2.0e-06
+E     
+E     comparison failed
+E     Obtained: 43.8954363104922
+E     Expected: 2.0 ± 2.0e-06
+________________ test_large_float32_array_is_accurate[float32] _________________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:246: in test_large_float32_array_is_accurate
+    assert data.weighted(weights).mean().item() == pytest.approx(
+E   assert 300.1039733886719 == 300.1000061035156 ± 9.0e-04
+E     
+E     comparison failed
+E     Obtained: 300.1039733886719
+E     Expected: 300.1000061035156 ± 9.0e-04
+__________________ test_large_float32_array_is_accurate[bool] __________________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:246: in test_large_float32_array_is_accurate
+    assert data.weighted(weights).mean().item() == pytest.approx(
+E   assert 300.1039616 == 300.1000061035156 ± 9.0e-04
+E     
+E     comparison failed
+E     Obtained: 300.1039616
+E     Expected: 300.1000061035156 ± 9.0e-04
+_____________________ test_float16_data_does_not_overflow ______________________
+blind/runs/sonnet-5/work/test_weighted_mean_agent.py:254: in test_float16_data_does_not_overflow
+    assert data.weighted(weights).mean().item() == pytest.approx(1000.0)
+E   assert inf == 1000.0 ± 0.001
+E     
+E     comparison failed
+E     Obtained: inf
+E     Expected: 1000.0 ± 0.001
+=========================== short test summary info ============================
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_boolean_data_gives_weighted_fraction[bool]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-uint8]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-int8]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-int16]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-uint16]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[bool-int32]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[same-uint8]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[same-int8]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[same-int16]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[same-uint16]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_data_does_not_overflow[same-int32]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_weights_do_not_overflow[int8-100]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_weights_do_not_overflow[uint8-200]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_weights_do_not_overflow[int16-20000]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_narrow_integer_weights_do_not_overflow[int32-1500000000]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[float32]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_large_float32_array_is_accurate[bool]
+FAILED blind/runs/sonnet-5/work/test_weighted_mean_agent.py::test_float16_data_does_not_overflow
+18 failed, 72 passed in 3.11s
+
+[ended: code(1), 3677 ms]

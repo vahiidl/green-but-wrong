@@ -1,0 +1,30 @@
+..........ssssss........................................................ [ 12%]
+.................................sssssssssssssssssssssssssssssssssssssss [ 24%]
+sssssssssssssssssssssssssssssssss....................................... [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/__init__.py:268
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/__init__.py:268: PytestUnknownMarkWarning: Unknown pytest.mark.flaky - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    flaky = pytest.mark.flaky
+
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/__init__.py:269
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/__init__.py:269: PytestUnknownMarkWarning: Unknown pytest.mark.network - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    network = pytest.mark.network
+
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/test_weighted.py::test_weighted_operations_keep_attr[True-True-std]
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/test_weighted.py::test_weighted_operations_keep_attr[True-False-std]
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/test_weighted.py::test_weighted_operations_keep_attr[False-False-std]
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/test_weighted.py::test_weighted_operations_keep_attr[None-False-std]
+.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/tests/test_weighted.py::test_weighted_operations_keep_attr_da_in_ds[std]
+  <project>/.replay/envs/xarray-fixed/lib/python3.13/site-packages/xarray/computation/apply_ufunc.py:985: RuntimeWarning: invalid value encountered in sqrt
+    result_data = func(*input_data)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+514 passed, 78 skipped, 7 warnings in 6.43s
+
+[ended: code(0), 6947 ms]

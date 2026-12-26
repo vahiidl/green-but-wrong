@@ -1,0 +1,218 @@
+/// Case files: a scientific rule, the inputs to try and the versions to try them on.
+namespace scicheck
+
+/// The case file is wrong, or a program it started did not answer as expected.
+pub struct Broken { message: str }
+
+/// One environment and whether the rule should break there.
+pub struct Run { env: str, broken: bool, version: str }
+
+/// One fixed example with the exact text expected in each run.
+pub struct Probe { label: str, expr: str, expected: Vec<str> }
+
+/// A named variant of the inputs. `top` replaces `{top}`.
+pub struct Group { name: str, top: str }
+
+/// An input that changes. `each` fills a list, otherwise one choice is used as it is.
+pub struct Input { name: str, each: bool, choices: Vec<str>, distinct: u64 }
+
+pub struct Case {
+    name: str
+    rule: str
+    bug: str
+    fix: str
+    language: str
+    toolchain: str
+    runs: Vec<Run>
+    prepare: Vec<str>
+    setup: Vec<str>
+    probes: Vec<Probe>
+    sizes: Vec<u64>
+    groups: Vec<Group>
+    inputs: Vec<Input>
+    result: str
+    reference: str
+    rtol: f64
+    show: str
+    show_result: str
+    show_reference: str
+    own_tests: str
+    agent_tests: Vec<str>
+}
+
+/// One concrete input with every placeholder filled in.
+pub struct Trial { group: u64, result: str, reference: str, shown: str, shown_result: str, shown_reference: str }
+
+priv fn parts(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for p in text.split(" | ") { out.push(p.trim().clone()) }
+    out
+}
+
+pub fn number(text: str) -> u64 fails { Broken } {
+    std.num.parse_u64(text) catch { _ => fail Broken { message: "not a whole number: $text" } }
+}
+
+/// Read a case file. Unknown keys are refused, so a typing mistake cannot pass silently.
+pub fn parse_case(text: str) -> Case fails { Broken } {
+    let c = Case {
+        name: "", rule: "", bug: "", fix: "", language: "", toolchain: "", runs: [], prepare: [], setup: [], probes: [], sizes: [], groups: [],
+        inputs: [], result: "", reference: "", rtol: 0.0, show: "", show_result: "", show_reference: "",
+        own_tests: "", agent_tests: [],
+    }
+    for (key, value) in entries(text)? {
+        match key {
+            "name" => { c.name = value.clone() },
+            "rule" => { c.rule = value.clone() },
+            "bug" => { c.bug = value.clone() },
+            "fix" => { c.fix = value.clone() },
+            "language" => { c.language = value.clone() },
+            "toolchain" => { c.toolchain = value.clone() },
+            "setup" => c.setup.push(value.clone()),
+            "prepare" => c.prepare.push(value.clone()),
+            "result" => { c.result = value.clone() },
+            "reference" => { c.reference = value.clone() },
+            "show" => { c.show = value.clone() },
+            "show result" => { c.show_result = value.clone() },
+            "show reference" => { c.show_reference = value.clone() },
+            "own tests" => { c.own_tests = value.clone() },
+            "agent tests" => c.agent_tests.push(value.clone()),
+            "rtol" => { c.rtol = std.num.parse_f64(value) catch { _ => fail Broken { message: "bad rtol: $value" } } },
+            "sizes" => { for s in value.split(" ") { c.sizes.push(number(s)?) } },
+            "run" => {
+                let words = value.split(" ")
+                if words.len() < 2 || words.len() > 3 || !(words[1] == "broken" || words[1] == "holds") {
+                    fail Broken { message: "a run is 'environment broken|holds [version]': $value" }
+                }
+                let version = if words.len() == 3 { words[2].clone() } else { "" }
+                c.runs.push(Run { env: words[0].clone(), broken: words[1] == "broken", version: version })
+            },
+            "group" => {
+                let p = parts(value)
+                if p.len() != 2 { fail Broken { message: "a group is 'name | top': $value" } }
+                c.groups.push(Group { name: p[0].clone(), top: p[1].clone() })
+            },
+            "probe" => {
+                let p = parts(value)
+                if p.len() < 3 { fail Broken { message: "a probe is 'label | expression | values': $value" } }
+                let expected: Vec<str> = []
+                for i in 2..p.len() { expected.push(p[i].clone()) }
+                c.probes.push(Probe { label: p[0].clone(), expr: p[1].clone(), expected: expected })
+            },
+            _ => {
+                if key.starts_with("each ") {
+                    c.inputs.push(Input { name: key[5..key.len()].clone(), each: true, choices: parts(value), distinct: 0 })
+                } else if key.starts_with("one ") {
+                    c.inputs.push(Input { name: key[4..key.len()].clone(), each: false, choices: parts(value), distinct: 0 })
+                } else if key.starts_with("distinct ") {
+                    let name = key[9..key.len()].clone()
+                    let found = false
+                    for i in 0..c.inputs.len() {
+                        if c.inputs[i].name == name {
+                            c.inputs[i].distinct = number(value)?
+                            found = true
+                        }
+                    }
+                    if !found { fail Broken { message: "distinct names an unknown input: $name" } }
+                } else {
+                    fail Broken { message: "unknown key: $key" }
+                }
+            },
+        }
+    }
+    if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() || c.runs.is_empty() || c.sizes.is_empty() {
+        fail Broken { message: "a case needs name, language, run, sizes, result and reference" }
+    }
+    for p in c.probes {
+        if p.expected.len() != c.runs.len() { fail Broken { message: "probe needs one value per run: ${p.label}" } }
+    }
+    c
+}
+
+/// All values one input can take for lists of length `n`, in a fixed order.
+priv fn values_of(input: Input, n: u64, top: str) -> Vec<str> {
+    let choices: Vec<str> = []
+    for raw in input.choices {
+        let c = raw.replace("{top}", top)
+        if !choices.contains(c) { choices.push(c) }
+    }
+    if !input.each { return choices }
+    let out: Vec<str> = []
+    let total: u64 = 1
+    for _ in 0..n { total *= choices.len() }
+    for index in 0..total {
+        let rest = index
+        let place = total
+        let used: Vec<u64> = []
+        let text = "["
+        for i in 0..n {
+            place = place / choices.len()
+            let pick = rest / place
+            rest = rest % place
+            if i > 0 { text.push(", ") }
+            text.push(choices[pick])
+            if !used.contains(pick) { used.push(pick) }
+        }
+        text.push("]")
+        if used.len() >= input.distinct { out.push(text) }
+    }
+    out
+}
+
+/// Every trial, group by group and shortest lists first. `open` and `close` are how the language writes a list.
+pub fn trials_of(c: Case, open: str, close: str) -> Vec<Trial> {
+    let out: Vec<Trial> = []
+    let groups: Vec<Group> = if c.groups.is_empty() { [Group { name: "all", top: "" }] } else { c.groups.clone() }
+    for g in 0..groups.len() {
+        for n in c.sizes {
+            let options: Vec<Vec<str>> = []
+            let total: u64 = 1
+            let names: Vec<str> = ["group", "n"]
+            for input in c.inputs {
+                let v = values_of(input, n, groups[g].top)
+                total *= v.len()
+                options.push(v)
+                names.push(input.name.clone())
+            }
+            for index in 0..total {
+                let rest = index
+                let place = total
+                let values: Vec<str> = [groups[g].name.clone(), "$n"]
+                let code: Vec<str> = [groups[g].name.clone(), "$n"]
+                for k in 0..options.len() {
+                    let o = options[k]
+                    place = place / o.len()
+                    let v = o[rest / place].clone()
+                    code.push(if c.inputs[k].each { "$open${v[1..v.len() - 1]}$close" } else { v.clone() })
+                    values.push(v)
+                    rest = rest % place
+                }
+                out.push(Trial {
+                    group: g,
+                    result: fill(c.result, names, code),
+                    reference: fill(c.reference, names, code),
+                    shown: fill(c.show, names, values),
+                    shown_result: fill(c.show_result, names, values),
+                    shown_reference: fill(c.show_reference, names, values),
+                })
+            }
+        }
+    }
+    out
+}
+
+/// Programs print `nan`, `-nan`, `inf` and `-inf`; everything else is an ordinary number.
+pub fn read_float(text: str) -> f64 fails { Broken } {
+    if text == "nan" || text == "-nan" { return 0.0 / 0.0 }
+    if text == "inf" { return 1.0 / 0.0 }
+    if text == "-inf" { return -1.0 / 0.0 }
+    std.num.parse_f64(text) catch { _ => fail Broken { message: "not a number: $text" } }
+}
+
+/// Equal within `rtol`, relative to the reference. Two NaNs count as equal.
+pub fn agree(a: f64, b: f64, rtol: f64) -> bool {
+    if std.f64.is_nan(a) || std.f64.is_nan(b) { return std.f64.is_nan(a) && std.f64.is_nan(b) }
+    if a == b { return true }
+    let gap = std.f64.abs(a - b)
+    gap <= 1e-12 + rtol * std.f64.abs(b) && gap < 1.0 / 0.0
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+cd "$(dirname "$0")" && mkdir -p .replay && (cd scicheck && "${BLOOD:-blood}" build -o ../.replay/scicheck) && exec .replay/scicheck "$@"
