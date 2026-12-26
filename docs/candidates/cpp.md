@@ -68,3 +68,29 @@ also 1.92.0.
 The old binomial test did not call `median`. The old hypergeometric test
 [expected full kurtosis from the excess accessor](https://github.com/boostorg/math/blob/e52e4c485f32e0845e48c078f0efbfb49d5cee29/test/test_hypergeometric_dist.cpp#L489).
 The fix changed which function it checked against that number.
+
+## Boost.Math statistics
+
+[Median absolute deviation](https://github.com/boostorg/math/pull/997),
+[fix](https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9).
+`boost-math-mad` failed 72/108 then 0/108. Shifting two zeros by one
+changed the deviation from 0 to 1. Small integers and halves are exact.
+
+The upstream test includes calls with center zero, where subtracting
+the center makes no difference. Both revisions printed `No errors detected.`
+and exited 0. I ran each on one CPU with Boost 1.83.0 supporting headers.
+The initial build failed to link until I added oneTBB (2023.2.0).
+
+    g++ -std=c++17 -O0 -Iinclude -I"$BOOST" test/univariate_statistics_test.cpp -ltbb -o check
+    taskset -c 0 ./check
+
+### Leads screened without running
+
+- [Parallel correlation 1473](https://github.com/boostorg/math/issues/1473)
+  has a [fix](https://github.com/boostorg/math/pull/1474), but the dispatch
+  threshold depends on hardware concurrency. A one-core host can take
+  the sequential path and miss the bug.
+- [Correlation scaling 1475](https://github.com/boostorg/math/issues/1475)
+  was closed. I found no merged fix. The
+  [source inspected](https://github.com/boostorg/math/blob/0aab705bdca591fd5e6a8fc2e4b2ead4a9a64293/include/boost/math/statistics/bivariate_statistics.hpp)
+  still multiplies the variances before taking the square root.
