@@ -56,10 +56,11 @@ priv fn Local.clean_xml(l: Local, text: str) -> str {
     for (path, label) in l.replacements {
         // Attribute writers may escape one or both kinds of quote.
         let body = xml_text(path)
-        let quoted = body.replace("\"", "&quot;")
-        for form in [body.clone(), quoted.clone(), body.replace("'", "&apos;"), quoted.replace("'", "&apos;")] {
-            let pair = (form.clone(), xml_text(label))
-            if !escaped.replacements.contains(pair) { escaped.replacements.push(pair) }
+        for double in ["\"", "&quot;", "&#x22;", "&#34;"] {
+            for single in ["'", "&apos;", "&#x27;", "&#39;"] {
+                let pair = (body.replace("\"", double).replace("'", single), xml_text(label))
+                if !escaped.replacements.contains(pair) { escaped.replacements.push(pair) }
+            }
         }
     }
     escaped.clean(text)
