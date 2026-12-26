@@ -4,16 +4,22 @@
 
 [Report](https://github.com/MDAnalysis/mdanalysis/issues/5051) · [Fix](https://github.com/MDAnalysis/mdanalysis/pull/5053) · [LGPL 2.1 or later](https://github.com/MDAnalysis/mdanalysis/blob/51b8271d254ec5ce43e0daf8c33952147f2b2d3c/package/MDAnalysis/units.py#L8)
 
-[One change](https://github.com/MDAnalysis/mdanalysis/commit/1f082ec7641172bf40ff160e32e449aef7adb2ab)
-introduced both the inverted factor and the test for it. Neither appears in
-2.0.0. Both appear in 2.1.0, the first release containing that commit.
-This is a source history check. The runs use 2.9.0 and 2.10.0, the adjacent
-releases around the fix. The study suggested building the repaired revision.
+The factor was already inverted in 0.16.0 (10 April 2017), under the name
+`Angstrom/fs`. That is the first published release found with it. 0.15.0 did
+not know the unit. [One change](https://github.com/MDAnalysis/mdanalysis/commit/1f082ec7641172bf40ff160e32e449aef7adb2ab),
+first released in 2.1.0 (8 March 2022), added the short name `A/fs` and the
+speed test that expects 0.001. It did not introduce the factor. 2.10.0
+(17 October 2025) repaired it. The unit module of 0.15.0 and 0.16.0 was run
+alone, and 2.0.0, 2.1.0, 2.9.0 and 2.10.0 were installed and run. The study
+suggested building the repaired revision. The replay uses 2.9.0 and 2.10.0,
+the releases next to the fix.
 
 At 1 Å/fs a particle travels 1000 Å in a picosecond. Version 2.9.0 gave
 0.001 Å/ps. Version 2.10.0 gave 1000 Å/ps. Converting each result back
 gave 1 Å/fs. The round trip hides the error because the reverse conversion
-uses the reciprocal of the same factor.
+uses the reciprocal of the same factor. The speeds per millisecond and per
+microsecond were inverted too and also came back, the first to within one
+floating-point step.
 
 **Accepted.** The [old input and expected value](https://github.com/MDAnalysis/mdanalysis/blob/51b8271d254ec5ce43e0daf8c33952147f2b2d3c/testsuite/MDAnalysisTests/utils/test_units.py#L139-L144)
 go to an [approximate equality check](https://github.com/MDAnalysis/mdanalysis/blob/51b8271d254ec5ce43e0daf8c33952147f2b2d3c/testsuite/MDAnalysisTests/utils/test_units.py#L77-L81).
