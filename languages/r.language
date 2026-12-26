@@ -1,13 +1,14 @@
-# A source package from git, with no dependencies beyond the R image.
+# A source package from git, with optional pinned dependencies in envs/.
 prepare: docker pull r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a
 prepare: git init -q {env}
 prepare: git -C {env} fetch -q --depth 1 {toolchain} {version}
 prepare: git -C {env} checkout -q FETCH_HEAD -- tests
 prepare: git -C {env} archive --prefix=package/ -o source.tar.gz FETCH_HEAD
 # Only the binary archive leaves the build container. Unpack it as the host user.
-prepare: mkdir {env}/build {env}/library
-prepare: docker run --rm --network=none -v ./{env}/source.tar.gz:/source.tar.gz:ro -v ./{env}/build:/out -w /out r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a R CMD INSTALL --build /source.tar.gz
-prepare: find {env}/build -name *.tar.gz -exec tar -C {env}/library -xzf {} +
+prepare: mkdir {env}/build {env}/library {env}/deps
+prepare: find envs -name {name}.curl -exec curl -fsSL --output-dir {env}/deps --config {} +
+prepare: docker run --rm --network=none -v ./{env}/source.tar.gz:/source.tar.gz:ro -v ./{env}/deps:/deps:ro -v ./{env}/build:/out -w /out r-base:4.1.3@sha256:ae07a4e0092793330c23857922792250b898c4aad11f7dc3390c43f24576c58a Rscript --vanilla -e quit(status=system2("R",c("CMD","INSTALL","--build",list.files("/deps",full.names=TRUE),"/source.tar.gz")))
+prepare: find {env}/build -name *.tar.gz -exec tar -C {env}/library -xzf {} ;
 
 list: c( )
 isolation: docker
