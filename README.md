@@ -1,8 +1,8 @@
 # Green but Wrong
 
-Real calculations in scientific software that gave a wrong number while the
-project's tests did not raise an alarm. For each one there is a small test
-you can run and reuse.
+Real calculations in scientific software that gave a wrong number, and the
+project's own test for them did not stop it. For each one there is a small
+test you can run and reuse.
 
 **What is the standard error of the mean of 0 and 1?** The sample standard
 deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
@@ -19,7 +19,8 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 
 A second one. Something that moves 1 Å per femtosecond moves 1000 Å per
 picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
-expected that too. Converting back gave 1 again, so a round trip looked fine.
+[expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
+gave 1 again, so a round trip looked fine.
 
 ## What is here
 
@@ -38,7 +39,7 @@ nothing else from this repository. The projects have repaired all of them.
    function may promise more or less, and sometimes only a part fits.
 3. If you want to see the error itself, copy the test to an empty folder and run the
    two commands at its top. The first fails and prints the wrong number. The
-   second says `passed`.
+   second ends without an error.
 4. Copy the test into your own suite and call your function instead. Keep the
    inputs, the right number and the comment that explains it. **Choose the
    tolerance yourself.** The one in our test is what the library needs, and
@@ -49,9 +50,10 @@ If your function is in another language, copy only the inputs and the right numb
 If nothing in the list fits, try the [checklist](CHECKLIST.md) on your function.
 Know an error that is missing? [Add it](CONTRIBUTING.md).
 
-You need the following only for step 3. Python tests need uv, which fetches Python, pytest and the library for that one
-command and keeps them in its own cache. C++ tests need git and a C++17 compiler, and the mlpack
-one also curl. Julia and R tests need git and Docker. The commands are for Linux.
+Only step 3 needs more than your own setup. It is written for Linux. Python tests need
+uv, which fetches Python, pytest and the library for that one command and keeps them
+in its own cache. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
+a C++17 compiler, and the mlpack one curl. Julia and R tests need git and Docker.
 
 ## Why did the old tests not notice?
 
@@ -76,22 +78,22 @@ and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
 We tried twice, with AI models in place of people, and **could not show that it does**.
 
 - **Asking for the input that goes wrong.** Models suggested inputs for 12 old
-  tests. Adding the question "Which input would make this function go wrong?"
-  found the known error in 5 cases instead of 7 with GPT-6.3-Astra, and in 8
-  both times with Claude Opus 5.6. A later run of the plain request alone found
-  [5 instead of 7](judging/first-line/repeat/), so such a difference means
-  little. An answer counted when its input gave different numbers before and
-  after the fix. In real work nobody has the repaired version, so this does not
-  show that anyone would notice. [Result](judging/first-line/README.md) · [one
-  answer and its score](judging/first-line/README.md#one-answer-and-its-score)
-- **Explaining a warning.** Models judged 24 warnings, half of them false
-  alarms. With only the failing test they were right 85.4% of the time, with
-  our rule and worked answer 83.3%, with a free explanation 86.8%.
+  tests. Adding "Which input would make this function go wrong, and does the test
+  use it?" exposed the known error in 5 cases instead of 7 with GPT-6.3-Astra, and
+  in 8 both times with Claude Opus 5.6. The plain request, asked again later,
+  found [5 instead of 7](judging/first-line/repeat/) by itself. To score an input we
+  compared the versions before and after the fix. In real work nobody has the
+  repaired version, so this does not show that anyone would notice.
+  [Result](judging/first-line/README.md) ·
+  [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+- **Explaining a warning.** Two models judged 24 warnings three times each, half of
+  them false alarms. With only the failing test they were right 85.4% of the time,
+  with our rule and worked answer 83.3%, with a free explanation 86.8%.
   [Result](judging/RESULT.md)
 
 Both trials are small and can only show a large effect. The models recognised
 some of the errors. If you have advice about choosing inputs, you can
-[try it](judging/first-line/TRY.md) on the same 12 cases.
+[try it](judging/first-line/TRY.md) on the same 12 cases, for 24 model calls.
 
 The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
 has not been shown to help, and we have not tried it with people.
@@ -113,7 +115,8 @@ the errors, and these are errors we already knew.
 - **Anything about whole test suites.** We ran selected checks. In 34 of the
   first 39 cases one of them passed normally on the version with the error.
 - **That our rules came out right the first time.** We tried the first 39 on
-  random inputs with the repaired versions, and only 19 held as written. For
+  random inputs with the repaired versions, and only 19 showed no
+  failure as first written. A reviewer then broke one of those. For
   example, "giving every sample the same weight must equal giving no weights"
   fails for a median error with a weight of 0.3, because the sum of the weights
   rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
@@ -134,9 +137,10 @@ The text here is our own. These gave us ideas:
 
 ## More
 
-- [Repeat every case](docs/checker.md) with the program that made the logs
+- [Repeat every case](docs/checker.md) with the program that made the logs. It needs
+  the Blood compiler
 - [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
 
 The errors were found and fixed by the contributors of each project. Every case
-links to their work. Code is under the [MIT licence](LICENSE), text under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+links to their work. Code and its comments are under the [MIT licence](LICENSE),
+the `.md` files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

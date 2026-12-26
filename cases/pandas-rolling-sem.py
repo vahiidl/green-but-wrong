@@ -1,3 +1,4 @@
+# Report: https://github.com/pandas-dev/pandas/issues/63180
 # Fix: https://github.com/pandas-dev/pandas/pull/63181
 # pandas affected: 2.3.3 | repaired: 3.0.0
 # Wrong value: 0.7071067811865476

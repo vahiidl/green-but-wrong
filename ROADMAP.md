@@ -3,8 +3,8 @@
 The first version was a program for checking rules in your own project. Three
 AI agents tried it in the role of a maintainer. None would have adopted it,
 because a short test of their own found the same errors. All three wanted the
-collection. So the collection is the product now, and the program only
-repeats its cases.
+collection. So the collection is the product now. The program repeats its
+cases, and can still check a rule of your own.
 
 In this order:
 

@@ -1,8 +1,8 @@
 # Fix: https://github.com/easystats/performance/pull/804
 # performance affected: 0.13.0 | repaired: 0.14.0
 # Wrong value: 0.9 instead of 0
-# Rscript --vanilla performance-nagelkerke.R 0.13.0
-# Rscript --vanilla performance-nagelkerke.R 0.14.0
+# docker run --rm -v "$PWD:/work:ro" -w /work r-base:4.4.3 Rscript --vanilla performance-nagelkerke.R 0.13.0
+# docker run --rm -v "$PWD:/work:ro" -w /work r-base:4.4.3 Rscript --vanilla performance-nagelkerke.R 0.14.0
 
 versions <- c(insight="1.2.0", datawizard="1.0.2", bayestestR="0.15.3",
               performance=commandArgs(trailingOnly=TRUE)[1])

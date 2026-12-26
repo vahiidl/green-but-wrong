@@ -31,6 +31,12 @@ show that the project helps people. Problems from real users go first.
 | 2 | Add our cases to an own package (Codex) | The pandas binning rule fails for whole numbers near 2^53, inside its stated scope | The scope is being corrected. A random check found the same independently |
 | 2 | same | The list spoke of links in the second column, gave rounded numbers as exact and did not name the p-value method | Corrected |
 | 2 | same | The question whether the rule fits came after downloading two versions | It comes first now, and running the versions is optional |
+| 2 | Check every claim of the README (Codex) | "The tests did not raise an alarm" sounded like whole test suites | The first sentence speaks of the project's own test for the calculation |
+| 2 | same | "19 rules held" although a reviewer broke one of them | The README says so |
+| 2 | same | "Five years" rested on four releases | We read the formula in all 38 releases |
+| 2 | same | Two tests needed Julia or R on the machine, two Python tests needed git, and one was no pytest test | The first two use Docker, git is named, the last is a pytest test |
+| 2 | same | The median error rule fails for 32-bit numbers within its scope | The scope is being corrected |
+| 2 | same | The README shortened the question we asked the models and did not say that each warning was judged three times | Both are there |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.

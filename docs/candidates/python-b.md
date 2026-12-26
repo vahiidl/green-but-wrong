@@ -93,7 +93,9 @@ Checked on 26 December 2026. 1.1.5 has no rolling `sem`. Version
 [1.2.0](https://pypi.org/project/pandas/1.2.0/) of 26 December 2020 gives
 0.7071067811865476 for 0 and 1, and its [own test](https://github.com/pandas-dev/pandas/blob/v1.2.0/pandas/tests/window/test_rolling.py#L884-L891)
 expects 0.707107. [3.0.0](https://pypi.org/project/pandas/3.0.0/) of 21 January
-2026 gives 0.5. We ran 1.1.5, 1.2.0, 2.3.3 and 3.0.0, not every release between.
+2026 gives 0.5. We ran 1.1.5, 1.2.0, 2.3.3 and 3.0.0. For all 38
+stable releases from 1.2.0 to 2.3.3 we read the source: each divides by the root
+of the count minus `ddof` instead of the count.
 
 ```sh
 uv run --python 3.9 --with pandas==1.2.0 --with 'numpy<1.24' python -c \
