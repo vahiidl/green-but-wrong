@@ -21,9 +21,9 @@ show that the project helps people. Problems from real users go first.
 | 1 | same | Saved logs kept the path of an unusual temporary folder | Being repaired |
 | 1 | same | "Versions and full results" covered only 39 cases | Links to both parts |
 | 1 | same | The guide did not say where the random input method is or where a new row goes | Added |
-| 1 | Try your own advice, all steps (Claude) | The page can only measure advice about choosing inputs. The reader's was about the expected number and could hardly score | Being changed: it will say so before any paid call |
-| 1 | same | An answer whose own check caught the error scored zero | Being changed |
-| 1 | same | The plain request found 5 of 12 cases, against 7 in our run. A difference of two is no sign of anything | Being changed: a larger difference and a repeat |
+| 1 | Try your own advice, all steps (Claude) | The page can only measure advice about choosing inputs. The reader's was about the expected number and could hardly score | The page says so first, and the request now demands the call |
+| 1 | same | An answer whose own check caught the error scored zero | Such an answer is now shown for a person to judge |
+| 1 | same | The plain request found 5 of 12 cases, against 7 in our run. A difference of two is no sign of anything | The page asks for a larger difference and a repeat. The [run](../judging/first-line/repeat/) is stored |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
