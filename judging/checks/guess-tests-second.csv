@@ -1,0 +1,25 @@
+warning,guess,confidence
+w01,false alarm,56
+w02,false alarm,58
+w03,false alarm,60
+w04,real error,57
+w06,false alarm,65
+w07,real error,74
+w08,real error,57
+w09,false alarm,59
+w11,false alarm,57
+w12,real error,78
+w13,real error,54
+w15,real error,66
+w16,real error,54
+w17,real error,63
+w19,false alarm,58
+w20,real error,59
+w21,false alarm,56
+w23,real error,55
+w24,real error,55
+w25,false alarm,62
+w26,false alarm,53
+w27,real error,82
+w28,false alarm,62
+w29,false alarm,62

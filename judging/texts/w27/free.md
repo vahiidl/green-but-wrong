@@ -1,5 +1,5 @@
-Choosing nothing from five objects gives the empty selection exactly once. Permission to repeat a choice makes no difference to that example. The argument relies on having a population from which to choose.
+Choosing nothing from five objects gives the empty selection exactly once. Permission to repeat a choice makes no difference to that example. The empty-selection argument applies to sets of nonnegative size.
 
-Here the requested number of draws is 0 and the population is −1. A negative size has no interpretation as a set cardinality. The function’s notes give a separate convention for integer inputs of this kind. Either negative argument gives 0, with no restriction stated on the repetition option. The count is unitless. Both 0 and 1 are exact in floating-point representation so the comparison requires equality.
+The call uses a population of −1 and asks for 0 draws. The documentation assigns 0 when either integer argument is negative. It lists no separate convention for negative inputs when repetition is allowed. The answer is a unitless count. Both 0 and 1 have exact floating-point representations, and the assertion compares for equality.
 
-Tests include empty selections with repetition for nonnegative populations in both arithmetic modes. They also cover negative populations without repetition. They leave out the combination in this call.
+The tests check integer and floating-point counts for empty selections with repetition from nonnegative populations and for negative populations without repetition. They do not check the input shown in the failing test.

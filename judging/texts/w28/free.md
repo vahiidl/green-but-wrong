@@ -1,5 +1,5 @@
-Repeating 1.81 and 0.576 each 1448 times gives two constant series. Center each using its exact mean and every residual vanishes. The documented Pearson formula then has zero covariance divided by zero. No finite unitless coefficient follows, so a numerical tolerance cannot express the comparison with NaN.
+Repeating 1.81 and 0.576 each 1448 times gives two constant series. Center each using its exact mean and every residual vanishes. Pearson correlation divides covariance by the product of the standard deviations, giving a unitless value for positive variances. Here the quotient is 0/0 and undefined. The assertion accepts NaN. The documentation’s rounding notes give no separate convention for constant arrays.
 
-Consider centering with each mean one representable step below the common entry instead. The two residual vectors now contain repeated positive values of about 2.22e-16 and 1.11e-16. These vectors point in the same direction. Their dot product equals the product of their lengths, giving 1 on division. The documentation discusses rounding but specifies no special return for constant arrays.
+For illustration, place both means one binary64 step below the corresponding constants. The residuals repeat positive values of about 2.22e-16 and 1.11e-16 respectively. The vectors point in the same direction. Dividing their dot product by the product of their lengths gives 1.
 
-The release exercises varying real and complex samples and checks NaNs for empty data. Neither case uses these nonempty constant arrays.
+The tests check correlation matrices against reference values for varying real and complex samples and NaNs for empty inputs. They do not check the input shown in the failing test.

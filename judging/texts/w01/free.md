@@ -1,5 +1,5 @@
-The last observation is the largest of the five. Its ordinal code depends on how many cuts survive fitting. With two bins the proposed cut is the middle observation in sorted order. Four zeros followed by a one put that cut at zero, right on the lower endpoint.
+The last observation is the largest of the five. Its code counts the surviving interior boundaries at or below it. For two bins based on unweighted linear quantiles, the proposed cut is the middle observation in sorted order. With four zeros and a one, the median and minimum both equal 0.
 
-The proposed intervals thus have widths 0 and 1. The discretizer documentation says it drops bins of width 1e-8 or less. That leaves a single interval covering the data. Its index is 0 for every observation. An index is a unitless integer, so there is no rounding margin.
+The proposed intervals thus have widths 0 and 1. The discretizer documentation says it drops bins of width 1e-8 or less. No interior cut remains. The single interval has index 0 for every observation. These unitless integer labels are compared exactly.
 
-The release tests exercise redundant edges and a median tied with the upper endpoint. They leave out the two-bin linear calculation with four zeros and one larger value.
+The tests check fitted bin edges for repeated values and ordinal labels for samples tied at the maximum. They do not check the input shown in the failing test.

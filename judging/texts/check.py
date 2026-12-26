@@ -40,15 +40,17 @@ mean = sum(effects) / len(effects)
 ss = sum((x - mean)**2 for x in effects)
 df = len(effects) - 1
 v = D("0.1")
+slope = -ss / (ss / df)**2
 show("w04", effects, mean, ss, df, v, ss / df - v,
-     -ss / (ss / df)**2, mp.nstr(ss / (v + 1), 6), 1e-10)
+     slope, mp.nstr(ss / (v + 1), 6), 1e-10, 1e-10 / abs(slope))
 
 nu, x = D("1e-132"), D("1e-8")
 c, k = 299792458, D("1.380649e-23")
 f = x**2 * mp.exp(x) / mp.expm1(x)**2
 kelvin = D("1e-26") * c**2 / (2 * k * nu**2 * f)
+reference = D("3.2645524726985584e277")
 show("w06", 143, nu, x, c, k, D("1e-26"), f, mp.nstr(kelvin, 15),
-     1e-16, f'{ulp(float(kelvin)):.2e}')
+     1e-16, mp.nstr(reference * D("1e-16"), 3), f'{ulp(float(kelvin)):.2e}')
 
 samples = [100, 120, 110, 90, 127]
 sums = [a + b for a, b in pairwise(samples)]
@@ -94,7 +96,7 @@ log_z = df * mp.log(2) + mp.log(mp.sqrt(mp.pi) * mp.gamma(a) * mp.gamma(a - 0.5)
 log_det = -2 * mp.log(2) - mp.digamma(a) - mp.digamma(a - 0.5)
 show("w12", 2, 3, df, a, a - 0.5, 6, 2 * df, mp.nstr(log_z, 8),
      mp.nstr(log_det, 7),
-     mp.nstr(log_z + 6 * log_det + df, 7), 0.001)
+     mp.nstr(log_z + 6 * log_det + df, 7), 0.001, f"{(1 + 6) * 0.5e-6:.7f}")
 
 n, center, limit = 10, D("0.3"), 2
 x = D(limit) / n
@@ -183,7 +185,7 @@ first = counts[0]
 root = mp.sqrt(q*q + 4*q*first*(1 - D(first)/n))
 lower = (2*first + q - root) / (2*(n+q))
 show("w25", counts, n, k, 5, "0.05", alpha, mp.nstr(q, 10), float(1 - alpha/k), mp.nstr(lower, 9),
-     mp.nstr(D("0.01888689") * D("1e-6"), 3))
+     mp.nstr(D("0.01888689") * D("1e-6"), 3), 0.5 * 10**-8)
 
 a, b = [1, 2, 3], [3, 2, 1]
 diffs = [x - y for x, y in zip(a, b)]

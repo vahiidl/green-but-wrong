@@ -1,5 +1,5 @@
-Each prediction is zero and each of the five folds contains two targets. Squaring the targets gives a total of 5.5 across the ten observations. In exact arithmetic every rearrangement therefore scores −0.55. With sequential double addition of fold scores the original order gives −0.5499999999999999 and reversing it gives −0.55.
+Each prediction is zero and each of the five folds contains two targets. Squaring the targets gives a total of 5.5 across the ten observations. In exact arithmetic every rearrangement therefore scores −0.55. As an example of binary64 arithmetic, averaging fold scores with sequential addition gives −0.5499999999999999 in the original order and −0.55 in reverse.
 
-The documented test includes every permutation that matches or beats the original score, with no stated allowance for near equality. Add one to the qualifying count and divide by 1000 for 999 permutations. All ties yield 1. A count of 14 yields 0.015. Each qualifying score adds exactly 0.001 to the unitless fraction.
+The documentation counts permutations scoring at least as high as the original. It gives no tolerance for near ties. Add one to the count and divide by 1000 for 999 permutations. Each qualifying score adds 0.001 to this unitless fraction. If all scores tie, the fraction is 1000/1000. The displayed 0.015 corresponds to 14 qualifying scores.
 
-The release compares dense and sparse classification results and exercises custom scoring. It omits the constant regression prediction and these equal folds.
+The tests check classification scores and permutation p-values on dense and sparse iris data and with a custom scorer. They do not check the input shown in the failing test.
