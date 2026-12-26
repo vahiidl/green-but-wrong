@@ -41,8 +41,9 @@ That already helps.
 
    It copies the file to two empty folders, runs one command in each and tells you what
    is missing. At the end it lists what only you can check.
-   The commands run with your own permissions, so read them first if the file is not yours. After that you can send it.
-6. Open a pull request with this one file, from a branch in your fork. **That is all we need from you.**
+   The commands run with your own permissions, so read them first if the file is not yours.
+6. Open a pull request with this one file, from a branch in your fork. GitHub shows
+   you a [short form](.github/pull_request_template.md) to fill in. **That is all we need from you.**
 
 You keep the credit. The commit stays in your name, and if you want we list your
 name, with a link of your choice, in the README. If you used an AI tool, say so

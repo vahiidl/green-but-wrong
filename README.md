@@ -42,7 +42,9 @@ That does not make each calculation right for all inputs: a pandas rolling varia
    [checklist](CHECKLIST.md) on your function instead.
 2. Ask whether the rule should hold for your function too. The `scope` line in the
    `.case` file next to the test says where it holds for the library. Your own
-   function may promise more or less, and sometimes only a part fits.
+   function may promise more or less, and sometimes only a part fits. Then keep the inputs and work out the right number
+   for your own definition. If your median takes the lower of two middle values, the
+   median of 1 and 2 is 1, not 1.5.
 3. If you want to see the error itself, copy the test to an empty folder and run the
    two commands at its top. The first fails and prints the wrong number. The
    second ends without an error.

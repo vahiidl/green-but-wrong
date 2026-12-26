@@ -66,7 +66,7 @@ show() {
     *.jl) lines=$(grep -E 'Evaluated:|Test Failed|ERROR' "$work/$1.txt" | head -n 8) ;;
     *) lines= ;;
   esac
-  printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'
+  printf '%s\n' "${lines:-$(grep -vE '^$|detached|git switch|^Turn off|^Or undo|^If you want|^state without|^changes and commit|^do so' "$work/$1.txt" | tail -n 8)}" | cut -c1-200 | sed 's/^/    /'
 }
 run affected "${commands[0]}"
 if [ $status -eq 0 ]; then

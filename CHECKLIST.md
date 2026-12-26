@@ -10,6 +10,7 @@ The groups say [what happened to the wrong number](reasons/RESULT.md), most freq
 ## The test never tried an input that goes wrong
 
 **Which input would make this go wrong, and does any test use it?**
+Try zero, and values just before, on and just after the point where your function starts to do something else.
 The old [NumPy](cases/numpy-zero-weight.py) test for weighted quantiles never gave the smallest value a weight of zero.
 Take the values 0, 1 and 2 with weights 0, 0 and 1: no copies of 0 and 1, so only 2 is left and the smallest is 2. NumPy gave **0**.
 Decide also what should happen for bad input, such as an empty list or a missing value. An error can be the right answer.
@@ -61,7 +62,8 @@ finished because the equality check was commented out.
 
 In [scikit-learn](cases/3-sklearn-bayesian-ridge.py) the old [prediction check](reasons/trials/python.txt#L13-L17) ran and failed.
 Its authors had told pytest to expect that, so the run still counted as a success (`XFAIL`).
-Run your own tests with `pytest -ra -v`. It lists every test that ran and marks these as `XFAIL` or `SKIPPED`.
+Run your own tests with `pytest -ra -v`, or without installing pytest with
+`uv run --with pytest pytest -ra -v test_yours.py`. It lists every test that ran and marks these as `XFAIL` or `SKIPPED`.
 Look for each of your tests in that list. Pytest says nothing about a file that is not named
 `test_*.py` or `*_test.py`, or a function whose name does not start with `test`.
 

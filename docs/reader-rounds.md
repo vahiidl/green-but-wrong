@@ -72,6 +72,9 @@ show that the project helps people. Their reports are not stored here. Problems 
 | 4 | Follow the new contribution guide from a clean copy, Julia (Claude) | `check-case` looked for the wrong number anywhere in the output and found "0.9" in a package version, so a test that never ran got "Good" | It no longer searches. It shows the failing lines for a person to read |
 | 4 | same | The Docker image of the example was too old for the new package, and the check showed only a stack trace | The guide says to choose a fitting image, and the check shows the lines with the error |
 | 4 | same | Where to write the rule was not stated | In the test and the pull request form |
+| 5 | Check own helpers: trimmed mean, weighted median, time zones (Codex) | A case fitted only in part: the reader's median takes the lower middle value. The steps did not say what to do then | Keep the inputs and work out your own right number, with an example |
+| 5 | same | The checklist's pytest command needs pytest on the machine, and it gave no hint for choosing inputs where the list has no case | A command that needs only uv, and one line about the points where a function changes |
+| 5 | Add a case in C++ or R (Codex) | Nothing stopped or misled this reader. Git's messages hid the failing line | Those messages are left out |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
@@ -82,4 +85,6 @@ In round 3 the first reader found two errors in their own new code with our case
 and the third built a working case from a fixed SciPy error. The second
 found with the checklist that two readings at almost the same time gave their growth
 rate a meaningless number. In round 4 the first reader
-built a working case from a fixed scikit-learn error, the second one in Julia.
+built a working case from a fixed scikit-learn error, the second one in Julia. In round 5 the first reader found three errors in
+their own new helpers with the project's questions and cases, and the second built a
+working C++ case.
