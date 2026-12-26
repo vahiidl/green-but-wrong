@@ -1,7 +1,7 @@
 # Add a case
 
 A case is one calculation that returned a wrong number, and one small test that
-shows it. You need no knowledge of this project, and one evening should be enough.
+shows it. You need no knowledge of this project, and we aim at one evening.
 Know an error but have no time? [Send the link](../../issues/new?template=new-case.yml).
 That already helps.
 
@@ -36,7 +36,7 @@ That already helps.
 5. Check it from the root of this repository. This needs Bash and what your two commands need:
 
    ```bash
-   ./check-case cases/<project>-<topic>.py
+   ./check-case cases/pandas-rolling-sem.py   # put your own file here
    ```
 
    It copies the file to two empty folders, runs one command in each and tells you what

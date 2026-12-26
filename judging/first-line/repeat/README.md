@@ -7,7 +7,7 @@ occurred without changing the question. We did not store the full text that was 
 
 The agent’s [advice](advice.txt) concerned working out the expected
 number, outside the scope of this exercise. With it the model found
-**1 of 12**. In 18 of 36 pieces with
+**1 of 12** under the scoring of that day. In 18 of 36 pieces with
 advice the model never called the function. The [counts](counts.txt)
 cannot tell us whether that advice helps people test code.
 

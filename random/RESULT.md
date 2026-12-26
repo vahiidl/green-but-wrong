@@ -4,7 +4,7 @@
 
 - **As written, 19 rules had no failure and 20 failed.** A reviewer broke one of the 19, the Dask lookup, with an input our draws did not contain.
 - **A second agent then found eight scopes still too wide.** See [below](#a-second-check).
-- **In all, 25 of the 39 scopes changed.** They are the 20 that failed, the Dask lookup, quantile bins, grid score, the Dask cumulative product and the quantile width.
+- **In all, 25 of the 39 scopes changed because of a failure of their own.** One sentence about [number sizes](#numbers-near-the-limits-of-their-type) was later added for every case. They are the 20 that failed, the Dask lookup, quantile bins, grid score, the Dask cumulative product and the quantile width.
 - **After these corrections all 39 had no failure**, with the first seed and with a new one. This says nothing about inputs outside the scope or inputs that were not drawn.
 - **Every affected version still breaks its corrected rule.**
 - No case has to leave the collection. No case needs an absolute allowance.
@@ -27,7 +27,7 @@ Seed 20261226 for "as written", "corrected" and "affected version", seed 2026122
 | boost-math-binomial | 10,000 | 0 | 0 | 0 | 2,574 | No failure. The tolerance reason no longer needs an allowance. |
 | boost-math-gamma | 100,000 | 5,126 | 0 | 0 | 18,197 | The original scope admitted extreme reciprocals and densities. x is now at most 700 times the scale. |
 | boost-math-hypergeometric | 100,000 | 11,773 | 0 | 0 | 100,000 | The original scope admitted large populations. Now up to 1,000, with a tolerance of 1e-9 instead of 1e-12. |
-| boost-math-inverse-gaussian | 100,000 | 0 | 0 | 0 | 80,514 | Nothing. |
+| boost-math-inverse-gaussian | 100,000 | 0 | 0 | 0 | 80,514 | Not the scope. The corrected draws leave out ratios near the limit of the type, see [below](#numbers-near-the-limits-of-their-type). |
 | boost-math-mad | 10,000 | 125 | 0 | 0 | 9,055 | The original scope admitted shifts of even samples whose midpoint is inexact. An even count now needs whole numbers up to 2^50. |
 | dask-cumulative-product | 10,000 | 0 | 0 | 0 | 3,822 | No failure. The scope names the int64 accumulator and the default method. |
 | dask-lookup-partitions | 10,000 | 0 | 0 | 0 | 9,448 | The draws omitted identical order and price data. The rule requires independent inputs with different contents, see the [expected failure](https://github.com/dask/dask/pull/12432) in the tests of the fix. The unit is cents. |
@@ -109,7 +109,7 @@ The sentence replaces the longer size limits that several scopes had. The ridge 
 
 ## Limits
 
-- `julia-integer-mean` allows only 775 different samples. The run drew all of them, so it is a full check of a narrow scope.
+- `julia-integer-mean` allows only 775 different samples. With 100,000 draws the run very probably tried all of them.
 - Four generators were aimed better after a first look (rolling variance, merged variance, hypergeometric, noncentral t) and the first run was repeated for them, still against the scopes as written.
 - One author wrote the first generators and all corrected scopes.
 - An affected version can also fail for a reason other than the recorded bug. The count in that column does not measure the bug.

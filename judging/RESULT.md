@@ -18,7 +18,7 @@ Each [planned comparison](PLAN.md) required a gain of at least ten percentage po
 
 The judges recognised one warning, w08. Removing it for both judges gave differences of −1.4 and −2.9 points.
 
-The 24 warnings came from seven of eight eligible projects, so intervals may be too narrow. The mix of errors and false alarms varied by project. The readers screened 997 titles and, against the plan, gave no reason for the 681 they did not open. Choosing each project’s majority verdict in this sample scored 19/24.
+The 24 warnings came from seven of eight eligible projects, so intervals may be too narrow. The mix of errors and false alarms varied by project. The readers screened 997 titles and, against the plan, recorded no individual reason for the 681 they did not open. Choosing each project’s majority verdict in this sample scored 19/24.
 
 **One label is uncertain.** For warning [w03](warnings/w03/) the maintainers' reply was about p-values and did not explain the critical value. Both readers took it as a false alarm with reservations. Both noted that while selecting, and still kept the warning. The plan excludes unclear decisions, so it should have been left out. We did not change the label after the trial.
 

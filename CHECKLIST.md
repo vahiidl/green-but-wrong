@@ -37,7 +37,7 @@ At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope
 **0.142723** against the [old reference](docs/candidates/new-cases.md#single-value) of
 **0.142793** kPa/°C. The error was about 0.00007 kPa/°C. The test allowed 0.005, seventy times as much.
 Allow what rounding needs, not what makes the test pass. For a short calculation
-`pytest.approx(expected, rel=1e-9)` is a wide enough start. For an expected zero, `rel` does nothing:
+`pytest.approx(expected, rel=1e-9)` is a wide enough start. Add `abs=0` if the expected number is very small. For an expected zero, `rel` does nothing:
 give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
 first test the function on data without noise, where you know the exact answer.
 
@@ -87,8 +87,7 @@ uv run --python 3.12 --with pandas==2.3.3 --with hypothesis --with pytest pytest
 ```
 
 It should fail, because pandas 2.3.3 has the error. With 3.0.0 it passes.
-Make the range as wide as what your function should accept. In [our runs](bench/RESULT.md) for this
-error it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
+Make the range as wide as what your function should accept. In a [similar test](bench/RESULT.md) of ours it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
 
 We read selected tests with AI agents, not whole test suites, and have not tried this
 page with people.

@@ -63,7 +63,7 @@ I ran pytest on the installed files under `sklearn/` in each wheel.
 - `linear_model/tests/test_ridge.py -k 'ridgecv or ridge_cv'` passed 51 before and 61 after.
 - `model_selection/tests/test_search.py -k 'grid_search or sample_weight'` passed 25 before and 28 after.
 
-Both fixed-version test selections initially segfaulted inside SciPy. Setting `OPENBLAS_CORETYPE=Haswell` alone did not help. On our machine they passed on one CPU, with `LOKY_MAX_CPU_COUNT=1` and `taskset -c 0` before the pytest command. The case programs ran without that workaround.
+Both fixed-version test selections initially segfaulted inside SciPy. Setting `OPENBLAS_CORETYPE=Haswell` alone did not help. On our machine they passed on one CPU, with `LOKY_MAX_CPU_COUNT=1 taskset -c 7` before the pytest command. The case programs ran without that workaround.
 
 ## Dask
 

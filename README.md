@@ -31,7 +31,7 @@ In both examples the old test expected the wrong number. More often it
 SciPy, scikit-learn, Astropy, Boost.Math, Stan Math and matrixStats. 27 cases
 are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
 hold, the wrong and the right number, a link to the fix and a test that needs
-nothing else from this repository. The projects have repaired every reported error.
+nothing else from this repository. The reported error is gone in the repaired version of each.
 That does not make each calculation right for all inputs: a pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
@@ -59,7 +59,7 @@ Know an error that is missing? [Add it](CONTRIBUTING.md).
 Only step 3 needs more than your own setup. It is written for Linux. Python tests need
 uv, which fetches Python, pytest and the library for that one command and keeps them
 in its own folders. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
-a C++17 compiler, and the mlpack one curl. Julia and R tests need git and Docker.
+`g++`, and the mlpack one also curl and tar. Julia and R tests need git and Docker.
 Where a command has `git clone --revision`, git must be 2.49 or newer.
 
 ## Why did the old tests not notice?
@@ -94,19 +94,20 @@ We counted the cases in which one of the inputs exposed the known error:
 | Also a list of things to try, such as a zero or unequal weights | 4 | 10 |
 
 The plain request alone, asked again later, [found 5 instead of 7](judging/first-line/repeat/),
-so differences this small show nothing. To score an input we compared the versions
+so a difference of two can come from repeating alone. To score an input we compared the versions
 before and after the fix. In real work nobody has the repaired version, so this does
 not show that anyone would notice. [Result](judging/first-line/README.md) ·
 [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
 
-**Explaining a warning.** Two models judged 24 warnings three times each, half of
-them false alarms. They were right 85.4% of the time with only the failing test,
-83.3% with our rule and worked answer added, and 86.8% with a free explanation.
+**Explaining a warning.** Two models judged 24 warnings three times each. We had labelled
+half of them false alarms, one of them [with doubt](judging/RESULT.md). The models agreed with
+our labels 85.4% of the time with only the failing test, 83.3% with our rule and worked
+answer added, and 86.8% with a free explanation.
 [Result](judging/RESULT.md)
 
 Both trials are small and can only show a large effect. The models recognised
 some of the errors. If you have advice about choosing inputs, you can
-[try it](judging/first-line/TRY.md) on the same 12 cases, with 24 model calls and about
+[try it](judging/first-line/TRY.md) on the same 12 cases, with at least 24 model calls and about
 2.4 GB of disk space.
 
 The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
@@ -116,7 +117,7 @@ has not been shown to help, and we have not tried it with people.
 
 Given the rule and a wide enough range of inputs,
 [Hypothesis](https://hypothesis.readthedocs.io/) finds the 23 Python errors
-among the first 39 too. With ranges written by an AI agent it found 21 in every
+among the first 39 too, with the rules as they were before we narrowed them. With ranges written by an AI agent it found 21 in every
 run and the other two in 18 and 19 of 20 runs. That agent recognised eight of
 the errors, and these are errors we already knew.
 [Comparison](bench/RESULT.md)
@@ -126,8 +127,8 @@ the errors, and these are errors we already knew.
 - **How common such errors are.** We chose the cases knowing the errors. The
   later eight come from a search in other fields that also looked for old tests
   that may have accepted the error, so we count them apart.
-- **Anything about whole test suites.** We ran selected checks. In 34 of the
-  first 39 cases one of them passed normally on the version with the error.
+- **Anything about whole test suites.** We ran selected checks. In 35 of the
+  first 39 cases at least one of them passed normally on the version with the error.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
   failure as first written. We then said more exactly where the other 20 hold, and

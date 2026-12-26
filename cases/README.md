@@ -8,8 +8,8 @@ Each rule is short here. The `scope` line in the `.case` file says for which inp
 settings it holds. Every scope also assumes ordinary sizes: in the repaired version's calculation all squares,
 products, sums and quotients stay well inside the range of their number type.
 
-"Wrong" and "Right" come from that test, rounded to at most six digits. The exact
-number and how to work it out by hand are in the test. "The old test" says what the
+"Wrong" and "Right" come from that test, rounded to at most six digits. How to work
+out the right number by hand is in the test. "The old test" says what the
 project's closest test did with the wrong number before the fix
 ([how we decided](../reasons/METHOD.md), versions and full results of the [first 39](TESTED.md) and the
 [eight later ones](../docs/candidates/new-cases.md)):
@@ -35,7 +35,7 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
-| [A value that has left the window must not affect the rolling variance](2-pandas-rolling-variance.py) | pandas, Python | 0.329427 | 0.333333 | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/63048) · [case](2-pandas-rolling-variance.case) |
+| [One earlier value that has left the window must not affect the rolling variance](2-pandas-rolling-variance.py) | pandas, Python | 0.329427 | 0.333333 | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/63048) · [case](2-pandas-rolling-variance.case) |
 | [The standard error in a complete window equals its sample standard deviation divided by the square root of its size](pandas-rolling-sem.py) | pandas, Python | 0.707107 | 0.5 | accepted it | [fix](https://github.com/pandas-dev/pandas/pull/63181) · [case](pandas-rolling-sem.case) |
 | [Splitting the data in two and merging must give the same variance as using all of it at once](5-boost-histogram-merge.cpp) | Boost.Histogram, C++ | 1.66667 | 2 | accepted it | [fix](https://github.com/boostorg/histogram/pull/311) · [case](5-boost-histogram-merge.case) |
 | [Specifying the same rows and their means must give the same variance for array and matrix storage](r-array-variance.R) | matrixStats, R | 2.5 | 1.66667 | never tried it | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f) · [case](r-array-variance.case) |
@@ -48,8 +48,8 @@ A star marks the eight cases we [added later](../README.md#what-this-does-not-sh
 | What must hold (links to the test) | Project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [The zeroth quantile with integer weights must equal the minimum after repeating each value by its weight](numpy-zero-weight.py) | numpy, Python | 0 | 2 | never tried it | [fix](https://github.com/numpy/numpy/pull/27549) · [case](numpy-zero-weight.case) |
-| [Giving every sample the same weight must give the same median error as giving no weights, with the midpoint of the two middle errors](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
-| [The midpoint median duration of one group ignores missing observations](pandas-duration-median.py) | pandas, Python | 1 s | 5 s | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
+| [Giving every sample the same positive whole weight must give the same median error as giving no weights, with the midpoint of the two middle errors](4-sklearn-median-error.py) | scikit-learn, Python | 1 | 1.5 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
+| [The midpoint median duration of one group ignores missing observations, if the midpoint is a whole second](pandas-duration-median.py) | pandas, Python | 1 s | 5 s | never tried it | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
 | [Reshaping a sample into one column must preserve its quantiles with the same interpolation settings](julia-quantile-shape.jl) | Statistics.jl, Julia | 4 | 3 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/205) · [case](julia-quantile-shape.case) |
 | [Widening signed integers must preserve the sample quantile](julia-quantile-width.jl) | Statistics.jl, Julia | −32768 | 0 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/145) · [case](julia-quantile-width.case) |
 | [Adding a common integer offset must shift the untrimmed minimum by that exact offset](scipy-integer-minimum.py) | scipy, Python | 0 after subtracting 2⁵³ | 1 | never tried it | [fix](https://github.com/scipy/scipy/pull/22628) · [case](scipy-integer-minimum.case) |
@@ -86,10 +86,10 @@ decimal bin width or a value on the last edge.
 | [Concluding equivalence requires passing both one-sided tests, so the combined p-value is the larger of the two](statsmodels-equivalence.py) | statsmodels, Python | 1.84326e-09 | 0.5 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8333) · [case](statsmodels-equivalence.case) |
 | [Reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis (two-stage false discovery rate)](statsmodels-fdr-order.py) | statsmodels, Python | 0.21 | 0.525 | never tried it | [fix](https://github.com/statsmodels/statsmodels/pull/8623) · [case](statsmodels-fdr-order.case) |
 | [A grid search scoring a constant zero prediction must include the validation weights in the mean squared error](sklearn-grid-score.py) | scikit-learn, Python | 0.5 | 0.75 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/30743) · [case](sklearn-grid-score.case) |
-| [Positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times](3-sklearn-bayesian-ridge.py) | scikit-learn, Python | 0.717949 | 0.784314 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30644) · [case](3-sklearn-bayesian-ridge.case) |
+| [Positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times, after equally many updates](3-sklearn-bayesian-ridge.py) | scikit-learn, Python | 0.717949 | 0.784314 | expected or off | [fix](https://github.com/scikit-learn/scikit-learn/pull/30644) · [case](3-sklearn-bayesian-ridge.case) |
 | [Adding a constant to all targets shifts each leave-one-out prediction, stored in target units, by that constant when fitting an intercept](sklearn-ridge-scale.py) | scikit-learn, Python | −0.583333 | 4.66667 | never looked | [fix](https://github.com/scikit-learn/scikit-learn/pull/29842) · [case](sklearn-ridge-scale.case) |
 | [Nagelkerke R squared is zero when each observed predictor value has the same response proportions](performance-nagelkerke.R) | performance \*, R | 0.9 | 0 | never tried it | [fix](https://github.com/easystats/performance/pull/804) · [case](performance-nagelkerke.case) |
-| [With one constant unit feature and no intercept, the difference between two multinomial scores equals the log ratio of their group counts](scanpy-group-scores.py) | scanpy \*, Python | −1.3863 | 1.3863 | never tried it | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |
+| [With one constant unit feature, no intercept and no penalty, the difference between two multinomial scores equals the log ratio of their group counts](scanpy-group-scores.py) | scanpy \*, Python | −1.3863 | 1.3863 | never tried it | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |
 | [At the running mean, a batch normalization layer must predict its saved shift after a binary reload](mlpack-batch-norm.cpp) | mlpack \*, C++ | 0 | 3 | never tried it | [fix](https://github.com/mlpack/mlpack/pull/2999) · [case](mlpack-batch-norm.case) |
 
 ## Units, dates and coordinates

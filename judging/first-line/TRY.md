@@ -6,13 +6,14 @@ the function under test.**
 **Write your advice now, before you read on.** Step 1 prints the names of the
 cases and the linked pages explain some of the errors. Both would help you.
 
-The same plain request found 7 of 12 cases in [our trial](README.md)
+The same opening question found 7 of 12 cases in [our trial](README.md)
 and 5 of 12 in a [second run](repeat/) with GPT-6.3-Astra. So a
 difference of two means nothing. Write down a larger threshold before you
-start, for example four. The advice must then find about 11 of 12, so
-this shows only a very large effect. A smaller one stays invisible.
-One comparison costs 24 model calls. If it reaches the threshold, run a
-second one. If that does too, your advice helped this model on these 12 cases.
+start. We suggest four. From 7 the advice must then find 11 of 12, and above
+8 four more is impossible, so this can show only a large effect.
+One comparison costs at least 24 model calls. If it reaches the threshold,
+run a second one. Two such gains are a good sign for this model and these
+12 cases, not a proof.
 
 **1. Set up.** Start in Bash at the root of a clean clone. Use
 Linux x86-64 with Git, Python 3.12+, [uv](https://docs.astral.sh/uv/),
@@ -31,8 +32,8 @@ python3 inputs.py
 Save the printed `run=…` line. In a new shell at the clone root, paste
 that line and repeat the last three commands above.
 
-**2. Install both releases.** The 15 [environments](../../envs/) took
-44 seconds in our second run with all three Python versions installed.
+**2. Install both releases.** The 15 [environments](../../envs/) take
+a minute or a few.
 
 ```bash
 install_pins() {

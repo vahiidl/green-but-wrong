@@ -1,6 +1,6 @@
 # What comes next
 
-The first version was a program for checking rules in your own project. A short
+The first version was a program for checking rules in your own project. We think a short
 test of your own does that just as well, so the collection comes first now. The
 program repeats its cases, and can still check a rule of your own.
 

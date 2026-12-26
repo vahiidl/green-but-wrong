@@ -1,10 +1,12 @@
 #!/bin/bash
 # Checks one test before you send it: ./check-case cases/pandas-rolling-sem.py
 # Runs the two commands at its top, each in an empty folder with only that file.
-# The first must fail with the wrong number and the second must pass.
+# The first must fail in the check and the second must pass.
+# The commands run with your own permissions, so read them before you check a file from somebody else.
+unset CDPATH PYTEST_ADDOPTS
 file=$1
 if [ $# -ne 1 ] || [ ! -f "$file" ]; then echo "Usage: ./check-case cases/<project>-<topic>.py (or .cpp, .jl, .R)"; exit 2; fi
-name=$(basename "$file")
+name=$(basename -- "$file")
 problems=0
 problem() { echo "PROBLEM: $*"; problems=$((problems + 1)); }
 
@@ -16,32 +18,49 @@ case $name in
 esac
 # The header is the block of comments at the top.
 header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
-grep -Eq '^(Report and f|F)ix: https://' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
-grep -Eq '(affected|introduced).*repaired' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
-wrong=$(grep -E '^Wrong values?: ' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
+grep -Eq '^(Report and f|F)ix: https://[^/ ]+/[^ ]+' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
+grep -Eq '(affected|introduced):? *[^ |].*\| repaired: *[^ ]' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
+wrong=$(grep -E '^Wrong values?: *[^ ]' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
 mapfile -t commands < <(grep -E "^($start)" <<< "$header")
 if [ ${#commands[@]} -ne 2 ]; then
   problem "found ${#commands[@]} commands at the top instead of 2: first the affected version, then the repaired one"
   exit 1
 fi
-for tool in uv git docker g++ curl; do
-  if grep -Eq "(^|[ (;&])$tool( |\$)" <<< "${commands[*]}" && ! command -v $tool > /dev/null; then
-    echo "PROBLEM: this test needs $tool, which is not on this machine"; exit 2
-  fi
+missing=
+for tool in timeout uv git docker g++ curl tar; do
+  case $tool in
+    timeout) used=yes ;;
+    git) used=$(grep -E 'git clone|git\+https' <<< "${commands[*]}") ;;
+    *) used=$(grep -F -- "$tool " <<< "${commands[*]}") ;;
+  esac
+  [ -z "$used" ] || command -v "$tool" > /dev/null || missing="$missing $tool"
 done
+[ -z "$missing" ] || { echo "PROBLEM: this test needs programs that are not on this machine:$missing"; exit 2; }
 
 mkdir -p "$(dirname "$0")/.replay" || exit 2
-unset PYTEST_ADDOPTS
 work=$(cd "$(dirname "$0")/.replay" && mktemp -d "$PWD/check-case.XXXXXX") || exit 2
 run() {
-  mkdir "$work/$1" && cp "$file" "$work/$1/" || exit 2
+  mkdir "$work/$1" && cp -- "$file" "$work/$1/" || exit 2
   echo "Running the $1 version. The first time this can take some minutes."
   (cd "$work/$1" && timeout 1800 bash -c "$2") > "$work/$1.txt" 2>&1
   status=$?
 }
+# Did the check itself run, or did an installation or a compiler stop before it?
+reached() {
+  case $name in
+    *.py) grep -Eq '^=+ .*[0-9]+ (passed|failed)' "$work/$1.txt" && ! grep -Eq '^=+ .*[0-9]+ (error|skipped|deselected|xfailed|xpassed)' "$work/$1.txt" ;;
+    *.cpp) find "$work/$1" -maxdepth 1 -type f -perm -u+x | grep -q . ;;
+    *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" ;;
+    *.R) [ $status -eq 0 ] || grep -Eq 'not (all )?TRUE|Expected' "$work/$1.txt" ;;
+  esac
+}
 # The lines that say what went wrong, or else the last lines.
 show() {
-  lines=$(grep -E '^E  |Evaluated:|Test Failed|expected|[Ee]rror' "$work/$1.txt" | head -n 8)
+  case $name in
+    *.py) lines=$(grep -E '^E  |^[Ee]rror|^ERROR|No solution' "$work/$1.txt" | head -n 8) ;;
+    *.jl) lines=$(grep -E 'Evaluated:|Test Failed|ERROR' "$work/$1.txt" | head -n 8) ;;
+    *) lines= ;;
+  esac
   printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'
 }
 run affected "${commands[0]}"
@@ -49,8 +68,8 @@ if [ $status -eq 0 ]; then
   problem "the first command passed. It must fail on the affected version"
 elif [ $status -eq 124 ]; then
   problem "the first command did not finish within 30 minutes"
-elif [[ $name == *.py && $status -ne 1 ]]; then
-  problem "pytest could not run the test on the affected version (exit $status):"
+elif ! reached affected; then
+  problem "the first command stopped before the check could run, or not every check ran:"
   show affected
 else
   echo "The affected version failed with:"
@@ -61,8 +80,11 @@ run repaired "${commands[1]}"
 if [ $status -ne 0 ]; then
   problem "the second command failed (exit $status). It must pass on the repaired version:"
   show repaired
+elif ! reached repaired; then
+  problem "on the repaired version not every check ran and passed:"
+  show repaired
 fi
-if [ $problems -gt 0 ]; then echo "$problems to repair. Full output: $work"; exit 1; fi
-rm -rf "$work"
-echo "Good: the first version fails, the second passes."
-echo "Please check yourself: did it fail because of the wrong value at the top, with the same sign? Do the links open? Does a comment show how to work out the right number?"
+echo "Full output: $work"
+if [ $problems -gt 0 ]; then echo "$problems to repair."; exit 1; fi
+echo "Good: the check fails on the first version and passes on the second."
+echo "Only you can check the rest: did it fail with the wrong value at the top, also its sign? Do the links open? Does a comment show how to work out the right number?"
