@@ -1,10 +1,8 @@
 # What comes next
 
-The first version was a program for checking rules in your own project. Three
-AI agents tried it in the role of a maintainer. None would have adopted it,
-because a short test of their own found the same errors. All three wanted the
-collection. So the collection is the product now. The program repeats its
-cases, and can still check a rule of your own.
+The first version was a program for checking rules in your own project. A short
+test of your own does that just as well, so the collection comes first now. The
+program repeats its cases, and can still check a rule of your own.
 
 In this order:
 
@@ -22,4 +20,4 @@ In this order:
 
 We do not plan our own input generator, mutation tool or review bot.
 [Hypothesis](https://hypothesis.readthedocs.io/) and
-[mutmut](https://github.com/boxed/mutmut) are good at that.
+[mutmut](https://github.com/boxed/mutmut) already exist for that.

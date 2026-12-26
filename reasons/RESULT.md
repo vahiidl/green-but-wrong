@@ -34,12 +34,12 @@ the label. **Agree** also counts cases where neither chose it.
 | Oracle anchoring | 2 | 1 | 1 | 38 | 2 | 2 | 2 | 8 |
 | Skipped test | 2 | 2 | 2 | 39 | 0 | 0 | 0 | 8 |
 | Expected failure | 1 | 2 | 1 | 38 | 0 | 0 | 0 | 8 |
-| Shared origin votes | 3 | 1 | 1 | 37 | 3 | 1 | 1 | 6 |
+| Common source | 3 | 1 | 1 | 37 | 3 | 1 | 1 | 6 |
 | Tolerance masking | 0 | 0 | 0 | 39 | 0 | 0 | 0 | 8 |
 | Rotten green test | 0 | 0 | 0 | 39 | 0 | 0 | 0 | 8 |
 | Unknown | 1 | 0 | 0 | 38 | 0 | 0 | 0 | 8 |
 
-Both readers also proposed a shared origin for SciPy's noncentral t test.
+Both readers also proposed a common source for SciPy's noncentral t test.
 That test records a comparison with an earlier version of SciPy.
 We retained **common source** only for [GeoCAT](../docs/candidates/new-cases.md#stored-array).
 Its test names the script that generated the stored answers. The script
@@ -64,14 +64,14 @@ First 39, using the case names in [A](second-pass/reader-a.md) and
 - `boost-histogram-merge` got coincidental correctness from A and
   incorrect oracle from B. For `dask-lookup-partitions`, A wrote unknown
   and B chose expected failure.
-- Only A added an origin vote for `boost-math-hypergeometric` and
+- Only A added a common source for `boost-math-hypergeometric` and
   `scipy-tukey-support`. A also added oracle anchoring for the former
   and incorrect oracle for the latter.
 
 For the later eight, [A](second-pass/reader-a-new.md) and
 [B](second-pass/reader-b-new.md) both chose oracle anchoring for
 `pvlib-sunrise` and `distributions-truncated-quantile`. Only A also
-chose incorrect oracle and voted for a shared origin on each.
+chose incorrect oracle and voted for a common source on each.
 
 ## Recount
 

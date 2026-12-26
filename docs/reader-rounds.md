@@ -3,7 +3,7 @@
 Readers who have never seen this project get a copy of it and one real task.
 They write down every place where they get stuck or believe something false.
 **All readers so far were AI agents**, so this finds unclear pages. It does not
-show that the project helps people. Problems from real users go first.
+show that the project helps people. Their reports are not stored here. Problems from real users go first.
 
 | Round | Task | Problem | What we changed |
 |---|---|---|---|
@@ -28,14 +28,14 @@ show that the project helps people. Problems from real users go first.
 | 2 | same | The pvlib test failed without showing the wrong date | It shows it |
 | 2 | same | "State when the rule holds" and Hypothesis were not usable without an example | An example to copy, tried on both pandas versions |
 | 2 | same | The opening exercise, the case counts and the trial results changed nothing for the reader | Removed from the checklist |
-| 2 | Add our cases to an own package (Codex) | The pandas binning rule fails for whole numbers near 2^53, inside its stated scope | The scope is being corrected. A random check found the same independently |
+| 2 | Add our cases to an own package (Codex) | The pandas binning rule fails for whole numbers near 2^53, inside its stated scope | The scope is corrected. A random check found the same independently |
 | 2 | same | The list spoke of links in the second column, gave rounded numbers as exact and did not name the p-value method | Corrected |
 | 2 | same | The question whether the rule fits came after downloading two versions | It comes first now, and running the versions is optional |
 | 2 | Check every claim of the README (Codex) | "The tests did not raise an alarm" sounded like whole test suites | The first sentence speaks of the project's own test for the calculation |
 | 2 | same | "19 rules held" although a reviewer broke one of them | The README says so |
 | 2 | same | "Five years" rested on four releases | We read the formula in all 38 releases |
 | 2 | same | Two tests needed Julia or R on the machine, two Python tests needed git, and one was no pytest test | The first two use Docker, git is named, the last is a pytest test |
-| 2 | same | The median error rule fails for 32-bit numbers within its scope | The scope is being corrected |
+| 2 | same | The median error rule fails for 32-bit numbers within its scope | The scope is corrected |
 | 2 | same | The README shortened the question we asked the models and did not say that each warning was judged three times | Both are there |
 | 2 | Add a case (Claude) | Steps 5 to 8 needed a compiler download, guesses about logs, totals and marks, and a second reader | A contributor sends one test. The rest is ours and is listed as such |
 | 2 | same | `BLOOD` could name the compiler, but the build ignored it | Removed. `blood` must be on the PATH |
@@ -60,17 +60,16 @@ show that the project helps people. Problems from real users go first.
 | 3 | same | With a threshold of four, advice must find 11 of 12. The page did not say how little it can show | It does now, and what a second success would mean |
 | 3 | same | No rule for a repaired version that gives no number. "Fresh folder" was unclear, and deleting it may free little space | All three are stated |
 | 3 | Check the science of all 47 cases (Codex) | Seven scopes still failed at extreme sizes, where a square, product or quotient leaves the range of the number type | One sentence in the list of cases now says this for every scope |
-| 3 | same | The two Bayesian ridge fits can stop after a different number of updates and then differ by 1% or more | The scope is being corrected |
+| 3 | same | The two Bayesian ridge fits can stop after a different number of updates and then differ by 1% or more | The scope is corrected |
 | 3 | same | Four rows of the list left out a condition: the midpoint for a median, no intercept, the unit of stored predictions, and which number is the reference | Added |
+| 3 | Check every claim outside the README against the raw files (Claude) | The page about judging warnings said that a doubt about one label came up after the trial. Both readers had noted it before | Corrected. The page also says now that 681 titles were passed over without a reason |
+| 3 | same | The page on the repeated trial left out that advice about expected values found 1 of 12 | Added |
+| 3 | same | About twenty sentences described an older state, used a number without a stored run, or named a thing nowhere explained | Corrected or removed |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.
 In round 2 the first reader found an error in their own new code with our SciPy
 case: a conversion that lost one unit from very large numbers.
-
-The checklist reader's two tests missed all five mistakes they had
-planted in their function. After the checklist their eight tests caught all five.
-It is one AI agent with one function, so this is no evidence that the page helps.
 
 In round 3 the first reader found two errors in their own new code with our cases,
 and the third built a working case from a fixed SciPy error in two minutes. The second

@@ -3,13 +3,13 @@
 The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
 passes after. **Not shown** means the test ran but did not meet both
-conditions. **Did not run** means the proposed test itself needed repair.
+conditions.
 Verdicts concern the edits only.
 
-| Reader | Shown | Not shown | Did not run |
-|---|---:|---:|---:|
-| [A](../second-pass/reader-a.md) | 38 | 1 | 0 |
-| [B](../second-pass/reader-b.md) | 36 | 3 | 0 |
+| Reader | Shown | Not shown |
+|---|---:|---:|
+| [A](../second-pass/reader-a.md) | 38 | 1 |
+| [B](../second-pass/reader-b.md) | 36 | 3 |
 
 Together they show the wrong number in 38 of the 39 cases. The exception is
 `dask-cumulative-product`, where both tests stopped earlier, at a dtype check.

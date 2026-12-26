@@ -1,8 +1,9 @@
 # Reproducing the comparison
 
 Use the repository root, Linux x86-64, Python 3, uv 0.13.12 and the Blood
-0.0.23 build prerequisites from the README. We used the checker
-and the 23 Python cases as they were in commit 68b9d12.
+0.0.23 [build prerequisites](../docs/checker.md#1-build-once). We used the checker
+and the 23 Python cases as they were in commit 68b9d12, so you need a clone with
+its history, not a downloaded archive.
 The following Bash commands use a new scratch directory under an existing
 writable directory. Set SCRATCH to that parent. The driver resumes existing
 CSVs, so work on a fresh copy. The last two commands write under $W/bench.
@@ -44,9 +45,7 @@ the matching `fair/` environments from the version list too, if there are any.
 
 [bounds.py](bounds.py) prints the rows of [bounds.csv](bounds.csv) for one
 bound. Its header has the command. We added it after a reviewer asked how
-much the ranges matter. The reviewer saw 15 of 20 for the widest range with
-the full driver and the same seeds. The two scripts draw in a different
-order.
+much the ranges matter.
 
 ## Changes to the plan
 

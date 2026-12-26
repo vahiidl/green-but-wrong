@@ -8,8 +8,7 @@ only to the named test programs at their respective revisions.
 ## Independent examples
 
 I ran each example expression as a C++ probe after the case setup on both
-pinned revisions. This checked the numbers independently of support for
-the new case keys. Every affected revision missed the hand calculation in
+pinned revisions. Every affected revision missed the hand calculation in
 its case file. Every fixed revision matched it exactly.
 
 | Case | Affected commit | Returned | Fixed commit | Returned | Hand calculation |
@@ -54,9 +53,9 @@ the pair with `./replay boost-math-binomial` and reused it with
 | `boost-math-hypergeometric` | 19 | 12/12 | 0/12 | One draw with one success in four gave excess kurtosis 7/3 instead of −2/3. |
 
 The binomial rule caps the cumulative probability at half to test just the
-lower bound. It uses the tool's absolute allowance of 1e-12 at equality.
-The other two rules allow 1e-12 relative error for rounding when evaluating
-equivalent formulas in double precision. The observed errors are at least 0.25
+lower bound. The other two allow for rounding when equivalent formulas are
+evaluated in double precision: 1e-12 for gamma and 1e-9 for the hypergeometric
+rule ([why](../../random/RESULT.md#tolerances-that-changed)). The observed errors are at least 0.25
 for the densities and 3 to rounding for excess kurtosis.
 
 Another [report](https://github.com/boostorg/math/pull/1710) and

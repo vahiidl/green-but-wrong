@@ -16,7 +16,7 @@ The [2.1.2](https://github.com/numpy/numpy/blob/v2.1.2/doc/changelog/2.1.2-chang
 
 ## Astropy
 
-The [7.0.1 and 7.0.2 changelog](https://github.com/astropy/astropy/blob/v7.0.2/CHANGES.rst) describes these fixes. The linked pull requests include the reports. All selected tests passed with no skips.
+The [7.0.1 and 7.0.2 changelog](https://github.com/astropy/astropy/blob/v7.0.2/CHANGES.rst) describes these fixes. The linked pull requests include the reports. No selected test was skipped or failed. One refraction test is marked as an expected failure in both versions.
 
 | Case | Releases | Broken before → after | Tests passed |
 |---|---|---|---|
@@ -48,7 +48,7 @@ I searched the closed issues and fixes listed in the [1.15.0](https://github.com
 
 ## Worked examples on the pinned versions
 
-I evaluated the setup lines and each example expression directly in its pinned environment. The replay parser on this branch did not yet accept the new fields. All 15 affected runs missed the independent values. All 15 fixed runs agreed within the case tolerances. The extra runs come from testing three scikit-learn versions for each of two cases.
+I evaluated the setup lines and each example expression directly in its pinned environment. All 15 affected runs missed the independent values. All 15 fixed runs agreed within the case tolerances. The extra runs come from testing three scikit-learn versions for each of two cases.
 
 | Case | Expected | Failed on | Returned | Passed on | Returned |
 |---|---:|---|---:|---|---:|

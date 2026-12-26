@@ -16,8 +16,8 @@ Decide also what should happen for bad input, such as an empty list or a missing
 In pytest, `with pytest.raises(ValueError):` above the call passes only if that error comes.
 
 **Could this input hide a mistake?**
-The old [mlpack](cases/mlpack-batch-norm.cpp) test saved settings and loaded them again. Loading put every setting back to its default.
-The test had only used the defaults, so all 2,008 comparisons passed. A saved value of **3** came back as **0**.
+The old [mlpack](cases/mlpack-batch-norm.cpp) test saved a trained layer and loaded it again. Loading put its shift back to 0 and its scale to 1.
+In the test they still had those values, so all 2,008 comparisons passed. A saved shift of **3** came back as **0**.
 The old [Astropy](cases/astropy-linear-clip.py) test used pixels that stayed in range.
 Doubling 0.75 gave **1.5** instead of stopping at **1**.
 

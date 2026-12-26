@@ -119,7 +119,7 @@ From the root of this repository, use the following commands. Fresh installs als
     ./replay again xarray-weighted-mean   # use the existing versions
     ./replay                              # install and check every case
 
-The first 39 cases took ten minutes from nothing on a busy 14-core machine and about 8 GB of disk space plus the Docker images. The later cases add to that.
+Allow about 10 GB of disk space plus the Docker images.
 
 `SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched. It can include agent test failures. Inspect the before and after statuses.
 
@@ -128,11 +128,14 @@ The first 39 cases took ten minutes from nothing on a busy 14-core machine and a
 | Folder | Contents |
 |---|---|
 | `scicheck/` | The program, written in Blood |
-| `cases/` | One file per bug: the rule, the inputs to try, the versions, the expected outcome |
+| `cases/` | Two files per case: a test that runs alone, and a `.case` file with the rule, inputs, versions and expected outcome |
 | `languages/` | One file per language: how to install, call and test a project |
 | `envs/` | Pinned Python packages |
 | `blind/` | Prompts, sandbox and records of AI agent runs |
 | `logs/` | Latest recorded output by case |
+| `random/` | Random inputs that test where each rule holds |
+| `reasons/` | Why the old tests did not notice |
+| `judging/`, `bench/` | Our trials and the comparison with other tools |
 | `docs/` | This page, the rule reference and notes on every candidate |
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.

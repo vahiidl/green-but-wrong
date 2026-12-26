@@ -3,10 +3,11 @@
 An AI agent tested [the instructions](../TRY.md) on 26 December 2026
 with GPT-6.3-Astra. The same plain request found 5 of 12 cases here and
 7 of 12 in the [original trial](../README.md). A difference of two
-occurred without changing the request.
+occurred without changing the question. We did not store the full text that was sent.
 
 The agent’s [advice](advice.txt) concerned working out the expected
-number, outside the scope of this exercise. In 18 of 36 pieces with
+number, outside the scope of this exercise. With it the model found
+**1 of 12**. In 18 of 36 pieces with
 advice the model never called the function. The [counts](counts.txt)
 cannot tell us whether that advice helps people test code.
 

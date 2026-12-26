@@ -77,7 +77,6 @@ Some matrixStats scripts generate random inputs.
 
 ## Worked examples
 
-The parser did not yet accept the new example fields during these runs.
 Each expression ran directly as a probe in the generated program on both
 revisions. All eight missed the hand calculation on the parent and agreed
 within tolerance on the fix. See each case's `example source` for the arithmetic.
