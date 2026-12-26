@@ -137,4 +137,4 @@ The first 39 cases took ten minutes from nothing on a busy 14-core machine and a
 
 For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
 
-Each replay generates a short program in the project language under `logs/generated/`. The agent tests under `blind/` are recorded evidence.
+Each replay writes a short program in the project language to `logs/generated/`, and what it installed and compiled to `logs/setup/` and `logs/build-*`. Those three stay on your machine. The repository keeps the summary, the results of each rule and those of the old tests. The agent tests under `blind/` are recorded evidence.

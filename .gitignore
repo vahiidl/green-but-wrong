@@ -8,3 +8,6 @@ __pycache__/
 .scicheck/
 blind/**/transcript.jsonl
 blind/**/stderr.log
+/logs/setup/
+/logs/generated/
+/logs/build-*.log
