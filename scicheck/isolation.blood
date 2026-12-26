@@ -21,10 +21,10 @@ priv fn mount_python(mut cmd: std.sys.Command, python: str, project: str) needs 
     // uv links the venv to a minor-version alias. Recreate that one link
     // without exposing the other installations in its parent directory.
     if !runtime.contains("/cpython-") { return }
-    let target = python.clone()
+    let target = std.path.join(project, python)
     while std.sys.Fs.stat(target)?.kind == .Symlink {
         let parent = std.path.parent(target) ?? "."
-        target = std.path.join(parent, std.sys.Fs.read_link(target)?)
+        target = std.path.normalize(std.path.join(parent, std.sys.Fs.read_link(target)?))
         let alias = std.path.parent(std.path.parent(target) ?? "") ?? ""
         if alias == runtime || !alias.contains("/cpython-") || alias.starts_with("$project/") { continue }
         if std.sys.Fs.resolve(alias)? == runtime {
@@ -106,5 +106,25 @@ test "a uv environment can reach its version alias but not adjacent installation
             let out = std.sys.Process.run_status(isolate(cmd, scratch, python, [])?)?
             assert out.status == .Code(0)
         }
+    }
+}
+
+test "a relative link directly to the patch version needs no alias" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        let root = temp.path()
+        defer std.r#test.TempDir.close(move temp)?
+        let runtime = "$root/cpython-3.12.1-linux"
+        let python = "$root/env/bin/python"
+        for path in ["$runtime/bin", "$root/env/bin", "$root/work"] { std.sys.Fs.make_dir_all(path)? }
+        std.sys.write_text("$root/env/pyvenv.cfg", "home = $runtime/bin\n")?
+        let copy = std.sys.argv_command(["cp", "/usr/bin/true", "$runtime/bin/python"])
+        std.sys.timeout(mut copy, 5000000000)
+        let _ = bounded(copy)?
+        std.sys.Fs.symlink("../../cpython-3.12.1-linux/bin/python", python)?
+        let cmd = std.sys.argv_command(["/usr/bin/env", python.clone()])
+        std.sys.timeout(mut cmd, 5000000000)
+        let out = std.sys.Process.run_status(isolate(cmd, "$root/work", python, [])?)?
+        assert out.status == .Code(0)
     }
 }
