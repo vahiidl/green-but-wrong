@@ -56,6 +56,9 @@ show that the project helps people. Problems from real users go first.
 | 3 | same | The example failed as intended, but looked like a mistake. "Every value" sounded like a list to write | The page says what should happen and that Hypothesis picks the values |
 | 3 | same | "Copy it and run the two commands" sounded like work for each of ten links | The page says that running them is optional |
 | 3 | Look again at the corrected scopes (Codex) | The ridge rule fails for targets near 10⁻¹⁷⁴, inside its new scope | The scope now limits small sizes too |
+| 3 | Try your own advice, all steps (Claude) | Step 1 shows the case names before the reader writes the advice, so the advice can lean on the answers | The page says to write it first |
+| 3 | same | With a threshold of four, advice must find 11 of 12. The page did not say how little it can show | It does now, and what a second success would mean |
+| 3 | same | No rule for a repaired version that gives no number. "Fresh folder" was unclear, and deleting it may free little space | All three are stated |
 
 In round 1 the first reader found two errors in their own new code with our
 cases, and the third built a working case from a fixed SciPy error.

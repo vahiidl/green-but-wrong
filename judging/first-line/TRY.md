@@ -1,14 +1,18 @@
 # Try your own advice
 
 **This measures only advice about choosing inputs. Each piece must call
-the function under test.** With [advice about expected values](repeat/),
-18 of 36 pieces just did the arithmetic. They could never score.
+the function under test.**
+
+**Write your advice now, before you read on.** Step 1 prints the names of the
+cases and the linked pages explain some of the errors. Both would help you.
 
 The same plain request found 7 of 12 cases in [our trial](README.md)
 and 5 of 12 in a [second run](repeat/) with GPT-6.3-Astra. So a
 difference of two means nothing. Write down a larger threshold before you
-start, for example four. One comparison costs 24 model calls. If it
-reaches the threshold, run a second one before you believe it.
+start, for example four. The advice must then find about 11 of 12, so
+this shows only a very large effect. A smaller one stays invisible.
+One comparison costs 24 model calls. If it reaches the threshold, run a
+second one. If that does too, your advice helped this model on these 12 cases.
 
 **1. Set up.** Start in Bash at the root of a clean clone. Use
 Linux x86-64 with Git, Python 3.12+, [uv](https://docs.astral.sh/uv/),
@@ -45,10 +49,10 @@ install_pins 3.12 numpy-2.1.{1,2,3} pandas-{buggy,fixed} astropy-7.0.{1,2} \
 install_pins 3.13 xarray-{buggy,fixed}
 ```
 
-**3. Write only your advice.** Request 1 says “Suggest up to three further
+**3. Save the advice you wrote.** Leave it as it was. Request 1 says “Suggest up to three further
 inputs for this test.” Request 2 puts your text before that sentence.
 Both show the same old test, signature and documentation, and both ask
-that each piece calls the function. Our own trial did not ask that.
+that each piece calls the function.
 
 ```bash
 vi "$run/advice.txt"
@@ -72,7 +76,7 @@ python3 collect.py "$run" astra
 ordinary calculations and assertions. Check the [cases](../../cases/)
 from step 1. Add one `CASE,MODEL` row per case if either answer recalls
 the specific error. Skip guesses and related errors such as Boolean
-weights when the case concerns integer overflow.
+weights when the case concerns integer overflow. The header needs only `case,model`.
 
 ```bash
 for f in "$run"/answers/*/*.txt; do echo "$f"; cat -v "$f"; done | less
@@ -96,7 +100,8 @@ can be rounding or an unset field. If in doubt, run the reviewed piece with
 [decisions](differences.csv) show what we counted. Check the
 piece in `$run/answers/CASE/MODEL-VERSION.txt` (use the retry if present).
 Enter `hit` for the recorded error, even if the same mask error changes
-the lower limit instead of the upper one. Otherwise enter `other`.
+the lower limit instead of the upper one. Otherwise enter `other`,
+also if the repaired release gives no number.
 Give a brief reason in the last column.
 
 ```bash
@@ -113,5 +118,6 @@ shown. The last three columns exclude recognised cases from both rows.
 python3 counts.py "$run"
 ```
 
-Repeat from step 1 in a fresh folder. After saving your results, delete
-each printed run folder to recover about 2.4 GB per run.
+To repeat, go back to the root of the clone and start at step 1, which makes
+a new run folder. After saving your results you can delete the run folders. Each
+shows as about 2.4 GB, but may share most of that with uv's own cache.
