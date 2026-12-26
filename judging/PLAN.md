@@ -16,7 +16,7 @@ The maintainers' decision is the measure, not our opinion.
 
 ## Three versions of each warning
 1. **Test only:** a short failing test with both numbers.
-2. **Test and facts:** plus rule, scope, units, tolerance with a reason, and a worked example.
+2. **Test and facts:** plus the rule with scope, units and tolerance, a worked answer that does not come from the code, and what the project's existing tests check about this function and what they do not.
 3. **Test and free explanation:** plus an explanation of about the same length, within 20%, by the same writer. This separates our format from simply having more text.
 
 The writer sees the failing test and the function's documentation, but not the issue, its answers or the label. Another reader checks the texts for hints other than facts, such as wording that sounds sure or refers to an issue, and for differences in form between the two sides. Texts are fixed and committed before judging.
@@ -40,3 +40,10 @@ An unreadable answer is asked for once more, then counted as wrong.
 - Anything else is "not shown". This many warnings can only show a large effect.
 - Also reported: real errors dismissed, false alarms accepted, each model separately, confidence, and the result without recognised issues.
 - One run. Nothing is added after seeing results, and the result is published either way.
+
+## Changes to the plan
+**26 December 2026, before any warning was selected.** The facts in version 2 now have three parts, so that this trial and a later study with people ask the same question. The third part was proposed as "the reason the old test could miss the error". That is only true for real errors and would give the answer away. It is now a neutral description, in the same form for all warnings:
+- It describes the version the warning is about and never mentions tests that were added later.
+- It is written from the test files alone, by an agent that does not know the side of the warning.
+- Length and detail are similar on both sides.
+- Before judging starts, a separate agent guesses the side from this part alone. If it is right in clearly more than half of the warnings (18 or more of 24, or the same one-sided 5% limit for another number), the part is rewritten before judging and both results are reported.
