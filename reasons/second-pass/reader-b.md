@@ -45,3 +45,35 @@ Test files are read at the commit just before the fix. A label marked "(second)"
 | sklearn-ridge-scale | never looked at | [test_ridge.py#L1463](https://github.com/scikit-learn/scikit-learn/blob/25bc29ab9703e1c7dba2af29943c9cf616124290/sklearn/linear_model/tests/test_ridge.py#L1463) | weak oracle, coincidental correctness (second) | Weak oracle: The shape is right, but the stored predictions on 1.5.2 are shifted by the mean of `y`. Coincidental correctness (second): In [test_ridge.py#L2278](https://github.com/scikit-learn/scikit-learn/blob/25bc29ab9703e1c7dba2af29943c9cf616124290/sklearn/linear_model/tests/test_ridge.py#L2278) the shift is the same for `y` and the prediction, so the squared error stays right. | After this line add `if scoring == "neg_mean_squared_error": assert_allclose(r.cv_results_[:, 1], [Ridge(alpha=1.0).fit(np.delete(x, i, 0), np.delete(y, i)).predict(x[i : i + 1])[0] for i in range(n_samples)])`. | yes |
 | statsmodels-equivalence | never tried | [test_proportion.py#L843](https://github.com/statsmodels/statsmodels/blob/25473b2c6cd1b88c74c2459aac9d4b337d32b453/statsmodels/stats/tests/test_proportion.py#L843) | coincidental correctness | Both limits come from the same interval, so both one-sided p-values are equal and picking the wrong one changes nothing. | In the call of `tost_proportions_2indep` change `upp` to `upp * 1.05`. The expected `alpha` stays. | yes |
 | statsmodels-fdr-order | never tried | [test_multi.py#L327](https://github.com/statsmodels/statsmodels/blob/74bd3d6af477d396c54c82e525837156ca1a7ada/statsmodels/stats/tests/test_multi.py#L327) | coincidental correctness | The early return is right for sorted p-values. For 0.5, 0.1 version 0.13.5 returns the corrected values in sorted order. | Add `assert_allclose(fdrcorrection_twostage([0.5, 0.1], alpha=0.05, iter=False)[1], [0.525, 0.21])`. Call this function directly: `multipletests` sorts first and hides the error. | yes |
+
+## What I ran
+
+I ran 23 changes on the affected and on the repaired release. All 23 failed on the first and passed on the second. The other 16 are worked out by hand from the source.
+
+| How | Cases |
+|---|---|
+| Changed inside the old test (16) | xarray-weighted-mean, pandas-rolling-variance, sklearn-bayesian-ridge, sklearn-median-error, astropy-linear-clip, astropy-masked-limit, astropy-polar-angle, astropy-refraction-units, dask-lookup-partitions, numpy-zero-weight, pandas-duration-median, pandas-quantile-bins, pandas-rolling-sem, sklearn-grid-score, sklearn-ridge-scale, statsmodels-equivalence |
+| Run as a separate line (7) | dask-cumulative-product, numpy-repeated-axis, scipy-integer-minimum, scipy-noncentral-t, scipy-tukey-support, scipy-yule-weights, statsmodels-fdr-order |
+| Not run (16) | All 8 Boost cases, all 4 Julia cases, all 4 R cases |
+
+Notes for the third agent:
+
+- The releases are not builds of the commit before the fix. pandas 2.3.3 and scikit-learn 1.5.2 cannot import the test files linked above. There I changed the same test in the file of that release.
+- sklearn-median-error was run on 1.7.2 and 1.8.0, sklearn-bayesian-ridge and sklearn-grid-score on 1.6.1 and 1.7.0.
+- A template test in Boost needs the added line inside the function that has `RealType`.
+
+## Definitions that did not work
+
+- **Missing coverage and coincidental correctness overlap.** The first sentence of `missing coverage` says that the faulty code is never reached. The second also allows a missing option or type. In nine cases the faulty lines run and only a type or option is unused: xarray-weighted-mean, astropy-masked-limit, dask-cumulative-product, julia-quantile-shape, julia-quantile-width, numpy-repeated-axis, pandas-duration-median, r-array-variance and r-mad-subset. With the second sentence alone they would be `missing coverage`.
+- **Some errors are something left out.** A missing clip, a missing center or an ignored mask has no faulty line that can be reached or not. I took the function around it as the faulty code.
+- **"Rejected" assumes a comparison.** A check that is left out compares nothing. For sklearn-median-error I ran the check to see that it fails. For r-frequency-variance I only worked it out.
+- **A marker does not show a failure.** The `RidgeCV` check is marked as an expected failure but passes on 1.6.1. So sklearn-grid-score does not get `expected failure`.
+- **A test that only prints has no label.** This is the only place where r-mad-subset runs the faulty branch.
+- **It is not said whether a label may come from a second test.** I marked these eight as "(second)", so they can be counted or left out.
+
+## Where I now disagree with my first pass
+
+- **dask-lookup-partitions:** I wrote that the test stops at the marker. It goes on, and the comparison really fails.
+- **sklearn-grid-score:** I gave `shared-source`. That test has folds with one sample, so its scores are NaN and it always picks the same penalty. It could not have shown the error.
+- **statsmodels-fdr-order:** The tests with unsorted p-values call `multipletests`, which sorts them first. They do not reach the error.
+- **boost-histogram-merge and pandas-rolling-sem:** I did not find where the wrong expected numbers come from, so they do not get `common source`.
