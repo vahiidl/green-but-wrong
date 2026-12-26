@@ -391,3 +391,145 @@ all 230 allowed pairs gave 218 failures on 2.9.0 and none on 2.10.0.
 g++ -std=c++17 -I.replay/envs/stan-2.10.0/include random/stan-log-falling-factorial.cpp -o draw
 ./draw 20261226 written
 ```
+
+## mlpack 2999
+
+[Report](https://github.com/mlpack/mlpack/issues/2561) ·
+[Fix](https://github.com/mlpack/mlpack/pull/2999) ·
+[BSD-3-Clause](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/LICENSE.txt#L1-L3)
+
+Run `./replay mlpack-batch-norm` or the two Bash commands in
+`cases/mlpack-batch-norm.cpp`. At the running mean, the normalized
+input is zero. Adding a saved shift of 3 must give 3. The
+[parent](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L229-L248)
+gave 0. Only the three zero shifts passed in 12 trials. The
+[fix](https://github.com/mlpack/mlpack/blob/7cf46880009f2f9fe882df15bf341f9d832f2949/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L233-L237)
+gave 3 and passed all 12.
+
+The [network loader](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/methods/ann/ffn_impl.hpp#L557-L589)
+restores the model parameters separately, then resets each layer.
+The old loader left the loading flag false, so
+[Reset](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L59-L74)
+overwrote the scale and shift with 1 and 0. The case follows that
+sequence.
+
+The [public calls](../../logs/public-mlpack-batch-norm.log) show what a
+user sees. I added one `BatchNorm<>(1)` layer to an `FFN<>`, called
+`ResetParameters()` and set `Parameters()(1)` to 3. At input zero,
+`Predict` gave 3. Both `mlpack::data::Save("model.bin", "model", model)`
+and `mlpack::data::Load("model.bin", "model", restored)` succeeded
+without warning. On the same input the restored network predicted 0
+on the parent and 3 on the fix. In-memory binary archives gave the
+same results.
+
+This reproduces the study's smaller example. I did not rerun the
+classifier or verify the reported 88.4481% and 19.7533% accuracies.
+
+I [ran the layer](../../logs/history-mlpack-batch-norm.log) on all 16
+releases from [3.0.0](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/HISTORY.md#L1-L2)
+(30 March 2018), the first with BatchNorm, through
+[3.4.2](https://github.com/mlpack/mlpack/blob/27bfafbae107ac5ca608d90c8e8d4709f2b437c8/doc/tutorials/ann/ann.txt#L670-L693).
+Each [tutorial](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/doc/tutorials/ann/ann.txt#L624-L647)
+describes saving a binary model for later predictions. Each
+[layer description](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/src/mlpack/methods/ann/layer/batch_norm.hpp#L22-L30)
+calls the shift a learned parameter. Both [parent](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/doc/tutorials/ann/ann.txt#L697-L720)
+and [fix](https://github.com/mlpack/mlpack/blob/7cf46880009f2f9fe882df15bf341f9d832f2949/doc/tutorials/ann/ann.txt#L697-L720)
+retain that description of model reuse.
+
+In 3.0.0 through [3.0.3](https://github.com/mlpack/mlpack/blob/90202112302577a9d685ce6ad46c523b1dd85e29/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L139-L144)
+the archive omitted the size and running statistics. The layer probe
+stopped at the empty parameter vector (exit 2). On all four releases
+the whole network predicted 3. Saving and loading succeeded, but
+`Predict` then threw a size error. It expected 1 × 1 and got 0 × 1.
+The probe caught the exception and exited 4.
+
+[3.0.4](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/HISTORY.md#L1-L9)
+(13 November 2018) [restored the size and statistics](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L149-L165).
+It was the first release to give a wrong prediction without warning
+on the same steps. Both probes gave 0 instead of 3, contrary to its
+[documentation](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/doc/tutorials/ann/ann.txt#L624-L647).
+The layer probe gave the same pair on every subsequent 3.x release.
+
+For those releases use Boost.Serialization 1.74 binary archives in
+place of cereal. Run a training pass on the row `[-1, 1]` to set the
+mean before setting the shift. Predict at zero in deterministic mode
+before saving and after restoring. Check `Parameters().n_elem` before
+assigning the saved weights. Pass inputs with `std::move` and do the
+same for outputs through 3.2.1. Use the release's `src` as the first
+include directory and link with `-lboost_serialization -llapack -lblas`.
+The log includes the 3.2.0 rerun with the missing stb image headers
+and the whole network runs on the parent and fix, in that order.
+
+**Never tried.** The missing input was a nonzero shift. The parent's
+[BatchNormSerializationTest](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3611-L3656)
+trained a network with BatchNorm. It [reloaded XML, JSON and binary copies](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/serialization.hpp#L170-L180)
+and [compared their predictions](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3643-L3646).
+All 2,008 assertions passed on both commits. Training warned about
+the iteration limit and single-element batches. Reloading gave no
+warning. After training all ten scales were 1 and all ten shifts were
+0. Reset wrote those same values, so the predictions were right.
+
+Insert `model.Parameters()(70) = 3;` after [line 3626](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3626).
+The first [linear layer](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/methods/ann/layer/linear.hpp#L149-L153)
+uses 5 × 10 weights and 10 biases. Ten scales follow, so index 70 is
+the first shift. On the parent, Catch stopped at the XML comparison
+on line 3644 (exit 1). The fix passed all 2,008 assertions (exit 0).
+A [diagnostic run](../../logs/diagnostic-mlpack-batch-norm.log) on
+the parent showed that all three formats changed predictions with
+this edit. Each maximum absolute difference went from 0 to 5.27244.
+The binary copy had 0 at index 70.
+
+To repeat the [test runs](../../logs/own-tests-mlpack-batch-norm.log)
+after replay, use Clang 23 and the bundled Catch 2.13.6. Both versions
+run the parent's test. The logs omit terminal colours.
+
+```sh
+mkdir -p deps
+curl -fsSL https://codeload.github.com/mlpack/ensmallen/tar.gz/refs/tags/2.12.0 |
+    tar -C deps -xz --strip-components=2 --wildcards '*/include/*'
+src=.replay/envs/mlpack-parent/include/mlpack/tests/ann_layer_test.cpp
+{
+    echo '#define CATCH_CONFIG_MAIN'
+    echo '#define CATCH_CONFIG_NO_POSIX_SIGNALS'
+    sed -n 's/^setup: #/#/p' cases/mlpack-batch-norm.case
+    echo '#include <mlpack/tests/test_catch_tools.hpp>'
+    echo 'using namespace mlpack; using namespace mlpack::ann;'
+    echo '#include <mlpack/methods/ann/ffn.hpp>'
+    echo '#include <mlpack/tests/serialization.hpp>'
+    echo '#include <mlpack/core/math/random.cpp>'
+    echo '#include <mlpack/core/util/timers.cpp>'
+    echo '#include <mlpack/core/util/io.cpp>'
+    sed -n '3611,3656p' "$src"
+} > serial.cpp
+sed '/model.Train(input, output, opt);/a\  model.Parameters()(70) = 3;' serial.cpp > shift.cpp
+for t in serial shift; do
+    for v in parent fix; do
+        echo "$t $v"
+        clang++ -std=c++17 -w -isystem .replay/envs/mlpack-$v/include -isystem deps "$t.cpp" -lblas -llapack -o check || exit 2
+        ./check
+        echo "exit $?"
+    done
+done
+```
+
+To print the scales, shifts and largest absolute differences before
+Catch stops, run the following in the same directory.
+
+```sh
+sed '/model.Train(input, output, opt);/a\  if (std::getenv("SHIFT")) model.Parameters()(70) = 3;\n  model.Parameters().rows(60,79).t().raw_print("original");
+ /binaryModel.Predict(input, binaryOutput);/a\  binaryModel.Parameters().rows(60,79).t().raw_print("binary");\n  std::cout << "maxima XML JSON binary " << arma::abs(originalOutput-xmlOutput).max() << " " << arma::abs(originalOutput-jsonOutput).max() << " " << arma::abs(originalOutput-binaryOutput).max() << std::endl;
+' serial.cpp > diagnostic.cpp
+clang++ -std=c++17 -w -isystem .replay/envs/mlpack-parent/include -isystem deps diagnostic.cpp -lblas -llapack -o diagnostic || exit 2
+./diagnostic
+echo "exit $?"
+SHIFT=1 ./diagnostic
+echo "exit $?"
+```
+
+All 10,000 random pairs passed exactly on the fix. Each of five
+families supplied 2,000 pairs, including subnormal and extreme doubles.
+
+```sh
+g++ -std=c++17 -I.replay/envs/mlpack-fix/include random/mlpack-batch-norm.cpp -o draw
+./draw 20261226 written
+```

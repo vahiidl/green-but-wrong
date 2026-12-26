@@ -1,0 +1,71 @@
+releases/3.0.0
+before=3
+weights=0 saved=3
+exit 2
+releases/3.0.1
+before=3
+weights=0 saved=3
+exit 2
+releases/3.0.2
+before=3
+weights=0 saved=3
+exit 2
+releases/3.0.3
+before=3
+weights=0 saved=3
+exit 2
+releases/3.0.4
+before=3
+weights=2 saved=3
+after=0
+releases/3.1.0
+before=3
+weights=2 saved=3
+after=0
+releases/3.1.1
+before=3
+weights=2 saved=3
+after=0
+releases/3.2.0
+before=3
+weights=2 saved=3
+after=0
+releases/3.2.1
+before=3
+weights=2 saved=3
+after=0
+releases/3.2.2
+before=3
+weights=2 saved=3
+after=0
+releases/3.3.0
+before=3
+weights=2 saved=3
+after=0
+releases/3.3.1
+before=3
+weights=2 saved=3
+after=0
+releases/3.3.2
+before=3
+weights=2 saved=3
+after=0
+releases/3.4.0
+before=3
+weights=2 saved=3
+after=0
+releases/3.4.1
+before=3
+weights=2 saved=3
+after=0
+releases/3.4.2
+before=3
+weights=2 saved=3
+after=0
+
+before net
+before 3
+after 0
+after net
+before 3
+after 3
