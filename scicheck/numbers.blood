@@ -1,0 +1,140 @@
+namespace scicheck
+
+/// Only the adapter has both original types. Print the verdict beside the
+/// readings so the report never has to round them to decide the comparison.
+pub fn comparison(c: Case) -> str {
+    if c.language == "python" {
+        return "$PYTHON_NUMBERS\n_sc_atol, _sc_rtol = ${c.atol}, ${c.rtol}\n"
+    }
+    if c.language == "cplusplus" {
+        return "constexpr double sc_atol = ${c.atol}, sc_rtol = ${c.rtol};\n$CPP_NUMBERS\n"
+    }
+    ""
+}
+
+priv const PYTHON_NUMBERS: str = r#"import math as _sc_math
+from decimal import Decimal as _sc_Decimal
+from fractions import Fraction as _sc_Fraction
+from numbers import Integral as _sc_Integral
+
+def _sc_number(x):
+    if type(x).__module__ == 'numpy' and type(x).__name__ == 'ndarray' and x.ndim == 0:
+        x = x[()]
+    if isinstance(x, _sc_Integral):
+        return int(x)
+    if isinstance(x, float):
+        return float(x)
+    if isinstance(x, _sc_Fraction):
+        return x
+    if isinstance(x, _sc_Decimal):
+        return x if x.is_finite() else float(x)
+    if hasattr(x, 'as_integer_ratio'):
+        try:
+            n, d = x.as_integer_ratio()
+        except (OverflowError, ValueError):
+            if x != x or x == float('inf') or x == -float('inf'):
+                return float(x)
+            raise
+        exact = _sc_Fraction(int(n), int(d))
+        if type(x).__module__ == 'numpy' and x.dtype.itemsize <= 8:
+            rounded = float(exact)
+            if exact == rounded:
+                return rounded
+        return exact
+    raise TypeError('Cannot compare without rounding. Return int, Fraction or Decimal, or write float(expr) to request rounding.')
+
+def _sc_answer(a, text):
+    exact = _sc_Decimal(text)
+    if isinstance(a, float) and any(c in text for c in '.eE') and abs(exact) < 2**53:
+        return float(text)
+    if exact == exact.to_integral_value():
+        return int(exact)
+    return exact
+
+def _sc_compare(a, b):
+    if any(isinstance(v, float) and not _sc_math.isfinite(v) for v in (a, b)):
+        return 'nan' if a != a and b != b else 'infinity' if a == b else 'nonfinite'
+    if isinstance(a, float) and isinstance(b, float):
+        gap = abs(a - b)
+        ok = _sc_math.isfinite(gap) and gap <= _sc_atol + _sc_rtol * abs(b)
+    else:
+        a, b = _sc_Fraction(a), _sc_Fraction(b)
+        ok = abs(a - b) <= _sc_Fraction(str(_sc_atol)) + _sc_Fraction(str(_sc_rtol)) * abs(b)
+    return 'match' if ok else 'differ'
+"#
+
+priv const CPP_NUMBERS: str = r#"#include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <type_traits>
+
+template<class T> auto sc_number(T x) {
+    if constexpr (std::is_arithmetic_v<T> && std::numeric_limits<T>::digits <= std::numeric_limits<long double>::digits)
+        return +x;
+    else {
+        std::cerr << "Cannot compare without rounding. Return a standard integer or long double, or write static_cast<double>(expr) to request rounding." << std::endl;
+        std::exit(2);
+        return 0;
+    }
+}
+
+template<class T> std::string sc_text(T x) {
+    char buf[64];
+    return std::string(buf, std::to_chars(buf, buf + sizeof buf, x).ptr);
+}
+
+template<class T> auto sc_answer(T, const char* text) {
+    if constexpr (std::is_floating_point_v<T> && sizeof(T) <= sizeof(double)) return std::strtod(text, nullptr);
+    else return std::strtold(text, nullptr);
+}
+
+template<class Actual, class Reference> std::string sc_compare(Actual a, Reference b) {
+    using T = std::conditional_t<std::is_floating_point_v<Actual> && std::is_floating_point_v<Reference>
+        && sizeof(Actual) <= sizeof(double) && sizeof(Reference) <= sizeof(double), double, long double>;
+    T x = a, y = b;
+    if (std::isnan(x) && std::isnan(y)) return "nan";
+    if (!std::isfinite(x) || !std::isfinite(y)) return x == y ? "infinity" : "nonfinite";
+    T gap = std::abs(x - y);
+    return std::isfinite(gap) && gap <= sc_atol + sc_rtol * std::abs(y) ? "match" : "differ";
+}
+"#
+
+/// A trailing decimal point or zero does not make a whole answer less precise.
+priv fn whole_answer(text: str) -> str {
+    let parts = text.split(".")
+    if parts.len() == 2 {
+        for ch in parts[1].chars() { if ch != '0' { return "" } }
+    }
+    if text.contains("e") || text.contains("E") { return "" }
+    parts[0].clone()
+}
+
+pub fn check_answers(c: Case) fails { Broken } {
+    if c.language == "python" { return }
+    let bits: u64 = if c.language == "cplusplus" { 64 } else { 53 }
+    for w in c.examples {
+        let whole = whole_answer(w.expected)
+        if whole.is_empty() { continue }
+        let n = std.bigint.BigInt.parse(whole) catch { _ => fail Broken { message: "invalid integer answer: $whole" } }
+        if n.bit_len() <= bits { continue }
+        let extra = n.bit_len() - bits
+        if n.shr(extra).shl(extra) != n {
+            fail Broken { message: "worked answer $whole would lose precision. Write the difference instead and subtract a common offset." }
+        }
+    }
+}
+
+pub fn answer(c: Case, w: Worked) -> str {
+    let text = std.json.encode(w.expected)
+    if c.language == "python" { return "_sc_answer(_sc_a, $text)" }
+    if c.language == "cplusplus" {
+        if whole_answer(w.expected).is_empty() {
+            return "sc_answer(_sc_a, $text)"
+        }
+        return "std::strtold($text, nullptr)"
+    }
+    w.expected.clone()
+}

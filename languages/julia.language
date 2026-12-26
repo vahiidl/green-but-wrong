@@ -2,8 +2,9 @@
 prepare: docker pull {toolchain}
 isolation: docker
 extension: jl
-probe: println(Float64({expression})); flush(stdout)
-trial: print(Float64({result}), " "); flush(stdout); println(Float64({reference})); flush(stdout)
+before: sc_number(x) = isequal(x, Float64(x)) ? Float64(x) : error("Inexact Float64 conversion. Subtract a common offset first or write Float64(expr) to request rounding.")
+probe: println(sc_number({expression})); flush(stdout)
+trial: print(sc_number({result}), " "); flush(stdout); println(sc_number({reference})); flush(stdout)
 run: docker run --rm --network=none -e OPENBLAS_NUM_THREADS=1 -v ./{env}:/project:ro -v {program}:/trial.jl:ro -w /project {toolchain} julia --startup-file=no --project=. /trial.jl
 own tests: docker run --rm --network=none -e OPENBLAS_NUM_THREADS=1 -v ./{env}:/project:ro -w /project {toolchain} julia --startup-file=no --project=. {target}
 results: exit status

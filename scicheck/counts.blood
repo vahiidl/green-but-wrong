@@ -12,25 +12,42 @@ pub struct Counts {
     broken: u64 = 0
 }
 
-/// A disagreement involving a special value is evidence even when no finite gap exists.
-pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
+/// Python and C++ compare before formatting. R and Julia send two doubles.
+priv fn verdict_of(c: Case, line: str) -> str fails { Broken } {
     let pair = line.trim().split(" ")
+    if pair.len() == 3 { return pair[2].clone() }
     if pair.len() != 2 { fail Broken { message: "expected two numbers per output line" } }
     let a = read_float(pair[0])?
     let b = read_float(pair[1])?
-    n.ran += 1
+    if std.f64.is_nan(a) && std.f64.is_nan(b) { return "nan" }
     let infinity = 1.0 / 0.0
     if std.f64.abs(a) < infinity && std.f64.abs(b) < infinity {
-        n.both_finite += 1
-        n.comparable += 1
-    } else if std.f64.is_nan(a) && std.f64.is_nan(b) {
-        n.matching_nan += 1
-        if c.special.contains("nan") { n.comparable += 1 }
-    } else if a == b {
-        n.matching_infinity += 1
-        if c.special.contains("infinity") { n.comparable += 1 }
+        return if agree(a, b, c.rtol, c.atol) { "match" } else { "differ" }
     }
-    let failed = !agree(a, b, c.rtol, c.atol)
+    if a == b { "infinity" } else { "nonfinite" }
+}
+
+/// A disagreement involving a special value is evidence even when no finite gap exists.
+pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
+    let verdict = verdict_of(c, line)?
+    match verdict {
+        "match" | "differ" => {
+            n.both_finite += 1
+            n.comparable += 1
+        },
+        "nan" => {
+            n.matching_nan += 1
+            if c.special.contains("nan") { n.comparable += 1 }
+        },
+        "infinity" => {
+            n.matching_infinity += 1
+            if c.special.contains("infinity") { n.comparable += 1 }
+        },
+        "nonfinite" => {},
+        _ => fail Broken { message: "unknown comparison result: $verdict" },
+    }
+    n.ran += 1
+    let failed = verdict == "differ" || verdict == "nonfinite"
     if failed { n.broken += 1 }
     failed
 }

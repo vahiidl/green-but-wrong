@@ -114,10 +114,16 @@ pub fn command_of(l: Language, template: str, names: Vec<str>, values: Vec<str>,
 pub fn generate(l: Language, c: Case, trials: Vec<Trial>) -> str {
     let out = ""
     for s in l.before { out.push("$s\n") }
+    out.push(comparison(c))
     for s in c.setup { out.push("$s\n") }
     for s in l.body { out.push("$s\n") }
     for p in c.probes { out.push("${l.probe.replace("{expression}", p.expr)}\n") }
-    for w in c.examples { out.push("${l.probe.replace("{expression}", w.expr)}\n") }
+    for w in c.examples {
+        let line = if c.language == "python" || c.language == "cplusplus" {
+            l.trial.replace("{result}", w.expr).replace("{reference}", answer(c, w))
+        } else { l.probe.replace("{expression}", w.expr) }
+        out.push("$line\n")
+    }
     for t in trials { out.push("${l.trial.replace("{result}", t.result).replace("{reference}", t.reference)}\n") }
     for s in l.after { out.push("$s\n") }
     out

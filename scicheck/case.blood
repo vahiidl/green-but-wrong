@@ -182,6 +182,7 @@ priv fn read_case(text: str, replay: bool) -> Case fails { Broken } {
     if c.name.is_empty() || c.language.is_empty() || c.result.is_empty() || c.reference.is_empty() || (replay && c.runs.is_empty()) || c.sizes.is_empty() {
         fail Broken { message: "a case needs name, language, run, sizes, result and reference" }
     }
+    check_answers(c)?
     for p in c.probes {
         if p.expected.len() != c.runs.len() { fail Broken { message: "probe needs one value per run: ${p.label}" } }
     }

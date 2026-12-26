@@ -30,6 +30,8 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 
 Use different input names. The names `group`, `top` and `n` are reserved. Each list has the same length. Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. A grid with no comparable pair and no disagreement is incomplete.
 
+Python compares integers, including NumPy integers, `Fraction`, `Decimal` and NumPy `longdouble` without rounding them to `float`. C++ uses `long double` for standard integers and extended precision. Ordinary floating-point pairs use double precision. For a type the adapter cannot represent, return an exact type or request rounding explicitly with `float(expr)` or `static_cast<double>(expr)`.
+
 Choices substitute text so that placeholders also work in strings, names, keyword arguments and types. Write `({x})**2` in Python or `({x})^2` in R and Julia because a negative choice before a tighter operator is refused.
 
 ## Python
