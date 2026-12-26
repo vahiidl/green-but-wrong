@@ -40,3 +40,16 @@ Counts below are rule violations before and after the fix.
   both suites failed). Following [upstream CI](https://github.com/JuliaStats/Statistics.jl/blob/97c743d/.travis.yml),
   the replay changes only the project UUID and checks the loaded source path.
   Both suites then passed (mean test set 54 → 64).
+
+## R
+
+The R language file takes a git URL in `toolchain` and expects a package with
+a `tests/` folder. R 4.4.3 builds the checked-out source into a binary archive
+inside the pinned r-base image. Host `find` and `tar` unpack it into the
+environment. The test scripts use the same library as the trials. The check
+uses each script's exit status. It does not count individual assertions.
+Some matrixStats scripts generate random inputs.
+
+- `r-mad-subset` — [maintainer report and fix](https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d).
+  174/324 → 0/324. On [1, 1, 2], the unscaled median absolute deviation
+  for positions 2 and 3 was 0 instead of 0.5. Both `weightedVar_etal.R` runs passed.

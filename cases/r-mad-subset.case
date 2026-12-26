@@ -1,0 +1,22 @@
+name: r-mad-subset
+rule: selecting observations by index must give the same median absolute deviation as subsetting first
+bug: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
+fix: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
+language: r
+toolchain: https://github.com/HenrikBengtsson/matrixStats
+run: r-mad-subset-before broken 9e3c8acdd055454d7bbae337bfc462ad0b3a3e7f
+run: r-mad-subset-after holds b72d43881db55ef9b47ee40e223f445169ed577d
+
+setup: library(matrixStats)
+probe: unscaled MAD for the first three values | weightedMad(c(1,2,4,100,1000), idxs=1:3, constant=1) | 3 | 1
+sizes: 3 4
+each sample: 1 | 2 | 4
+one idx: 1:2 | 2:3 | c(1,3)
+result: weightedMad({sample}, idxs={idx}, constant=1)
+reference: mad({sample}[{idx}], constant=1)
+# The unscaled deviations are small multiples of one half.
+rtol: 0
+show: sample {sample} at indices {idx}
+show result: indexed MAD
+show reference: MAD after subsetting
+own tests: weightedVar_etal.R
