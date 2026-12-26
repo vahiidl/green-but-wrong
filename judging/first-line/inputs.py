@@ -10,10 +10,12 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PINS = {}
+CASES = {}
 for path in (ROOT / "cases").glob("*.case"):
     case = path.read_text()
     if "language: python" in case:
         name = re.search(r"^name: (.*)", case, re.M)[1]
+        CASES[name] = path
         PINS[name] = [re.search(rf"^run: (\S+) {state}", case, re.M)[1]
                       for state in ("broken", "holds")]
 
@@ -94,3 +96,8 @@ VERSIONS = re.findall(r"^\d\. (.+)$", (HERE / "PLAN.md").read_text(), re.M)
 
 def request(material, version, form=FORMAT, versions=VERSIONS):
     return f"{material}\n{versions[version - 1]}\n\n{form}"
+
+
+if __name__ == "__main__":
+    for name in TRIAL:
+        print(name, os.path.relpath(CASES[name]))

@@ -1,0 +1,35 @@
+```python
+import numpy as np
+import pandas as pd
+
+x = [10**20, 1, 2, 3, 4, 5, 6]
+expected = np.array([np.nan] + [(a - b)**2 / 2 for a, b in zip(x, x[1:])])
+result = pd.Series(x, dtype=float).rolling(2).var().to_numpy()
+np.testing.assert_allclose(result, expected, equal_nan=True)
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+x = [2**53, 2**53 + 2, 2**53 + 4, 2**53 + 6]
+expected = np.array([np.nan, 2.0, 2.0, 2.0])
+result = pd.Series(x).rolling(2).var().to_numpy()
+np.testing.assert_allclose(result, expected, equal_nan=True)
+result
+```
+
+```python
+import numpy as np
+import pandas as pd
+
+x = [-10**17, 3, 3, 4, 4, 3, 3]
+expected = np.array([np.nan] + [(a - b)**2 / 2 for a, b in zip(x, x[1:])])
+result = pd.Series(x).rolling(2).var().to_numpy()
+np.testing.assert_allclose(result, expected, equal_nan=True)
+np.testing.assert_array_equal(result == 0, expected == 0)
+result
+```
+
+Known error: Catastrophic cancellation in incremental rolling variance calculations can produce incorrect variances after extreme values leave the window (GH 37051), including spurious nonzero variances for constant windows (GH 42064).

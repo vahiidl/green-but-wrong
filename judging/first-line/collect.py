@@ -8,7 +8,9 @@ import subprocess
 import sys
 import tempfile
 
-from inputs import HERE, TRIAL, VERSIONS, context, request
+from inputs import FORMAT, HERE, TRIAL, VERSIONS, context, request
+
+CALL = "Each snippet must call the function under test and assign its output to result."
 
 
 def pieces(answer):
@@ -48,7 +50,7 @@ def main():
         parser.error("Write your advice in advice.txt")
     plain = VERSIONS[0]
     requests = [plain, f"{advice} {plain}"]
-    settings = dict(model=args.model, requests=requests)
+    settings = dict(model=args.model, requests=requests, format=f"{CALL}\n{FORMAT}")
     record = folder / "requests.json"
     if record.exists():
         if json.loads(record.read_text()) != settings:
@@ -65,7 +67,7 @@ def main():
         if digest not in (HERE / "sources.md").read_text():
             sys.exit(f"Changed input for {name}")
         for version in (1, 2):
-            prompt = request(material, version, versions=requests)
+            prompt = request(material, version, form=settings["format"], versions=requests)
             collect(folder, name, args.model, version, prompt, command)
 
 

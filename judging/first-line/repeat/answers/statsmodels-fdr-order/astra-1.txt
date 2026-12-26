@@ -1,0 +1,29 @@
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.8, 0.2, 0.9, 0.4, 0.6]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [0.004, 0.001, 0.005, 0.002, 0.003]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=False)[1]
+result
+```
+
+```python
+from statsmodels.stats.multitest import fdrcorrection_twostage
+
+pvals = [
+    0.0001, 0.0004, 0.0019, 0.0095, 0.0201,
+    0.0278, 0.0298, 0.0344, 0.0459, 0.3240,
+    0.4262, 0.5719, 0.6528, 0.7590, 1.000
+]
+result = fdrcorrection_twostage(pvals, alpha=0.05, iter=True)[0].sum()
+result
+```
+
+Known error: Yes, an early return when all or no hypotheses are rejected can leave corrected p-values in sorted order instead of restoring the original input order.

@@ -1,0 +1,30 @@
+```python
+import numpy as np
+
+values = np.array([np.nan, -8.0, np.inf, 3.0, -np.inf, 12.0])
+finite = [x for x in values if np.isfinite(x)]
+result = np.array([min(finite), max(finite)])
+result
+```
+
+```python
+import numpy as np
+
+values = np.ma.array([-100.0, -4.0, 7.0, 200.0],
+                     mask=[True, False, False, True])
+valid = values.compressed().tolist()
+result = np.array([min(valid), max(valid)])
+result
+```
+
+```python
+import numpy as np
+
+values = np.full((3, 4), -7.5)
+result = np.array([-7.5, -7.5])
+result
+```
+
+Mutation check: deliberately return `(0.0, 0.0)` from `get_limits` and verify that all three tests fail.
+
+Known error: No confirmed specific bug; non-finite and masked-value handling are potential failure points.

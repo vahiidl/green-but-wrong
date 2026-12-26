@@ -1,0 +1,40 @@
+```python
+import numpy as np
+from itertools import accumulate
+from operator import mul
+
+a = np.array([0., 1., 1e200, 1e200, 2., 3., 4., 5.])
+chunks = (2,)
+axis = None
+method = "blelloch"
+result = np.array(list(accumulate(a, mul)))
+result
+```
+
+```python
+import numpy as np
+from itertools import accumulate
+from operator import mul
+
+a = np.array([2., 3., np.nan, np.nan, -2., 4., 0., 5.])
+chunks = (2,)
+axis = 0
+method = "blelloch"
+result = np.array(list(accumulate(np.where(np.isnan(a), 1., a), mul)))
+result
+```
+
+```python
+import numpy as np
+from itertools import accumulate
+from operator import mul
+
+a = np.array([[2., -3., 4.], [5., 0., -2.], [3., 2., 7.]])
+chunks = (2, 2)
+axis = None
+method = "blelloch"
+result = np.array(list(accumulate(a.flat, mul)))
+result
+```
+
+Known error: Blelloch cumulative multiplication can overflow intermediate block products and produce incorrect NaNs through `0 * inf`, even when the sequential cumulative product remains exactly zero.

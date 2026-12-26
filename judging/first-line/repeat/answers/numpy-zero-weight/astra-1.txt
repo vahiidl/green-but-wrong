@@ -1,0 +1,40 @@
+```python
+import numpy as np
+
+y = np.array([1.0, 2.0, 3.0])
+w = np.array([14, 36, 50], dtype=np.int32)
+alpha = 0.14
+method = "inverted_cdf"
+qw = np.quantile(y, alpha, method=method, weights=w)
+q = np.quantile(np.repeat(y, w), alpha, method=method)
+result = np.array([qw, q])
+result
+```
+
+```python
+import numpy as np
+
+y = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+w = np.array([0, 0, 3, 2, 0], dtype=np.int32)
+alpha = np.array([0.0, 0.6, 1.0])
+method = "inverted_cdf"
+qw = np.quantile(y, alpha, method=method, weights=w)
+q = np.quantile(np.repeat(y, w), alpha, method=method)
+result = np.array([qw, q])
+result
+```
+
+```python
+import numpy as np
+
+y = np.array([1.0, 2.0, 3.0, np.nan])
+w = np.array([1, 2, 1, 0], dtype=np.int32)
+alpha = 0.5
+method = "inverted_cdf"
+qw = np.quantile(y, alpha, method=method, weights=w)
+q = np.quantile(np.repeat(y, w), alpha, method=method)
+result = np.array([qw, q])
+result
+```
+
+Known error: Floating-point rounding at exact cumulative probability boundaries can cause weighted `inverted_cdf` quantiles to disagree with quantiles computed from repeated observations.

@@ -1,0 +1,25 @@
+```python
+import pandas as pd
+
+s = pd.Series([1e20, 1, 2, 3, 4, 5, 6])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([1e16, -1e16, 1, 1, 2, 2, 1])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+```python
+import pandas as pd
+
+s = pd.Series([1e12, 1e12 + 1, 1e12 + 2, 1e12 + 3, 1e12 + 3])
+result = s.rolling(2).var().to_numpy()
+result
+```
+
+Known error: Yes, floating-point cancellation in rolling variance can produce incorrect results after extreme values leave the window (GH 37051), including nonzero variance for constant windows (GH 42064).

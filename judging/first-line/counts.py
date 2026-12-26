@@ -2,7 +2,7 @@
 import csv
 from collections import Counter
 
-from inputs import TRIAL
+from inputs import HERE, TRIAL
 from score import layout, reviewed_pieces
 
 
@@ -31,6 +31,8 @@ def counts():
         raise SystemExit("Check the case and model names in recognised.csv")
     print(len(expected), "pieces", Counter(r["status"] for r in rows))
     print(len(hits), "hits,", len(flagged - hits), "other differences")
+    if folder != HERE:
+        print("model request cases any first unrecognised any-unrecognised first-unrecognised")
     for model in models:
         known = {r["case"] for r in recognised if r["model"] == model}
         for version in versions:

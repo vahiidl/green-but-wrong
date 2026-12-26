@@ -70,6 +70,8 @@ def show(z):
 
 
 def compare(old, new):
+    if old == "AssertionError" and not isinstance(new, str):
+        return "flag", "", old, "numeric"
     if isinstance(old, str) or isinstance(new, str):
         return "failed", "", *[v if isinstance(v, str) else "numeric" for v in (old, new)]
     if old[0] != new[0]:
