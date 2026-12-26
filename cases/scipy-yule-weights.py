@@ -17,6 +17,8 @@ def test_yule_distance_is_invariant_to_weight_scale():
     # With half a count in each cell, 2bc/(ad + bc) = 2(1/4)/(1/4 + 1/4) = 1.
     # The binary scaling is exact. Only the final ratio needs rounding tolerance.
     assert distance(np.full(4, 0.5)) == pytest.approx(1, rel=1e-12)
+    # Giving each matching pair twice the weight gives 2*1*1/(2*2 + 1*1) = 0.4.
+    assert distance([2, 1, 2, 1]) == pytest.approx(0.4, rel=1e-12)
     for counts, scale in [([1, 2, 2, 1], 0.5), ([2, 1, 2, 1], 1.5)]:
         weights = np.array(counts)
         assert distance(weights * scale) == pytest.approx(distance(weights), rel=1e-12)
