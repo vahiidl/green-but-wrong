@@ -2,11 +2,13 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from hashlib import sha256
 from itertools import product
 import json
 from pathlib import Path
 from random import Random
 import re
+import subprocess
 from time import monotonic
 
 from judges import MODELS, ask
@@ -68,20 +70,61 @@ def request(name, version, test, output, text=""):
     return "\n\n".join([*parts, QUESTION])
 
 
-def prompts():
+def text_commit(revision):
+    if not re.fullmatch("[0-9a-f]{7,40}", revision):
+        raise ValueError("Supply the text commit as a Git hash")
+    return subprocess.check_output(
+        ["git", "rev-parse", "--verify", revision + "^{commit}"],
+        cwd=ROOT, stderr=subprocess.DEVNULL, timeout=10, text=True,
+    ).strip()
+
+
+def explanation(commit, label, version, existing_tests):
+    path = f"judging/texts/{label}/{version}.md"
+    text = subprocess.check_output(
+        ["git", "show", f"{commit}:{path}"], cwd=ROOT,
+        stderr=subprocess.DEVNULL, timeout=10, text=True,
+    ).strip()
+    paragraphs = text.split("\n\n")
+    if (len(paragraphs) != 3 or not all(p.strip() for p in paragraphs)
+            or (version == "facts" and not paragraphs[-1].startswith("**Existing tests:**"))):
+        raise ValueError(f"Check the three paragraphs of {path}")
+    return text if existing_tests else "\n\n".join(paragraphs[:2])
+
+
+def prompts(commit, existing_tests):
     result = {}
     for label, library in warnings().items():
         folder = ROOT / "warnings" / label
         test = (folder / "test.py").read_text().strip()
         output = (folder / "output.txt").read_text().strip()
-        texts = ROOT / "texts" / label
-        facts = (texts / "facts.md").read_text().strip()
-        free = (texts / "free.md").read_text().strip()
+        facts = explanation(commit, label, "facts", existing_tests)
+        free = explanation(commit, label, "free", existing_tests)
         result[label, "test"] = request(*library, test, output)
         result[label, "facts"] = request(*library, test, output, facts)
         result[label, "free"] = request(*library, test, output, free)
         result[label, "facts-only"] = request(*library, "", "", facts)
     return result
+
+
+def manifest(inputs, commit, existing_tests):
+    return dict(text_commit=commit, existing_tests=existing_tests, seed=SEED,
+                prompt_sha256={f"{label}/{version}": sha256(prompt.encode()).hexdigest()
+                               for (label, version), prompt in inputs.items()})
+
+
+def check_manifest(folder, expected):
+    path = folder / "manifest.json"
+    if path.exists():
+        if json.loads(path.read_text()) != expected:
+            raise ValueError("Run settings or prompts changed")
+    else:
+        folder.mkdir(exist_ok=True)
+        if any(folder.iterdir()):
+            raise ValueError("Results without a manifest")
+        with path.open("x") as file:
+            json.dump(expected, file, indent=2, sort_keys=True)
+            file.write("\n")
 
 
 def jobs(inputs):
@@ -136,15 +179,23 @@ def read_answer(folder, job, prompt=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", choices=["pilot", "trial"])
-    if parser.parse_args().run == "pilot":
+    commands = parser.add_subparsers(dest="run", required=True)
+    commands.add_parser("pilot")
+    trial = commands.add_parser("trial")
+    trial.add_argument("text_commit")
+    trial.add_argument("--existing-tests", choices=["include", "omit"], required=True)
+    args = parser.parse_args()
+    if args.run == "pilot":
         inputs = {(label, "test"): request(*args) for label, args in PILOT.items()}
         order = [(label, "test", model, 1) for label, model in product(PILOT, MODELS)]
         folder = ROOT / "pilot"
     else:
-        inputs = prompts()
+        commit = text_commit(args.text_commit)
+        include = args.existing_tests == "include"
+        inputs = prompts(commit, include)
         order = jobs(inputs)
         folder = ROOT / "raw"
+        check_manifest(folder, manifest(inputs, commit, include))
     pool = ThreadPoolExecutor(max_workers=4)
     try:
         results = [pool.submit(read_answer, folder, job, inputs[job[:2]]) for job in order]

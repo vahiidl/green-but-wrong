@@ -9,7 +9,8 @@ from pathlib import Path
 from random import Random
 from statistics import mean, quantiles
 
-from run import FALSE, MODELS, REAL, ROOT, SEED, VERSIONS, jobs, read_answer, warnings
+from run import (FALSE, MODELS, REAL, ROOT, SEED, VERSIONS, check_manifest,
+                 jobs, manifest, prompts, read_answer, text_commit, warnings)
 
 
 def compare(projects, gains, repeats):
@@ -132,10 +133,16 @@ def main():
     sides = {r["warning"]: r["side"] for r in rows}
     if len(sides) != len(rows):
         raise ValueError("Duplicate warning")
+    folder = ROOT / "raw"
+    saved = json.loads((folder / "manifest.json").read_text())
+    commit = text_commit(saved["text_commit"])
+    include = saved["existing_tests"]
+    check_manifest(folder, manifest(prompts(commit, include), commit, include))
     projects = {label: name for label, (name, _) in warnings().items()}
-    answers = {job: read_answer(ROOT / "raw", job)
+    answers = {job: read_answer(folder, job)
                for job in jobs(product(projects, VERSIONS))}
-    print(json.dumps(report(projects, sides, answers), indent=2))
+    result = report(projects, sides, answers)
+    print(json.dumps(dict(text_commit=commit, existing_tests=include, **result), indent=2))
 
 
 if __name__ == "__main__":

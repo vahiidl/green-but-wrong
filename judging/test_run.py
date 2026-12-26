@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -8,8 +9,13 @@ import run
 
 
 class Runner(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.commit = run.text_commit("b350af3")
+        cls.full = run.prompts(cls.commit, True)
+
     def test_schedule(self):
-        prompts = run.prompts()
+        prompts = self.full
         jobs = run.jobs(prompts)
         self.assertEqual(len(jobs), 480)
         self.assertEqual(len(set(jobs)), 480)
@@ -22,6 +28,41 @@ class Runner(unittest.TestCase):
             check = prompts[label, "facts-only"]
             self.assertNotIn("```python", check)
             self.assertTrue(prompts[label, "facts"].endswith(check))
+
+    def test_omit_existing_tests(self):
+        short = run.prompts(self.commit, False)
+        self.assertEqual(run.jobs(short), run.jobs(self.full))
+        for key, prompt in self.full.items():
+            if key[1] == "test":
+                self.assertEqual(prompt, short[key])
+            else:
+                body = prompt.removesuffix("\n\n" + run.QUESTION)
+                expected, last = body.rsplit("\n\n", 1)
+                self.assertNotIn(last, short[key])
+                self.assertEqual(short[key], expected + "\n\n" + run.QUESTION)
+        with patch("run.subprocess.check_output", return_value="only one paragraph"):
+            with self.assertRaises(ValueError):
+                run.explanation(self.commit, "w01", "free", False)
+
+    def test_manifest(self):
+        data = run.manifest(self.full, self.commit, True)
+        self.assertEqual(len(data["text_commit"]), 40)
+        self.assertEqual(len(data["prompt_sha256"]), 96)
+        for (label, version), prompt in self.full.items():
+            self.assertEqual(data["prompt_sha256"][f"{label}/{version}"],
+                             sha256(prompt.encode("utf-8")).hexdigest())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            run.check_manifest(path, data)
+            run.check_manifest(path, data)
+            for change in (dict(existing_tests=False), dict(text_commit="0" * 40),
+                           dict(prompt_sha256={})):
+                with self.assertRaises(ValueError):
+                    run.check_manifest(path, data | change)
+            (path / "manifest.json").unlink()
+            (path / "answer.txt").touch()
+            with self.assertRaises(ValueError):
+                run.check_manifest(path, data)
 
     def test_pilot(self):
         for label in run.PILOT:
