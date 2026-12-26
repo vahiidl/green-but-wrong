@@ -101,3 +101,13 @@ test "a NumPy boolean compares as zero or one" {
         assert check_rule(rule, temp.path(), Options {})?.outcome == "holds"
     }
 }
+
+test "C++ displays the difference between float and double" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let rule = parse_rule("name: t\nlanguage: cplusplus\nresult: 0.1f\nreference: 0.1")?
+        let f = check_rule(rule, temp.path(), Options {})?
+        assert f.actual != f.reference
+    }
+}

@@ -81,6 +81,7 @@ template<class T> auto sc_number(T x) {
 }
 
 template<class T> std::string sc_text(T x) {
+    if constexpr (std::is_same_v<T, float>) return sc_text(double(x));
     char buf[64];
     return std::string(buf, std::to_chars(buf, buf + sizeof buf, x).ptr);
 }
