@@ -1,4 +1,4 @@
-scicheck 0.1.0 (Git 44cd14036acfc73267df01d9ea68e5e2f0d6a341 dirty, Blood 0.0.23)
+scicheck 0.1.0 (Git 32057d62b5e03128638c0c82d18f5fc9cdb8788f, Blood 0.0.23)
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -878,6 +878,27 @@ r-mixed-addition (r)
   as expected  r-mixed-addition-before: the test program passed
   as expected  r-mixed-addition-after: the test program passed
 
+rdkit-chain (python)
+  Rule: The average information content of an unbranched carbon chain equals the entropy of its path counts.
+  Bug: https://github.com/rdkit/rdkit/pull/9657
+  Fix: https://github.com/rdkit/rdkit/pull/9657
+  Scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit hydrogens, single bonds and no ring. Use the default distance matrix.
+  Units: bits
+  Tolerance: 0.001 plus 0.0 times the absolute reference. Reason: RDKit's testIpc already allows an absolute difference of 0.001 bits on the average. Keep that allowance and change the chain length.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: In the determinant of xI minus the path adjacency matrix, k disjoint adjacent swaps give the same sign and power of x. Collapse each pair to one block and choose the k pairs among 120 - k blocks. Divide each binomial(120 - k, k) for k from 0 to 60 by their sum 8670007398507948658051921 and add -p log2(p).
+  rdkit-before isolation: bubblewrap
+  Note: rdkit-before: the worked example also shows the bug — 120 carbons differs (observed 1.400676974335929, expected 3.759268578010805) from AvgIpc(Chem.MolFromSmiles("C" * 120))
+  as expected  rdkit-before: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 5
+                 5 of 9 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     90 carbon atoms
+                     AvgIpc: 3.552967017382576 from AvgIpc(Chem.MolFromSmiles("C" * 90))
+                     entropy from disjoint pairs: 3.5518018103261726 from entropy(counts(90))
+  rdkit-after isolation: bubblewrap
+  as expected  rdkit-after: 120 carbons matches (observed 3.75926857801087, expected 3.759268578010805)
+  as expected  rdkit-after: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
+                 0 of 9 inputs break the rule
+
 scanpy-group-scores (python)
   Rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts.
   Bug: https://github.com/scverse/scanpy/pull/2589
@@ -1097,4 +1118,4 @@ statsmodels-fdr-order (python)
   as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
 
-Checks took 296 s. Results that differ from the case files: 0.
+Checks took 301 s. Results that differ from the case files: 0.
