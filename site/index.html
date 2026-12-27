@@ -150,17 +150,17 @@
     </div>
     <div>
       <p class="label dots">Matches Dask missed</p>
-      <div class="lookup" role="img" aria-label="Part 1 has the order for C and the price of A. Part 2 has the order for A and the prices of B and C. Each price is in the other part, so Dask missed both.">
+      <div class="lookup" role="img" aria-label="Part 1 has the order for C and the prices of A and B. Part 2 has the order for A and the price of C. Each requested price is in the other part, so Dask missed both.">
         <p class="label head" style="grid-area: 1 / 2">Order</p>
         <p class="label head" style="grid-area: 1 / 4">Price list</p>
         <p class="part" style="grid-area: 2 / 1">Part 1</p>
         <p class="box" style="grid-area: 2 / 2"><b>C</b></p>
         <p class="box" style="grid-area: 2 / 4"><b>A</b> 2 cents</p>
+        <p class="box under-it" style="grid-area: 3 / 4">B <span>5 cents</span></p>
         <p class="cut"></p>
         <p class="part two" style="grid-area: 5 / 1">Part 2</p>
         <p class="box" style="grid-area: 5 / 2"><b>A</b></p>
-        <p class="box" style="grid-area: 4 / 4">B <span>5 cents</span></p>
-        <p class="box under-it" style="grid-area: 5 / 4"><b>C</b> 11 cents</p>
+        <p class="box" style="grid-area: 5 / 4"><b>C</b> 11 cents</p>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 13.8 100 86.2M0 86.2 100 13.8"/></svg>
         <b class="miss" style="left: 31%">×</b><b class="miss" style="left: 69%">×</b>
       </div>
