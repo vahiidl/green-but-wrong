@@ -2,7 +2,7 @@
 
 Scientific software gave a wrong number. Its own test did not stop it.
 In 31 of 49 cases the old check never tried an input that goes wrong.
-We ran selected checks without running full suites.
+The counts cover selected checks.
 
 On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
 [six wrong answers](cases/versions.md#release-checks-on-27-december-2026). The fixes awaited release.

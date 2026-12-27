@@ -34,7 +34,7 @@
 
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
-  <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. We ran selected checks across 22 projects, without running full suites.</p>
+  <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. The counts cover selected checks across 22 projects.</p>
   <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>. The fixes awaited release. GeoCAT-comp also failed on PyPI but passed on GitHub’s newer release.</p>
   <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
 </section>
@@ -148,7 +148,7 @@
   <article class="split">
     <div>
       <h3>A price in the other half</h3>
-      <p>Someone buys products C and A. The order and the price list are split into parts, and Dask looked only in the part beside each product. Both prices were in the other part.</p>
+      <p>Someone buys products C and A. Dask looked for each price in just one part of a split price list. Both were in the other part. When we added up the order, pandas skipped both missing prices.</p>
     </div>
     <div>
       <p class="label dots">Matches Dask missed</p>
@@ -168,11 +168,11 @@
       </div>
       <dl class="pair">
         <div><dt>Right</dt><dd>13 cents</dd><dd class="how">11 + 2</dd></div>
-        <div class="wrong"><dt>Dask gave</dt><dd>0 cents</dd><dd class="how">no price + no price</dd></div>
+        <div class="wrong"><dt>Order total</dt><dd>0 cents</dd><dd class="how">both prices missing</dd></div>
       </dl>
     </div>
     <div>
-      <p>The old test ran such a lookup but never looked at the number.</p>
+      <p>The <a href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/trials/README.md#dask-lookup-partitions">test just before the fix</a> stopped at a name mismatch before comparing the wrong values.</p>
     <a class="button small" href="https://github.com/dask/dask/pull/12432"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in Dask</a>
     </div>
   </article>
