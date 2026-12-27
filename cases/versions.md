@@ -64,8 +64,9 @@ and make sure your list has plain pins for packages below.
 
 We tried all 49 tests on the projects’ newest stable releases. **42 passed**.
 [Six still gave the wrong number](releases.md), five in Boost and one in
-Fortran stdlib. Their [repaired commits](TESTED.md) passed. The mlpack test
-did not compile. The commands in the tests use the original versions.
+Fortran stdlib. The repaired commits passed in both
+[Boost](TESTED.md) and [Fortran stdlib](../docs/candidates/after-v1.md#fortran-stdlib--the-middle-of-a-logarithmic-grid).
+The mlpack test did not compile. The commands in the tests use the original versions.
 
 **GeoCAT-comp is outside the six.** Its newest GitHub release passed,
 but the latest version on [PyPI](https://pypi.org/project/geocat-comp/2026.4.0/),
@@ -126,7 +127,7 @@ The mlpack test did not compile.
 [3.4.2](https://github.com/mlpack/mlpack/tree/3.4.2) used Boost serialization
 instead of cereal. [4.0.0](https://github.com/mlpack/mlpack/tree/4.0.0)
 contains the fix. Both 4.0.0 and 4.9.0 lack `mlpack::ann::BatchNorm`.
-We have a result only for the [two commits](TESTED.md).
+We have a result only for the [two commits](../docs/candidates/new-cases.md#mlpack-2999).
 
 ### Julia
 

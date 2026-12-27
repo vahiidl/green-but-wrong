@@ -2,7 +2,7 @@
 
 Each link in the first column opens one small test that needs nothing else
 from this repository. Copy it to an empty folder and run the two commands at
-its top. The first fails and prints the wrong number. The second passes.
+its top. The first fails and prints the wrong result. The second passes.
 
 The fix may be in a commit only. [Check your release](versions.md).
 We checked the release status in the last column on 27 December 2026.
@@ -14,8 +14,9 @@ products, sums and quotients stay well inside the range of their number type.
 "Wrong" and "Right" come from that test, rounded to at most six digits. How to work
 out the right number by hand is in the test. "The old test" says what the
 closest check did before the fix. Its link opens the check or our note. The test may use a different input from ours.
-See the [method](../reasons/METHOD.md), [recorded results](TESTED.md) and
-[the eight later cases](../docs/candidates/new-cases.md).
+See the [method](../reasons/METHOD.md) and results for the
+[first 38 retained cases](TESTED.md), [eight more in v1.0](../docs/candidates/new-cases.md)
+and [three since v1.0](../docs/candidates/after-v1.md#additions).
 
 - **never tried it:** the test ran no input that goes wrong.
 - **accepted it:** the test compared the wrong number and passed.

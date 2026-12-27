@@ -1,5 +1,9 @@
 # Standalone test results
 
+This table covers the 38 cases we kept from the first 39. For the other
+results see [eight more in v1.0](../docs/candidates/new-cases.md) and
+[three since v1.0](../docs/candidates/after-v1.md#additions).
+
 Each affected version failed the worked example. Each repaired version passed the example and the other inputs. The numbers below are for the worked example. Commit IDs are shortened here. The test headers give the full IDs and a command for a repaired version.
 
 | Case | Affected | Wrong value | Repaired | Result | Date |
