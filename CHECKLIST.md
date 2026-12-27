@@ -33,10 +33,10 @@ The old [pvlib](cases/pvlib-sunrise.py) test compared two calls to the same sunr
 For 19:00 US Eastern on 1 January 2019, both microsecond and nanosecond inputs gave **2 January**
 instead of **1 January**. The [comparison](docs/candidates/new-cases.md#pvlib-sunrise) passed.
 
-**How far off could the answer be and still pass?**
-At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of
-**0.142723** against the [old reference](docs/candidates/new-cases.md#single-value) of
-**0.142793** kPa/°C. The error was about 0.00007 kPa/°C. The test allowed 0.005, seventy times as much.
+**[How far off could the answer be and still pass?](docs/tolerance.md)**
+At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of **0.142723**
+against an [old reference](docs/candidates/new-cases.md#single-value) of
+**0.142793** kPa/°C. Its test allowed about seventy times that gap.
 Allow what rounding needs, not what makes the test pass. For a short calculation
 `pytest.approx(expected, rel=1e-9)` is a wide enough start. Add `abs=0` if the expected number is very small. For an expected zero, `rel` does nothing:
 give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
