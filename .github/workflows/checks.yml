@@ -1,0 +1,57 @@
+name: Check Python cases and scoring
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
+        working-directory: judging
+
+  cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        batch: [0, 1, 2]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PY_COLORS: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          enable-cache: false
+      - name: Require an assertion failure before each fix and a pass after it
+        shell: bash
+        env:
+          FIRST: ${{ matrix.batch }}
+          STEP: ${{ strategy.job-total }}
+        run: |
+          shopt -s failglob
+          files=(cases/*.py)
+          status=0
+          for ((i=FIRST; i<${#files[@]}; i+=STEP)); do
+            echo "::group::${files[i]}"
+            ./check-case "${files[i]}" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
