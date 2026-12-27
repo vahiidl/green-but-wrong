@@ -91,5 +91,12 @@ uv run --python 3.12 --with pandas==2.3.3 --with hypothesis --with pytest pytest
 It should fail, because pandas 2.3.3 has the error. With 3.0.0 it passes.
 Make the range as wide as what your function should accept. In a [similar test](bench/RESULT.md) of ours it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
 
+**Keep the failure.** One run gave us `old=9999250.0`. Yours may differ.
+Add `from hypothesis import example` to the imports and put
+`@example(old=9999250.0)` just above `@given`. Keep both decorators.
+Hypothesis now tries that value even on a machine with no saved examples.
+With that input alone, pandas 2.3.3 gave 0.329427 instead of 1/3 and
+3.0.0 passed the assertion.
+
 We read selected tests with AI agents, not whole test suites, and have not tried this
 page with people.
