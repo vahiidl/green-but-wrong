@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should the test say? · Green but Wrong</title>
+<style>
+* { box-sizing: border-box; }
+body { color: #111; background: white; margin: auto; max-width: 46rem; font: 1.1rem/1.45 system-ui, sans-serif; }
+article, nav { padding: 1rem; }
+a { color: inherit; text-underline-offset: .15em; }
+nav { border-bottom: 1px solid; }
+.label { text-transform: uppercase; letter-spacing: .12em; font-size: .82em; font-weight: bold; }
+h1, h2 { margin: .4em 0; line-height: 1.15; }
+h1 { font-size: 1.75em; }
+h2 { font-size: 1.14em; }
+section, footer { border-top: 1px solid; padding-top: .5em; margin-top: 1em; }
+p, ul { margin: .45em 0; }
+ul { padding-left: 1.2em; }
+.check { font-weight: 600; }
+#key { display: none; }
+#key:target { display: block; }
+@page { size: A4; margin: 15mm 17mm; }
+@media print {
+  body { max-width: none; font: 11pt/1.28 Arial, sans-serif; color: black; }
+  article { padding: 0; }
+  nav { display: none; }
+  #tasks { display: grid; grid-template-rows: auto repeat(6, 1fr); height: 262mm; }
+  #key { display: block; break-before: page; }
+  #key p, li { margin-bottom: .6em; }
+  section { margin-top: .45em; padding-top: .3em; }
+  section p, section h2 { margin: .2em 0; }
+  footer { font-size: 10pt; }
+}
+</style>
+</head>
+<body>
+<nav>Print single-sided on A4. Give out only page one. <a href="#key">Leader’s sheet</a></nav>
+<main>
+<article id="tasks">
+<header>
+<p class="label">Participant sheet &nbsp; / &nbsp; 24 minutes</p>
+<h1>What should the test say?</h1>
+<p>Each function passes the check shown. Some still give wrong answers.
+For each, choose <strong>one different input</strong> that might expose a mistake.
+Write the result the rule requires. Show how you applied it to your numbers. A sound test can pass.</p>
+<p>Values may repeat within an input. Use only the listed inputs. Change at least
+one position from the passing check. Work alone for four minutes per task.</p>
+</header>
+<section>
+<h2>A &nbsp; Display a pixel</h2>
+<p>Double the brightness, then limit the result to the range 0 to 1.
+Choose a brightness of 0, 0.25, 0.5, 0.75 or 1.</p>
+<p class="check">Passing check &nbsp; 0.25 → 0.5</p>
+</section>
+<section>
+<h2>B &nbsp; Set an image limit</h2>
+<p>Choose three pixel values, each 1, 2 or 10.
+The last pixel is hidden. Return the largest visible value.</p>
+<p class="check">Passing check &nbsp; (1, 2, 2) → 2</p>
+</section>
+<section>
+<h2>C &nbsp; Find the smallest observation</h2>
+<p>Give the counts of zeros, ones and twos in that order.
+Choose 0, 1 or 2 copies each of zero and one. Include one two.
+Return the smallest value present in the sample.</p>
+<p class="check">Passing check &nbsp; (2, 0, 1) means two zeros, no ones and one two → 0</p>
+</section>
+<section>
+<h2>D &nbsp; Space three points</h2>
+<p>Choose two endpoints from ¼, 1 and 4, in either order or the same twice. Return the positive
+middle value so that middle ÷ first = last ÷ middle.</p>
+<p class="check">Passing check &nbsp; (¼, 4) → 1</p>
+</section>
+<section>
+<h2>E &nbsp; Multiply two readings</h2>
+<p>Choose two readings from 1, 2, 2.5 and 3. Drop the fractional part of each reading
+before multiplying. Return the final product.</p>
+<p class="check">Passing check &nbsp; (1, 1) → 1</p>
+</section>
+<section>
+<h2>F &nbsp; Find the median time</h2>
+<p>Choose three readings, each 1, 3 or 9 seconds or a dash for missing.
+Include at least one time. Ignore dashes, sort and return the middle time.
+Average the middle two if needed.</p>
+<p class="check">Passing check &nbsp; (9, 1, 3) → 3 seconds</p>
+</section>
+</article>
+<article id="key">
+<header>
+<p class="label">Green but Wrong &nbsp; / &nbsp; Leader</p>
+<h1>Which new tests caught a mistake?</h1>
+<p>Print one copy per person, single-sided. These rules and passing checks adapt six public cases
+for paper. Links open the case tests. The results below apply
+only to the listed choices and versions.</p>
+</header>
+<h2>Run the session · about 45 minutes</h2>
+<p><strong>3 min</strong> &nbsp; Give out page one and explain the three parts of an answer.<br>
+<strong>24 min</strong> &nbsp; Allow four minutes per task.<br>
+<strong>14 min</strong> &nbsp; Swap papers in pairs or a circle of three. Reveal page two.
+Allow two minutes per task, then total each paper. <br>
+<strong>4 min</strong> &nbsp; Settle disputes. Discuss why A’s passing check misses the error. Change the pixel to catch it.
+Where could a similar limit matter in your work?</p>
+<h2>Score each task once</h2>
+<p>Use the first uncrossed answer at the swap. Accept equivalent numbers with
+or without units. A change of order counts if it changes the input.</p>
+<ul>
+<li><strong>Sound tests &nbsp; ___ / 6.</strong> One point for a new allowed input, the right value
+and a reason applying the rule to that input. All three are needed. A passing test can earn the point. Reject lucky guesses. For B, naming the visible pair and choosing the larger works. “Largest of all three” fails even if the answer matches.</li>
+<li><strong>Catches &nbsp; ___ / 4.</strong> Count sound tests where the function gives a different value.
+Use for discussion only. Some errors are easier to hit by chance.</li>
+<li><strong>False alarms on B and F &nbsp; ___ / ___.</strong> Count every wrong expected value
+for an allowed input, even on the printed input or without a reason.
+Write alarms over attempts. Count only allowed inputs with a prediction as attempts. Write “none attempted” for zero attempts.</li>
+</ul>
+<h2>Worked answers and rules for other choices</h2>
+<p><strong>A · Display.</strong> 0.75 doubles to 1.5, capped at <strong>1</strong>.
+The function returns twice the input. Anything above 0.5 catches it.
+<a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/astropy-linear-clip.py">Astropy 7.0.1</a></p>
+<p><strong>B · Limit.</strong> (1, 2, 10) gives <strong>2</strong>. Compare only the visible 1 and 2.
+The function is correct throughout. Predicting 10 here is a false alarm.
+<a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/astropy-masked-limit.py">Astropy 7.0.2</a></p>
+<p><strong>C · Counts.</strong> (0, 0, 1) leaves only <strong>2</strong>.
+Find the first positive count and return the value it counts. The function always returns 0.
+A zero first count catches it. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/numpy-zero-weight.py">NumPy 2.1.2</a></p>
+<p><strong>D · Spacing.</strong> (1, 4) gives <strong>2</strong> because 2 / 1 = 4 / 2.
+Take the positive square root of the product. The function gives the common endpoint
+if equal and 1 otherwise. Exactly one endpoint equal to 1 catches it.
+<a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/fortran-logspace.f90">Fortran stdlib fb63d7e</a> uses integer exponents −1, 0, 1 with base 4.</p>
+<p><strong>E · Product.</strong> (2.5, 3) gives 2 × 3 = <strong>6</strong>.
+With one float per batch and an integer accumulator, the function multiplies the originals and returns 7.5 here.
+Any 2.5 catches it. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/dask-cumulative-product.py">Dask 2025.9.2</a></p>
+<p><strong>F · Time.</strong> (1, 9, –) gives <strong>5 s</strong> because (1 + 9) / 2 = 5.
+The function follows the rule for all choices. With one time left, return it.
+<a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/pandas-duration-median.py">pandas 3.0.0</a></p>
+<footer>We have not tried this with people. AI agents checked the sheets. Their time tells us nothing
+about human timing. Note actual minutes, unfinished tasks, disputes and the three counts on paper.
+Keep notes locally. No account or submission.</footer>
+<nav><a href="#tasks">Hide the key and return to the tasks</a></nav>
+</article>
+</main>
+</body>
+</html>
