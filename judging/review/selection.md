@@ -32,8 +32,9 @@ two votes. Keep the text even when the answer is wrong.
 
 For a later comparison, fix the groups, cases, equal number of answers
 per case and group, and minimum gain in whole answers before collecting
-data. Assign file names and IDs before reading answers. Judge each
-runnable entry even when the program found no difference.
+data. Assign file names and IDs before reading answers. For practice,
+judges read every entry in this packet, while in the planned study
+they read only entries that reject the affected result and accept the repair.
 
 **Clarified on 27 December after making the packet.** For this later
 study only, take plain first, then advice groups by ASCII label. Start
