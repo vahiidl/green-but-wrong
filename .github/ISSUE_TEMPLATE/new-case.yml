@@ -26,6 +26,11 @@ body:
     id: versions
     attributes:
       label: Last version with the error and first version without it
+  - type: textarea
+    id: contract
+    attributes:
+      label: What did the affected version’s manual promise, and could another reading explain the result?
+      description: A link to the affected version’s documentation helps. If it says nothing about your input, say so.
   - type: dropdown
     id: test
     attributes:

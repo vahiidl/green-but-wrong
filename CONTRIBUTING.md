@@ -26,6 +26,9 @@ That already helps.
 1. Find the last normal release with the error and the first one without it, leaving out
    release candidates. The repair often names them, or look in the release notes.
    If there is no release with the fix yet, use the repair commit and its parent.
+   What did the affected version’s manual promise, and could another reading explain the result?
+   We [withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction) because
+   the manual specified standardized predictions and we expected the original units.
 2. Copy [this test](cases/pandas-rolling-sem.py) to `cases/<project>-<topic>.py`. For
    other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
    [Fortran](cases/fortran-logspace.f90), [Julia](cases/distributions-truncated-quantile.jl)
