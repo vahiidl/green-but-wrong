@@ -64,6 +64,7 @@ The share of failures depends on how we mixed the draws. It is not a probability
 ## Tolerances that changed
 
 - **pandas-rolling-variance, 0.1% to 1%.** This is an empirical margin. pandas recomputes a window when fewer than about three digits remain after one step, and rounding in the steps before can use up more than that. The largest error was 0.24% in our corrected runs and 0.40% in those of the second agent.
+  To reproduce the latter gap, run `python random/second/draw.py cases/2-pandas-rolling-variance.case 0 81701` from the repository root with [the repaired environment](../envs/pandas-fixed.txt). At draw 81,701 we got a relative error of 0.0040216.
 - **boost-math-hypergeometric, 1e-12 to 1e-9.** The first draws up to a population of 1,000 all passed. Trying every pair up to 1,000 found an error of 7e-11 for 209 successes in 989. The generator now also draws close to that point.
 - **scipy-tukey-support, 0 to 4e-16.** Three roundings in float64.
 - **boost-math-binomial and scipy-noncentral-t** no longer need an absolute allowance.

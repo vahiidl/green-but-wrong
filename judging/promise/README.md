@@ -1,8 +1,8 @@
 # Does it help judges to know what the function must do?
 
-**Keep the written promises for further testing.** With them, two
-AI readers could not settle 17 of 144 predictions. Without them, another
-pair left 46 open. Three of six cases cleared our [threshold](PLAN.md)
+**Keep the written promises for further testing.** With them, 17 of 144
+predictions got at least one unsettled vote. Without them, 46 did.
+Three of six cases cleared our [threshold](PLAN.md)
 of at least three fewer open predictions each.
 
 The largest change came from [masked pixels](../quote/answers/limits.json#L2-L5).
@@ -49,8 +49,9 @@ as grounds to withhold judgement.
 Only [one prediction](../quote/answers/clip.json#L12-L14) disagreed with
 a repair. Clipping before the stretch gives 2 × 0.75 + 0.25 = 1.75.
 Clipping afterwards gives 1, as the repair did. All four new readers
-left the order open. A single example tells us little about the risk
-of accepting wrong answers.
+left the order open. Their excerpts omitted the [base class description](https://github.com/astropy/astropy/blob/v7.0.1/astropy/visualization/stretch.py#L56-L80),
+which promises an output in the unit interval for a normalized pixel.
+A single example tells us little about the risk of accepting wrong answers.
 
 We knew the earlier results. These six familiar cases include repeats.
 The prediction writers never saw the promises. The promise writers

@@ -13,7 +13,10 @@ already broke, so this comparison cannot rank tools for finding unknown errors.
 | Hypothesis, ranges written by an AI agent | 21 of 23 | 19 and 18 of 20 runs | 20 of 480 runs |
 | GeMTest, inputs from the case files | 23 of 23 | | 0 of 72 runs |
 
-Each Hypothesis entry is 20 seeds per case with its default of 100 examples.
+Hypothesis used 20 seeds per case and version with its default of 100 examples.
+There were [24 repaired case-version pairs](REPRODUCE.md), since we tried
+two repaired Bayesian ridge releases. That gives 480 runs per Hypothesis
+row and 72 for GeMTest with three runs per pair.
 The agent that wrote the ranges saw the rule, not the bug or our inputs. It
 still recognized eight of the errors and suspected four more. For the other
 eleven, ten were found in every run and one in 19 of 20.
