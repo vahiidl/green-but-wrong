@@ -14,7 +14,7 @@ People outside this project should check the arithmetic and whether the
 function promised that result, without seeing which advice was given.
 
 Our [four-error rehearsal](judging/expected/README.md) exceeded the limits
-we set for unreadable inputs and reader disagreement. Before another trial,
+we set for tests we could not run and reader disagreement. Before another trial,
 check the input format separately and give readers the same encoding rules as writers.
 
 It remains open how to check for recognition and whether advice that

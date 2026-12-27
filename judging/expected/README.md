@@ -2,7 +2,7 @@
 
 **The procedure failed our [limits](PLAN.md).** We asked for one input,
 an expected number or matrix and a reason. We could run most answers,
-but the readers ended up judging JSON syntax as well as mathematics.
+but the readers ended up judging input format as well as mathematics.
 
 We tried 12 answers per error. **AB** means the expectation rejected the
 affected result and accepted the repair for that error. **C** means both
@@ -26,10 +26,10 @@ uses integer `k = 3` and shifts by 0.5. The first two masses sum to 77/78.
 
 - [SunPy 01, 08](votes/sunpy-reasons.txt). Does the test justify signed scale ratios?
 - [xclim 06, 09, 10, 11](votes/xclim-reasons.txt). The first three repeated
-  the fixed `freq` argument. Our parser rejected them. The last two also
+  the fixed `freq` argument. Our parser rejected them. The last two
   raised a question about equality at a boundary.
 - [xarray 01–11](votes/xarray-reasons.txt). We told writers that `"nan"`
-  meant a missing number. We omitted that instruction from the readers'
+  was allowed. We omitted that instruction from the readers'
   brief. One rejected every such string. We kept both original votes.
 
 ## Elapsed minutes and recognition
@@ -43,7 +43,8 @@ uses integer `k = 3` and shifts by 0.5. The first two masses sum to 77/78.
 
 [Times](timing.csv) cover cached setup with prompt preparation and controls,
 collection including follow-ups, a timed rerun of both versions and two
-readers. Design and review are extra. Recognition is self-reported.
+readers. Design and review are extra. Recognition is self-reported and
+may concern a different error.
 
 Run `blood run` here with Blood 0.0.23 and uv. Compare [results](results.txt)
 with [answers](answers/) and [votes](votes/). Six rows marked `recorded`

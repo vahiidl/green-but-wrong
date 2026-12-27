@@ -64,6 +64,14 @@ format but we left the common JSON instruction out of their [brief](reader.txt).
 One follow-up failed before we could retry it. We retried two later transport
 failures in their original sessions. We kept the first test answer each time.
 
+The raw records contain answers and follow-ups. We did not save each full
+prompt as sent. Timing the setup regenerated the documentation and test
+excerpts during collection. Rebuilding them again gave identical files,
+but we cannot verify the exact text sent to each session.
+
+Fresh sessions of Astra and Opus judged the reasons separately, in opposite
+orders. A third AI reader checked the results against the raw records.
+
 We retained the original responses privately. We publish recognition categories,
 summarise six pairs of votes and withhold the corresponding inputs and one
 unrelated comment to avoid disclosing possible separate problems. The public
