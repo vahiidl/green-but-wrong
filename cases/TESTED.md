@@ -12,7 +12,6 @@ Each affected version failed the worked example. Each repaired version passed th
 | [3-sklearn-bayesian-ridge](3-sklearn-bayesian-ridge.py) | 1.6.1 | 0.7179487179487176 | 1.7.2, 1.8.0 | Pass (0.7843137254901958) | 2026-12-26 |
 | [4-sklearn-median-error](4-sklearn-median-error.py) | 1.6.1, 1.7.2 | 1 | 1.8.0 | Pass (1.5) | 2026-12-26 |
 | [sklearn-grid-score](sklearn-grid-score.py) | 1.6.1 | 0.5 | 1.7.0 | Pass (0.75) | 2026-12-26 |
-| [sklearn-ridge-scale](sklearn-ridge-scale.py) | 1.5.2 | -0.5833333333333329 | 1.6.0 | Pass (4.666666666666667) | 2026-12-26 |
 | [astropy-linear-clip](astropy-linear-clip.py) | 7.0.1 | 1.5 | 7.0.2 | Pass (1) | 2026-12-26 |
 | [astropy-masked-limit](astropy-masked-limit.py) | 7.0.1 | 10 | 7.0.2 | Pass (2) | 2026-12-26 |
 | [astropy-polar-angle](astropy-polar-angle.py) | 7.0.0 | 0 nrad | 7.0.1 | Pass (9.999999999999998 nrad) | 2026-12-26 |

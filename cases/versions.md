@@ -158,13 +158,12 @@ python -m pytest -q cases/scanpy-group-scores.py
 
 Package|Wrong|Repaired|Function and example (opens the test)
 ---|---|---|---
-scikit-learn|1.5.2|1.6.0|[RidgeCV stored predictions for targets 5, 5, 5, 6 with an intercept](sklearn-ridge-scale.py)
 scikit-learn|1.6.1, 1.7.2|1.8.0|[median_absolute_error on errors 1, 2 with weights 1, 1](4-sklearn-median-error.py)
 scikit-learn|1.6.1|1.7.0|[GridSearchCV with a zero predictor, targets 0, 1 and validation weights 1, 3](sklearn-grid-score.py)
 scikit-learn|1.6.1|1.7.2, 1.8.0|[BayesianRidge.fit with weights 1, 2, 1 and one update](3-sklearn-bayesian-ridge.py)
 
 ```bash
-python -m pytest -q cases/3-sklearn-bayesian-ridge.py cases/4-sklearn-median-error.py cases/sklearn-grid-score.py cases/sklearn-ridge-scale.py
+python -m pytest -q cases/3-sklearn-bayesian-ridge.py cases/4-sklearn-median-error.py cases/sklearn-grid-score.py
 ```
 
 ## scipy

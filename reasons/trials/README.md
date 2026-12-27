@@ -1,5 +1,7 @@
 # Trials of the proposed test changes
 
+This records the original v1.0 study. We later [withdrew RidgeCV](../../docs/candidates/after-v1.md#ridgecv-correction).
+
 The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
 passes after. **Not shown** means the test ran but did not meet both

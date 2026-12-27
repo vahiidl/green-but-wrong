@@ -1,5 +1,7 @@
 # What happened to the wrong number?
 
+This records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction).
+
 Two AI readers followed the [second pass](METHOD.md#second-pass) separately.
 They agreed on **37 of the first 39** answers and **8 of the later 8**
 before we settled the differences. Each case counts once, for the closest

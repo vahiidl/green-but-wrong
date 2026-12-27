@@ -1,5 +1,7 @@
 # What the random inputs showed
 
+This records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction).
+
 39 rules, each tried on the repaired version as described in [METHOD.md](METHOD.md).
 
 - **As written, 19 rules had no failure and 20 failed.** A reviewer broke one of the 19, the Dask lookup, with an input our draws did not contain.

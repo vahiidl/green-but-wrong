@@ -11,7 +11,7 @@ pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
 until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
 Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
 expected 0.7071. We also tested our own rule against the repaired version.
-It [failed on 3,681 of 10,000 random inputs](random/RESULT.md?plain=1#L42).
+It [failed on 3,681 of 10,000 random inputs](random/RESULT.md?plain=1#L44).
 After we [narrowed the scope](cases/pandas-rolling-sem.case#L3), all 10,000
 draws within it passed.
 
@@ -35,8 +35,8 @@ In both examples the old test expected the wrong number. More often it
 
 ## What is here
 
-**[All 50 cases](cases/README.md)** cover 48 fixes in 22 projects, among them NumPy,
-SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 29 cases
+**[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects, among them NumPy,
+SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 28 cases
 are in Python, 10 in C++, 5 in Julia, 5 in R and 1 in Fortran. Each has a rule, the wrong
 and right numbers, a link to the fix and a standalone test.
 Each fix corrects the reported error. A pandas rolling variance can
@@ -60,7 +60,7 @@ Each fix corrects the reported error. A pandas rolling variance can
 
 **Choose a tolerance for your inputs.** The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
 allows 0.1% for its four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
-allows 1% after [random trials found errors up to 0.4%](random/RESULT.md?plain=1#L64).
+allows 1% after [random trials found errors up to 0.4%](random/RESULT.md?plain=1#L66).
 
 Step 3 uses Bash on Linux. Python tests need uv, which fetches Python, pytest and
 the library for that command. The xarray and GeoCAT tests also need git.
@@ -72,17 +72,19 @@ Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 
 ## Why did the old tests not notice?
 
-For the 47 cases in v1.0, we read the closest old test and asked what it did
-with the wrong number. We record [cases added since v1.0](docs/candidates/after-v1.md) separately.
+We checked the [affected versions’ documentation](docs/contracts.md) and
+[removed RidgeCV](docs/candidates/after-v1.md#ridgecv-correction).
+The original v1.0 study counted it among the four checks that never looked.
+Here are the retained cases from that study, before [later additions](docs/candidates/after-v1.md#additions).
 
-| The old test | First 39 cases | 8 added later |
+| The old test | 38 of the first 39 | 8 added later |
 |---|---:|---:|
 | never tried an input that goes wrong | 26 | 3 |
 | compared the wrong number and accepted it | 6 | 5 |
-| ran the input but never looked at the number | 4 | 0 |
+| ran the input but never looked at the number | 3 | 0 |
 | failed as expected, or the check was switched off | 3 | 0 |
 
-In 38 of the first 39 cases, one small change to an old test is enough to show
+In 37 of those 38 cases, one small change to an old test is enough to show
 the wrong number, such as another input or a corrected expected value.
 [We ran each change](reasons/trials/README.md) before and after the fix.
 
@@ -114,8 +116,9 @@ our labels 85.4% of the time with only the failing test, 83.3% with our rule and
 answer added, and 86.8% with a free explanation.
 [Result](judging/RESULT.md)
 
-Both trials are small and can only show a large effect. The models recognised
-some of the errors. If you have advice about choosing inputs, you can
+Both trials are small. In the input trial, GPT [recognised](judging/first-line/recognised.csv)
+5 of 12 errors and Claude 8 of 12, so much of the result may be memory.
+If you have advice about choosing inputs, you can
 [try it](judging/first-line/TRY.md) on the same 12 cases, with at least 24 model calls and about
 2.4 GB of disk space.
 

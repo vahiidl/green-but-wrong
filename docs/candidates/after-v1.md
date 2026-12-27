@@ -1,4 +1,28 @@
-# Cases added since v1.0
+# Changes since v1.0
+
+## RidgeCV correction
+
+We wrongly called −0.583333 a bad prediction in v1.0.
+[scikit-learn 1.5.2](https://github.com/scikit-learn/scikit-learn/blob/1.5.2/sklearn/linear_model/_ridge.py#L2577-L2583)
+specified standardized stored predictions. We expected 14/3 in target
+units, but 14/3 − 5.25 gives the stored value. We removed that case.
+
+The [repair](https://github.com/scikit-learn/scikit-learn/pull/29842)
+also corrected a real scoring error. The [score](https://github.com/scikit-learn/scikit-learn/blob/1.5.2/sklearn/linear_model/_ridge.py#L2599-L2601)
+uses the chosen metric. For [percentage error](https://github.com/scikit-learn/scikit-learn/blob/1.5.2/doc/modules/model_evaluation.rst#L2454-L2470)
+the denominator is the original target. On targets 5, 5, 5, 6 the negative
+mean absolute percentage error was **−1.372549** in 1.5.2 and **−0.093627**
+in 1.6.0. [Four refits and the hand calculation](ridge-score.py)
+give **−0.093627** on both.
+
+The [old shape check](https://github.com/scikit-learn/scikit-learn/blob/25bc29ab9703e1c7dba2af29943c9cf616124290/sklearn/linear_model/tests/test_ridge.py#L1444-L1468)
+never inspected stored values. The [score check](https://github.com/scikit-learn/scikit-learn/blob/25bc29ab9703e1c7dba2af29943c9cf616124290/sklearn/linear_model/tests/test_ridge.py#L2255-L2278)
+used squared error. Subtracting the same mean from both sides leaves
+that error unchanged. Neither tried percentage error, so our original
+“never looked” classification cannot carry over. We keep the score test
+here for verification, outside the counts.
+
+## Additions
 
 These additions are outside the [two readers' counts](../../reasons/RESULT.md).
 Each entry names the old check we ran and how we tested the rule.

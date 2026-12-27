@@ -19,6 +19,14 @@ def test_bayesian_ridge_counts_repeated_rows():
     # Refit with slope 2 / (2 + lambda / alpha) = 40/51.
     assert model.coef_[0] == pytest.approx(40 / 51, rel=1e-12)
 
+    # With default priors and starting values, one update gives a different
+    # slope (about 0.805594 on 1.7.2). Compare like settings on both sides.
+    weighted = BayesianRidge(max_iter=1).fit(
+        [[-1.], [0.], [1.]], [-1., 1., 1.], sample_weight=np.array([1, 2, 1]))
+    repeated = BayesianRidge(max_iter=1).fit(
+        [[-1.], [0.], [0.], [1.]], [-1., 1., 1., 1.])
+    assert weighted.coef_[0] == pytest.approx(repeated.coef_[0], rel=1e-12)
+
     x = np.array([[0.], [1.], [2.], [4.]])
     y = [0., 1., 0., 3.]
     for counts in (np.array([1, 1, 1, 2]), np.array([1, 2, 1, 3])):
