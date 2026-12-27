@@ -87,7 +87,8 @@ The scope uses even splits. An uneven split could raise an exception.
 
 **Never tried it.** Of the [six old checks](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L23-L37),
 only [one](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L211-L226)
-used integer endpoints. It took five points from exponent 1 to 5.
+used integer endpoints, with a complex base rather than the real base here.
+It took five points from exponent 1 to 5.
 Every exponent was a whole number. All six checks passed on both the
 repair commit and its parent. Replay runs the old file on both.
 

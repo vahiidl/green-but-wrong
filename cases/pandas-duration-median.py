@@ -10,7 +10,7 @@ import pandas as pd
 
 
 def test_group_median_skips_missing_durations():
-    """At whole-second resolution, a group median skips missing durations."""
+    """For whole-second inputs and midpoint, skip missing durations."""
     def grouped(seconds):
         durations = pd.Series(pd.to_timedelta(seconds, unit="s"))
         return durations.groupby(lambda _: 0).median().iloc[0]

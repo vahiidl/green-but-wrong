@@ -2,7 +2,7 @@ name: boost-math-inverse-gaussian
 rule: kurtosis must equal excess kurtosis plus three
 scope: Population moments of an inverse Gaussian with positive finite mean and scale. This identity requires nonzero variance and a finite fourth moment. It does not compare sample estimators with different bias corrections.
 units: none, standardizing by the fourth power of the standard deviation cancels the observation units
-bug: https://github.com/boostorg/math/pull/1710
+bug: https://github.com/boostorg/math/issues/1707
 fix: https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f
 language: cplusplus
 run: math-ig-before broken cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5

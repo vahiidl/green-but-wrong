@@ -16,7 +16,7 @@ The [2.1.2](https://github.com/numpy/numpy/blob/v2.1.2/doc/changelog/2.1.2-chang
 
 ## Astropy
 
-The [7.0.1 and 7.0.2 changelog](https://github.com/astropy/astropy/blob/v7.0.2/CHANGES.rst) describes these fixes. The linked pull requests include the reports. No selected test was skipped or failed. One refraction test is marked as an expected failure in both versions.
+The [7.0.1 and 7.0.2 changelog](https://github.com/astropy/astropy/blob/v7.0.2/CHANGES.rst) describes these fixes. The linked pull requests include the reports. No selected test was skipped or failed unexpectedly. One refraction test was marked as an expected failure in both versions.
 
 | Case | Releases | Broken before → after | Tests passed |
 |---|---|---|---|

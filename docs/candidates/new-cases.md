@@ -140,7 +140,9 @@ in the last decimal place, with zero relative allowance.
 
 **Accepted.** At the old absolute allowance of 0.005 both 0.142722989
 before and 0.142792678 after passed. Tightening only the tolerance as
-above gave a failure before and a pass after.
+above gave a failure before and a pass after. A [reviewer](https://github.com/NCAR/geocat-comp/pull/880#discussion_r4260936859)
+asked for independent reference values. The [repair](https://github.com/NCAR/geocat-comp/blob/f86240808af0210273358f1aca0b0ff4f7091fd7/test/test_meteorology.py#L610-L636)
+uses FAO table values for the array and keeps the scalar allowance of 0.005.
 
 ### Commands
 

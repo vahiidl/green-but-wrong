@@ -16,7 +16,7 @@ check before the fix. We chose the cases knowing the errors.
 
 - [Boost.Histogram merge](trials/README.md#boosthistogram-merge). A chose
   the test that merged identical samples. B found the storage test. It
-  accepted a variance of 0.242424… and rejected the correct 1. We took B's answer.
+  accepted 0.242424… instead of 1 **for the supplied summaries**. We took B’s answer.
 - [Dask lookup](trials/README.md#dask-lookup-partitions). B saw expected
   failures. All nine stopped at the names, before comparing values.
   We took A's answer, never looked at.

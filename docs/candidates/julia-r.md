@@ -29,6 +29,8 @@ Counts below are rule violations before and after the fix.
   Julia 1.11.7 reproduced the numbers but both suites stopped at an unrelated
   exception type for `middle(Int[])`.
 - `julia-range-mean` — [report](https://github.com/JuliaLang/julia/issues/50982),
+  [earlier report](https://github.com/JuliaStats/Statistics.jl/issues/120),
+  [earlier patch](https://github.com/JuliaStats/Statistics.jl/pull/115),
   [fix](https://github.com/JuliaStats/Statistics.jl/pull/150). 8/20 → 0/20.
   A singleton range at 2^62 returned −2^62. Both suites passed on Julia 1.9.4
   (range test set 18 → 25).

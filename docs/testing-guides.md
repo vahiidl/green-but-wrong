@@ -102,5 +102,5 @@ I means only implied and N means not found.
   For [quantile bins](../cases/pandas-quantile-bins.py), check which bin
   gets the value 1 even if the labels look right.
 - **Inactive.** Use pytest’s `--runxfail` to see what an expected failure
-  would report. The [Bayesian ridge prediction check](../cases/3-sklearn-bayesian-ridge.py)
-  failed while the run stayed green.
+  would report. The [Bayesian ridge prediction check](https://github.com/scikit-learn/scikit-learn/blob/311bf6badd74bb69081eb90e2643f15706d3473c/sklearn/utils/estimator_checks.py#L1559-L1575)
+  failed [as expected](https://github.com/scikit-learn/scikit-learn/blob/311bf6badd74bb69081eb90e2643f15706d3473c/sklearn/utils/_test_common/instance_generator.py#L839-L846). Our [test](../cases/3-sklearn-bayesian-ridge.py) checks the slope.

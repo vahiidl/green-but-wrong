@@ -58,9 +58,9 @@ evaluated in double precision: 1e-12 for gamma and 1e-9 for the hypergeometric
 rule ([why](../../random/RESULT.md#tolerances-that-changed)). The observed errors are at least 0.25
 for the densities and 3 to rounding for excess kurtosis.
 
-Another [report](https://github.com/boostorg/math/pull/1710) and
+Another [report](https://github.com/boostorg/math/issues/1707#issuecomment-7626572013) and [pull request](https://github.com/boostorg/math/pull/1710) led to a
 [fix](https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f)
-concern inverse Gaussian kurtosis. `boost-math-inverse-gaussian` failed
+for inverse Gaussian kurtosis. `boost-math-inverse-gaussian` failed
 12/12 then 0/12. At mean and scale 1, kurtosis was 12 instead of 18.
 The inputs are powers of two so the small multiples of their ratios
 are exact. The [old test](https://github.com/boostorg/math/blob/cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5/test/test_inverse_gaussian.cpp#L178)

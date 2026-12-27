@@ -1,6 +1,6 @@
 name: pandas-duration-median
-rule: the median duration of one group ignores missing observations
-scope: One group with at least one observed duration, in whole seconds of magnitude at most 2^53. The median is a whole second too.
+rule: the group median skips missing durations when the observations and median are whole seconds
+scope: One group with at least one observed duration, in whole seconds of magnitude at most 2^53, representable in both versions. The median is a whole second too.
 units: seconds
 bug: https://github.com/pandas-dev/pandas/issues/57926
 fix: https://github.com/pandas-dev/pandas/pull/57957

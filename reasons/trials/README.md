@@ -32,7 +32,9 @@ versions even where they agreed with A.
 ### Boost.Histogram merge
 
 The parent has two different tests. [The accumulator test](https://github.com/boostorg/histogram/blob/18b544c6adc3f099c0e36afbf01a7add413da548/test/accumulators_weighted_mean_test.cpp#L38-L43)
-merges identical copies. Both runs gave variance 0.615385.
+merges identical copies. Both runs gave variance 0.615385. The fixer
+[described the same blind spot](https://github.com/boostorg/histogram/pull/308)
+in the separate unweighted test.
 [The storage test](https://github.com/boostorg/histogram/blob/18b544c6adc3f099c0e36afbf01a7add413da548/test/storage_adaptor_test.cpp#L229-L238)
 calls the [weighted mean merge](https://github.com/boostorg/histogram/blob/18b544c6adc3f099c0e36afbf01a7add413da548/include/boost/histogram/accumulators/weighted_mean.hpp#L63-L74)
 on summaries with different means. Its target was 0.242 with absolute
@@ -41,7 +43,8 @@ allowance 0.001.
 The [constructor](https://github.com/boostorg/histogram/blob/18b544c6adc3f099c0e36afbf01a7add413da548/include/boost/histogram/accumulators/weighted_mean.hpp#L42-L49) takes four summary fields.
 The first summary has observations 1 and 2 with weights 1 and 2. The
 second is constructed with weight sum 1, **squared-weight sum 0**, mean 0
-and variance 0. Those are supplied summary fields. Treating the second
+and variance 0. No finite set of real weights can have sum 1 and sum
+of squares 0. We used the fields as supplied. Treating the second
 summary as one observation of weight 1 would change the denominator.
 
 The merged mean is (1 + 4 + 0)/4 = 1.25. The sum of weighted squared
