@@ -1,11 +1,13 @@
-# With the rule and a wide enough range, Hypothesis finds these errors
+# With a wide enough range, Hypothesis breaks all 23 original rules
 
-We gave Hypothesis and GeMTest the rules, tolerances and versions of our 23
-Python cases, as they were before [some scopes and tolerances changed](../random/RESULT.md). This shows whether they reproduce errors we already knew. It
-does not rank tools for finding unknown ones. That our own checker finds all
-23 is no result, because we kept only cases that it breaks.
+We gave Hypothesis and GeMTest the original Python rules, tolerances and
+versions, before [some scopes and tolerances changed](../random/RESULT.md).
+We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction).
+The tools broke our rule there, but the result followed the documentation.
+The counts below include that case. We selected rules our own checker
+already broke, so this comparison cannot rank tools for finding unknown errors.
 
-| Tool and inputs | Cases found in every run | Other cases | Violations on repaired versions |
+| Tool and inputs | Rules broken in every run | Other cases | Violations on repaired versions |
 |---|---:|---|---:|
 | Hypothesis, choices from the case files | 23 of 23 | | 0 of 480 runs |
 | Hypothesis, ranges written by an AI agent | 21 of 23 | 19 and 18 of 20 runs | 20 of 480 runs |

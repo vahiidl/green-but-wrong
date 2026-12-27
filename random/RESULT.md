@@ -9,7 +9,7 @@ This records the original v1.0 study. We later [withdrew RidgeCV](../docs/candid
 - **In all, 25 of the 39 scopes changed one by one.** One sentence about [number sizes](#numbers-near-the-limits-of-their-type) was later added for every case. They are the 20 that failed, the Dask lookup, quantile bins, grid score, the Dask cumulative product and the quantile width.
 - **After these corrections all 39 had no failure**, with the first seed and with a new one. This says nothing about inputs outside the scope or inputs that were not drawn.
 - **Every affected version still breaks its corrected rule.**
-- No case has to leave the collection. No case needs an absolute allowance.
+- No rule needed an absolute allowance. Even the withdrawn RidgeCV rule passed on the newer release. We found the mistake when we checked the old documentation.
 
 Many scopes said "finite", or nothing about size, where the calculation needs numbers that are not extreme or do not almost cancel. The rule then promised more than the repaired version keeps.
 

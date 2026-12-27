@@ -125,11 +125,10 @@ has not been shown to help, and we have not tried it with people.
 
 ## Could an existing tool have found them?
 
-Given the rule and a wide enough range of inputs,
-[Hypothesis](https://hypothesis.readthedocs.io/) finds the 23 Python errors
-among the first 39 too, with the rules as they were before we narrowed them. With ranges written by an AI agent it found 21 in every
-run and the other two in 18 and 19 of 20 runs. That agent recognised eight of
-the errors, and these are errors we already knew.
+With wide enough input ranges, [Hypothesis](https://hypothesis.readthedocs.io/)
+broke all 23 original Python rules, including the one we withdrew for RidgeCV.
+With ranges written by an AI agent it broke 21 in every run and the other
+two in 18 and 19 of 20 runs. The agent recognised eight cases.
 [Comparison](bench/RESULT.md)
 
 ## What this does not show

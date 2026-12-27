@@ -1,5 +1,8 @@
 # Numerical bugs in Python projects
 
+**Correction.** These historical counts include [RidgeCV](after-v1.md#ridgecv-correction).
+Its stored prediction followed the old documentation. We withdrew that example.
+
 Counts are failing inputs before and after the fix. Each case links to the report and patch. The grids include controls. Test counts cover the named upstream tests only.
 
 A clean install and replay of all nine cases gave 320 failures in 565 inputs before the fixes and zero in 565 after. I limited a scratch copy of the runner to two simultaneous processes. The case files and install lists were unchanged. I ran the upstream tests separately so pytest could load project configuration, select focused tests and use fixtures missing from the wheels.
@@ -16,7 +19,7 @@ Each case gives the calculation for one expected value. I ran each example expre
 | pandas quantile bins | 2.3.3 | 1 | 3.0.0 | 2 |
 | pandas rolling standard error | 2.3.3 | 0.7071067811865476 | 3.0.0 | 0.5 |
 | scikit-learn grid score | 1.6.1 | 0.5 | 1.7.0 | 0.75 |
-| scikit-learn ridge prediction | 1.5.2 | -0.5833333333333329 | 1.6.0 | 4.666666666666667 |
+| [RidgeCV prediction (withdrawn)](after-v1.md#ridgecv-correction) | 1.5.2 | -0.5833333333333329 | 1.6.0 | 4.666666666666667 |
 | statsmodels equivalence | 0.13.5 | 1.8432597073163945e-9 | 0.14.0 | 0.5 |
 | statsmodels adjusted p-value | 0.13.5 | 0.21000000000000002 | 0.14.0 | 0.525 |
 
