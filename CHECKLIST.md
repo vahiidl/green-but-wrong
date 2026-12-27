@@ -28,10 +28,21 @@ Doubling 0.75 gave **1.5** instead of stopping at **1**.
 There are 4 × 3 × 2 = 24 ways to pick three of four items in order.
 [Stan](cases/stan-log-falling-factorial.cpp) and its test used **ln(4)** instead of **ln(24)**.
 
-**Where did the expected value come from?**
-The old [pvlib](cases/pvlib-sunrise.py) test compared two calls to the same sunrise function.
-For 19:00 US Eastern on 1 January 2019, both microsecond and nanosecond inputs gave **2 January**
-instead of **1 January**. The [comparison](docs/candidates/new-cases.md#pvlib-sunrise) passed.
+**Could both answers be wrong?**
+Change how you write the same input. In [xarray 2026.9.0](judging/worked/README.md),
+1 second and 1,000 milliseconds gave different readings. That exposes a problem.
+Agreement alone cannot rule one out.
+
+The [old pvlib check](docs/candidates/new-cases.md#pvlib-sunrise) called
+the same function twice, with times in microseconds and nanoseconds.
+For 40° N, 80° W at 19:00 US Eastern on
+1 January 2019, both gave sunrise on **2 January** in 0.15.2. Both gave
+**1 January** in 0.16.0. Which pair is right? It was already 2 January
+in UTC, but the request was for the **local day**. [Check the date](cases/pvlib-sunrise.py)
+even if you cannot work out the time of sunrise.
+
+When two versions or programs agree, ask what they share. Check one
+part of the answer you can predict without either of them.
 
 **[How far off could the answer be and still pass?](docs/tolerance.md)**
 At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of **0.142723**
