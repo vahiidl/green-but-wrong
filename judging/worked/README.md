@@ -9,15 +9,34 @@ Even the wrong reading lies between the two samples. A range check would pass.
 
 This is a worked example outside the 49 cases. We already used this repair in
 [an earlier trial](../expected-three/README.md#untouched-errors). It cannot
-serve as a fresh error again. For practice, give out **only the
-[participant sheet](sheet.md)**. We wrote that sheet for this example.
-It has not been tried with people and differs from the earlier trial prompts.
+serve as a fresh error again.
+
+## What to hand out
+
+Give each participant **only the [sheet](sheet.md)**. Give judges the
+[promise](promise.md) and each proposed test without its author or run
+results. Send copies of the texts so readers cannot see the solution
+in this folder. These are practice materials. They differ from the earlier
+trial prompts and have not been tried with people.
+
+**A limit on hiding the answer.** A judge needs to know when a target
+can be represented exactly. Mentioning precision can itself suggest
+the error. The first promise even included the repair and the worked
+input. We moved both to the [evidence](evidence.md).
+
+We asked two fresh AI readers to guess the hidden mistake from the
+three-test sheet alone. GPT-6.3-Astra guessed an assumption of equal
+spacing because the old check used daily readings. Claude Opus 5.6
+guessed mixed time units because the sheet asked separately for sample
+and target array types. We combined those requests once. The sheet
+still names `datetime64`. Two guesses tell us little, and we have
+not tested the revised wording.
 
 ## Check the number
 
 Two readings rise from 10 to 4,010 in 2,000 seconds. Two AI agents received
 the same times and readings separately. We asked one for a rate in seconds
-and one for a weighted average in milliseconds. [Both calculations](promise.md)
+and one for a weighted average in milliseconds. [Both calculations](evidence.md)
 give **12**. They share the same straight-line assumption.
 
 Read the [standalone test](interpolation.py). From the repository root,
@@ -37,8 +56,7 @@ the source was stored in seconds and varied only the target representation.
 
 Treating the count 1,000 as seconds gives 10 + 2 × 1,000 = 2,010.
 The [repair](https://github.com/pydata/xarray/pull/11947)
-uses one time unit for both coordinates. The [release notes](https://github.com/pydata/xarray/blob/v2026.12.0/doc/whats-new.rst#L237-L242)
-make that intention clearer than the old manual did.
+uses one time unit for both coordinates.
 
 ## Why the old check passed
 
