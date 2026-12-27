@@ -2,15 +2,14 @@
 
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
 
-The [release checks outside Python](#release-checks-on-27-december-2026) are dated 27 December 2026.
+[Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
 
 **Using pandas 2.3.3?** We saw the wrong rolling standard error on 0 and 1.
 The same example passed on 3.0.0. Run the [pandas tests](#pandas) from the
 repository root in your own environment.
 
 **Using Boost 1.93.0?** [Inverse Gaussian kurtosis](boost-math-inverse-gaussian.cpp)
-still gave 12 instead of 18. The [repair](https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f)
-is in source code. It was missing from that release.
+still gave 12 instead of 18. [Run it in an empty folder](releases.md#boostmath-1930).
 
 Compare your **exact version** on each row. **Wrong** means we saw the
 error on that input. **Repaired** means the test passed. Any other version
@@ -60,11 +59,41 @@ and make sure your list has plain pins for packages below.
 
 ## Release checks on 27 December 2026
 
-For the four languages below we checked the latest stable releases
-and tried each linked test. **Not released yet** means the
-[repaired commit](TESTED.md) passed but the newest release still failed.
-The commands in the tests use the original versions, often two commits.
-For these checks we substituted the release tags.
+We tried all 49 tests on the projects’ newest stable releases. **42 passed**.
+[Six still gave the wrong number](releases.md), five in Boost and one in
+Fortran stdlib. Their [repaired commits](TESTED.md) passed. The mlpack test
+did not compile. The commands in the tests use the original versions.
+
+### Python releases
+
+All 28 tests passed on Python 3.13.18 with the versions below. Each package
+name links to the inputs and commands. We installed each package separately
+from PyPI except where noted.
+
+| Package | Release | Tests passed |
+|---|---|---:|
+| [astropy](#astropy) | 8.0.3 | 4 |
+| [dask](#dask) | 2026.11.0 | 2 |
+| [geocat-comp](#geocat-comp) | [2026.11.0](https://github.com/NCAR/geocat-comp/releases/tag/v2026.11.0) | 1 |
+| [mdanalysis](#mdanalysis) | 2.11.0 | 2 |
+| [numpy](#numpy) | 2.5.5 | 2 |
+| [pandas](#pandas) | 3.1.2 | 4 |
+| [pvlib](#pvlib) | 0.16.2 | 1 |
+| [rdkit](#rdkit) | 2026.9.3 | 1 |
+| [scanpy](#scanpy) | 1.13.1 | 1 |
+| [scikit-learn](#scikit-learn) | 1.10.0 | 3 |
+| [scipy](#scipy) | 1.18.1 | 4 |
+| [statsmodels](#statsmodels) | 0.15.0 | 2 |
+| [xarray](#xarray) | 2026.12.0 | 1 |
+
+**GeoCAT-comp depends on where you installed it.** The newest version on
+[PyPI](https://pypi.org/project/geocat-comp/2026.4.0/) was 2026.4.0.
+It still gave [0.14466955 instead of about 0.144746 at 68 °F](geocat-vapor-slope.py).
+The project's newer GitHub release above contains the repair and passed.
+
+**Scanpy** passed with scikit-learn 1.7.2. With scikit-learn 1.10.0
+the test stopped before computing a score because `LogisticRegression`
+no longer accepts `multi_class`.
 
 ### Boost, Stan Math and mlpack
 
@@ -137,7 +166,7 @@ In 0.8.1 the build command in the test worked unchanged apart from the tag.
 
 ## Choose your package
 
-[How to run the Python tests](#try-it-in-your-python-environment)
+[How to run the Python tests](#try-it-in-your-python-environment) · [Newest Python releases](#python-releases)
 
 <!-- blood run scicheck.versions.main -->
 
