@@ -1,4 +1,4 @@
-scicheck 0.1.0 (Git 84b721cac71c3188a0844ff87621d33fa885a102, Blood 0.0.23)
+scicheck 0.1.0 (Git b169f6a23a0b415111263840e73b9c438e05e118, Blood 0.0.23)
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -466,6 +466,30 @@ distributions-truncated-quantile (julia)
   as expected  distributions-after: mean 0.1 and deviation 0.01 matches (observed 1.0, expected 1)
   as expected  distributions-after: rule holds — complete — grid 6, selected 6, ran 6, both finite 6, matching NaN 0, matching infinity 0, broken 0
                  0 of 6 inputs break the rule
+
+fortran-logspace (fortran)
+  Rule: Three logarithmically spaced points must have the geometric mean in the middle.
+  Bug: https://github.com/fortran-lang/stdlib/issues/1055
+  Fix: https://github.com/fortran-lang/stdlib/pull/1129
+  Scope: logspace(a, b, 3, 4.0d0) with default integers a and b from -8 to 8, including equal and decreasing endpoints.
+  Units: dimensionless
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: The midpoint is the square root of (4^a times 4^b). All expected values are exactly representable powers of two.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The two ratios must agree. The positive solution of x / 1 = 4 / x is 2.
+  stdlib-before isolation: bubblewrap
+  Note: stdlib-before: the worked example also shows the bug — between 1 and 4 differs (observed 1.0000000000000000, expected 2) from sum(logspace(0, 1, 3, 4.0d0), mask=middle)
+  as expected  stdlib-before: RULE BROKEN — complete — grid 25, selected 25, ran 25, both finite 25, matching NaN 0, matching infinity 0, broken 12
+                 12 of 25 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     exponents 0 and 1
+                     middle value: 1.0000000000000000 from sum(logspace(0, 1, 3, 4.0d0), mask=middle)
+                     geometric mean: 2.0000000000000000 from 2.0d0 ** ((0) + (1))
+  stdlib-after isolation: bubblewrap
+  as expected  stdlib-after: between 1 and 4 matches (observed 2.0000000000000000, expected 2)
+  as expected  stdlib-after: rule holds — complete — grid 25, selected 25, ran 25, both finite 25, matching NaN 0, matching infinity 0, broken 0
+                 0 of 25 inputs break the rule
+  The project's own tests (test_logspace)
+  as expected  stdlib-before: the test program passed
+  as expected  stdlib-after: the test program passed
 
 geocat-vapor-slope (python)
   Rule: The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13.
@@ -1139,4 +1163,4 @@ statsmodels-fdr-order (python)
   as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
 
-Checks took 196 s. Results that differ from the case files: 0.
+Checks took 234 s. Results that differ from the case files: 0.

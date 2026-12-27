@@ -1,0 +1,15 @@
+# Testing: logspace
+  Starting logspace_sp ... (1/6)
+       ... logspace_sp [PASSED]
+  Starting logspace_dp ... (2/6)
+       ... logspace_dp [PASSED]
+  Starting logspace_default ... (3/6)
+       ... logspace_default [PASSED]
+  Starting logspace_base_2 ... (4/6)
+       ... logspace_base_2 [PASSED]
+  Starting logspace_base_2_cmplx_start ... (5/6)
+       ... logspace_base_2_cmplx_start [PASSED]
+  Starting logspace_base_i_int_start ... (6/6)
+       ... logspace_base_i_int_start [PASSED]
+
+[ended: code(0), 7 ms]
