@@ -1,19 +1,27 @@
-# Do I have one of these Python versions?
+# Is it in the version I have?
+
+[Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
+
+The [release checks outside Python](#release-checks-on-27-december-2026) are dated 27 December 2026.
 
 **Using pandas 2.3.3?** We saw the wrong rolling standard error on 0 and 1.
 The same example passed on 3.0.0. Run the [pandas tests](#pandas) from the
-repository root in your own environment, or [choose another package](#choose-your-package).
+repository root in your own environment.
+
+**Using Boost 1.93.0?** [Inverse Gaussian kurtosis](boost-math-inverse-gaussian.cpp)
+still gave 12 instead of 18. The [repair](https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f)
+is in source code. It was missing from that release.
 
 Compare your **exact version** on each row. **Wrong** means we saw the
-error on that input. **Repaired** means the example passed. Any other version
+error on that input. **Repaired** means the test passed. Any other version
 is **not tested by us in this comparison**, even between two listed versions.
-A Git commit tells us nothing about a release number.
+A commit alone tells us nothing about a release number.
 
 We cover [a small set of examples](README.md). An unlisted package may
 still have errors. A match tells you which test to try on your machine.
 Check your own inputs before drawing conclusions about your data.
 
-## Try it in your environment
+## Try it in your Python environment
 
 Activate the environment you use for your work. From the root of
 [a clone](../README.md), run the command below your package's table.
@@ -50,7 +58,86 @@ and make sure your list has plain pins for packages below.
 
 </details>
 
+## Release checks on 27 December 2026
+
+For the four languages below we checked the latest stable releases
+and tried each linked test. **Not released yet** means the
+[repaired commit](TESTED.md) passed but the newest release still failed.
+The commands in the tests use the original versions, often two commits.
+For these checks we substituted the release tags.
+
+### Boost, Stan Math and mlpack
+
+[Boost 1.93.0](https://github.com/boostorg/boost/releases/tag/boost-1.93.0)
+still gave five wrong answers here. We used the [Math](https://github.com/boostorg/math/tags)
+and [Histogram](https://github.com/boostorg/histogram/tags) headers and matching Boost dependencies.
+
+| Boost function and input | Wrong | Repaired | 1.93.0 result |
+|---|---|---|---|
+| [Histogram integer::index of 1 on an unsigned axis starting at 2](boost-histogram-unsigned.cpp) | 1.92.0, 1.93.0 | Not released yet | 3 instead of −1 |
+| [Math median, binomial with 3 trials and p = ¼](boost-math-binomial.cpp) | 1.92.0, 1.93.0 | Not released yet | 0 instead of 1 |
+| [Math pdf, gamma at zero with shape 1 and scale ½](boost-math-gamma.cpp) | 1.92.0, 1.93.0 | Not released yet | 0 instead of 2 |
+| [Math kurtosis_excess, hypergeometric with one draw and two successes in four](boost-math-hypergeometric.cpp) | 1.92.0, 1.93.0 | Not released yet | 1 instead of −2 |
+| [Math kurtosis, inverse Gaussian with mean and scale 1](boost-math-inverse-gaussian.cpp) | 1.92.0, 1.93.0 | Not released yet | 12 instead of 18 |
+| [Histogram weighted_mean::variance, merge (1, 2) with (1, 4)](5-boost-histogram-merge.cpp) | 1.75.0 | 1.76.0 | Passed |
+| [Histogram variable::value, circular axis at index 1.5](boost-histogram-circular.cpp) | 1.92.0 | 1.93.0 | Passed |
+| [Math median_absolute_deviation of 1 and 3](boost-math-mad.cpp) | 1.82.0 | 1.83.0 | Passed |
+
+| Library, function and input | Wrong | Repaired | Newest release |
+|---|---|---|---|
+| [Stan Math log_falling_factorial, 3 picks from 4](stan-log-falling-factorial.cpp) | 2.9.0 | 2.10.0 | [5.4.0](https://github.com/stan-dev/math/releases/tag/v5.4.0) passed |
+| [mlpack BatchNorm::Forward after a binary reload](mlpack-batch-norm.cpp) | Not tested | Not tested | [4.9.0](https://github.com/mlpack/mlpack/releases/tag/4.9.0) not tested |
+
+Stan Math 5.4.0 moved the header from `prim/scal/fun` to `prim/fun`.
+We changed only that include in the test and compiled with `-pthread`.
+
+The mlpack test did not compile.
+[3.4.2](https://github.com/mlpack/mlpack/tree/3.4.2) used Boost serialization
+instead of cereal. [4.0.0](https://github.com/mlpack/mlpack/tree/4.0.0)
+contains the fix. Both 4.0.0 and 4.9.0 lack `mlpack::ann::BatchNorm`.
+We have a result only for the [two commits](TESTED.md).
+
+### Julia
+
+| Package, function and input | Wrong | Repaired | Newest release |
+|---|---|---|---|
+| [Statistics.jl mean of two copies of 2⁶²](julia-integer-mean.jl) | 1.4.0 | 1.5.0 | 1.11.5 passed |
+| [Statistics.jl mean of a range centred on −3 × 2⁶¹](julia-range-mean.jl) | 1.10.0, 1.11.0 | 1.11.1 | 1.11.5 passed |
+| [Statistics.jl quantile of Int16 values −20000 and 20000](julia-quantile-width.jl) | 1.9.0 | 1.10.0 | 1.11.5 passed |
+| [Statistics.jl quantile! of a column with alpha 0 and beta 1](julia-quantile-shape.jl) | 1.11.1 | 1.11.4 | 1.11.5 passed |
+| [Distributions.jl quantile at the upper limit of a truncated normal](distributions-truncated-quantile.jl) | 0.25.95 | 0.25.96 | [0.25.137](https://github.com/JuliaStats/Distributions.jl/releases/tag/v0.25.137) passed |
+
+Use the [Statistics.jl tags](https://github.com/JuliaStats/Statistics.jl/tags).
+The Julia runtime can bundle a different revision. We checked the loaded
+source path on Julia 1.4.2 for the two oldest tags and 1.9.4 for the rest.
+For Distributions.jl we used Julia 1.9.4 and, for 0.25.137, 1.11.7.
+
+### R
+
+| Package, function and input | Wrong | Repaired | Newest release |
+|---|---|---|---|
+| [matrixStats rowVars on an array with a supplied mean](r-array-variance.R) | 0.57.0 | 0.58.0 | 1.6.0 passed |
+| [matrixStats weightedVar of 1 and 3 with counts 2 and 2](r-frequency-variance.R) | 0.14.2 | 0.15.0 | 1.6.0 passed |
+| [matrixStats weightedMad with indices 1 to 3](r-mad-subset.R) | 1.5.0 | 1.6.0 | 1.6.0 passed |
+| [matrixStats x_OP_y adding 1 to 1.5 with commute = TRUE](r-mixed-addition.R) | 1.5.0 | 1.6.0 | 1.6.0 passed |
+| [performance r2_nagelkerke with missing predictor values](performance-nagelkerke.R) | 0.13.0 | 0.14.0 | 0.20.0 passed |
+
+We used CRAN sources for [matrixStats](https://github.com/HenrikBengtsson/matrixStats/tree/1.6.0)
+on R 4.1.3 and [performance](https://github.com/easystats/performance/releases/tag/v0.20.0)
+on R 4.4.3. For performance 0.20.0 we used insight 1.6.0, datawizard 1.4.1 and bayestestR 0.20.0.
+
+### Fortran
+
+| Library, function and input | Wrong | Repaired | Newest release |
+|---|---|---|---|
+| [stdlib logspace, three points from 4⁰ to 4¹ with integer exponents](fortran-logspace.f90) | 0.8.0, 0.8.1 | Not released yet | [0.8.1](https://github.com/fortran-lang/stdlib/releases/tag/v0.8.1) gave 1 instead of 2 in the middle |
+
+In 0.8.0 the CMake target was `math` and the library was `libmath.a`.
+In 0.8.1 the build command in the test worked unchanged apart from the tag.
+
 ## Choose your package
+
+[How to run the Python tests](#try-it-in-your-python-environment)
 
 <!-- blood run scicheck.versions.main -->
 

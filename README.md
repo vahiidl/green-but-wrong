@@ -44,7 +44,7 @@ Each fix corrects the reported error. A pandas rolling variance can
 
 ## Use a case in your own project
 
-[Check your Python packages](cases/versions.md) · [Try writing an assertion](docs/exercise.md)
+[Check your versions](cases/versions.md) · [Try writing an assertion](docs/exercise.md)
 
 1. [Find your calculation](cases/README.md) and open its test. If nothing
    fits, try the [checklist](CHECKLIST.md).
