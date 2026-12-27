@@ -49,6 +49,21 @@ in v1.0. A dagger (†) marks [cases added since v1.0](../docs/candidates/after-
 | [Adding a constant to all observations must preserve their median absolute deviation](boost-math-mad.cpp) | `median_absolute_deviation` · Boost.Math, C++ | 2 | 1 | [never tried it](https://github.com/boostorg/math/blob/7ce0570e4475669dffa33b8e147265af72c65fe4/test/univariate_statistics_backwards_compatible_test.cpp#L612-L620) | [fix](https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9) · [case](boost-math-mad.case) |
 | [Selecting observations by index must give the same median absolute deviation as subsetting first](r-mad-subset.R) | `weightedMad` · matrixStats, R | 3 | 1 | [never tried it](https://github.com/HenrikBengtsson/matrixStats/blob/9e3c8acdd055454d7bbae337bfc462ad0b3a3e7f/tests/utils/validateIndicesFramework.R#L21-L41) | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d) · [case](r-mad-subset.case) |
 
+**What does a weight of 2 mean?** Take readings 1 and 3, each with
+weight 2. The mean is 2. Each squared distance from it is 1.
+
+- **Frequency weights** count observations. The sample is 1, 1, 3, 3,
+  so the sample variance is 4 / (4 − 1) = **4/3**.
+- **Reliability weights** here give two readings equal importance.
+  Doubling both weights adds no observations. The ordinary sample
+  variance of those two readings is 2 / (2 − 1) = **2**.
+
+The [matrixStats test](r-frequency-variance.R) assumes counts.
+Its [old manual](../docs/contracts.md) left the meaning open.
+You can check both calculations with [NumPy 2.1](https://numpy.org/doc/2.1/reference/generated/numpy.cov.html)
+using `np.cov([1, 3], fweights=[2, 2], ddof=1)` and then replacing
+`fweights` with `aweights`.
+
 ## Medians, quantiles and extremes
 
 | What must hold (links to the test) | Function · project | Wrong | Right | The old test | |
