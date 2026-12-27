@@ -41,6 +41,9 @@ That does not make each calculation right for all inputs: a pandas rolling varia
 
 ## Use a case in your own project
 
+**[Do I have one of these Python versions?](cases/versions.md)** Compare your
+`pip freeze` output with the releases we ran, down to the function and input.
+
 1. Look for a calculation you also have in the [list](cases/README.md), which is
    sorted by kind of calculation. Its link opens the test. If nothing fits, try the
    [checklist](CHECKLIST.md) on your function instead.
