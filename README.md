@@ -1,7 +1,10 @@
 # Green but Wrong
 
 Scientific software gave a wrong number. Its own test did not stop it.
-We ran selected project checks without running whole test suites.
+In 31 of 49 cases the old check never tried an input that goes wrong.
+We ran selected checks without running full suites.
+
+Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and reviewed most of it. We know of no independent expert review.
 
 **What is the standard error of the mean of two independent readings, 0 and 1?**
 The [sample standard deviation](cases/pandas-rolling-sem.py#L15-L19) is √0.5,
@@ -10,10 +13,7 @@ so the standard error is √0.5 / √2 = **0.5**.
 pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
 until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
 Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
-expected 0.7071. We also tested our own rule against the repaired version.
-It [failed on 3,681 of 10,000 random inputs](random/RESULT.md?plain=1#L44).
-After we [narrowed the scope](cases/pandas-rolling-sem.case#L3), all 10,000
-draws within it passed.
+expected 0.7071. **pandas 3.0.0 gives 0.5.**
 
 On Linux with git and [uv](https://docs.astral.sh/uv/), run one command
 at a time. Skip the first two if you already have a clone.
@@ -110,11 +110,9 @@ before and after the fix. In real work nobody has the repaired version, so this 
 not show that anyone would notice. [Result](judging/first-line/README.md) ·
 [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
 
-**Explaining a warning.** Two models judged 24 warnings three times each. We had labelled
-half of them false alarms, one of them [with doubt](judging/RESULT.md). The models agreed with
-our labels 85.4% of the time with only the failing test, 83.3% with our rule and worked
-answer added, and 86.8% with a free explanation.
-[Result](judging/RESULT.md)
+**Explaining a warning.** Two models judged 24 warnings three times each.
+Agreement with [our labels](judging/RESULT.md) was 85.4% with the failing test,
+83.3% with our rule and worked answer added, and 86.8% with a free explanation.
 
 Both trials are small. In the input trial, GPT [recognised](judging/first-line/recognised.csv)
 5 of 12 errors and Claude 8 of 12, so much of the result may be memory.
@@ -144,17 +142,14 @@ the errors, and these are errors we already knew.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
   failure as first written. We then said more exactly where the other 20 hold, and
-  5 of the 19 too. For example, "giving every sample the same weight must equal giving no weights"
-  fails for a median error with a weight of 0.3, because the sum of the weights
-  rounds. It now covers whole-number weights. [All changes](random/RESULT.md)
-- **That a person has checked everything.** AI agents wrote and reviewed most
-  of this. You can run every case again. The answers of the AI models are stored
-  here, because a new run would give other answers. Found a mistake? Please open
-  an issue.
+  5 of the 19 too. Our original rolling standard error rule
+  [failed on 3,681 of 10,000 draws](random/RESULT.md?plain=1#L44)
+  on pandas 3.0.0. It allowed earlier windows and large offsets.
+  All 10,000 draws in the [narrower scope](cases/pandas-rolling-sem.case#L3) passed.
+- **That a model would answer the same way twice.** We kept the original
+  answers so you can check the scoring. You can rerun every case.
 
 ## Learned from
-
-The text here is our own. These gave us ideas:
 
 - [rseng-testing](https://github.com/fdiblen/rseng-agent-skills/blob/main/skills/rseng-testing/SKILL.md), a guide for testing research software: keep the arithmetic for the expected number next to the test.
 - [CodeRefinery, Test design](https://coderefinery.github.io/testing/test-design/): think of integers that become too large. Several of our cases are about that.

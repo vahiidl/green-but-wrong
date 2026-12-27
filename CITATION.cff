@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: If you use this software or its collection of cases, please cite it.
-title: "Green but Wrong: checking whether passing tests hide wrong numbers in scientific software"
+message: Cite the version or commit you used.
+title: "Green but Wrong: wrong numbers in scientific software and the tests that missed them"
 type: software
 repository-code: "https://github.com/vahiidl/green-but-wrong"
 authors:

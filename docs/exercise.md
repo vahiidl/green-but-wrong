@@ -4,7 +4,7 @@ A pixel has an intensity between 0 and 1, inclusive. For this display,
 double the intensity, then clip the result to that same range. A pixel
 of 0.25 should display as 0.5.
 
-This is practice. It measures nothing.
+For practice, pick a pixel and predict its display value. There is no score.
 
 ## Write a test
 

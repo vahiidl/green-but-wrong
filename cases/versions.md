@@ -9,8 +9,9 @@ error on that input. **Repaired** means the example passed. Any other version
 is **not tested by us in this comparison**, even between two listed versions.
 A Git commit tells us nothing about a release number.
 
-These tests cover only [a small collection](README.md). A missing package
-gives no assurance. A match says nothing about your data.
+We cover [a small set of examples](README.md). An unlisted package may
+still have errors. A match tells you which test to try on your machine.
+Check your own inputs before drawing conclusions about your data.
 
 ## Try it in your environment
 

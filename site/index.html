@@ -34,7 +34,7 @@
 
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
-  <p class="lead">49 real cases from 22 projects, each with a fix and a small test to reuse. We ran selected project checks without running whole test suites.</p>
+  <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. We ran selected checks across 22 projects, without running full suites.</p>
   <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
 </section>
 
@@ -69,7 +69,7 @@
       </div>
     </div>
     <p>The sample standard deviation is √0.5 and there are two values, so the answer is <span class="nowrap">√0.5 / √2 = <b>0.5</b>.</span></p>
-    <p>pandas divided by √1, as if there were one value, and returned <b>0.7071</b>. It did so in a rolling window for five years, from version 1.2.0 of December 2020 until 3.0.0 of January 2026.</p>
+    <p>pandas divided by √1 and returned <b>0.7071</b> for five years, starting with 1.2.0 in December 2020. In January 2026 pandas 3.0.0 gave <b>0.5</b>.</p>
     <p><a href="https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175">Its own test</a> expected 0.7071 too, so it passed.</p>
     <a class="button small" href="https://github.com/pandas-dev/pandas/pull/63181"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in pandas</a>
   </details>
@@ -216,7 +216,7 @@
     <ol>
       <li>Find a calculation you use.
       <ul class="kinds">
-        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#means-and-sums">Means and sums <b>6</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#means-sums-and-products">Means, sums and products <b>6</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#variance-standard-error-and-spread">Variance, standard error and spread <b>7</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#medians-quantiles-and-extremes">Medians, quantiles and extremes <b>7</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#counting-into-bins">Counting into bins <b>3</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
