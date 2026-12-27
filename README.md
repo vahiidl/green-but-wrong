@@ -1,18 +1,22 @@
 # Green but Wrong
 
-Real calculations in scientific software that gave a wrong number, and the
-project's own test for them did not stop it. For each one there is a small
-test you can run and reuse.
+Scientific software gave a wrong number. Its own test did not stop it.
+We ran selected project checks without running whole test suites.
 
 **What is the standard error of the mean of two independent readings, 0 and 1?**
-The sample standard deviation is √0.5 and there are two values, so it is √0.5 / √2 = **0.5**.
+The [sample standard deviation](cases/pandas-rolling-sem.py#L15-L19) is √0.5,
+so the standard error is √0.5 / √2 = **0.5**.
 
 pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
 until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
-Its own test [expected 0.7071](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175).
-On Linux with git and [uv](https://docs.astral.sh/uv/), run these commands
-one at a time. Skip the first two if you are already in the repository.
-The first test should fail and print the wrong number. The second should pass.
+Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
+expected 0.7071. We also tested our own rule against the repaired version.
+It [failed on 3,681 of 10,000 random inputs](random/RESULT.md?plain=1#L42).
+After we [narrowed the scope](cases/pandas-rolling-sem.case#L3), all 10,000
+draws within it passed.
+
+On Linux with git and [uv](https://docs.astral.sh/uv/), run one command
+at a time. Skip the first two if you already have a clone.
 
 ```bash
 git clone https://github.com/vahiidl/green-but-wrong
@@ -21,7 +25,7 @@ uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-roll
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
 
-A second one. Something that moves 1 Å per femtosecond moves 1000 Å per
+Something that moves 1 Å per femtosecond moves 1000 Å per
 picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
 [expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
 gave 1 again, so a round trip looked fine.
@@ -33,40 +37,30 @@ In both examples the old test expected the wrong number. More often it
 
 **[All 49 cases](cases/README.md)**: 47 fixes in 21 projects, among them NumPy,
 SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 29 cases
-are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
-hold, the wrong and the right number, a link to the fix and a test that needs
-nothing else from this repository. The reported error is gone in the repaired version of each.
-That does not make each calculation right for all inputs: a pandas rolling variance can
+are in Python, 10 in C++, 5 in Julia and 5 in R. Each has a rule, the wrong
+and right numbers, a link to the fix and a standalone test.
+Each fix corrects the reported error. A pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
 ## Use a case in your own project
 
-**[Can your assertion catch a real error?](docs/exercise.md)** Try it on two
-Astropy releases before you look at the answer.
+[Check your Python packages](cases/versions.md) · [Try writing an assertion](docs/exercise.md)
 
-**[Do I have one of these Python versions?](cases/versions.md)** Compare your
-`pip freeze` output with the releases we ran, down to the function and input.
+1. [Find your calculation](cases/README.md) and open its test. If nothing
+   fits, try the [checklist](CHECKLIST.md).
+2. Read `scope` in the matching `.case` file. Does your function promise the
+   same thing? For a lower median, the answer for 1 and 2 is 1. For a
+   midpoint median it is 1.5.
+3. Copy the test to an empty folder. Run its two header commands there,
+   removing the leading `#` or `//`. The first fails and prints the wrong
+   number. The second passes.
+4. Call your function in the test. Keep every input, including loops,
+   and explain your expected answers. Name Python files `test_….py` or
+   `…_test.py` so pytest finds them.
 
-1. Look for a calculation you also have in the [list](cases/README.md), which is
-   sorted by kind of calculation. Its link opens the test. If nothing fits, try the
-   [checklist](CHECKLIST.md) on your function instead.
-2. Ask whether the rule should hold for your function too. The `scope` line in the
-   `.case` file next to the test says where it holds for the library. Your own
-   function may promise more or less, and sometimes only a part fits. Then keep the inputs and work out the right number
-   for your own definition. If your median takes the lower of two middle values, the
-   median of 1 and 2 is 1, not 1.5.
-3. If you want to see the error itself, copy the test to an empty folder.
-   In that folder, run the two commands at the top of the file without the
-   leading `#` or `//`. The first fails and prints the wrong number. The second passes.
-4. Copy the whole test into your own suite and call your function instead. Keep
-   every input, also those in the loop: a function can pass the first one and fail the
-   next. Keep the right number and the comment that explains it. **Choose the
-   tolerance yourself.** Ours suits the library and these inputs, and it can be too wide
-   for yours. [Allow what rounding needs](CHECKLIST.md), not what makes the test pass. Name a Python file `test_….py` or `…_test.py`,
-   otherwise pytest skips it without a word.
-
-If your function is in another language, copy all the inputs and the right numbers.
-Know an error that is missing? [Add it](CONTRIBUTING.md).
+**Choose a tolerance for your inputs.** The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
+allows 0.1% for its four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
+allows 1% after [random trials found errors up to 0.4%](random/RESULT.md?plain=1#L64).
 
 Step 3 uses Bash on Linux. Python tests need uv, which fetches Python, pytest and
 the library for that command. The xarray and GeoCAT tests also need git.
@@ -166,9 +160,11 @@ The text here is our own. These gave us ideas:
 
 ## More
 
-- [Repeat every case](docs/checker.md) with our own program. It needs
-  the Blood compiler. You do not need it to use the tests
+- [Repeat every case](docs/checker.md) with Blood. Standalone tests need no Blood.
 - [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
+- [Cite the project](CITATION.cff) with [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)
+  for the original 47 cases. For later work, include the full commit ID
+  from `git rev-parse HEAD` and link to that commit.
 
 The errors were found and fixed by the contributors of each project. Every case
 links to their work. Code and its comments are under the [MIT licence](LICENSE),
