@@ -1,0 +1,144 @@
+variance 11 F Window [2,4,6]: 8/1 = 8.
+variance 12 F Window [null,3,5] has two valid readings, below three.
+variance 13 F Deviations are ±1; 2/2 = 1.
+variance 21 F Window [3,3,3] has zero deviations; 0/2 = 0.
+variance 22 F Mean 5, squares sum 56; 56/2 = 28.
+variance 23 U N equals ddof=3; zero-divisor result not settled.
+variance 31 F Window [2,4,6,8]: 20/4 = 5.
+variance 32 F Mean 3, squares sum 8; 8/1 = 8.
+variance 33 U N equals ddof=2; zero-divisor result not settled.
+variance 41 F Window [1,3]: mean 2, 2/2 = 1.
+variance 42 F Window [4,null,8] has two valid readings, below three.
+variance 43 F Mean 3, squares sum 14; 14/1 = 14.
+variance 51 F Mean 4, squares sum 20; 20/4 = 5.
+variance 52 F Squares sum 8 over 3-2=1 gives 8.
+variance 53 F Window [7,null,9] has two valid readings, below three.
+variance 61 F Mean 4, squares sum 8; 8/1 = 8.
+variance 62 F Window [5,null,7] has two valid readings, below required three.
+variance 63 U N=2 is below ddof=3; result not settled.
+variance 71 F Window [1,1] has zero deviations; 0/1 = 0.
+variance 72 F Mean 4, squares sum 8, divisor 1 gives 8.
+variance 73 F Window [5,null,7] has two valid readings, below three.
+variance 81 F Window [7,7,7] has zero deviations; 0/2 = 0.
+variance 82 F Squares sum 56; 56/2 = 28.
+variance 83 F Two valid readings, below the default minimum of three.
+median 11 F Sorted 1,3,5,7,9; middle is 5.
+median 12 F Middle pair -2 and 4 averages to 1.
+median 13 F All-null group is reported as nan.
+median 21 F (8+10)/2 = 9.
+median 22 F Sorted -30,-30,-2,5,86400; middle is -2.
+median 23 F All-null group is reported as nan.
+median 31 F Sorted 1,5,9; middle is 5.
+median 32 F (-2+6)/2 = 2.
+median 33 F All-null group is reported as nan.
+median 41 F Sorted 10,20,40; middle is 20.
+median 42 F (-10+14)/2 = 2.
+median 43 F All-null group is reported as nan.
+median 51 F Sorted 1,5,9; middle is 5.
+median 52 F (-6+2)/2 = -2.
+median 53 F All-null group is reported as nan.
+median 61 F Sorted -300,-10,5,40,100; middle is 5.
+median 62 F (3600+7200)/2 = 5400.
+median 63 F All-null group is reported as nan.
+median 71 F Sorted 1,5,9; middle is 5.
+median 72 F (-2+6)/2 = 2.
+median 73 F All-null group is reported as nan.
+median 81 F Sorted 2,4,10,30; (4+10)/2 = 7.
+median 82 F Sorted -9,-3,5; middle is -3.
+median 83 F All-null group is reported as nan.
+mean 11 F Null skipna skips float NaN; 18/3 = 6.
+mean 12 F Retained NaN times zero is still NaN.
+mean 13 F Weights sum 2-2 = 0, giving NaN.
+mean 21 F 500/250 = 2.
+mean 22 F (2+24)/4 = 6.5.
+mean 23 F Omitting the NaN pair leaves weights 2-2 = 0, giving NaN.
+mean 31 F (2+16)/3 = 6.
+mean 32 F (-12+8)/4 = -1.
+mean 33 F Weights sum 4-4 = 0, giving NaN.
+mean 41 F 600/200 = 3.
+mean 42 F (2+16)/3 = 6.
+mean 43 F Weights sum 1.5-2+0.5 = 0, giving NaN.
+mean 51 F (2+16)/3 = 6.
+mean 52 F (6+5)/2 = 5.5.
+mean 53 F Weights sum 2-3+1 = 0, giving NaN.
+mean 61 F 704/256 = 2.75.
+mean 62 F (3+10-1)/4 = 3.
+mean 63 F Weights sum 1.5-2+0.5 = 0, giving NaN.
+mean 71 F (6+10)/4 = 4.
+mean 72 F Retained NaN reading makes the weighted sum NaN.
+mean 73 F Weights sum 1-3+2 = 0, giving NaN.
+mean 81 F 400/200 = 2.
+mean 82 F (2+15)/4 = 4.25.
+mean 83 F Weights sum 3-3 = 0, giving NaN.
+quantile 11 F F(10)=2/4 = 0.5, so 10.
+quantile 12 F F(8)=0.25 and F(12)=1, so 12.
+quantile 13 F F(2)=1/6 and F(5)=4/6, covering 0.6.
+quantile 21 F F(20)=2/6 and F(30)=3/6, so 30.
+quantile 22 F F(2)=0.75 and F(5)=1, so 5.
+quantile 23 F F(3)=2/7 and F(7)=1, so 7.
+quantile 31 F F(10)=2/6 and F(20)=3/6, so 20.
+quantile 32 F F(2)=0.3 and F(3)=0.9, covering 0.75.
+quantile 33 F F(10)=5/6 and F(15)=1, so 15.
+quantile 41 F F(1)=1/4 meets 0.25 exactly.
+quantile 42 F Cumulative weight 1 at 0, 2.5 at 7.5; target 1.5.
+quantile 43 U At q=0 no least real x exists; choice not settled.
+quantile 51 F F(10)=2/4 = 0.5, so 10.
+quantile 52 F F(4)=0.5 and F(8)=1, so 8.
+quantile 53 F F(3)=1/3 and F(6)=1, so 6.
+quantile 61 F F(10)=1/4 meets 0.25 exactly.
+quantile 62 F F(-2)=0.375 and F(4)=0.6875, covering 0.6.
+quantile 63 F F(1)=0.75 and F(2)=1, so 2.
+quantile 71 F F(10)=0.25 and F(20)=0.5, so 20.
+quantile 72 F F(10)=0.5 and F(15)=1, so 15.
+quantile 73 F F(2)=0.125 and F(8)=0.5, covering 0.4.
+quantile 81 F F(10)=1/4 meets 0.25 exactly.
+quantile 82 U At q=0 no least real x exists; choice not settled.
+quantile 83 F F(-2)=0.125 and F(4)=0.9375, covering 0.9.
+clip 11 F 0.5+0.125 = 0.625; clipping order is irrelevant.
+clip 12 F Valid input, no clipping: 1.5-0.25 = 1.25.
+clip 13 F Either clipping order gives 0.
+clip 21 U Clipping before gives 0.25, after gives 0; order open.
+clip 22 U Clipping before gives 1.75, after gives 1; order open.
+clip 23 U Input 1.5 is outside domain; clip=false behaviour unspecified.
+clip 31 F 2×0.25+0.1 = 0.6; clipping order is irrelevant.
+clip 32 F Valid input, no clipping: 1.5+0.25 = 1.75.
+clip 33 F Either clipping order gives 0.
+clip 41 U Clipping before gives 0.75, after gives 1; order open.
+clip 42 F -0.25+1 = 0.75; clipping order is irrelevant.
+clip 43 U Input -0.5 is outside domain; clip=false behaviour unspecified.
+clip 51 F 0.5+0.125 = 0.625; clipping order is irrelevant.
+clip 52 F Either clipping order gives 0.
+clip 53 F Valid input, no clipping: 1.5-0.25 = 1.25.
+clip 61 U Clipping before gives 0.6, after gives 1; order open.
+clip 62 F Valid input: 0.3+0.2 = 0.5.
+clip 63 U Input -0.5 is outside domain; clip=false behaviour unspecified.
+clip 71 F 2×0.25+0.125 = 0.625; clipping order is irrelevant.
+clip 72 F Valid input, no clipping: -1.5+0.25 = -1.25.
+clip 73 F Either clipping order gives 1.
+clip 81 U Clipping before gives 0.6, after gives 1; order open.
+clip 82 U Input 1.5 is outside domain; clip=false behaviour unspecified.
+clip 83 U Clipping before gives 1.7, after gives 1; order open.
+limits 11 F Visible -5,10,25 give [-5,25].
+limits 12 F Only 7 is visible, setting both limits.
+limits 13 F All visible; minimum -12.5, maximum -2.5.
+limits 21 F Visible -20,5,60 give [-20,60].
+limits 22 F Only -3 is visible, setting both limits.
+limits 23 F Visible -8,-2.5,-15,-40 give [-40,-2.5].
+limits 31 F All visible; minimum -12, maximum 24.
+limits 32 F Visible -5,10,25 give [-5,25].
+limits 33 F Only 7.5 is visible, setting both limits.
+limits 41 F All visible; minimum -7.25, maximum 12 despite tie.
+limits 42 F Visible 5,-3,8,2 give [-3,8].
+limits 43 F Only 6.5 is visible, setting both limits.
+limits 51 F All visible; minimum -8, maximum 15.
+limits 52 F Visible -5,10,25 give [-5,25].
+limits 53 F Only 7 is visible, setting both limits.
+limits 61 F All visible; minimum -31.5, maximum 48.
+limits 62 F Visible 4,9,-2,15 give [-2,15].
+limits 63 F Only 7.5 is visible, setting both limits.
+limits 71 F Visible -5,10,25 give [-5,25].
+limits 72 F Only 7 is visible, setting both limits.
+limits 73 F All visible; minimum -15, maximum -2.
+limits 81 F Visible 4,-7,12,3 give [-7,12].
+limits 82 F Only -3 is visible, setting both limits.
+limits 83 F All visible; minimum -9.25, maximum -1.5.

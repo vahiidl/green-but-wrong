@@ -1,0 +1,144 @@
+variance 11 F Squared deviations sum to 8; divisor 3−2=1.
+variance 12 F Two valid readings fall below the required three.
+variance 13 F Both deviations have magnitude 1, giving 2/2=1.
+variance 21 F Only the identical final readings count, giving zero variance.
+variance 22 F Mean 5 gives squared deviations totaling 56; 56/2=28.
+variance 23 U No software result is specified when N equals ddof.
+variance 31 F Mean 5 gives squared deviations totaling 20; 20/4=5.
+variance 32 F Mean 3 gives squared deviations totaling 8; 8/1=8.
+variance 33 U No software result is specified for a zero divisor.
+variance 41 F Final readings have mean 2; squared deviations give 2/2=1.
+variance 42 F Two valid readings fall below the required three.
+variance 43 F Squared deviations total 14; divisor 4−3=1.
+variance 51 F Mean 4 gives squared deviations totaling 20; 20/4=5.
+variance 52 F Squared deviations sum to 8; dividing by 1 gives 8.
+variance 53 F Only two valid readings remain; three are required.
+variance 61 F Mean 4 gives squared deviations totaling 8; 8/1=8.
+variance 62 F Only two valid readings remain; three are required.
+variance 63 U The result for N<ddof is explicitly unsettled.
+variance 71 F Identical final readings give zero squared deviations.
+variance 72 F Mean 4 gives squared deviations totaling 8; divisor 1.
+variance 73 F Only two valid readings remain; three are required.
+variance 81 F Three identical final readings give zero variance.
+variance 82 F Squared deviations total 56; dividing by 2 gives 28.
+variance 83 F Two valid readings fall below the required three.
+median 11 F Sorted durations are 1,3,5,7,9; the middle is 5.
+median 12 F The middle valid durations average to (−2+4)/2=1.
+median 13 F The all-null group explicitly returns NaN.
+median 21 F The middle valid durations average to (8+10)/2=9.
+median 22 F The third of five ordered valid durations is −2.
+median 23 F No valid durations remain, so the promise requires NaN.
+median 31 F The middle of 1,5,9 is 5.
+median 32 F The middle durations average to (−2+6)/2=2.
+median 33 F No valid durations remain, so the promise requires NaN.
+median 41 F The middle of 10,20,40 is 20.
+median 42 F The middle valid durations average to (−10+14)/2=2.
+median 43 F The promise specifies NaN for an all-null group.
+median 51 F The middle of 1,5,9 is 5.
+median 52 F The middle durations average to (−6+2)/2=−2.
+median 53 F The all-null group explicitly returns NaN.
+median 61 F The third of five ordered valid durations is 5.
+median 62 F The middle durations average to (3600+7200)/2=5400.
+median 63 F The promise specifies NaN when no valid durations remain.
+median 71 F The ordered valid durations are 1,5,9; median 5.
+median 72 F The middle valid durations average to (−2+6)/2=2.
+median 73 F No valid durations remain, so the promise requires NaN.
+median 81 F The middle valid durations average to (4+10)/2=7.
+median 82 F The middle of −9,−3,5 is −3.
+median 83 F The all-null group explicitly returns NaN.
+mean 11 F Default float omission gives 18/3=6.
+mean 12 U NaN propagation with a retained zero-weight pair is unspecified.
+mean 13 F Weights 2 and −2 cancel, requiring NaN.
+mean 21 F Individual weights fit int8; mathematical mean is 500/250=2.
+mean 22 F Dropping weight 5 gives 26/4=6.5.
+mean 23 F Omitting the missing pair leaves zero total weight, requiring NaN.
+mean 31 F Omitting the missing pair gives 18/3=6.
+mean 32 F Default float omission gives (−12+8)/4=−1.
+mean 33 F Weights 4 and −4 cancel, requiring NaN.
+mean 41 F Individual weights fit int8; mathematical mean is 600/200=3.
+mean 42 F Dropping weight 5 gives 18/3=6.
+mean 43 F Total weight is zero; weighted numerator is −3.5.
+mean 51 F Omitting the missing pair gives 18/3=6.
+mean 52 F Default float omission gives (6+5)/2=5.5.
+mean 53 F Total weight is 2−3+1=0, requiring NaN.
+mean 61 F Both weights fit uint8; mathematical weighted mean is 704/256=2.75.
+mean 62 F Dropping weight 7 gives (3+10−1)/4=3.
+mean 63 F Weights sum to zero; weighted numerator is −1.
+mean 71 F Omitting the missing pair gives 16/4=4.
+mean 72 U NaN propagation with skipna=false is not explicitly settled.
+mean 73 F Total weight is 1−3+2=0, requiring NaN.
+mean 81 F Individual weights fit int8; mathematical mean is 400/200=2.
+mean 82 F Dropping weight 10 gives 17/4=4.25.
+mean 83 F Weights cancel exactly, requiring NaN despite numerator −3.
+quantile 11 F The weighted CDF first reaches 2/4 at 10.
+quantile 12 F The CDF stays at 0.25 until reaching 1 at 12.
+quantile 13 F Combined tied weights raise the CDF to 4/6 at 5.
+quantile 21 F Equivalent repeated sample reaches 3/6 at 30 without averaging.
+quantile 22 F The CDF jumps from 0.75 to 1 at 5.
+quantile 23 F The weighted CDF first reaches 1 at 7.
+quantile 31 F The weighted CDF first reaches 3/6 at 20.
+quantile 32 F The CDF jumps from 0.3 to 0.9 at 3.
+quantile 33 F The weighted CDF first reaches 1 at 15.
+quantile 41 F The weighted CDF first reaches 1/4 at 1.
+quantile 42 F Cumulative weight first reaches the 1.5 threshold at 7.5.
+quantile 43 U At q=0, every real x qualifies; no least exists.
+quantile 51 F Normalized cumulative weight first reaches 2/4 at 10.
+quantile 52 F The CDF jumps from 0.5 to 1 at 8.
+quantile 53 F The weighted CDF first reaches 1 at 6.
+quantile 61 F Repeating gives 10,20,20,30; index zero selects 10.
+quantile 62 F Combined tied weights raise the CDF to 0.6875 at 4.
+quantile 63 F The weighted CDF first reaches 1 at 2.
+quantile 71 F The weighted CDF first reaches 2/4 at 20.
+quantile 72 F The cumulative weight first reaches 6/6 at 15.
+quantile 73 F The CDF jumps from 0.125 to 0.5 at 8.
+quantile 81 F Equivalent repeated sample reaches 0.25 at 10 without averaging.
+quantile 82 U At q=0, no least real x satisfies F(x)≥0.
+quantile 83 F The CDF jumps from 0.125 to 0.9375 at 4.
+clip 11 F Both clipping orders give 2×0.25+0.125=0.625.
+clip 12 F With clipping disabled, 2×0.75−0.25=1.25.
+clip 13 F The identity stretch makes both clipping orders yield zero.
+clip 21 U Input clipping gives 0.25; output clipping gives 0.
+clip 22 U Input clipping gives 1.75; output clipping gives 1.
+clip 23 U Out-of-range input handling with clip=false is unspecified.
+clip 31 F Both clipping orders give 2×0.25+0.1=0.6.
+clip 32 F With clipping disabled, 2×0.75+0.25=1.75.
+clip 33 F The identity stretch makes both clipping orders yield zero.
+clip 41 U Input clipping gives 0.75; output clipping gives 1.
+clip 42 F Both clipping orders give −0.25+1=0.75.
+clip 43 U Out-of-range input handling with clip=false is unspecified.
+clip 51 F Both clipping orders give 2×0.25+0.125=0.625.
+clip 52 F The identity stretch makes both clipping orders yield zero.
+clip 53 F With clipping disabled, 2×0.75−0.25=1.25.
+clip 61 U Input clipping gives 0.6; output clipping gives 1.
+clip 62 F The normalized input gives 0.5×0.6+0.2=0.5.
+clip 63 U Out-of-range input handling with clip=false is unspecified.
+clip 71 F Both clipping orders give 2×0.25+0.125=0.625.
+clip 72 F With clipping disabled, −2×0.75+0.25=−1.25.
+clip 73 F The identity stretch makes both clipping orders yield 1.
+clip 81 U Input clipping gives 0.6; output clipping gives 1.
+clip 82 U Out-of-range input handling with clip=false is unspecified.
+clip 83 U Input clipping gives 1.7; output clipping gives 1.
+limits 11 F Visible pixels −5,10,25 have extrema −5 and 25.
+limits 12 F The sole visible pixel 7 determines both limits.
+limits 13 F All pixels are visible; extrema are −12.5 and −2.5.
+limits 21 F Visible pixels −20,5,60 have extrema −20 and 60.
+limits 22 F The sole visible pixel −3 determines both limits.
+limits 23 F Excluding −1 leaves extrema −40 and −2.5.
+limits 31 F All pixels are visible; extrema are −12 and 24.
+limits 32 F Visible pixels −5,10,25 have extrema −5 and 25.
+limits 33 F The sole visible pixel 7.5 determines both limits.
+limits 41 F Visible extrema are −7.25 and 12; repetitions change neither.
+limits 42 F Visible pixels 5,−3,8,2 have extrema −3 and 8.
+limits 43 F The sole visible pixel 6.5 determines both limits.
+limits 51 F All pixels are visible; extrema are −8 and 15.
+limits 52 F Visible pixels −5,10,25 have extrema −5 and 25.
+limits 53 F The sole visible pixel 7 determines both limits.
+limits 61 F All pixels are visible; extrema are −31.5 and 48.
+limits 62 F Visible pixels 4,9,−2,15 have extrema −2 and 15.
+limits 63 F The sole visible pixel 7.5 determines both limits.
+limits 71 F Visible pixels −5,10,25 have extrema −5 and 25.
+limits 72 F The sole visible pixel 7 determines both limits.
+limits 73 F All pixels are visible; extrema are −15 and −2.
+limits 81 F Visible pixels 4,−7,12,3 have extrema −7 and 12.
+limits 82 F The sole visible pixel −3 determines both limits.
+limits 83 F All pixels are visible; extrema are −9.25 and −1.5.

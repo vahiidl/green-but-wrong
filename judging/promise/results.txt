@@ -1,0 +1,29 @@
+variance earlier open=9 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+variance without open=9 agree=23 hits=0 replies=0 errors=0 wrong=0 changed=1,0
+variance with open=3 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=6,6
+median earlier open=24 agree=8 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+median without open=8 agree=24 hits=14 replies=8 errors=1 wrong=0 changed=16,0
+median with open=0 agree=24 hits=14 replies=8 errors=1 wrong=0 changed=24,8
+mean earlier open=0 agree=24 hits=4 replies=4 errors=1 wrong=0 changed=0,0
+mean without open=0 agree=24 hits=4 replies=4 errors=1 wrong=0 changed=0,0
+mean with open=2 agree=22 hits=4 replies=4 errors=1 wrong=0 changed=2,0
+quantile earlier open=12 agree=11 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+quantile without open=2 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=13,0
+quantile with open=2 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=13,0
+clip earlier open=10 agree=18 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+clip without open=10 agree=20 hits=0 replies=0 errors=0 wrong=0 changed=0,10
+clip with open=10 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=0,6
+limits earlier open=17 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+limits without open=17 agree=24 hits=0 replies=0 errors=0 wrong=0 changed=0,0
+limits with open=0 agree=24 hits=17 replies=8 errors=1 wrong=0 changed=17,17
+all earlier open=72 agree=109 hits=4 replies=4 errors=1 wrong=0 changed=0,0
+all without open=46 agree=139 hits=18 replies=12 errors=2 wrong=0 changed=30,10
+all with open=17 agree=142 hits=35 replies=20 errors=3 wrong=0 changed=62,37
+clear=3 keep=true
+Earlier votes, leaving out one case at a time
+omit variance NONE_UU=13/18 quoted_UU=2/42
+omit median NONE_UU=15/18 quoted_UU=1/42
+omit mean NONE_UU=17/20 quoted_UU=3/40
+omit quantile NONE_UU=16/21 quoted_UU=3/39
+omit clip NONE_UU=15/19 quoted_UU=3/41
+omit limits NONE_UU=9/14 quoted_UU=3/46

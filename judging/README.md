@@ -1,6 +1,7 @@
 # Running the trial
 
-For the separate test of [asking for a sentence from the manual](quote/), see its paired results.
+We tested [asking for a sentence from the manual](quote/) and then
+[giving judges a written promise](promise/) for the same predictions.
 
 To practise judging a proposed test by hand, use the
 [independent review packet](review/). The instructions below cover the warning trial.

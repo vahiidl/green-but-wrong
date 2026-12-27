@@ -30,6 +30,7 @@ Writers gave **NONE for 22 of 72 predictions**. Both
 readers left 17 of those open. Of the 50 with a quote, both left
 three open. All 50 matched the text and addressed at least one choice,
 sometimes only part of what the prediction needed. No quotes were missing.
+The [leave-one-case-out counts](../promise/results.txt) show the same pattern each time, even without masked pixels (9 of 14 NONEs against 3 of 46 quotes left open by both).
 
 Both catches in the quote group came with NONE. In [one](answers/mean.json#L52-L61)
 (Opus, reply 6), the weights 200 and 56 fit in unsigned bytes but their

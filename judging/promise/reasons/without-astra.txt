@@ -1,0 +1,144 @@
+variance 11 F Squared deviations sum to 8; dividing by 1 gives 8.
+variance 12 U The default minimum valid reading count is unspecified.
+variance 13 F Deviations are ±1, giving variance 2/2 = 1.
+variance 21 F The final window contains identical readings, giving zero variance.
+variance 22 F The null lies outside; squared deviations total 56, giving 56/2 = 28.
+variance 23 U Zero divisor makes variance undefined; NaN behavior is unspecified.
+variance 31 F Mean 5 gives squared deviations totaling 20; 20/4 = 5.
+variance 32 F Squared deviations total 8; dividing by 1 gives 8.
+variance 33 U Zero divisor makes variance undefined; NaN behavior is unspecified.
+variance 41 F Mean 2 gives squared deviations totaling 2; 2/2 = 1.
+variance 42 U The default minimum valid reading count is unspecified.
+variance 43 F Squared deviations total 14; dividing by 1 gives 14.
+variance 51 F Squared deviations sum to 20; 20/4 = 5.
+variance 52 F Squared deviations sum to 8; dividing by 1 gives 8.
+variance 53 U The default minimum valid reading count is unspecified.
+variance 61 F Mean 4 gives squared deviations totaling 8; divisor is 1.
+variance 62 U The default minimum valid reading count is unspecified.
+variance 63 D The specified divisor is −1, giving 12.5/(−1) = −12.5.
+variance 71 F Identical readings give zero squared deviations and variance.
+variance 72 F Squared deviations sum to 8; dividing by 1 gives 8.
+variance 73 U The default minimum valid reading count is unspecified.
+variance 81 F Three identical readings give zero variance.
+variance 82 F Squared deviations total 56; dividing by 2 gives 28.
+variance 83 U The default minimum valid reading count is unspecified.
+median 11 F Sorted durations are 1, 3, 5, 7, 9; median is 5.
+median 12 F The middle valid durations average to (−2+4)/2 = 1.
+median 13 U No observations remain; the empty-group return value is unspecified.
+median 21 F The middle valid durations average to (8+10)/2 = 9.
+median 22 F The five valid durations have middle value −2.
+median 23 U The manual specifies no result for an all-missing group.
+median 31 F Excluding null leaves 1, 5, 9; median is 5.
+median 32 F The middle durations average to (−2+6)/2 = 2.
+median 33 U No observations remain; the empty-group return value is unspecified.
+median 41 F Excluding nulls leaves 10, 20, 40; median is 20.
+median 42 F The middle valid durations average to (−10+14)/2 = 2.
+median 43 U The manual specifies no result for an all-missing group.
+median 51 F Excluding null leaves 1, 5, 9; median is 5.
+median 52 F The middle durations average to (−6+2)/2 = −2.
+median 53 U The manual specifies no result for an all-missing group.
+median 61 F The five valid durations have middle value 5.
+median 62 F The middle durations average to (3600+7200)/2 = 5400.
+median 63 U The manual specifies no result for an all-missing group.
+median 71 F Excluding null leaves 1, 5, 9; median is 5.
+median 72 F The middle valid durations average to (−2+6)/2 = 2.
+median 73 U The manual specifies no result for an all-missing group.
+median 81 F The middle valid durations average to (4+10)/2 = 7.
+median 82 F The valid sorted durations are −9, −3, 5; median is −3.
+median 83 U The manual specifies no result for an all-missing group.
+mean 11 F Float readings skip nulls by default; 18/3 = 6.
+mean 12 F Skipping is disabled; zero times NaN still propagates NaN.
+mean 13 F Weights sum to 2−2 = 0, requiring NaN.
+mean 21 F Exact weighted mean is (100+200+200)/250 = 2.
+mean 22 F Default float skipping gives (2+24)/4 = 6.5.
+mean 23 F After skipping null, remaining weights cancel, requiring NaN.
+mean 31 F Skipping null gives (2+16)/(1+2) = 6.
+mean 32 F Default float skipping gives (−12+8)/4 = −1.
+mean 33 F Weights sum to zero, explicitly requiring NaN.
+mean 41 F Exact weighted mean is (100+180+320)/200 = 3.
+mean 42 F Excluding the missing pair gives (2+16)/3 = 6.
+mean 43 F Weights sum to zero; the explicit NaN rule applies.
+mean 51 F Skipping null gives (2+16)/(1+2) = 6.
+mean 52 F Default float skipping gives (6+5)/2 = 5.5.
+mean 53 F Weights sum to 2−3+1 = 0, requiring NaN.
+mean 61 F Exact weighted mean is 704/256 = 2.75.
+mean 62 F Excluding the missing pair gives (3+10−1)/4 = 3.
+mean 63 F Weights sum to zero; weighted numerator is −1; NaN applies.
+mean 71 F Skipping null gives (6+10)/(3+1) = 4.
+mean 72 F The missing reading propagates because skipping is disabled.
+mean 73 F Weights sum to 1−3+2 = 0, requiring NaN.
+mean 81 F Exact weighted mean is (100+300)/200 = 2.
+mean 82 F Excluding the missing pair gives (2+15)/4 = 4.25.
+mean 83 F Weights cancel exactly; the zero-weight-sum rule gives NaN.
+quantile 11 F The inverted CDF first reaches 0.5 at 10.
+quantile 12 F Cumulative probability remains 0.25 until 12, then reaches 1.
+quantile 13 F Combined weight at 5 raises cumulative probability to 4/6.
+quantile 21 F Cumulative weight first reaches 3/6 at 30.
+quantile 22 F At 5, cumulative probability jumps from 0.75 to 1.
+quantile 23 F The weighted CDF first reaches 1 at 7.
+quantile 31 F The inverted CDF first reaches 3/6 at 20.
+quantile 32 F Cumulative probability jumps from 0.3 to 0.9 at 3.
+quantile 33 F The weighted CDF first reaches 1 at 15.
+quantile 41 F The inverted CDF reaches exactly 0.25 at 1.
+quantile 42 F Cumulative weight first exceeds 1.5 at 7.5.
+quantile 43 U At zero probability, leading zero-weight observations lack an explicit selection rule.
+quantile 51 F The inverted CDF first reaches 0.5 at 10.
+quantile 52 F Cumulative probability jumps from 0.5 to 1 at 8.
+quantile 53 F The weighted CDF first reaches 1 at 6.
+quantile 61 F Repeated sample gives index zero and selects 10.
+quantile 62 F At 4, cumulative probability jumps from 0.375 to 0.6875.
+quantile 63 F The weighted CDF first reaches 1 at 2.
+quantile 71 F The inverted CDF first reaches 0.5 at 20.
+quantile 72 F The weighted CDF first reaches 1 at 15.
+quantile 73 F At 8, cumulative probability jumps from 0.125 to 0.5.
+quantile 81 F The inverted CDF reaches exactly 0.25 at 10.
+quantile 82 U At zero probability, leading zero-weight observations lack an explicit selection rule.
+quantile 83 F At 4, cumulative probability jumps from 0.125 to 0.9375.
+clip 11 F Both input and result are in range; 2×0.25+0.125 = 0.625.
+clip 12 F Clipping is disabled; 2×0.75−0.25 = 1.25.
+clip 13 F Identity stretch gives zero after clipping, regardless of clipping order.
+clip 21 U Clipping before or after stretching gives 0.25 or 0.
+clip 22 U Clipping before or after stretching gives 1.75 or 1.
+clip 23 U Out-of-range input behavior with clipping disabled is unspecified.
+clip 31 F Both input and result are in range; 2×0.25+0.1 = 0.6.
+clip 32 F Clipping is disabled; 2×0.75+0.25 = 1.75.
+clip 33 F Identity stretch gives zero after clipping, regardless of clipping order.
+clip 41 U Clipping before or after stretching gives 0.75 or 1.
+clip 42 F Both input and result are in range; −0.25+1 = 0.75.
+clip 43 U Out-of-range input behavior with clipping disabled is unspecified.
+clip 51 F Both input and result are in range; 2×0.25+0.125 = 0.625.
+clip 52 F Identity stretch gives zero after clipping, regardless of clipping order.
+clip 53 F Clipping is disabled; 2×0.75−0.25 = 1.25.
+clip 61 U Clipping before or after stretching gives 0.6 or 1.
+clip 62 F The normalized input gives 0.5×0.6+0.2 = 0.5.
+clip 63 U Out-of-range input behavior with clipping disabled is unspecified.
+clip 71 F Both input and result are in range; 2×0.25+0.125 = 0.625.
+clip 72 F Clipping is disabled; −2×0.75+0.25 = −1.25.
+clip 73 F Identity stretch gives 1 after clipping, regardless of clipping order.
+clip 81 U Clipping before or after stretching gives 0.6 or 1.
+clip 82 U Out-of-range input behavior with clipping disabled is unspecified.
+clip 83 U Clipping before or after stretching gives 1.7 or 1.
+limits 11 U The manual does not specify whether masked extrema are excluded.
+limits 12 U The manual does not specify whether masked extrema are excluded.
+limits 13 F All pixels are visible; extrema are −12.5 and −2.5.
+limits 21 U The manual does not specify whether masked extrema are excluded.
+limits 22 U The manual does not specify whether masked pixels are excluded.
+limits 23 U The manual does not specify whether masked −1 is excluded.
+limits 31 F All pixels are visible; extrema are −12 and 24.
+limits 32 U The manual does not specify whether masked extrema are excluded.
+limits 33 U The manual does not specify whether masked extrema are excluded.
+limits 41 F All pixels are visible; extrema are −7.25 and 12.
+limits 42 U Mask labels do not establish whether get_limits excludes masked pixels.
+limits 43 U The manual does not specify whether masked pixels are excluded.
+limits 51 F All pixels are visible; extrema are −8 and 15.
+limits 52 U The manual does not specify whether masked extrema are excluded.
+limits 53 U The manual does not specify whether masked extrema are excluded.
+limits 61 F All pixels are visible; extrema are −31.5 and 48.
+limits 62 U Mask labels do not establish whether get_limits excludes masked pixels.
+limits 63 U The manual does not specify whether masked pixels are excluded.
+limits 71 U The manual does not specify whether masked extrema are excluded.
+limits 72 U The manual does not specify whether masked extrema are excluded.
+limits 73 F All pixels are visible; extrema are −15 and −2.
+limits 81 U The manual does not specify whether masked extrema are excluded.
+limits 82 U The manual does not specify whether masked pixels are excluded.
+limits 83 F All pixels are visible; extrema are −9.25 and −1.5.

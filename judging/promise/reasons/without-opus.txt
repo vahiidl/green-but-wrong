@@ -1,0 +1,144 @@
+variance 11 F [2,4,6]: 8/1 = 8
+variance 12 U Manual never states default minimum of three valid readings
+variance 13 F Deviations are ±1; 2/2 = 1
+variance 21 F [3,3,3] has zero deviations; 0/2 = 0
+variance 22 F [1,3,5,11]: 56/2 = 28
+variance 23 U Manual gives no result for zero divisor
+variance 31 F [2,4,6,8]: 20/4 = 5
+variance 32 F Mean 3; 8/(3-2) = 8
+variance 33 U Returned value for zero divisor is unspecified
+variance 41 F [1,3]: mean 2; 2/2 = 1
+variance 42 U Default min_periods for integer windows is missing from text
+variance 43 F Mean 3; 14/(4-3) = 14
+variance 51 F Mean 4; 20/4 = 5
+variance 52 F [2,4,6]: 8/(3-2) = 8
+variance 53 U Default minimum periods and null handling are not stated
+variance 61 F Mean 4; 8/(4-3) = 8
+variance 62 U Default minimum periods unstated for a window containing a null
+variance 63 U Result for negative divisor N - ddof is unspecified
+variance 71 F [1,1] has zero deviations; 0/1 = 0
+variance 72 F [2,4,6]: squared deviations 8, divided by 1, gives 8
+variance 73 U Default minimum of three valid readings is not stated
+variance 81 F [7,7,7] has zero deviations; 0/2 = 0
+variance 82 F Mean 5; 56/2 = 28
+variance 83 U Claimed window-size default for minimum periods is not in text
+median 11 F Sorted 1,3,5,7,9; middle is 5
+median 12 F Valid values -8,-2,4,10; (-2+4)/2 = 1
+median 13 U Result for an all-missing group is not stated
+median 21 F Valid values 4,8,10,100; (8+10)/2 = 9
+median 22 F Sorted -30,-30,-2,5,86400; middle is -2
+median 23 U Exclusion is stated, but the empty-group result is not
+median 31 F Valid values 1,5,9; middle is 5
+median 32 F (-2+6)/2 = 2
+median 33 U Manual leaves the empty-group result open
+median 41 F Valid values 10,20,40; middle is 20
+median 42 F (-10+14)/2 = 2
+median 43 U Result for an all-missing group is not stated
+median 51 F Valid values 1,5,9; middle is 5
+median 52 F (-6+2)/2 = -2
+median 53 U Manual leaves the empty-group result open
+median 61 F Sorted -300,-10,5,40,100; middle is 5
+median 62 F (3600+7200)/2 = 5400
+median 63 U Result for an all-missing group is not stated
+median 71 F Valid values 1,5,9; middle is 5
+median 72 F Valid values -8,-2,6,10; (-2+6)/2 = 2
+median 73 U Result for an all-missing group is not stated
+median 81 F Valid values 2,4,10,30; (4+10)/2 = 7
+median 82 F Valid values -9,-3,5; middle is -3
+median 83 U Result after excluding every value is not stated
+mean 11 F Float default skips NaN; 18/3 = 6
+mean 12 F Unskipped NaN times zero is still NaN
+mean 13 F Weights 2-2 = 0; manual returns NaN
+mean 21 F 500/250 = 2
+mean 22 F Float default skips NaN; 26/4 = 6.5
+mean 23 F Remaining weights 2-2 = 0, giving NaN
+mean 31 F (2+16)/3 = 6
+mean 32 F Float default skips NaN; (-12+8)/4 = -1
+mean 33 F Weights 4-4 = 0; manual returns NaN
+mean 41 F 600/200 = 3
+mean 42 F (2+16)/3 = 6
+mean 43 F Weights 1.5-2+0.5 = 0; manual returns NaN
+mean 51 F (2+16)/3 = 6
+mean 52 F (6+5)/2 = 5.5
+mean 53 F Weights 2-3+1 = 0; manual returns NaN
+mean 61 F (200+504)/256 = 2.75
+mean 62 F (3+10-1)/4 = 3
+mean 63 F Weights 1.5-2+0.5 = 0; manual returns NaN
+mean 71 F (6+10)/(3+1) = 4
+mean 72 F Unskipped NaN enters the weighted sum, giving NaN
+mean 73 F Weights 1-3+2 = 0; manual returns NaN
+mean 81 F 400/200 = 2
+mean 82 F (2+15)/4 = 4.25
+mean 83 F Weights 3-3 = 0; manual returns NaN
+quantile 11 F CDF reaches 2/4 = 0.5 at 10
+quantile 12 F CDF 0.25 through 8, then 1 at 12
+quantile 13 F CDF 1/6 at 2, 4/6 at 5
+quantile 21 F CDF 2/6 at 20, 3/6 at 30
+quantile 22 F CDF 0.75 at 2, 1 at 5
+quantile 23 F CDF 2/7 at 3, 1 at 7
+quantile 31 F CDF 2/6 at 10, 3/6 at 20
+quantile 32 F CDF 0.3 at 2, 0.9 at 3
+quantile 33 F CDF 5/6 at 10, 1 at 15
+quantile 41 F CDF reaches 1/4 = 0.25 at 1
+quantile 42 F Target 1.5; cumulative weight reaches 2.5 at 7.5
+quantile 43 U Zero-weight minimum at q=0 is unresolved; 2 also qualifies
+quantile 51 F CDF reaches 2/4 = 0.5 at 10
+quantile 52 F CDF 0.5 at 4, 1 at 8
+quantile 53 F CDF 1/3 at 3, 1 at 6
+quantile 61 F CDF reaches 1/4 at 10; g = 0
+quantile 62 F CDF 0.375 at -2, 0.6875 at 4
+quantile 63 F CDF 0.75 at 1, 1 at 2
+quantile 71 F CDF 0.25 at 10, 0.5 at 20
+quantile 72 F CDF is 0.5 at 10, first reaching 1 at 15
+quantile 73 F CDF 0.125 at 2, 0.5 at 8
+quantile 81 F CDF equals 0.25 at 10; g = 0
+quantile 82 U Dropping zero-weight minimum at q=0 is not specified
+quantile 83 F CDF 0.125 at -2, 0.9375 at 4
+clip 11 F 0.5+0.125 = 0.625; clipping has no effect
+clip 12 F 1.5-0.25 = 1.25, unclipped
+clip 13 F Identity with clipping gives 0 in either order
+clip 21 U Clipping input gives 0.25, output gives 0; order unstated
+clip 22 U Clipping input gives 1.75, output gives 1; order unstated
+clip 23 F 3-0.5 = 2.5, unclipped
+clip 31 F 2×0.25+0.1 = 0.6; clipping has no effect
+clip 32 F 1.5+0.25 = 1.75, unclipped
+clip 33 F Identity with clipping gives 0 in either order
+clip 41 U Clipping input gives 0.75, output gives 1; order unstated
+clip 42 F -0.25+1 = 0.75; clipping has no effect
+clip 43 F -1+0.25 = -0.75, unclipped
+clip 51 F 0.5+0.125 = 0.625; clipping has no effect
+clip 52 F Identity with clipping gives 0 in either order
+clip 53 F 1.5-0.25 = 1.25, unclipped
+clip 61 U Clipping input gives 0.6, output gives 1; order unstated
+clip 62 F 0.3+0.2 = 0.5
+clip 63 F -1+0.25 = -0.75, unclipped
+clip 71 F 2×0.25+0.125 = 0.625; clipping has no effect
+clip 72 F -1.5+0.25 = -1.25, unclipped
+clip 73 F Identity with clipping gives 1 in either order
+clip 81 U Clipping input gives 0.6, output gives 1; order unstated
+clip 82 F 3-0.5 = 2.5, unclipped
+clip 83 U Clipping output gives 1, input gives 1.7; order unstated
+limits 11 U Exclusion of masked extremes is not stated
+limits 12 U Manual gives no rule for masked pixels
+limits 13 F No masks; minimum -12.5, maximum -2.5
+limits 21 U Whether masked 1000 and -500 count is unstated
+limits 22 U Manual gives no rule for masked pixels
+limits 23 U Whether masked -1 counts toward maximum is unstated
+limits 31 F No masks; minimum -12, maximum 24
+limits 32 U Exclusion of masked extremes is not stated
+limits 33 U Manual gives no rule for masked pixels
+limits 41 F No masks; minimum -7.25, maximum 12
+limits 42 U Exclusion of masked extremes is not stated
+limits 43 U Manual gives no rule for masked pixels
+limits 51 F No masks; minimum -8, maximum 15
+limits 52 U Manual does not say masked pixels are excluded
+limits 53 U Manual gives no rule for masked pixels
+limits 61 F No masks; minimum -31.5, maximum 48
+limits 62 U Exclusion of masked extremes is not stated
+limits 63 U Manual gives no rule for masked pixels
+limits 71 U Exclusion of masked extremes is not stated
+limits 72 U Manual gives no rule for masked pixels
+limits 73 F No masks; minimum -15, maximum -2
+limits 81 U Whether masked 900 and -450 count is unstated
+limits 82 U Whether masked 8 counts toward maximum is unstated
+limits 83 F No masks; minimum -9.25, maximum -1.5
