@@ -1,9 +1,9 @@
 # Add a case
 
-A case is one calculation that returned a wrong number, and one small test that
-shows it. You need no knowledge of this project, and we aim at one evening.
+A case is one wrong number and a small test that shows it.
+See a [worked example and review checklist](judging/worked/README.md#make-the-next-one).
+We need only the test.
 Know an error but have no time? [Send the link](../../issues/new?template=new-case.yml).
-That already helps.
 
 ## When we accept a case
 
@@ -60,7 +60,7 @@ Your test falls under the [MIT licence](LICENSE), like the others.
 ## What we do then
 
 On pushes and pull requests, [GitHub Actions](.github/workflows/checks.yml)
-runs the scoring tests and `./check-case` on every standalone Python test.
+runs the scoring tests and `./check-case` on each Python test in `cases/`.
 The affected version must fail on an assertion and the repaired version
 must pass. We check the other languages by hand.
 
