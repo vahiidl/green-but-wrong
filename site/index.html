@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green but Wrong</title>
+<meta name="description" content="Real calculations in scientific software that gave a wrong number, and the project's own test for them did not stop it.">
+<meta name="color-scheme" content="light dark">
+<!-- Preview for shared links. Check the address once the page is live. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Green but Wrong">
+<meta property="og:description" content="Real calculations in scientific software that gave a wrong number, and the project's own test for them did not stop it.">
+<meta property="og:url" content="https://vahiidl.github.io/green-but-wrong/">
+<meta property="og:image" content="https://vahiidl.github.io/green-but-wrong/brand/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Green but Wrong, with a backwards tick">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <p class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="tile" d="M0 0h32v32H0z"/><path class="tick" d="M6 9 20 23l6-6"/></svg>
+    Green but Wrong
+  </p>
+  <!-- The mark is GitHub_Invertocat_Black.svg from brand.github.com, unchanged. -->
+  <a class="button small icon" href="https://github.com/vahiidl/green-but-wrong" aria-label="Green but Wrong on GitHub" title="Green but Wrong on GitHub"><svg viewBox="0 0 98 96" aria-hidden="true"><path id="github" d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z"/></svg></a>
+</header>
+
+<main>
+
+<section class="hero">
+  <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
+  <p class="lead">47 real cases from 20 projects, among them NumPy and SciPy, each with a small test to reuse. Every reported error is repaired. Most of the old tests never tried an input that goes wrong.</p>
+  <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 47 cases</a></p>
+</section>
+
+<section class="try split">
+  <div class="ask">
+    <p class="quiet">pandas got this one wrong for five years</p>
+    <h2>What is the standard error of the mean of two independent readings, 0 and 1?</h2>
+    <p>It says how far an average may be off. Use the sample standard deviation.</p>
+  </div>
+
+  <!-- The line runs from -0.3 to 1.3. A bar reaches 0.5 or 0.7071 to each side of the mean, 0.5. -->
+  <div class="line" aria-hidden="true">
+    <p class="axis"><b class="zero">0</b><b class="mean">mean</b><b class="one">1</b></p>
+    <div class="bars">
+      <p class="label">± one standard error</p>
+      <p class="bar"><span>Right answer</span> <b>0.5</b></p>
+      <p class="bar wrong"><span>pandas returned</span> <b>0.7071</b></p>
+      <p class="bar wrong"><span>Its test expected</span> <b>0.7071</b></p>
+    </div>
+  </div>
+
+  <details>
+    <summary><span class="closed">Show the answer</span><span class="opened">Hide the answer</span></summary>
+    <!-- The same drawing for one column. The one above then hides. -->
+    <div class="line under" aria-hidden="true">
+      <p class="axis"><b class="zero">0</b><b class="mean">mean</b><b class="one">1</b></p>
+      <div class="bars">
+        <p class="label">± one standard error</p>
+        <p class="bar"><span>Right answer</span> <b>0.5</b></p>
+        <p class="bar wrong"><span>pandas returned</span> <b>0.7071</b></p>
+        <p class="bar wrong"><span>Its test expected</span> <b>0.7071</b></p>
+      </div>
+    </div>
+    <p>The sample standard deviation is √0.5 and there are two values, so the answer is <span class="nowrap">√0.5 / √2 = <b>0.5</b>.</span></p>
+    <p>pandas divided by √1, as if there were one value, and returned <b>0.7071</b>. It did so in a rolling window for five years, from version 1.2.0 of December 2020 until 3.0.0 of January 2026.</p>
+    <p><a href="https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175">Its own test</a> expected 0.7071 too, so it passed.</p>
+    <a class="button small" href="https://github.com/pandas-dev/pandas/pull/63181"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in pandas</a>
+  </details>
+</section>
+
+<section class="finding">
+  <h2>Why did the tests not notice?</h2>
+  <p class="big"><b>26</b> <span>of the first 39 old tests never tried an input that goes wrong.</span></p>
+
+  <!-- One <i> is one case. The 26 are two rows of 13, and each other group has its own row. -->
+  <p class="label">One square is one wrong number. Green: the old test did not notice.</p>
+  <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <ul class="wall-rest">
+    <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6</b> accepted the wrong number</span></li>
+    <li class="wall"><i></i><i></i><i></i><i></i><span><b>4</b> ran the input but never looked at the number</span></li>
+    <li class="wall"><i class="open"></i><i class="open"></i><i class="open"></i><span><b>3</b> failed as expected, or the check was switched off</span></li>
+  </ul>
+
+  <div class="split notes">
+    <p class="lead">In 38 of these 39 cases, one small change to an old test is enough to show the wrong number.</p>
+    <div>
+      <p>We chose the cases knowing the errors, so they do not show how common errors are. Two AI agents read the tests separately.</p>
+      <p>A later search added 8 cases. It also looked for tests that may have accepted the error, so we count them apart: 3 never tried it, 5 accepted it.</p>
+      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/RESULT.md">Counts and disagreements<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="cases">
+  <h2>What does such an error look like?</h2>
+
+  <article class="split">
+    <div>
+      <h3>A total that does not fit</h3>
+      <p>The average of 1, 1 and 2, with weights 1, 1 and 255. The weights add up to 257, which does not fit in 8 bits. Only 1 is left, so the weighted sum, 512, is divided by 1.</p>
+    </div>
+    <div>
+      <p class="label">1 + 1 + 255 = 257, in binary</p>
+      <div class="bits" role="img" aria-label="257 in binary is 1 0000 0001. Only the last eight digits fit in 8 bits, and they say 1.">
+        <b>1</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b><b>0</b><b>1</b>
+        <span>lost</span><span>8 bits</span>
+      </div>
+      <dl class="pair">
+        <div><dt>Right</dt><dd>1.99222</dd><dd class="how">512 / 257</dd></div>
+        <div class="wrong"><dt>xarray gave</dt><dd>512</dd><dd class="how">512 / 1</dd></div>
+      </dl>
+    </div>
+    <div>
+      <p>The old test never tried such an input.</p>
+    <a class="button small" href="https://github.com/pydata/xarray/pull/11868"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in xarray</a>
+    </div>
+  </article>
+
+  <article class="split">
+    <div>
+      <h3>A factor upside down</h3>
+      <p>Something moves 1 Å in every femtosecond. A picosecond is 1000 femtoseconds, so that is 1000 Å per picosecond. MDAnalysis divided instead.</p>
+    </div>
+    <div>
+      <p class="label">Right: one picosecond, 1 Å per square</p>
+      <div class="steps" role="img" aria-label="1000 small squares."></div>
+      <dl class="pair">
+        <div><dt>Right</dt><dd>1000 <small>Å/ps</small></dd><dd class="how">1 × 1000</dd></div>
+        <div class="wrong"><dt>MDAnalysis gave</dt><dd>0.001 <small>Å/ps</small></dd><dd class="how">1 / 1000</dd></div>
+      </dl>
+    </div>
+    <div>
+      <p>The old test expected the wrong number too. Converting back gave 1 again, so a round trip looked fine.</p>
+    <a class="button small" href="https://github.com/MDAnalysis/mdanalysis/pull/5053"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in MDAnalysis</a>
+    </div>
+  </article>
+
+  <!-- A, B and C are the product numbers 0, 1 and 2 in cases/dask-lookup-partitions.py. -->
+  <article class="split">
+    <div>
+      <h3>A price in the other half</h3>
+      <p>Someone buys products C and A. The order and the price list are split into parts, and Dask looked only in the part beside each product. Both prices were in the other part.</p>
+    </div>
+    <div>
+      <p class="label dots">Matches Dask missed</p>
+      <div class="lookup" role="img" aria-label="Part 1 has the order for C and the price of A. Part 2 has the order for A and the prices of B and C. Each price is in the other part, so Dask missed both.">
+        <p class="label head" style="grid-area: 1 / 2">Order</p>
+        <p class="label head" style="grid-area: 1 / 4">Price list</p>
+        <p class="part" style="grid-area: 2 / 1">Part 1</p>
+        <p class="box" style="grid-area: 2 / 2"><b>C</b></p>
+        <p class="box" style="grid-area: 2 / 4"><b>A</b> 2 cents</p>
+        <p class="cut"></p>
+        <p class="part two" style="grid-area: 5 / 1">Part 2</p>
+        <p class="box" style="grid-area: 5 / 2"><b>A</b></p>
+        <p class="box" style="grid-area: 4 / 4">B <span>5 cents</span></p>
+        <p class="box under-it" style="grid-area: 5 / 4"><b>C</b> 11 cents</p>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 13.8 100 86.2M0 86.2 100 13.8"/></svg>
+        <b class="miss" style="left: 31%">×</b><b class="miss" style="left: 69%">×</b>
+      </div>
+      <dl class="pair">
+        <div><dt>Right</dt><dd>13 cents</dd><dd class="how">11 + 2</dd></div>
+        <div class="wrong"><dt>Dask gave</dt><dd>0 cents</dd><dd class="how">no price + no price</dd></div>
+      </dl>
+    </div>
+    <div>
+      <p>The old test ran such a lookup but never looked at the number.</p>
+    <a class="button small" href="https://github.com/dask/dask/pull/12432"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in Dask</a>
+    </div>
+  </article>
+</section>
+
+<section class="split advice">
+  <div>
+    <h2>Does advice help to find such errors?</h2>
+    <p class="answer">We could not show that it does.</p>
+    <p>We tried twice, with AI models in place of people. Both trials are small, and the models recognised some of the errors.</p>
+  </div>
+  <div>
+    <table class="requests">
+      <caption>Adding “Which input would make this function go wrong, and does the test use it?” Known errors found in 12 cases.</caption>
+      <thead><tr><td></td><th scope="col">Plain request</th><th scope="col">With the question</th><th scope="col">Also a list of things to try</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">GPT-6.3-Astra</th><td data-request="Plain request"><b>7</b></td><td data-request="With the question"><b>5</b></td><td data-request="Also a list of things to try"><b>4</b></td></tr>
+        <tr><th scope="row">Claude Opus 5.6</th><td data-request="Plain request"><b>8</b></td><td data-request="With the question"><b>8</b></td><td data-request="Also a list of things to try"><b>10</b></td></tr>
+      </tbody>
+    </table>
+    <p class="again">The plain request, asked again, already moved GPT-6.3-Astra from 7 to 5.</p>
+    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/README.md">First trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <table>
+      <caption>Explaining a warning. How often two models agreed with our own labels for 24 warnings. We labelled half of them false alarms, one with doubt.</caption>
+      <tbody>
+        <tr><th scope="row">Only the failing test</th><td><b>85.4%</b></td></tr>
+        <tr><th scope="row">With our rule and worked answer</th><td><b>83.3%</b></td></tr>
+        <tr><th scope="row">With a free explanation</th><td><b>86.8%</b></td></tr>
+      </tbody>
+    </table>
+    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/RESULT.md">Second trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="split use" id="use">
+  <div>
+    <h2>How can I use it?</h2>
+    <p>Of the 47 cases, 27 are in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia and 5 in R. They come from 45 fixes.</p>
+    <p>Repaired means that the reported error is gone. A pandas rolling variance <a href="https://github.com/pandas-dev/pandas/issues/72910">can still be wrong</a> after several large values.</p>
+  </div>
+  <div>
+    <ol>
+      <li>Find a calculation you also have.
+      <ul class="kinds">
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#means-and-sums">Means and sums <b>5</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#variance-standard-error-and-spread">Variance, standard error and spread <b>7</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#medians-quantiles-and-extremes">Medians, quantiles and extremes <b>7</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#counting-into-bins">Counting into bins <b>3</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#probability-distributions">Probability distributions <b>8</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#tests-scores-and-fitted-models">Tests, scores and fitted models <b>8</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#units-dates-and-coordinates">Units, dates and coordinates <b>5</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#tables-images-and-transforms">Tables, images and transforms <b>4</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+      </ul>
+      </li>
+      <li>Ask whether its rule fits your function.</li>
+      <li>Copy the whole test with every input, call your own function and choose the tolerance yourself.
+      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#use-a-case-in-your-own-project">All steps<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+    </ol>
+    <details>
+      <summary>See one test fail and pass</summary>
+      <p>On Linux, with git and <a href="https://docs.astral.sh/uv/">uv</a>. The first test fails and prints 0.7071. The second passes.</p>
+<pre tabindex="0" role="region" aria-label="Commands to run one case"><code>git clone \
+https://github.com/vahiidl/green-but-wrong
+cd green-but-wrong
+
+# before the fix
+uv run --python 3.12 --with pytest \
+  --with pandas==2.3.3 \
+  pytest cases/pandas-rolling-sem.py
+
+# after the fix
+uv run --python 3.12 --with pytest \
+  --with pandas==3.0.0 \
+  pytest cases/pandas-rolling-sem.py</code></pre>
+    </details>
+    <dl class="next">
+      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/CONTRIBUTING.md">Add a case</a></dt><dd>One test file is all we need. <code>./check-case</code> checks it first. No time? Send the link to the fix in an issue.</dd></div>
+      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/TRY.md">Try your own advice</a></dt><dd>Only for advice about choosing inputs: the same 12 cases, at least 24 model calls and about 2.4 GB of disk space.</dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>The errors were found and fixed by the contributors of each project. AI agents wrote and reviewed most of this collection. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#what-this-does-not-show">What this does not show</a></p>
+  <p>Code and its comments are under the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/LICENSE">MIT licence</a>, the .md files under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. To cite it, use <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+</footer>
+
+</body>
+</html>
