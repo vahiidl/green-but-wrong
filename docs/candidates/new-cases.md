@@ -1,5 +1,10 @@
 # Replayed candidates
 
+Start each case in the root of a clone or unpacked archive. The commands
+write local files, so use a spare copy. The pvlib and GeoCAT commands
+clone those projects. Where a step needs another checkout, use the
+upstream version named there.
+
 ## MDAnalysis speed
 
 [Report](https://github.com/MDAnalysis/mdanalysis/issues/5051) · [Fix](https://github.com/MDAnalysis/mdanalysis/pull/5053) · [LGPL 2.1 or later](https://github.com/MDAnalysis/mdanalysis/blob/51b8271d254ec5ce43e0daf8c33952147f2b2d3c/package/MDAnalysis/units.py#L8)
@@ -74,15 +79,18 @@ They failed before and passed after. The grid broke for 12 of 24 inputs
 before and none after. The repaired random run had 0 failures for each
 of 5,000 microsecond and 5,000 nanosecond inputs.
 
+Keep the copied files in `pv_checks/`. In a top-level `tests/` folder,
+pytest can load pvlib's setup during a later xarray replay.
+
 ```sh
 ./replay pvlib-sunrise
 git clone --branch v0.15.2 --depth 1 https://github.com/pvlib/pvlib-python.git pv-src
-mkdir tests
-cp pv-src/tests/{__init__,conftest,test_solarposition}.py tests/
-sed '908a\    assert (rst_ns.sunrise.dt.date == index_ns.date).all()' tests/test_solarposition.py > tests/test_changed.py
+mkdir pv_checks
+cp pv-src/tests/{__init__,conftest,test_solarposition}.py pv_checks/
+sed '908a\    assert (rst_ns.sunrise.dt.date == index_ns.date).all()' pv_checks/test_solarposition.py > pv_checks/test_changed.py
 for e in buggy fixed; do
     for t in solarposition changed; do
-        .replay/envs/pvlib-$e/bin/python -m pytest -q tests/test_$t.py::test_rise_set_transit_spa_microsecond_index
+        .replay/envs/pvlib-$e/bin/python -m pytest -q pv_checks/test_$t.py::test_rise_set_transit_spa_microsecond_index
     done
 done
 .replay/envs/pvlib-fixed/bin/python random/pvlib-sunrise.py 20261226 written
@@ -202,7 +210,8 @@ inside it. On 0.25.96, for example, mean 0.8
 and deviation 0.03 gave 0.9999999819348062. With both limits at least
 nine deviations away the normal CDF rounds to 1 at the upper end and
 the omitted lower tail is too small to affect that sum. Both corrected
-runs had zero failures in 10,000 with no allowance.
+runs had zero failures in 10,000 with no allowance. For these draws,
+return to the root of this collection after replay and use Julia 1.9.4.
 
 ```sh
 cd .replay/envs/distributions-after
