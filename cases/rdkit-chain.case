@@ -1,5 +1,5 @@
 name: rdkit-chain
-rule: The average information content of an unbranched carbon chain equals the entropy of its path counts
+rule: For an unbranched carbon chain, AvgIpc equals the entropy of the counts of matchings by size
 scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit hydrogens, single bonds and no ring. Use the default distance matrix.
 units: bits
 bug: https://github.com/rdkit/rdkit/pull/9657

@@ -55,7 +55,13 @@ done
 
 [Report](https://github.com/pvlib/pvlib-python/issues/2238) · [Fix](https://github.com/pvlib/pvlib-python/pull/2820) · [BSD 3-Clause](https://github.com/pvlib/pvlib-python/blob/8cc4e838298734b46067e40f00bc24ddb653e5ec/LICENSE)
 
-The report cited 0.11.1. The adjacent stable releases around the fix are
+The [manual](https://github.com/pvlib/pvlib-python/blob/v0.15.2/pvlib/solarposition.py#L408-L409) requires local times but leaves the day open.
+The [change](https://github.com/pvlib/pvlib-python/pull/2055) in 0.11.1 used the UTC day.
+Its [author](https://github.com/pvlib/pvlib-python/issues/2238#issuecomment-2397951866)
+explained that two sunrises can share a local date. A [maintainer](https://github.com/pvlib/pvlib-python/issues/2238#issuecomment-2393873974)
+called the change unintended. The repair restored the local date used in 0.11.0.
+
+The adjacent stable releases around the fix are
 0.15.2 and 0.16.0. The rule checks only the local day. At 40° N, 80° W
 there is a sunrise every day. At 19:00 UTC−05, adding five hours advances
 the UTC date. It cannot change which local sunrise was requested.
@@ -240,7 +246,7 @@ regression. [1.9.4](https://pypi.org/project/scanpy/1.9.4/) (24 August 2023)
 fixed the swap.
 
 Run `./replay scanpy-group-scores` with Python 3.11. The adjacent releases
-1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. The report's counts 2, 4, 8
+1.9.3 and 1.9.4 use scikit-learn 1.3.0 here. Our group counts 2, 4, 8
 gave −1.38629454 then +1.38629454 for C minus A. The target is ln(8/2).
 The old release missed 40 of 81 comparisons. The new one missed none.
 The two commands in `cases/scanpy-group-scores.py` use the same release
@@ -343,7 +349,7 @@ Run `./replay stan-log-falling-factorial` or the two commands in
 `cases/stan-log-falling-factorial.cpp`. Stan Math 2.9.0 with Boost 1.58
 gave 1.38629436 and 2.10.0 with Boost 1.60 gave 3.17805383. The old
 formula divided 4! by 3! instead of (4 − 3)!. Three descending factors
-give 4 × 3 × 2 = 24. The report's example and control reproduced. For
+give 4 × 3 × 2 = 24. We took (4, 3) from the old test and added our own control. For
 two picks from four both denominators are 2!. This was the only passing
 pair among the 20 replay inputs on 2.9.0.
 
@@ -428,7 +434,7 @@ without warning. On the same input the restored network predicted 0
 on the parent and 3 on the fix. In-memory binary archives gave the
 same results.
 
-This reproduces the report's smaller example. I did not rerun the
+This one-layer example is ours. I did not rerun the report’s MNIST
 classifier or verify the reported 88.4481% and 19.7533% accuracies.
 
 I [ran the layer](../../logs/history-mlpack-batch-norm.log) on all 16

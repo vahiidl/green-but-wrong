@@ -8,7 +8,7 @@ library(matrixStats)
 
 # Row variance with a supplied mean must agree for array and matrix storage.
 array_variance <- function(x) {
-    rowVars(array(x, c(1, 2, 2)), dim. = c(1, 4), center = mean(x))[1]
+    rowVars(array(x, c(1, 2, 2)), dim. = c(1L, 4L), center = mean(x))[1]
 }
 
 # Around 2.5 the squared distances sum to 2.25 + 0.25 + 0.25 + 2.25 = 5.

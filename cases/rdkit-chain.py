@@ -22,7 +22,7 @@ def path_entropy(n):
 
 
 def test_chain_information_matches_path_counts():
-    """For a straight carbon chain, AvgIpc is the entropy of the path counts."""
+    """For a carbon chain, group matchings by size and take the entropy of their counts."""
     # Keep the absolute allowance in RDKit's testIpc, in bits.
     # https://github.com/rdkit/rdkit/blob/Release_2026_09_1/rdkit/Chem/UnitTestGraphDescriptors_2.py#L108-L125
     for n in (120, 119, 60, 5):

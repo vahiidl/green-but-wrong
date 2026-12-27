@@ -10,7 +10,7 @@ run: r-array-variance-before broken 1855ccdbcda625bdeaca1e6512fc3738941f67fc
 run: r-array-variance-after holds fdab1bc6d2957ddd30388a8818b89471bb316f1f
 
 setup: library(matrixStats)
-setup: firstVar <- function(x) rowVars(array(x, c(1,2,2)), dim.=c(1,4), center=mean(x))[1]
+setup: firstVar <- function(x) rowVars(array(x, c(1,2,2)), dim.=c(1L,4L), center=mean(x))[1]
 example: variance of a row containing 1 to 4 | firstVar(1:4) | 1.6666666666666667
 example source: The mean is 2.5. Squared deviations sum to 2.25 + 0.25 + 0.25 + 2.25 = 5, so the sample variance is 5/3.
 sizes: 4

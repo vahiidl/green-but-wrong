@@ -85,7 +85,7 @@ from the first 39, leaving 38.
 | never tried an input that goes wrong | 26 | 3 | 2 | 31 |
 | accepted the wrong number | 6 | 5 | 0 | 11 |
 | ran the input but never looked at the number | 3 | 0 | 1 | 4 |
-| failed as expected or was switched off | 3 | 0 | 0 | 3 |
+| failed as expected or did not run | 3 | 0 | 0 | 3 |
 
 In 37 of those 38 cases, [a small test change](reasons/trials/README.md)
 exposed the wrong number before the fix and passed afterwards.
