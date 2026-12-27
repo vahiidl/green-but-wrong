@@ -18,8 +18,8 @@ until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-p
 Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
 expected 0.7071. **pandas 3.0.0 gives 0.5.**
 
-On Linux with git and [uv](https://docs.astral.sh/uv/), run one command
-at a time. Skip the first two if you already have a clone.
+On Linux with [uv](https://docs.astral.sh/uv/), run each command separately.
+Inside a clone or unpacked archive, skip `git clone` and `cd`.
 
 ```bash
 git clone https://github.com/vahiidl/green-but-wrong
@@ -61,12 +61,12 @@ Even after a fix, a pandas rolling variance can
 allows 0.1% for its four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
 allows 1% after [random trials found errors up to 0.4%](random/RESULT.md?plain=1#L66).
 
-Step 3 uses Bash on Linux. Python tests need uv, which fetches Python, pytest and
-the library for that command. The xarray and GeoCAT tests also need git.
+Step 3 uses Bash on Linux. uv fetches Python, pytest and the library.
+xarray and GeoCAT also need git.
 C++ tests use `g++` with C++17 and git, except mlpack, which uses curl, GNU tar,
 xz and ar in place of git. Julia and R tests need Docker. All but Distributions.jl
 and performance also need git. The Julia integer mean test uses `sed` too.
-Where a command has `git clone --revision`, git must be 2.49 or newer.
+`git clone --revision` needs git 2.49 or newer.
 Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 
 ## Why did the old tests not notice?
@@ -161,9 +161,10 @@ the errors, and these are errors we already knew.
 - [Repeat every case](docs/checker.md) with Blood. Standalone tests need no Blood.
 - [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
 - [Cite the project](CITATION.cff) with [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)
-  for the original 47 cases. For later work, include the full commit ID
-  from `git rev-parse HEAD` and link to that commit.
+  for the original 47 cases. Otherwise link the exact commit. Get its ID
+  with `git rev-parse HEAD` in a clone, `unzip -z file.zip` or
+  `gzip -dc file.tar.gz | git get-tar-commit-id` for GitHub archives.
 
-The errors were found and fixed by the contributors of each project. Every case
-links to their work. Code and its comments are under the [MIT licence](LICENSE),
+Project contributors found and fixed the errors. Each case links to their work.
+Code and comments are under the [MIT licence](LICENSE),
 the `.md` files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

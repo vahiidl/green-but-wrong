@@ -22,8 +22,9 @@ Check your own inputs before drawing conclusions about your data.
 
 ## Try it in your Python environment
 
-Activate the environment you use for your work. From the root of
-[a clone](../README.md), run the command below your package's table.
+Activate the environment you use for your work. From the folder containing
+[`README.md`](../README.md) and `cases/` in a clone or unpacked archive,
+run the command below your package's table.
 It uses your installed packages and pytest. It installs nothing.
 To run just one test, keep only its path after `-q`. For Dask, the pair
 needs both the array and dataframe dependencies.
