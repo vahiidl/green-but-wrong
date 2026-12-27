@@ -35,7 +35,7 @@
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
   <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. We ran selected checks across 22 projects, without running full suites.</p>
-  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>, all fixed in the source code. GeoCAT-comp also failed on PyPI but passed on GitHub’s newer release.</p>
+  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>. The fixes awaited release. GeoCAT-comp also failed on PyPI but passed on GitHub’s newer release.</p>
   <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
 </section>
 
@@ -92,7 +92,7 @@
   <div class="split notes">
     <p class="lead">In 37 of these 38 cases, one small change to an old test is enough to show the wrong number.</p>
     <div>
-      <p>These are the first 39 cases after we <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#ridgecv-correction">withdrew RidgeCV</a>. Two AI agents read the tests separately. We chose known errors, so the counts cannot tell us how common errors are.</p>
+      <p>We kept 38 of the first 39 cases after we <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#ridgecv-correction">withdrew RidgeCV</a>. Two AI agents read the tests separately. We chose known errors, so the counts cannot tell us how common errors are.</p>
       <p>The other 8 cases in v1.0 came from a search that also looked for tests that accepted the error. Of these, 3 never tried it and 5 accepted it.</p>
       <p>Of the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#additions">3 cases added since v1.0</a>, 2 never tried the input and 1 never checked the number. That brings the first group to <b>26 + 3 + 2 = 31 of 49</b>.</p>
       <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/RESULT.md">Counts and disagreements<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
@@ -182,28 +182,29 @@
   <div>
     <h2>Does advice help to find such errors?</h2>
     <p class="answer">We could not show that it does.</p>
-    <p>Both trials used AI models. Across the input requests GPT said it might recognise 5 of 12 errors and Claude 8. We included tentative recall, so the role of memory is uncertain.</p>
+    <p>In the input trial, GPT said it might recognise 5 of 12 errors and Claude 8. The role of memory is uncertain.</p>
+    <a class="go" href="https://github.com/vahiidl/green-but-wrong/tree/main/judging">Trials and follow-ups<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
   <div>
     <table class="requests">
-      <caption>Adding “Which input would make this function go wrong, and does the test use it?” Cases where any of three suggestions exposed the error, out of 12.</caption>
-      <thead><tr><td></td><th scope="col">Plain request</th><th scope="col">With the question</th><th scope="col">Also a list of things to try</th></tr></thead>
+      <caption>We counted each of 12 errors if any of three inputs exposed it. The extra question was “Which input would make this function go wrong, and does the test use it?”</caption>
+      <thead><tr><td></td><th scope="col">Plain request</th><th scope="col">With the question</th><th scope="col">Question and hints</th></tr></thead>
       <tbody>
-        <tr><th scope="row">GPT-6.3-Astra</th><td data-request="Plain request"><b>7</b></td><td data-request="With the question"><b>5</b></td><td data-request="Also a list of things to try"><b>4</b></td></tr>
-        <tr><th scope="row">Claude Opus 5.6</th><td data-request="Plain request"><b>8</b></td><td data-request="With the question"><b>8</b></td><td data-request="Also a list of things to try"><b>10</b></td></tr>
+        <tr><th scope="row">GPT-6.3-Astra</th><td data-request="Plain request"><b>7</b></td><td data-request="With the question"><b>5</b></td><td data-request="Question and hints"><b>4</b></td></tr>
+        <tr><th scope="row">Claude Opus 5.6</th><td data-request="Plain request"><b>8</b></td><td data-request="With the question"><b>8</b></td><td data-request="Question and hints"><b>10</b></td></tr>
       </tbody>
     </table>
-    <p class="again">The plain request, asked again, already moved GPT-6.3-Astra from 7 to 5.</p>
-    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/README.md">First trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <p class="again">Repeating the plain request with GPT gave 5 instead of 7.</p>
+    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/README.md">Input trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
     <table>
-      <caption>Explaining a warning. How often two models agreed with our own labels for 24 warnings. We labelled half of them false alarms, one with doubt.</caption>
+      <caption>Agreement with our labels. Each format had 144 judgements (24 warnings × 2 models × 3 repeats). We labelled half the warnings false alarms, one with doubt.</caption>
       <tbody>
         <tr><th scope="row">Only the failing test</th><td><b>85.4%</b></td></tr>
         <tr><th scope="row">With our rule and worked answer</th><td><b>83.3%</b></td></tr>
         <tr><th scope="row">With a free explanation</th><td><b>86.8%</b></td></tr>
       </tbody>
     </table>
-    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/RESULT.md">Second trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/RESULT.md">Warning trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
 

@@ -5,7 +5,7 @@ In 31 of 49 cases the old check never tried an input that goes wrong.
 We ran selected checks without running full suites.
 
 On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
-[six wrong answers](cases/versions.md#release-checks-on-27-december-2026), all fixed in the source code.
+[six wrong answers](cases/versions.md#release-checks-on-27-december-2026). The fixes awaited release.
 [GeoCAT-comp](cases/versions.md#geocat-comp) also failed on PyPI’s latest version
 but passed on GitHub’s newer release.
 
@@ -15,10 +15,11 @@ Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and review
 The [sample standard deviation](cases/pandas-rolling-sem.py#L15-L19) is √0.5,
 so the standard error is √0.5 / √2 = **0.5**.
 
-pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
-until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
+pandas gave **0.7071** in a rolling window for
+[five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error)
+from 1.2.0 in December 2020.
 Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
-expected 0.7071. **pandas 3.0.0 gives 0.5.**
+expected 0.7071. **pandas 3.0.0 (January 2026) gives 0.5.**
 
 On Linux with [uv](https://docs.astral.sh/uv/), run each command separately.
 Inside a clone or unpacked archive, skip `git clone` and `cd`.
@@ -38,11 +39,9 @@ gave 1 again, so a round trip looked fine.
 ## What is here
 
 **[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects.
-Each gives a rule, actual and expected results, the fix and a
-standalone test in Python, C++, Julia, R or Fortran. One checks
+One Boost.Math fix covers three cases. Each case gives a rule, results
+and a standalone test in Python, C++, Julia, R or Fortran. One checks
 [array dimensions](cases/mdanalysis-frames.py) alone.
-Even after a fix, a pandas rolling variance can
-[still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
 ## Use a case in your own project
 
@@ -50,9 +49,9 @@ Even after a fix, a pandas rolling variance can
 
 1. [Find your calculation](cases/README.md) and open its test. If nothing
    fits, try the [checklist](CHECKLIST.md).
-2. Read `scope` in the matching `.case` file. Does your function promise the
-   same thing? For a lower median, the answer for 1 and 2 is 1. For a
-   midpoint median it is 1.5.
+2. Read `scope` in the matching `.case` file. Where the manual is silent,
+   check our assumptions. For 1 and 2, the lower median is 1 and the
+   midpoint median is 1.5.
 3. Copy the test to an empty folder. Run its two header commands there,
    removing the leading `#`, `//` or `!`. The first fails and prints the wrong
    result. The second passes.
@@ -60,9 +59,11 @@ Even after a fix, a pandas rolling variance can
    and explain your expected answers. Name Python files `test_….py` or
    `…_test.py` so pytest finds them.
 
-**Choose a tolerance for your inputs.** The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
-allows 0.1% for its four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
-allows 1% after [random trials found errors up to 0.4%](random/RESULT.md?plain=1#L66).
+The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
+allows 0.1% for four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
+allows 1% after [random draws found errors up to 0.4%](random/RESULT.md?plain=1#L66).
+Both let one reading leave the window. With several large ones
+[the error can persist](https://github.com/pandas-dev/pandas/issues/72910).
 
 Step 3 uses Bash on Linux. uv fetches Python, pytest and the library.
 xarray and GeoCAT also need git.
@@ -75,8 +76,8 @@ Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 ## Why did the old tests not notice?
 
 After checking the [old documentation](docs/contracts.md), we
-[withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction),
-one of four “never looked” cases in v1.0.
+[withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction)
+from the first 39, leaving 38.
 
 | The old test | 38 of the first 39 | 8 more in v1.0 | [3 since v1.0](docs/candidates/after-v1.md#additions) | All 49 |
 |---|---:|---:|---:|---:|
@@ -85,9 +86,8 @@ one of four “never looked” cases in v1.0.
 | ran the input but never looked at the number | 3 | 0 | 1 | 4 |
 | failed as expected or was switched off | 3 | 0 | 0 | 3 |
 
-In 37 of those 38 cases, one small change to an old test is enough to show
-the wrong number, such as another input or a corrected expected value.
-[We ran each change](reasons/trials/README.md) before and after the fix.
+In 37 of those 38 cases, [a small test change](reasons/trials/README.md)
+exposed the wrong number before the fix and passed afterwards.
 
 Two AI agents independently classified what the selected check did.
 They agreed on 37 of the first 39 and all 8 others in v1.0.
@@ -95,33 +95,34 @@ They agreed on 37 of the first 39 and all 8 others in v1.0.
 
 ## Does advice help to find such errors?
 
-Two trials with AI models **could not show that it does**.
+Two small AI trials **could not show that it does**.
 
-**Asking for inputs.** We counted a case if any of three suggestions
-exposed the known error.
+**[Asking for inputs](judging/first-line/README.md).** A case counted
+if any of three suggestions exposed the known error.
 
 | Request | GPT-6.3-Astra | Claude Opus 5.6 |
 |---|---:|---:|
 | Suggest further inputs | 7 of 12 | 8 of 12 |
-| Also: "Which input would make this function go wrong, and does the test use it?" | 5 | 8 |
-| Also a list of things to try, such as a zero or unequal weights | 4 | 10 |
+| Add “Which input would make this function go wrong, and does the test use it?” | 5 | 8 |
+| Keep the question and add hints such as zero or unequal weights | 4 | 10 |
 
-Repeating the plain request alone [found 5 instead of 7](judging/first-line/repeat/).
-We scored inputs by comparing versions before and after the fix.
-That cannot tell us who would notice the error without the fix.
-[Result](judging/first-line/README.md) ·
-[one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
+Repeating the plain request with GPT [found 5 instead of 7](judging/first-line/repeat/).
+[Comparing versions](judging/first-line/README.md#one-answer-and-its-score)
+cannot tell us who would notice the error without the fix.
 
-**Explaining a warning.** Two models judged 24 warnings three times each.
-Agreement with [our labels](judging/RESULT.md) was 85.4% with the failing test,
-83.3% with our rule and worked answer added, and 86.8% with a free explanation.
+**[Explaining a warning](judging/RESULT.md).** For each format, two models
+judged 24 warnings three times each. Agreement with our labels was 85.4%
+with the failing test, 83.3% with our rule and worked answer added,
+and 86.8% with a free explanation.
 
-Both trials are small. Across the input requests GPT said it might
+Across input requests GPT said it might
 [recognise](judging/first-line/recognised.csv) 5 of 12 errors and Claude 8.
 We included tentative recall, so the role of memory is uncertain.
 [Try your advice](judging/first-line/TRY.md) on the same 12 cases with at least
 24 model calls and about 2.4 GB of disk space.
 
+To judge predictions, we tried [asking for a manual quote](judging/quote/)
+and later [giving readers written rules](judging/promise/).
 We haven't tested our [checklist](CHECKLIST.md) with people or shown it helps.
 [Find a guide for a gap in your tests](docs/testing-guides.md).
 
@@ -148,7 +149,7 @@ two in 18 and 19 of 20 runs. The agent recognised eight cases.
   on pandas 3.0.0. It allowed earlier windows and large offsets.
   All 10,000 draws in the [narrower scope](cases/pandas-rolling-sem.case#L3) passed.
 - **That a model would answer the same way twice.** We kept the original
-  answers so you can check the scoring. You can rerun every case.
+  answers so you can check the scoring.
 
 ## Learned from
 
