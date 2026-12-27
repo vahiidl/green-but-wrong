@@ -1,7 +1,7 @@
 # Does it help judges to know what the function must do?
 
 **Keep the written promises for further testing.** With them, two
-AI readers left 17 of 144 predictions open. Without them, another
+AI readers could not settle 17 of 144 predictions. Without them, another
 pair left 46 open. Three of six cases cleared our [threshold](PLAN.md)
 of at least three fewer open predictions each.
 

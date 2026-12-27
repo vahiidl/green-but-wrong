@@ -1,19 +1,49 @@
-# Running the trial
+# What the trials showed
 
-We tested [asking for a sentence from the manual](quote/) and then
-[giving judges a written promise](promise/) for the same predictions.
+Neither AI trial showed that advice helped. [Suggesting inputs](first-line/)
+tested whether a model could expose an error. [Judging warnings](RESULT.md)
+tested whether an explanation helped a model tell errors from false alarms.
 
-To practise judging a proposed test by hand, use the
-[independent review packet](review/). The instructions below cover the warning trial.
+## How should we judge an expected result?
 
-Read [the plan](PLAN.md) and [the isolation check](ISOLATION.md). Use Python 3 on Linux. Scoring uses the archived texts and replies. It checks every request hash without Git or a model login. To run new sessions, set `TMPDIR` to an existing private scratch folder and sign in to both command line clients.
+These follow-ups tested the scoring method. An **open** prediction is
+one that at least one reader could not settle from the supplied text.
+
+- [Asking for one input](expected/) produced too many unusable answers
+  and reader disagreements. The [three-input revision](expected-three/)
+  met the limits on two new errors but missed them on two earlier ones.
+- [Asking for a quote](quote/) left 36 of 72 predictions open either way.
+  [Giving readers written promises](promise/) left 17 of 144 open
+  against 46 without. All extra catches came from masked pixels.
+- [Judge twelve predictions yourself](review/) or see what happened
+  when we [gave readers five more rules](review/second/).
+
+## Check the warning scores
+
+Use Python 3 on Linux, from the repository root. Scoring checks the archived
+requests and replies without Git or a model login.
+
+1. Copy the `label,side` columns from [selected.csv](selected.csv) to
+   `sides.csv` with header `warning,side`. Change `real` to `real error`
+   and `false alarm` to `not a real error`.
+2. Run `python3 judging/score.py sides.csv`. To test the schedule, pilot,
+   retries and scoring, run `python3 -m unittest discover -s judging`.
+
+<details>
+<summary>How the warning sessions ran</summary>
+
+See [the plan](PLAN.md) and [the isolation check](ISOLATION.md).
+New sessions need both command line clients signed in and `TMPDIR`
+set to a private scratch folder.
 
 - `python3 judging/run.py pilot` uses only the two examples in the script. Both judges returned readable answers. We kept the wording.
 - `python3 judging/run.py trial COMMIT --existing-tests include` reads both texts from the named Git commit. Use `omit` to remove the final paragraph about existing tests from both texts and the facts-only check.
 - The runner shuffles all 432 judgements and 48 separate checks with seed 20261226. It runs up to four sessions at once. Run the same command again after a stop. A completed answer stays in place. A failed command stops the run. Only an unreadable reply gets a second attempt, saved separately.
 - `raw/manifest.json` records the full text commit, the setting, the seed and a SHA-256 checksum of each exact UTF-8 request. The two models and all repeats use the same request for a given warning and version. Both resuming and scoring check the manifest.
-- `python3 -m unittest discover -s judging` checks the schedule, pilot, retries and scoring.
-- After committing the raw answers, copy the `label,side` columns from [selected.csv](selected.csv) to `sides.csv` with header `warning,side`. Change `real` to `real error` and `false alarm` to `not a real error`. Run `python3 judging/score.py sides.csv`.
+
+Commit new answers before scoring them.
+
+</details>
 
 ## Reading the scores
 

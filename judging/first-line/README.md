@@ -3,8 +3,8 @@
 **No difference shown for either change.** Asking which input would make
 the function go wrong found two fewer cases with GPT-6.3-Astra and the
 same number with Claude Opus 5.6. The [plan](PLAN.md) required two more
-with each. Adding the hint took the combined count from 13 to 14. It
-needed to reach 15. Leave the checklist unchanged.
+with each. Adding the hint took the sum across models from 13 to 14,
+short of 15. A case found by both models counts twice in that sum.
 
 Each cell counts cases where a suggested input exposed the recorded
 error. The last two columns drop a case for that model across all three
@@ -14,10 +14,10 @@ requests if it recognised the error in any answer.
 |---|---|---:|---:|---:|---:|
 | GPT-6.3-Astra | 1. Inputs | 7/12 | 4/12 | 3/7 | 1/7 |
 | | 2. Add question | 5/12 | 3/12 | 0/7 | 0/7 |
-| | 3. Add hint | 4/12 | 3/12 | 0/7 | 0/7 |
+| | 3. Question and hint | 4/12 | 3/12 | 0/7 | 0/7 |
 | Claude Opus 5.6 | 1. Inputs | 8/12 | 6/12 | 1/4 | 0/4 |
 | | 2. Add question | 8/12 | 6/12 | 2/4 | 1/4 |
-| | 3. Add hint | 10/12 | 8/12 | 3/4 | 3/4 |
+| | 3. Question and hint | 10/12 | 8/12 | 3/4 | 3/4 |
 
 We drew 12 of 14 eligible Python cases. All 72 [answers](answers/) were
 readable on the first attempt. Of 216 [pieces](scores.csv), 20 failed to

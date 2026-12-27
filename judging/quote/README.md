@@ -1,6 +1,7 @@
 # Does asking for a quote leave fewer predictions open?
 
-**Drop the request.** Both prompts left 36 of 72 predictions open.
+**Drop the request.** With either prompt, readers could not settle
+36 of 72 predictions from the text.
 Neither model improved its total. Yet the writers sometimes flagged
 a gap that mattered, including two tests that caught a real error.
 
