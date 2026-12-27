@@ -35,9 +35,9 @@ In both examples the old test expected the wrong number. More often it
 
 ## What is here
 
-**[All 49 cases](cases/README.md)**: 47 fixes in 21 projects, among them NumPy,
+**[All 50 cases](cases/README.md)** cover 48 fixes in 22 projects, among them NumPy,
 SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 29 cases
-are in Python, 10 in C++, 5 in Julia and 5 in R. Each has a rule, the wrong
+are in Python, 10 in C++, 5 in Julia, 5 in R and 1 in Fortran. Each has a rule, the wrong
 and right numbers, a link to the fix and a standalone test.
 Each fix corrects the reported error. A pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
@@ -52,7 +52,7 @@ Each fix corrects the reported error. A pandas rolling variance can
    same thing? For a lower median, the answer for 1 and 2 is 1. For a
    midpoint median it is 1.5.
 3. Copy the test to an empty folder. Run its two header commands there,
-   removing the leading `#` or `//`. The first fails and prints the wrong
+   removing the leading `#`, `//` or `!`. The first fails and prints the wrong
    number. The second passes.
 4. Call your function in the test. Keep every input, including loops,
    and explain your expected answers. Name Python files `test_….py` or
@@ -68,6 +68,7 @@ C++ tests use `g++` with C++17 and git, except mlpack, which uses curl, GNU tar,
 xz and ar in place of git. Julia and R tests need Docker. All but Distributions.jl
 and performance also need git. The Julia integer mean test uses `sed` too.
 Where a command has `git clone --revision`, git must be 2.49 or newer.
+Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 
 ## Why did the old tests not notice?
 

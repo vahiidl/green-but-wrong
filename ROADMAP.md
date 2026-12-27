@@ -11,7 +11,7 @@ In this order:
    everything else here.
 2. **Cases from people who know a field.** One needs a repaired error, a right number
    worked out by hand and one test file. The [guide](CONTRIBUTING.md) is meant for one evening.
-   Fortran is missing altogether. We count such cases apart from the first 39,
+   We count new cases apart from the first 39,
    because each was chosen for a different reason.
 3. **Advice that is shown to help.** Our two trials did not show that ours does.
    The next one asks for the input and the expected number, and counts an answer

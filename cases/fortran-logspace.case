@@ -1,0 +1,39 @@
+name: fortran-logspace
+rule: Three logarithmically spaced points must have the geometric mean in the middle
+scope: logspace(a, b, 3, 4.0d0) with default integers a and b from -8 to 8, including equal and decreasing endpoints.
+units: dimensionless
+bug: https://github.com/fortran-lang/stdlib/issues/1055
+fix: https://github.com/fortran-lang/stdlib/pull/1129
+language: fortran
+run: stdlib-before broken fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041
+run: stdlib-after holds dae9d4b5006d0605e62cb13fa9d504c4463dc1c3
+
+prepare: mkdir -p {env}
+prepare: curl -fsSL https://codeload.github.com/fortran-lang/stdlib/tar.gz/{version} -o {env}/src.tar.gz
+prepare: tar -C {env} --strip-components=1 -xzf {env}/src.tar.gz
+prepare: uv venv --python 3.12 {env}/venv
+prepare: uv pip install --python {env}/venv/bin/python fypp==3.2
+prepare: cmake -E chdir {env} cmake -B build -DCMAKE_PROGRAM_PATH:PATH=venv/bin -DCMAKE_Fortran_COMPILER=gfortran -DBUILD_TESTING=OFF -DSTDLIB_BITSETS=OFF -DFIND_BLAS=OFF
+prepare: cmake --build {env}/build --target fortran_stdlib_math
+
+# Run the same pre-repair tests against both libraries.
+prepare: curl -fsSL https://raw.githubusercontent.com/fortran-lang/test-drive/9c3401e30dbd2da1add77aaa252a4c6928fe39a1/src/testdrive.F90 -o {env}/testdrive.F90
+prepare: curl -fsSL https://raw.githubusercontent.com/fortran-lang/stdlib/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90 -o {env}/old.f90
+prepare: gfortran -J{env} -I{env}/build/src/math/mod_files/fortran_stdlib_math -I{env}/build/src/core/mod_files/fortran_stdlib_core {env}/testdrive.F90 {env}/old.f90 {env}/build/src/math/libfortran_stdlib_math.a -o {env}/test_logspace
+own tests: test_logspace
+
+setup: use stdlib_math, only: logspace
+setup: implicit none
+setup: logical, parameter :: middle(3) = [.false., .true., .false.]
+example: between 1 and 4 | sum(logspace(0, 1, 3, 4.0d0), mask=middle) | 2
+example source: The two ratios must agree. The positive solution of x / 1 = 4 / x is 2
+sizes: 1
+one a: 0 | -8 | -1 | 1 | 8
+one b: 1 | -8 | -1 | 0 | 8
+result: sum(logspace({a}, {b}, 3, 4.0d0), mask=middle)
+reference: 2.0d0 ** (({a}) + ({b}))
+rtol: 0
+tolerance reason: The midpoint is the square root of (4^a times 4^b). All expected values are exactly representable powers of two.
+show: exponents {a} and {b}
+show result: middle value
+show reference: geometric mean

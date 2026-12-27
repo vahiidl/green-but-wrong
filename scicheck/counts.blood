@@ -12,7 +12,7 @@ pub struct Counts {
     broken: u64 = 0
 }
 
-/// Python and C++ compare before formatting. R and Julia send two doubles.
+/// Python and C++ compare before formatting. R, Julia and Fortran send two doubles.
 priv fn verdict_of(c: Case, line: str) -> str fails { Broken } {
     let pair = line.trim().split(" ")
     if pair.len() == 3 { return pair[2].clone() }

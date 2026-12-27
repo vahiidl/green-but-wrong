@@ -7,16 +7,17 @@ unset CDPATH PYTEST_ADDOPTS
 # Keep git's advice out of the output.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=advice.detachedHead GIT_CONFIG_VALUE_0=false
 file=$1
-if [ $# -ne 1 ] || [ ! -f "$file" ]; then echo "Usage: ./check-case cases/<project>-<topic>.py (or .cpp, .jl, .R)"; exit 2; fi
+if [ $# -ne 1 ] || [ ! -f "$file" ]; then echo "Usage: ./check-case cases/<project>-<topic>.py (or .cpp, .f90, .jl, .R)"; exit 2; fi
 name=$(basename -- "$file")
 problems=0
 problem() { echo "PROBLEM: $*"; problems=$((problems + 1)); }
 
 case $name in
   *.cpp) mark='// ' start='git clone|\(' ;;
+  *.f90) mark='! ' start='\(' ;;
   *.py) mark='# ' start='uv run' ;;
   *.jl|*.R) mark='# ' start='git clone|docker' ;;
-  *) echo "PROBLEM: the file must end in .py, .cpp, .jl or .R"; exit 2 ;;
+  *) echo "PROBLEM: the file must end in .py, .cpp, .f90, .jl or .R"; exit 2 ;;
 esac
 # The header is the block of comments at the top.
 header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
@@ -29,7 +30,7 @@ if [ ${#commands[@]} -ne 2 ]; then
   exit 1
 fi
 missing=
-for tool in timeout uv git docker g++ curl tar ar; do
+for tool in timeout uv git docker g++ gfortran cmake curl tar ar; do
   case $tool in
     timeout) used=yes ;;
     git) used=$(grep -E 'git clone|git\+https' <<< "${commands[*]}") ;;
@@ -57,6 +58,9 @@ reached() {
       if [ $status -eq 0 ]; then grep -q ' passed\|^[0-9]* passed' <<< "$summary"
       else grep -q '[0-9] failed' <<< "$summary" && grep -Eq '^E  +(assert |.*AssertionError)' "$work/$1.txt"; fi ;;
     *.cpp) find "$work/$1" -maxdepth 1 -type f -perm -u+x | grep -q . ;;
+    *.f90)
+      if [ $status -eq 0 ]; then grep -qx 'PASS' "$work/$1.txt"
+      else grep -q '^ERROR STOP assertion failed: ' "$work/$1.txt"; fi ;;
     *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" ;;
     *.R) [ $status -eq 0 ] || grep -Eq 'not (all )?TRUE|Expected' "$work/$1.txt" ;;
   esac
@@ -66,6 +70,7 @@ show() {
   case $name in
     *.py) lines=$(grep -E '^E  |^[Ee]rror|^ERROR|No solution' "$work/$1.txt" | head -n 8) ;;
     *.jl) lines=$(grep -E 'Evaluated:|Test Failed|ERROR' "$work/$1.txt" | head -n 8) ;;
+    *.f90) lines=$(grep -E '^Expected |^ERROR STOP assertion failed: ' "$work/$1.txt" | head -n 8) ;;
     *) lines= ;;
   esac
   printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'

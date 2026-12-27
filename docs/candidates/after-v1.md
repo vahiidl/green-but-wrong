@@ -54,3 +54,35 @@ After `./replay mdanalysis-frames`, run
 All nine combinations of frame and atom counts passed, as did 1,000
 seeded draws from those combinations. On 2.10.0 all nine failed.
 The scope uses even splits. An uneven split could raise an exception.
+
+## Fortran stdlib · the middle of a logarithmic grid
+
+[Report](https://github.com/fortran-lang/stdlib/issues/1055) ·
+[repair](https://github.com/fortran-lang/stdlib/pull/1129) ·
+[test](../../cases/fortran-logspace.f90) · [rule](../../cases/fortran-logspace.case)
+
+**Never tried it.** Of the [six old checks](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L23-L37),
+only [one](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L211-L226)
+used integer endpoints. It took five points from exponent 1 to 5.
+Every exponent was a whole number. All six checks passed on both the
+repair commit and its parent. Replay runs the old file on both.
+
+The report used `logspace(10, 23, 3)`. We reproduced its first value,
+1,410,065,408 instead of 10,000,000,000, with gfortran 16.2.1.
+Our smaller example avoids integer overflow. With [a real base of 4 and
+integer endpoints](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/doc/specs/stdlib_math.md#L186-L237),
+`logspace(0, 1, 3, 4.0d0)` should give 1, 2, 4. The
+[integer array](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/src/math/stdlib_math_logspace.fypp#L69-L75)
+lost the half in the middle exponent. That gave 4⁰ = **1** instead
+of √4 = **2**. The repair keeps the fraction.
+
+For exponents a and b the midpoint is √(4ᵃ × 4ᵇ) = 2ᵃ⁺ᵇ.
+Of the 289 ordered pairs from −8 through 8, the old version failed on
+the 144 with an odd sum. The repair passed every pair and 10,000 seeded
+draws from the same range. After `./replay fortran-logspace`, run
+
+```bash
+m=.replay/envs/stdlib-after/build/src/math
+gfortran -I"$m/mod_files/fortran_stdlib_math" random/fortran-logspace.f90 "$m/libfortran_stdlib_math.a" -o .replay/sample
+.replay/sample 20261226 written
+```

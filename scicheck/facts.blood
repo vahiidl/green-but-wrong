@@ -30,7 +30,7 @@ pub fn facts(c: Case) -> str {
 pub fn check_worked(w: Worked, line: str, c: Case) -> (bool, str) fails { Broken } {
     let actual = line.split(" ")[0].clone()
     let counts = Counts {}
-    let matches = if c.language != "r" {
+    let matches = if c.language != "r" && c.language != "fortran" {
         !observe(mut counts, c, line)?
     } else { agree(read_float(actual)?, read_float(w.expected)?, c.rtol, c.atol) }
     let mark = if matches { "matches" } else { "differs" }

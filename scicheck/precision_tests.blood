@@ -80,7 +80,7 @@ test "worked integer answers outside the adapter precision are refused" {
         ""
     } catch { Broken { message } => message }
     assert digits.contains("without underscores")
-    for (lang, value) in [("cplusplus", "18446744073709551617"), ("r", "9007199254740993"), ("julia", "18446744073709551617"), ("r", "+9007199254740993e0"), ("r", "-9007199254740993.0")] {
+    for (lang, value) in [("cplusplus", "18446744073709551617"), ("r", "9007199254740993"), ("fortran", "9007199254740993"), ("julia", "18446744073709551617"), ("r", "+9007199254740993e0"), ("r", "-9007199254740993.0")] {
         let error = try {
             let _ = parse_rule("name: t\nlanguage: $lang\nresult: 0\nreference: 0\nexample: unit | 0 | $value")?
             ""

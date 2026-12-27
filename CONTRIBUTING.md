@@ -25,9 +25,11 @@ That already helps.
 
 1. Find the last normal release with the error and the first one without it, leaving out
    release candidates. The repair often names them, or look in the release notes.
+   If there is no release with the fix yet, use the repair commit and its parent.
 2. Copy [this test](cases/pandas-rolling-sem.py) to `cases/<project>-<topic>.py`. For
    other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
-   [Julia](cases/distributions-truncated-quantile.jl) or [R](cases/performance-nagelkerke.R) test.
+   [Fortran](cases/fortran-logspace.f90), [Julia](cases/distributions-truncated-quantile.jl)
+   or [R](cases/performance-nagelkerke.R) test.
 3. Change the lines at the top: links to the repair and to the report if there is one, both versions,
    the wrong number, and one command per version. Use the new filename in both
    commands, without `cases/`. Each runs in a folder with only that file.

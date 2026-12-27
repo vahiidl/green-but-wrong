@@ -12,6 +12,20 @@ test "a program is written in the language's own terms" {
     assert c.runs[0].version == "abc"
 }
 
+test "Fortran prints one double for a worked example and two per trial" {
+    provide { std.sys.Host } {
+        let l = parse_language(read_input("../languages/fortran.language")?)?
+        let c = parse_case(read_input("../cases/fortran-logspace.case")?)?
+        let trials = grid_of(c, l.list_open, l.list_close)?.trials
+        let program = generate(l, c, trials)
+        assert program.contains("print '(g0.17)', sum(logspace(")
+        assert program.contains("print '(g0.17,1x,g0.17)', sum(logspace(")
+        let (right, _) = check_worked(c.examples[0], "2.0000000000000000", c)?
+        let (wrong, _) = check_worked(c.examples[0], "1.0000000000000000", c)?
+        assert right && !wrong
+    }
+}
+
 test "values with spaces stay one argument" {
     let l = parse_language(COMPILED)?
     let cmd = command_of(l, "run {x} -o{y}", ["x", "y"], ["a b", "c"], 5)

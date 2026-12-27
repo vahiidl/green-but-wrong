@@ -31,6 +31,7 @@ in v1.0. A dagger (†) marks [cases added since v1.0](../docs/candidates/after-
 | [Listing every element of an integer range must preserve its mean](julia-range-mean.jl) | Statistics.jl, Julia | 2.30584e+18 | −6.91753e+18 | never tried it | [fix](https://github.com/JuliaStats/Statistics.jl/pull/150) · [case](julia-range-mean.case) |
 | [Reversing the operands must preserve the sum of a matrix and an integer](r-mixed-addition.R) | matrixStats, R | 2 | 2.5 | never tried it | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d) · [case](r-mixed-addition.case) |
 | [A chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator](dask-cumulative-product.py) | dask, Python | 3.75 | 2 | never tried it | [fix](https://github.com/dask/dask/pull/12097) · [case](dask-cumulative-product.case) |
+| [Three logarithmically spaced points must have the geometric mean in the middle](fortran-logspace.f90) | stdlib †, Fortran | 1 | 2 | never tried it | [fix](https://github.com/fortran-lang/stdlib/pull/1129) · [case](fortran-logspace.case) |
 
 ## Variance, standard error and spread
 

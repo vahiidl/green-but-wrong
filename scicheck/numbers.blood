@@ -109,7 +109,7 @@ template<class Actual, class Reference> std::string sc_compare(Actual a, Referen
 /// original digits for comparison, including answers in scientific notation.
 pub fn check_answers(c: Case) fails { Broken } {
     if c.language == "python" { return }
-    let limit = if c.language == "r" { 9007199254740992.0 } else { 18446744073709551616.0 }
+    let limit = if c.language == "r" || c.language == "fortran" { 9007199254740992.0 } else { 18446744073709551616.0 }
     for w in c.examples {
         if std.f64.abs(read_float(w.expected)?) >= limit {
             fail Broken { message: "worked answer ${w.expected} is outside the supported range for ${c.language}. Write the difference instead and subtract a common offset." }

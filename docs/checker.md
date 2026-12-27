@@ -4,7 +4,7 @@ You do not need this program to use the tests in `cases/`. It installs the
 versions before and after each fix, tries many small inputs on both and writes
 the [logs](../logs/). It can also check a rule you write for your own code.
 
-**Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23.
+**Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. Fortran, R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23.
 
 ## First ten minutes
 
@@ -115,7 +115,7 @@ The local timeout is 30 seconds per command, adjustable with `--timeout SECONDS`
 From the root of this repository, run one command at a time. A fresh replay
 replaces the versions in `.replay/envs/`, even if another run is using them.
 To replay the whole collection you also need git, uv, g++ with C++17,
-curl, GNU tar, xz, ar and Docker.
+gcc, gfortran, CMake, Make, curl, GNU tar, xz, ar and Docker.
 
     ./replay list                         # validate and count inputs without running projects
     ./replay xarray-weighted-mean         # install and replay one case

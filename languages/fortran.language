@@ -1,0 +1,10 @@
+# Build against the math target of Fortran stdlib.
+extension: f90
+before: program trial
+probe: print '(g0.17)', {expression}
+trial: print '(g0.17,1x,g0.17)', {result}, {reference}
+after: end program
+build: gfortran -I{env}/build/src/math/mod_files/fortran_stdlib_math {program} {env}/build/src/math/libfortran_stdlib_math.a -o {binary}
+run: {binary}
+own tests: {env}/{target}
+results: exit status
