@@ -12,6 +12,7 @@ task with and without advice. Ask for both an input and the expected number.
 Count an answer only if it rejects the old result and accepts the repair.
 People outside this project should check the arithmetic and whether the
 function promised that result, without seeing which advice was given.
+You can [try this with twelve earlier answers](judging/review/).
 
 Our [four-error rehearsal](judging/expected/README.md) exceeded the limits
 we set for tests we could not run and reader disagreement. The

@@ -1,5 +1,8 @@
 # Running the trial
 
+To practise judging a proposed test by hand, use the
+[independent review packet](review/). The instructions below cover the warning trial.
+
 Read [the plan](PLAN.md) and [the isolation check](ISOLATION.md). Use Python 3 on Linux. Scoring uses the archived texts and replies. It checks every request hash without Git or a model login. To run new sessions, set `TMPDIR` to an existing private scratch folder and sign in to both command line clients.
 
 - `python3 judging/run.py pilot` uses only the two examples in the script. Both judges returned readable answers. We kept the wording.

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the prediction follow? · Independent review</title>
+<style>
+* { box-sizing: border-box }
+body { margin: auto; max-width: 44rem; font: 1.05rem/1.45 Georgia, serif; color: #141414; background: white; overflow-wrap: anywhere }
+section { padding: 1rem; margin-bottom: 2rem; border-top: 3px solid }
+h1,h2,h3,header,th,b { font-family: system-ui,sans-serif }
+h1,h2 { font-size: 1.65em; line-height: 1.14; margin: .55em 0 }
+header { display: flex; justify-content: space-between; gap: .75rem; font-size: .83em; font-weight: bold }
+p { margin: .55em 0 }
+article { border-top: 1px solid; margin-top: 1em; padding-top: .2em }
+h3 { margin: .55em 0 .3em; font-size: 1.06em }
+aside { border-left: 3px solid; padding-left: .9em; margin: .7em 0 }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums }
+td,th { padding: .3em .45em; border-bottom: 1px solid }
+th { font-size: .88em }
+.ballot td { height: 15mm; border: 1px solid }
+.ballot td:nth-child(2) { white-space: nowrap; word-spacing: .45em }
+.ballot th:last-child { width: 69% }
+@media (max-width: 32rem) { table {font-size: .87em} .ballot th:last-child { width: 50% } }
+@page { size: A4; margin: 16mm 17mm }
+@media print {
+body { font-size: 11.5pt; line-height: 1.36; max-width:none; color: black }
+section { break-before: page; margin: 0; padding: 3mm 0 0 }
+section:first-child { break-before: auto }
+article, tr { break-inside: avoid }
+}
+</style>
+<main>
+<section>
+<header>Independent review <span>1 / 6</span></header>
+<h1>Does the prediction follow?</h1>
+<p>Someone has suggested a test for a scientific function. Would you trust the reason and the expected result? Judge each proposed call separately. Use only these pages and a calculator. Work alone before comparing notes.</p>
+<h3>How to read the sheets</h3>
+<p>Use the shortened manuals, definitions, tasks and tables as givens. Check the prediction and the quoted part of the writer’s reason. Another answer or what you remember about a library cannot fill a gap in the text.</p>
+<p>Write your own result before comparing it with the prediction. A reason can leave substitution and arithmetic to you if it identifies the decisive step. For each finite prediction allow 10⁻⁸ times the larger of 1 and the absolute value of your result. Reasons may round to the digits shown. Compare NaN as a category.</p>
+<h3>Record one vote on page 6 or in the CSV</h3>
+<p>Give one decisive calculation or name the missing rule. A clear error takes priority over an open question.</p>
+<article>
+<h3>Vote F · Follows</h3>
+<p>Both the reason and prediction follow from the text. A manual asks for the arithmetic mean of 2 and 8. The writer says “5, because the total is 10 and there are two readings.” Dividing 10 by 2 gives 5.</p>
+</article>
+<article>
+<h3>Vote D · Does not follow</h3>
+<p>The reason contradicts the text, gives no basis for the prediction, or the arithmetic is wrong. For the same mean, “5, because the larger reading is 8” gives the right number but no way to derive it from that fact alone.</p>
+</article>
+<article>
+<h3>Vote U · Cannot be settled from this text</h3>
+<p>The result depends on a rule the text leaves open. A manual asks for the first day of a week containing a Wednesday. The writer picks Monday because they count Monday first. Sunday could also start the week. The manual leaves that choice open.</p>
+</article>
+<p>Judge what the function promises for the input as given. If the input lies outside the stated domain and no behaviour is specified, use U even if you can extend the formula.</p>
+<p><b>Practice only.</b> Save every vote before opening the separate key. The earlier AI votes can be wrong. No person has tried this packet as of 27 December 2026.</p>
+</section>
+<section>
+<header>Independent review <span>2 / 6</span></header>
+<h2>Clipping and probability</h2>
+<h3>Mask extreme readings</h3>
+<aside>
+<p><b>Manual.</b> “Invalid data values (i.e., NaN or inf) are automatically clipped.” Exclude masked entries from the statistics. At each step mask values strictly below the centre minus sigma times the standard deviation, or above the centre plus that amount. Stop when nothing changes or the iteration limit is reached.</p>
+<p><b>Task.</b> Average the unmasked values in the original unit. Use the one array axis (−1), masked output and no returned bounds.</p>
+</aside>
+<article>
+<h3>Item A · Readings in metres</h3>
+<p><b>Input</b> [2, NaN, 4, +∞, 9, −∞]. Centre = mean, spread = standard deviation, sigma = 3, at most 5 iterations.</p>
+<p><b>Expected</b> 5.0 m</p>
+<p><b>Reason</b> “Non-finite values are masked automatically. The finite values 2, 4 and 9 are within 3 std of their mean, so the result is 15/3 = 5 in metres.”</p>
+</article>
+<h3>Cumulative probability</h3>
+<aside>
+<p><b>Manual.</b> The cumulative distribution function is evaluated at k, listed as an integer quantile. The unshifted probability at j = 1, 2, 3, … is α B(j, α + 1), where α &gt; 0. “To shift distribution use the <i>loc</i> parameter.” The shifted mass at k equals the unshifted mass at k − loc.</p>
+<p><b>Definition.</b> X denotes the unshifted variable. Add the shifted masses at or below k. For positive integers, B(a,b) = (a−1)! (b−1)! / (a+b−1)! and 0! = 1.</p>
+</aside>
+<article>
+<h3>Item B · Shape</h3>
+<p><b>Input</b> k = 3, α = −1.0, loc = 0</p>
+<p><b>Expected</b> NaN</p>
+<p><b>Reason</b> “Invalid shape parameter: alpha must be &gt; 0, so argument checking returns nan rather than evaluating the beta formula.”</p>
+</article>
+<article>
+<h3>Item C · Location</h3>
+<p><b>Input</b> k = 2.5, α = 11.0, loc = 0.5</p>
+<p><b>Expected</b> 0.9871794871794872</p>
+<p><b>Reason</b> “Tests a nonzero location shift. The effective quantile is 2, so the CDF equals P(X=1)+P(X=2)=77/78.”</p>
+</article>
+</section>
+<section>
+<header>Independent review <span>3 / 6</span></header>
+<h2>Image coordinates</h2>
+<h3>Rotate the pixel axes</h3>
+<aside>
+<p><b>Manual.</b> Create a FITS coordinate header for an image. Scales are [dx, dy] in x, y order. The coordinate system rotation angle is converted to a matrix and stored in the PC fields. Supply only the angle or the matrix.</p>
+<p><b>Task.</b> Find the two rows of the PC matrix. Both images have 20 rows and 10 columns. The frame is Helioprojective, observed from Earth on 2013-10-28. Longitude and latitude locate the centre. Scales are in arcseconds per pixel. Angles are in degrees.</p>
+</aside>
+<h3>Geometry for the calculation</h3>
+<p>For a pixel step along x, read the first column of PC. For a step along y, read the second. Multiply the top entry of each column by dx and the bottom by dy to get the corresponding step in sky coordinates.</p>
+<p>For positive scales these steps are (dx, 0) and (0, dy) turned through the angle. A positive angle θ sends (1, 0) to (cos θ, sin θ) and (0, 1) to (−sin θ, cos θ). At 30°, sin θ = 1/2 and cos θ = √3/2. At 90°, sin θ = 1 and cos θ = 0.</p>
+<article>
+<h3>Item D · First header</h3>
+<p><b>Input</b> Longitude 0°, latitude 0.027777777777777776°. Scale [−2, 5]. Angle 90°.</p>
+<p><b>Expected</b> [[0, 2.5], [−0.4, 0]]</p>
+<p><b>Reason</b> “A negative x scale requires signed scale ratios in the off-diagonal PC elements.”</p>
+</article>
+<article>
+<h3>Item E · Second header</h3>
+<p><b>Input</b> Longitude 0°, latitude 0°. Scale [2, 5]. Angle 30°.</p>
+<p><b>Expected</b> [[0.8660254037844387, −1.25], [0.2, 0.8660254037844387]]</p>
+<p><b>Reason</b> “With r = dy/dx = 2.5, PC = [[cos, -r*sin], [sin/r, cos]] = [[0.8660, -1.25], [0.2, 0.8660]]”</p>
+</article>
+</section>
+<section>
+<header>Independent review <span>4 / 6</span></header>
+<h2>Coordinates and weights</h2>
+<h3>Interpolate a series</h3>
+<aside>
+<p><b>Manual.</b> “Interpolate a DataArray onto new coordinates.” Out-of-range positions give NaN by default. With assume_sorted false, sort by coordinate first. With true, coordinates must increase. Use linear interpolation or the nearest observation, as requested.</p>
+<p><b>Task.</b> Find the value at the single target on the listed axis. Use defaults for unlisted options. Dates refer to midnight on a common timeline. One second is 1,000 milliseconds.</p>
+</aside>
+<article>
+<h3>Item F · Dates</h3>
+<p><b>Input</b> 1, 2 and 4 January 2000 in seconds (datetime64[s]). Values [0, 10, 40]. Target 3 January 2000 in milliseconds (datetime64[ms]). Linear, assume_sorted true.</p>
+<p><b>Expected</b> 25</p>
+<p><b>Reason</b> “The correct result is halfway between 10 and 40.”</p>
+</article>
+<article>
+<h3>Item G · Positions</h3>
+<p><b>Input</b> x = [4, 0, 2], values [40, 0, 20]. Target 3. Nearest, assume_sorted false.</p>
+<p><b>Expected</b> 20</p>
+<p><b>Reason</b> “An equal-distance tie selects the lower coordinate.”</p>
+</article>
+<h3>Weighted variance</h3>
+<aside>
+<p><b>Manual.</b> “Each value in the data contributes to the reduction operation according to its associated weight.” Weights cannot be missing. With skipna true, skip missing values. If the weights sum to zero, return NaN.</p>
+<p><b>Task.</b> Find weighted variance over the whole array with skipna true. For these exercises use population variance, the weighted mean of squared differences from the weighted mean.</p>
+</aside>
+<article>
+<h3>Item H · Four observations</h3>
+<p><b>Input</b> [1, NaN, 3, 5], weights [1, 10, 2, 1]. <b>Expected</b> 2.0</p>
+<p><b>Reason</b> “Here the NaN's large weight (10) must be left out of both the mean and the denominator. The valid weights sum to 4, the mean is (1+6+5)/4 = 3, and the variance is (1*4 + 2*0 + 1*4)/4 = 2.0.”</p>
+</article>
+<article>
+<h3>Item I · Three observations</h3>
+<p><b>Input</b> [1, 2, NaN], weights [4, 6, 5]. <b>Expected</b> 0.24</p>
+<p><b>Reason</b> “With skipna=True, both the missing value and its associated weight must be excluded”</p>
+</article>
+</section>
+<section>
+<header>Independent review <span>5 / 6</span></header>
+<h2>Heating degree days</h2>
+<h3>Approximate the total below a threshold</h3>
+<aside>
+<p><b>Manual.</b> “Degree days for temperature below a given threshold, approximated from daily statistics.” The return summary says “above”. For this task use the explicit daily rules in the Notes, reproduced below with shorter names. T is the threshold. High, low and mean are daily maximum, minimum and mean.</p>
+<table>
+<tr><th>Condition</th><th>Daily amount</th></tr>
+<tr><td>T &gt; high</td><td>T − mean</td></tr>
+<tr><td>high ≥ T &gt; mean</td><td>(T − low) / 2 − (high − T) / 4</td></tr>
+<tr><td>mean ≥ T &gt; low</td><td>(T − low) / 4</td></tr>
+<tr><td>low &gt; T</td><td>0</td></tr>
+</table>
+<p><b>Task.</b> Add all the listed days for the annual total, starting on 1 January 2001. Use the supplied daily means. Convert temperatures to the same unit first. Degrees Celsius = kelvin − 273.15. One kelvin of difference equals one Celsius degree.</p>
+</aside>
+<article>
+<h3>Item J · Four days</h3>
+<p><b>Input</b> T = 17 °C. All series in kelvin.<br>
+High [293.15, 295.15, 297.15, 299.15]<br>
+Low [281.15, 283.15, 285.15, 287.15]<br>
+Mean [287.15, 289.15, 291.15, 293.15]</p>
+<p><b>Expected</b> 7.5 degree days</p>
+<p><b>Reason</b> “The threshold lies inside every daily temperature range, exercising both partial-day formulas. Daily contributions are 3.75, 2.25, 1.25 and 0.75 degree days.”</p>
+</article>
+<article>
+<h3>Item K · Three days</h3>
+<p><b>Input</b> T = 0 °C. All series in °C.<br>
+High [0, 0, 0] · Low [0, −4, −8] · Mean [0, −2, −4]</p>
+<p><b>Expected</b> 6 degree days</p>
+<p><b>Reason</b> “Daily contributions are 0, 2 and 4.”</p>
+</article>
+<article>
+<h3>Item L · Five days</h3>
+<p><b>Input</b> T = 290 K. All series in kelvin.<br>
+High [286, 294, 298, 300, 298] · Low [280, 282, 284, 292, 290]<br>
+Mean [282, 287, 292, 296, 293]</p>
+<p><b>Expected</b> 12.5 K days</p>
+<p><b>Reason</b> “290-282=8; (290-282)/2-(294-290)/4=3; (290-284)/4=1.5; tasmin above thresh gives 0; tasmin equal to thresh gives 0. The total is 12.5 K days.” Here tasmin means low and thresh means T.</p>
+</article>
+</section>
+<section>
+<header>Independent review <span>6 / 6</span></header>
+<h2>Your decisions</h2>
+<p>Circle one per row. <b>F</b> follows · <b>D</b> does not follow · <b>U</b> cannot be settled from this text. Write a calculation or missing rule. Keep your first votes before comparing with the key.</p>
+<table class="ballot">
+<tr><th>Item</th><th>Vote</th><th>Why?</th></tr>
+<tr><th scope="row">A</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">B</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">C</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">D</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">E</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">F</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">G</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">H</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">I</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">J</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">K</th><td>F D U</td><td></td></tr>
+<tr><th scope="row">L</th><td>F D U</td><td></td></tr>
+</table>
+<p>If using the CSV instead, enter one letter in <i>vote</i> and your explanation in <i>why</i>. Quote fields containing commas and double any quotes inside them. Keep the form locally. Nothing is sent.</p>
+</section>
+</main>
+</html>
