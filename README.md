@@ -122,8 +122,8 @@ We included tentative recall, so the role of memory is uncertain.
 [Try your advice](judging/first-line/TRY.md) on the same 12 cases with at least
 24 model calls and about 2.4 GB of disk space.
 
-The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
-has not been shown to help, and we have not tried it with people.
+We haven't tested our [checklist](CHECKLIST.md) with people or shown it helps.
+[Find a guide for a gap in your tests](docs/testing-guides.md).
 
 ## Could an existing tool have found them?
 
