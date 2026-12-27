@@ -71,24 +71,23 @@ Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 
 ## Why did the old tests not notice?
 
-We checked the [affected versions’ documentation](docs/contracts.md) and
-[removed RidgeCV](docs/candidates/after-v1.md#ridgecv-correction).
-The original v1.0 study counted it among the four checks that never looked.
-Here are the retained cases from that study, before [later additions](docs/candidates/after-v1.md#additions).
+After checking the [old documentation](docs/contracts.md), we
+[withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction),
+one of four “never looked” cases in v1.0.
 
-| The old test | 38 of the first 39 | 8 added later |
-|---|---:|---:|
-| never tried an input that goes wrong | 26 | 3 |
-| compared the wrong number and accepted it | 6 | 5 |
-| ran the input but never looked at the number | 3 | 0 |
-| failed as expected, or the check was switched off | 3 | 0 |
+| The old test | 38 of the first 39 | 8 more in v1.0 | [3 since v1.0](docs/candidates/after-v1.md#additions) | All 49 |
+|---|---:|---:|---:|---:|
+| never tried an input that goes wrong | 26 | 3 | 2 | 31 |
+| accepted the wrong number | 6 | 5 | 0 | 11 |
+| ran the input but never looked at the number | 3 | 0 | 1 | 4 |
+| failed as expected or was switched off | 3 | 0 | 0 | 3 |
 
 In 37 of those 38 cases, one small change to an old test is enough to show
 the wrong number, such as another input or a corrected expected value.
 [We ran each change](reasons/trials/README.md) before and after the fix.
 
 Two AI agents read the tests separately. They agreed on 37 of the first 39
-and on all 8 later cases. [Counts and disagreements](reasons/RESULT.md)
+and on all 8 others in v1.0. [Counts and disagreements](reasons/RESULT.md)
 
 ## Does advice help to find such errors?
 
