@@ -136,8 +136,8 @@ the errors, and these are errors we already knew.
 - **How common such errors are.** We chose the cases knowing the errors. The
   later eight come from a search in other fields that also looked for old tests
   that may have accepted the error, so we count them apart.
-- **Anything about whole test suites.** In 35 of the
-  first 39 cases at least one of them passed normally on the version with the error.
+- **Anything about whole test suites.** In 35 of the first 39 cases,
+  at least one selected check passed normally before the fix.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
   failure as first written. We then said more exactly where the other 20 hold, and
