@@ -30,6 +30,10 @@ Ruff and TypeScript instructions to keep one project-wide agent file
 - [pandas · AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md)
 - [Our checklist · CHECKLIST.md](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md)
 
+**Scope correction before scoring, 27 December.** NumPy's seven-line
+file inserts its whole page from [TESTS.rst](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst).
+Use that text starting at line 7, as the directive specifies.
+
 ## How to read each cell
 
 Two AI readers independently use the same files. Apply these tests to
