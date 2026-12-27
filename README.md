@@ -38,8 +38,9 @@ gave 1 again, so a round trip looked fine.
 ## What is here
 
 **[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects.
-Each gives a rule, wrong and right numbers, the fix and a
-standalone test in Python, C++, Julia, R or Fortran.
+Each gives a rule, actual and expected results, the fix and a
+standalone test in Python, C++, Julia, R or Fortran. One checks
+[array dimensions](cases/mdanalysis-frames.py) alone.
 Even after a fix, a pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
@@ -54,7 +55,7 @@ Even after a fix, a pandas rolling variance can
    midpoint median it is 1.5.
 3. Copy the test to an empty folder. Run its two header commands there,
    removing the leading `#`, `//` or `!`. The first fails and prints the wrong
-   number. The second passes.
+   result. The second passes.
 4. Call your function in the test. Keep every input, including loops,
    and explain your expected answers. Name Python files `test_….py` or
    `…_test.py` so pytest finds them.
@@ -88,15 +89,16 @@ In 37 of those 38 cases, one small change to an old test is enough to show
 the wrong number, such as another input or a corrected expected value.
 [We ran each change](reasons/trials/README.md) before and after the fix.
 
-Two AI agents read the tests separately. They agreed on 37 of the first 39
-and on all 8 others in v1.0. [Counts and disagreements](reasons/RESULT.md)
+Two AI agents independently classified what the selected check did.
+They agreed on 37 of the first 39 and all 8 others in v1.0.
+[Counts and disagreements](reasons/RESULT.md)
 
 ## Does advice help to find such errors?
 
 Two trials with AI models **could not show that it does**.
 
-**Asking for inputs.** We counted how often the models’ inputs exposed
-the known error in 12 old tests.
+**Asking for inputs.** We counted a case if any of three suggestions
+exposed the known error.
 
 | Request | GPT-6.3-Astra | Claude Opus 5.6 |
 |---|---:|---:|
@@ -114,11 +116,11 @@ That cannot tell us who would notice the error without the fix.
 Agreement with [our labels](judging/RESULT.md) was 85.4% with the failing test,
 83.3% with our rule and worked answer added, and 86.8% with a free explanation.
 
-Both trials are small. In the input trial, GPT [recognised](judging/first-line/recognised.csv)
-5 of 12 errors and Claude 8 of 12, so much of the result may be memory.
-If you have advice about choosing inputs, you can
-[try it](judging/first-line/TRY.md) on the same 12 cases, with at least 24 model calls and about
-2.4 GB of disk space.
+Both trials are small. Across the input requests GPT said it might
+[recognise](judging/first-line/recognised.csv) 5 of 12 errors and Claude 8.
+We included tentative recall, so the role of memory is uncertain.
+[Try your advice](judging/first-line/TRY.md) on the same 12 cases with at least
+24 model calls and about 2.4 GB of disk space.
 
 The [checklist](CHECKLIST.md) sums up on one page what we saw in the cases. It
 has not been shown to help, and we have not tried it with people.

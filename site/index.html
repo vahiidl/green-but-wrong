@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Green but Wrong</title>
-<meta name="description" content="Real calculations in scientific software that gave a wrong number, and the project's own test for them did not stop it.">
+<meta name="description" content="Wrong results in scientific software, the checks that missed them and tests you can run.">
 <meta name="color-scheme" content="light dark">
 <!-- Preview for shared links. Check the address once the page is live. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Green but Wrong">
-<meta property="og:description" content="Real calculations in scientific software that gave a wrong number, and the project's own test for them did not stop it.">
+<meta property="og:description" content="Wrong results in scientific software, the checks that missed them and tests you can run.">
 <meta property="og:url" content="https://vahiidl.github.io/green-but-wrong/">
 <meta property="og:image" content="https://vahiidl.github.io/green-but-wrong/brand/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -35,7 +35,7 @@
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
   <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. We ran selected checks across 22 projects, without running full suites.</p>
-  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>, all fixed in the source code.</p>
+  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>, all fixed in the source code. GeoCAT-comp also failed on PyPI but passed on GitHub’s newer release.</p>
   <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
 </section>
 
@@ -182,11 +182,11 @@
   <div>
     <h2>Does advice help to find such errors?</h2>
     <p class="answer">We could not show that it does.</p>
-    <p>Both trials used AI models. In the input trial GPT recognised 5 of 12 errors and Claude 8 of 12, so much of the result may be memory.</p>
+    <p>Both trials used AI models. Across the input requests GPT said it might recognise 5 of 12 errors and Claude 8. We included tentative recall, so the role of memory is uncertain.</p>
   </div>
   <div>
     <table class="requests">
-      <caption>Adding “Which input would make this function go wrong, and does the test use it?” Known errors found in 12 cases.</caption>
+      <caption>Adding “Which input would make this function go wrong, and does the test use it?” Cases where any of three suggestions exposed the error, out of 12.</caption>
       <thead><tr><td></td><th scope="col">Plain request</th><th scope="col">With the question</th><th scope="col">Also a list of things to try</th></tr></thead>
       <tbody>
         <tr><th scope="row">GPT-6.3-Astra</th><td data-request="Plain request"><b>7</b></td><td data-request="With the question"><b>5</b></td><td data-request="Also a list of things to try"><b>4</b></td></tr>
@@ -212,7 +212,7 @@
     <h2>How can I use it?</h2>
     <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Check my versions</a></p>
     <p>Run a test locally. <a href="https://github.com/pandas-dev/pandas/issues/72910">Other inputs can still fail.</a></p>
-    <p>47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran.</p>
+    <p>47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One checks <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">array dimensions</a> alone.</p>
   </div>
   <div>
     <ol>

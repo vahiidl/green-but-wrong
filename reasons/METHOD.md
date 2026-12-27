@@ -29,6 +29,10 @@ We publish both answers, the share on which they agree, and every disagreement w
 
 # Second pass
 
+**Reading the results.** The definitions below are the original instructions.
+“Never tried” describes the selected check. We cannot rule out a different
+check elsewhere in the suite that would have exposed the error.
+
 Written after the first pass. The first answers stay unchanged in `first-pass/`. They agreed on 32 of 39 main reasons (Cohen's kappa 0.76). The disagreements showed that the list mixed what a test does with why. The second pass therefore asks a factual question first and then uses labels from earlier studies. Both readers work separately again.
 
 **1. What happens if the wrong result meets the old assertion?** Take the closest existing test of the function before the fix and link its assertion. One answer:
