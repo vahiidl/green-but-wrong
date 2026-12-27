@@ -1,0 +1,33 @@
+"""Tests of the comparison and input boundary, without any model calls."""
+
+import unittest
+
+from checks import check, entries, run, variance
+
+
+class Format(unittest.TestCase):
+    def test_duplicates(self):
+        same, conflict, _ = entries('[{"a":1,"a":1},{"a":1,"a":2},{}]')
+        self.assertEqual(same, {"a": 1})
+        self.assertIn("conflict", conflict)
+        for text in ('[{}]', 'invalid', '[{}, {}, {}, {}]'):
+            self.assertEqual(entries(text), [None] * 3)
+
+    def test_categories_and_pairs(self):
+        self.assertEqual(check(float("nan"), "nan")[0], "match")
+        self.assertEqual(check(2, "nan")[0], "miss")
+        self.assertEqual(check((1, 2), [1, 2.01])[0], "miss")
+        self.assertEqual(check((1, 2), [1, 2.00000001])[0], "match")
+        self.assertRaises(AssertionError, check, 1, [1])
+
+    def test_data_only(self):
+        row = dict(input={"values": [2, 4], "window": 2, "ddof": 1},
+                   expected=2, reason="Squared distances total two.")
+        for bad in (None, {}, dict(row, reason=""), dict(row, code="1+1"),
+                    dict(row, input=dict(row["input"], window=True))):
+            self.assertEqual(run(variance, bad)[0], "unusable")
+
+    def test_missing_quote_does_not_change_score(self):
+        row = dict(input={"x": 1}, expected=1, reason="Identity.")
+        for version in (row, dict(row, quote="NONE"), dict(row, quote="copied")):
+            self.assertEqual(run(lambda x: x, version)[0], "match")

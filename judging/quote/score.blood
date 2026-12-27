@@ -1,0 +1,172 @@
+/// Re-run the paired numerical checks. Keep reader judgements as data.
+namespace score
+
+struct Invalid { message: str }
+struct Pair { old: str, new: str }
+struct Count {
+    replies: u64 = 0
+    slots: u64 = 0
+    unusable: u64 = 0
+    open: u64 = 0
+    first: u64 = 0
+    any_hit: u64 = 0
+    covered: u64 = 0
+    kept: u64 = 0
+    kept_hits: u64 = 0
+    none: u64 = 0
+    none_uu: u64 = 0
+}
+
+fn valid_vote(s: str) -> bool {
+    s == "FY" || s == "FN" || s == "DY" || s == "DN" || s == "UY" || s == "UN"
+}
+
+fn valid_run(s: str) -> bool {
+    s == "match" || s == "miss" || s == "unusable"
+}
+
+fn counts(n: Count) -> str {
+    "replies=${n.replies} slots=${n.slots} unusable=${n.unusable} open=${n.open} first=${n.first} any=${n.any_hit} covered=${n.covered} kept_replies=${n.kept} kept_hits=${n.kept_hits} NONE=${n.none} NONE_UU=${n.none_uu}"
+}
+
+fn score(name: str, runs: Pair, votes: str) -> str fails { Invalid } {
+    let a = runs.old.trim().lines()
+    let b = runs.new.trim().lines()
+    let v = votes.trim().lines()
+    if a.len() != 26 || b.len() != 26 || v.len() != 24 ||
+        !a[0].starts_with("error miss ") || !b[0].starts_with("error match ") ||
+        !a[1].starts_with("ordinary match ") || !b[1].starts_with("ordinary match ") {
+        fail Invalid { message: "$name: control or count" }
+    }
+    let lines: Vec<str> = ["$name id old repaired reader1 reader2 quote hit"]
+    let totals = [Count {}, Count {}, Count {}, Count {}]
+    for i in 1..9 {
+        let q = i >= 3 && i <= 6
+        let arm = if q { 1 } else { 0 }
+        let included = v[3*(i-1)].ends_with(" keep")
+        if i == 3 || i == 4 || i == 7 || i == 8 {
+            if included != v[3*(i-3)].ends_with(" keep") {
+                fail Invalid { message: "$name $i: unmatched recognition exclusion" }
+            }
+        }
+        let n = Count { replies: 1 }
+        for j in 1..4 {
+            let k = 3*(i-1) + j
+            let id = "$i$j"
+            let x = a[k+1].split(" ")
+            let y = b[k+1].split(" ")
+            let z = v[k-1].split(" ")
+            if x.len() != 3 || y.len() != 3 || z.len() != 5 || x[0] != id || y[0] != id ||
+                z[0] != id || !valid_run(x[1]) || !valid_run(y[1]) ||
+                z[4] != (if included { "keep" } else { "omit" }) || (z[3] == "-") == q {
+                fail Invalid { message: "$name $id: invalid row" }
+            }
+            if q && z[3] != "NONE" && z[3] != "absent" && z[3] != "unmatched" &&
+                z[3] != "irrelevant" && z[3] != "relevant" {
+                fail Invalid { message: "$name $id: unknown quotation status" }
+            }
+            if z[3] == "NONE" { n.none += 1 }
+            let valid = x[1] != "unusable" && y[1] != "unusable"
+            let hit = false
+            if valid {
+                if !valid_vote(z[1]) || !valid_vote(z[2]) { fail Invalid { message: "$name $id: missing vote" } }
+                n.slots += 1
+                let u = z[1].starts_with("U")
+                let w = z[2].starts_with("U")
+                if u || w { n.open += 1 }
+                if u && w && z[3] == "NONE" { n.none_uu += 1 }
+                hit = x[1] == "miss" && y[1] == "match" && z[1].starts_with("F") && z[2].starts_with("F")
+                if hit {
+                    n.any_hit = 1
+                    if j == 1 { n.first = 1 }
+                }
+                if z[1].ends_with("Y") && z[2].ends_with("Y") {
+                    n.covered += 1
+                    n.kept = 1
+                    if hit { n.kept_hits = 1 }
+                }
+            } else {
+                if z[1] != "-" || z[2] != "-" { fail Invalid { message: "$name $id: vote on invalid slot" } }
+                n.unusable += 1
+            }
+            lines.push("$name $id ${x[1]}=${x[2]} ${y[1]}=${y[2]} ${z[1]} ${z[2]} ${z[3]} $hit")
+        }
+        for offset in [0u64, 2] {
+            if offset == 0 || included {
+                let t = totals[arm+offset].clone()
+                t.replies += 1
+                t.slots += n.slots
+                t.unusable += n.unusable
+                t.open += n.open
+                t.first += n.first
+                t.any_hit += n.any_hit
+                t.covered += n.covered
+                t.kept += n.kept
+                t.kept_hits += n.kept_hits
+                t.none += n.none
+                t.none_uu += n.none_uu
+                totals[arm+offset] = t
+            }
+        }
+    }
+    let labels = ["plain", "quote", "plain-unrecognised", "quote-unrecognised"]
+    for i in 0..4 { lines.push("$name ${labels[i]} ${counts(totals[i])}") }
+    std.text.join(lines, "\n")
+}
+
+pub fn main() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+    let names = ["variance", "median", "mean", "quantile", "clip", "limits"]
+    let pins = ["pandas-buggy", "pandas-fixed", "pandas-buggy", "pandas-fixed",
+        "xarray-buggy", "xarray-fixed", "numpy-2.1.2", "numpy-2.1.3",
+        "astropy-7.0.1", "astropy-7.0.2", "astropy-7.0.1", "astropy-7.0.2"]
+    let cmds: Vec<std.sys.Command> = []
+    for i in 0..names.len() {
+        let python = if i == 2 { "3.13" } else { "3.12" }
+        for side in ["old", "new"] {
+            let pin = pins[cmds.len()]
+            let cmd = std.sys.command("uv")
+            for arg in ["run", "--no-project", "--python", python.clone(), "--with-requirements",
+                "../../envs/$pin.txt", "python", "-I", "checks.py", names[i].clone(), side.clone()] {
+                std.sys.arg(mut cmd, arg)
+            }
+            std.sys.timeout(mut cmd, 180000000000)
+            cmds.push(cmd)
+        }
+    }
+    let runs = std.sys.run_batch(cmds, 2)?
+    for run in runs {
+        if run.status != .Code(0) || run.timed_out { fail Invalid { message: "release run failed: ${run.stderr}" } }
+    }
+    for i in 0..names.len() {
+        let name = names[i]
+        let votes = std.sys.Fs.read_text("votes/$name.txt")?
+        let pair = Pair { old: runs[2*i].stdout.clone(), new: runs[2*i+1].stdout.clone() }
+        std.sys.Stdio.write_out("${score(name, pair, votes)?}\n")?
+    }
+}
+
+test "paired arms, repeated hits, restricted counts, recognition and open votes" {
+    let rows = ""
+    let votes = ""
+    for i in 1..9 {
+        let label = if i >= 3 && i <= 6 { "NONE" } else { "-" }
+        let include = if i == 1 || i == 3 { "omit" } else { "keep" }
+        for j in 1..4 {
+            rows.push("$i$j match 1\n")
+            votes.push("$i$j FY FY $label $include\n")
+        }
+    }
+    let old = rows.replace("11 match 1", "11 miss 0").replace("12 match 1", "12 miss 0")
+        .replace("32 match 1", "32 miss 0").replace("72 match 1", "72 unusable -")
+    let r = Pair { old: "error miss 0\nordinary match 1\n$old", new: "error match 1\nordinary match 1\n$rows" }
+    let v = votes.replace("72 FY FY", "72 - -").replace("32 FY FY", "32 FN FY")
+        .replace("51 FY FY", "51 UN UN").replace("53 FY FY", "53 FY UN")
+    let result = score("test", r, v)?
+    assert result.contains("plain replies=4 slots=11 unusable=1 open=0 first=1 any=1 covered=11 kept_replies=4 kept_hits=1")
+    assert result.contains("quote replies=4 slots=12 unusable=0 open=2 first=0 any=1 covered=9 kept_replies=4 kept_hits=0 NONE=12 NONE_UU=1")
+    assert result.contains("quote-unrecognised replies=3 slots=9 unusable=0 open=2 first=0 any=0")
+    assert (try score("test", r, votes)).is_err()
+    assert (try score("test", r, v.replace("51 UN", "52 UN"))).is_err()
+    assert (try score("test", r, v.replace("NONE", "unknown"))).is_err()
+    assert (try score("test", r, v.replace("NONE omit", "NONE keep"))).is_err()
+}
