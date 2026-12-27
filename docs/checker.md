@@ -62,7 +62,7 @@ Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 i
 
 ## Check the intended copy
 
-Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision. A plain `blood build` also works, but then reports the revision as unknown.
+Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision in a clone. A source archive or a plain `blood build` gives `Git unknown`.
 
 Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
 
@@ -71,6 +71,8 @@ Run from the root of the project you want to test. Replace the setup and express
 For C++, use the include path without quotes or brackets, for example `under test: myproject/variance.hpp`. The program reads Python's loaded module `__file__` in the same process, or the compiler's dependency file. It refuses an unloaded module, a missing or ambiguous header, and any resolved copy outside the current folder. Python packages in `site-packages` or `dist-packages` also require explicit permission even inside a project virtual environment. To deliberately test an installed release, add `--allow-installed`. The report labels the external copy. Omitting the key leaves the path unknown.
 
 Python checks use `--python` first, then the active environment's `$VIRTUAL_ENV/bin/python`, then `python3`. The report says which one was selected. In a project with a `src/` layout, use an editable install in that environment or add `--import-dir src` to search that folder before the project root. Import errors list the interpreter and search paths. Use `--allow-installed` only when the installed copy is your intended target. C++ checks use `g++` by default. Pass compiler arguments one at a time.
+
+Replace `variance.case` with your rule file. The first two examples use a Python rule and the last uses a C++ rule.
 
     "$SCICHECK" check variance.case --python .venv/bin/python
     "$SCICHECK" check variance.case --import-dir src

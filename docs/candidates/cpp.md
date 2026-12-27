@@ -44,7 +44,7 @@ all exactly representable. Neither comparison needs relative tolerance.
 Three independent errors from [issue 1606](https://github.com/boostorg/math/issues/1606)
 share [one fix](https://github.com/boostorg/math/pull/1607). I installed
 the pair with `./replay boost-math-binomial` and reused it with
-`./replay again` for the other two.
+`./replay again boost-math-gamma boost-math-hypergeometric`.
 
 | Case | Issue item | Before | After | First failure |
 |---|---|---|---|---|
