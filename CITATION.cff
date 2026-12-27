@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: Cite the version or commit you used.
+message: Cite the release you used. For changes between releases, include the exact commit URL.
 title: "Green but Wrong: wrong numbers in scientific software and the tests that missed them"
 type: software
 repository-code: "https://github.com/vahiidl/green-but-wrong"

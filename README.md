@@ -161,8 +161,8 @@ the errors, and these are errors we already knew.
 
 - [Repeat every case](docs/checker.md) with Blood. Standalone tests need no Blood.
 - [Add a case](CONTRIBUTING.md) · [What comes next](ROADMAP.md)
-- [Cite the project](CITATION.cff) with [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)
-  for the original 47 cases. Otherwise link the exact commit. Get its ID
+- [Cite the release](CITATION.cff) you used, such as [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)
+  for the original 47 cases. Between releases, link the exact commit. Get its ID
   with `git rev-parse HEAD` in a clone, `unzip -z file.zip` or
   `gzip -dc file.tar.gz | git get-tar-commit-id` for GitHub archives.
 
