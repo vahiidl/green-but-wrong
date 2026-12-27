@@ -31,8 +31,8 @@ In both examples the old test expected the wrong number. More often it
 
 ## What is here
 
-**[All 47 cases](cases/README.md)**: 45 fixes in 20 projects, among them NumPy,
-SciPy, scikit-learn, Astropy, Boost.Math, Stan Math and matrixStats. 27 cases
+**[All 48 cases](cases/README.md)**: 46 fixes in 21 projects, among them NumPy,
+SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 28 cases
 are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
 hold, the wrong and the right number, a link to the fix and a test that needs
 nothing else from this repository. The reported error is gone in the repaired version of each.
@@ -77,7 +77,8 @@ Where a command has `git clone --revision`, git must be 2.49 or newer.
 
 ## Why did the old tests not notice?
 
-We read the closest old test of each case and asked what it did with the wrong number.
+For the 47 cases in v1.0, we read the closest old test and asked what it did
+with the wrong number. We record [cases added since v1.0](docs/candidates/after-v1.md) separately.
 
 | The old test | First 39 cases | 8 added later |
 |---|---:|---:|

@@ -19,7 +19,8 @@ project's closest test did with the wrong number before the fix
 - **never looked:** the test ran the input but did not compare this number.
 - **expected or off:** the comparison failed as expected, or was switched off.
 
-A star marks the eight cases we [added later](../README.md#what-this-does-not-show).
+A star marks the eight cases [added after the first 39](../README.md#what-this-does-not-show)
+in v1.0. A dagger (†) marks [cases added since v1.0](../docs/candidates/after-v1.md).
 
 ## Means and sums
 
@@ -78,6 +79,7 @@ decimal bin width or a value on the last edge.
 | [For positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one](scipy-tukey-support.py) | scipy, Python | +∞ | 2 | accepted it | [fix](https://github.com/scipy/scipy/pull/21371) · [case](scipy-tukey-support.case) |
 | [The quantile at probability one of a normal truncated to a closed interval equals its upper bound](distributions-truncated-quantile.jl) | Distributions.jl \*, Julia | ∞ | 1 | accepted it | [fix](https://github.com/JuliaStats/Distributions.jl/pull/1727) · [case](distributions-truncated-quantile.case) |
 | [The log falling factorial equals the natural log of the product of the requested number of descending integers](stan-log-falling-factorial.cpp) | Stan Math \*, C++ | ln 4 | ln 24 | accepted it | [fix](https://github.com/stan-dev/math/pull/189) · [case](stan-log-falling-factorial.case) |
+| [Average information content of a carbon chain equals the entropy of its path counts](rdkit-chain.py) | RDKit †, Python | 1.40068 bits | 3.75927 bits | never tried it | [fix](https://github.com/rdkit/rdkit/pull/9657) · [case](rdkit-chain.case) |
 
 ## Tests, scores and fitted models
 

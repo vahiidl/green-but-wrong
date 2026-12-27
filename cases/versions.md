@@ -53,7 +53,7 @@ and make sure your list has plain pins for packages below.
 
 <!-- blood run scicheck.versions.main -->
 
-[astropy](#astropy) · [dask](#dask) · [geocat-comp](#geocat-comp) · [mdanalysis](#mdanalysis) · [numpy](#numpy) · [pandas](#pandas) · [pvlib](#pvlib) · [scanpy](#scanpy) · [scikit-learn](#scikit-learn) · [scipy](#scipy) · [statsmodels](#statsmodels) · [xarray](#xarray)
+[astropy](#astropy) · [dask](#dask) · [geocat-comp](#geocat-comp) · [mdanalysis](#mdanalysis) · [numpy](#numpy) · [pandas](#pandas) · [pvlib](#pvlib) · [rdkit](#rdkit) · [scanpy](#scanpy) · [scikit-learn](#scikit-learn) · [scipy](#scipy) · [statsmodels](#statsmodels) · [xarray](#xarray)
 
 ## astropy
 
@@ -131,6 +131,16 @@ pvlib|0.15.2|0.16.0|[sun_rise_set_transit_spa at 40° N, 80° W on 1 January 200
 
 ```bash
 python -m pytest -q cases/pvlib-sunrise.py
+```
+
+## rdkit
+
+Package|Wrong|Repaired|Function and example (opens the test)
+---|---|---|---
+rdkit|2026.9.1|2026.9.2|[AvgIpc on an unbranched chain of 120 carbon atoms](rdkit-chain.py)
+
+```bash
+python -m pytest -q cases/rdkit-chain.py
 ```
 
 ## scanpy

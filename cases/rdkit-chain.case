@@ -1,0 +1,27 @@
+name: rdkit-chain
+rule: The average information content of an unbranched carbon chain equals the entropy of its path counts
+scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit hydrogens, single bonds and no ring. Use the default distance matrix.
+units: bits
+bug: https://github.com/rdkit/rdkit/pull/9657
+fix: https://github.com/rdkit/rdkit/pull/9657
+language: python
+toolchain: 3.12
+run: rdkit-before broken
+run: rdkit-after holds
+setup: from math import comb, fsum, log2
+setup: from rdkit import Chem
+setup: from rdkit.Chem.GraphDescriptors import AvgIpc
+setup: counts = lambda n: [comb(n - k, k) for k in range(n // 2 + 1)]
+setup: entropy = lambda weights: -fsum((c / sum(weights)) * log2(c / sum(weights)) for c in weights)
+example: 120 carbons | AvgIpc(Chem.MolFromSmiles("C" * 120)) | 3.759268578010805
+example source: In the determinant of xI minus the path adjacency matrix, k disjoint adjacent swaps give the same sign and power of x. Collapse each pair to one block and choose the k pairs among 120 - k blocks. Divide each binomial(120 - k, k) for k from 0 to 60 by their sum 8670007398507948658051921 and add -p log2(p)
+sizes: 1
+one length: 5 | 20 | 60 | 80 | 90 | 100 | 110 | 119 | 120
+result: AvgIpc(Chem.MolFromSmiles("C" * {length}))
+reference: entropy(counts({length}))
+rtol: 0
+atol: 0.001
+tolerance reason: RDKit's testIpc already allows an absolute difference of 0.001 bits on the average. Keep that allowance and change the chain length.
+show: {length} carbon atoms
+show result: AvgIpc
+show reference: entropy from disjoint pairs
