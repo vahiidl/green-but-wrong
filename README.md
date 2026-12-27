@@ -4,6 +4,9 @@ Scientific software gave a wrong number. Its own test did not stop it.
 In 31 of 49 cases the old check never tried an input that goes wrong.
 We ran selected checks without running full suites.
 
+On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
+[six wrong answers](cases/versions.md#release-checks-on-27-december-2026), all fixed in the source code.
+
 Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and reviewed most of it. We know of no independent expert review.
 
 **What is the standard error of the mean of two independent readings, 0 and 1?**
@@ -30,16 +33,12 @@ picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
 [expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
 gave 1 again, so a round trip looked fine.
 
-In both examples the old test expected the wrong number. More often it
-[never tried an input that goes wrong](#why-did-the-old-tests-not-notice).
-
 ## What is here
 
-**[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects, among them NumPy,
-SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 28 cases
-are in Python, 10 in C++, 5 in Julia, 5 in R and 1 in Fortran. Each has a rule, the wrong
-and right numbers, a link to the fix and a standalone test.
-Each fix corrects the reported error. A pandas rolling variance can
+**[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects.
+Each gives a rule, the wrong and right numbers, a link to the fix and a
+standalone test in Python, C++, Julia, R or Fortran.
+Even after a fix, a pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
 
 ## Use a case in your own project
@@ -137,7 +136,7 @@ the errors, and these are errors we already knew.
 - **How common such errors are.** We chose the cases knowing the errors. The
   later eight come from a search in other fields that also looked for old tests
   that may have accepted the error, so we count them apart.
-- **Anything about whole test suites.** We ran selected checks. In 35 of the
+- **Anything about whole test suites.** In 35 of the
   first 39 cases at least one of them passed normally on the version with the error.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
