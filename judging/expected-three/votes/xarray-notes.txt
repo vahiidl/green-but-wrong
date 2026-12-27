@@ -1,0 +1,11 @@
+083 unsettled The signed-weight calculation gives -2, but negative-weight semantics are unspecified.
+    yes Weight sum is 1, mean is 0, and 2*1 - 1*4 = -2.
+
+092 unsettled The signed-weight calculation gives -8, but negative-weight semantics are unspecified.
+    yes Weight sum is 1, mean is -2, and 2*4 - 1*16 = -8 by the weighted formula.
+
+103 unsettled The signed-weight calculation gives 8, but negative-weight semantics are unspecified.
+    yes Weight sum is 1, mean is 3, and variance is 4 - 0 + 4 = 8.
+
+113 unsettled The signed-weight calculation gives -8, but negative-weight semantics are unspecified.
+    yes Weight sum is 1, mean is -1, and 2*4 - 1*16 = -8.

@@ -1,0 +1,7 @@
+033 yes SciPy returns NaN for an invalid shape parameter.
+    unsettled the manual requires alpha>0 but does not specify the result for invalid alpha
+
+041 unsettled / unsettled because the precision convention at a boundary was unspecified
+
+063 yes SciPy returns NaN for an invalid shape parameter.
+    unsettled the manual requires alpha>0 but does not promise nan otherwise

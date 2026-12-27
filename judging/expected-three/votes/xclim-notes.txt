@@ -1,0 +1,17 @@
+013 unsettled The first day has an unspecified minimum-equality tie.
+    yes all minima are at or above the threshold, so the total is 0
+
+042 unsettled The constant-temperature first day satisfies none of the documented branches.
+    yes 0+2+4=6, and the ties give the same values under either adjacent formula
+
+062 unsettled because a tie was unspecified / yes because both interpretations give the same total
+
+111 yes by the written formula / unsettled because the old test leaves the boundary in doubt
+
+113 unsettled Equality with the daily minimum is not explicitly covered.
+    yes 8+1+0=9 with the threshold at 0 °C
+
+122 yes by the written formula / unsettled because the old test leaves the boundary in doubt
+
+123 unsettled The final day has an unspecified minimum-equality tie.
+    yes 3+0.5+0=3.5, and the symmetric tie at the mean is unambiguous

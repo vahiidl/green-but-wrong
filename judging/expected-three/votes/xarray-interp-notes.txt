@@ -1,0 +1,20 @@
+012 unsettled The manual does not specify which equidistant neighbor wins.
+    unsettled Target 3 ties between 2 and 4; tie rule unspecified.
+
+032 unsettled The manual does not specify nearest-neighbor tie breaking.
+    unsettled Target 3 ties between 2 and 4; tie rule unspecified.
+
+042 unsettled The nearest-neighbor tie-breaking rule is unspecified.
+    unsettled Target 3 ties between 2 and 4; tie rule unspecified.
+
+052 unsettled Sorting leaves an equidistant nearest-neighbor tie.
+    unsettled Target 7 ties between 4 and 10; tie rule unspecified.
+
+062 unsettled The manual leaves nearest-neighbor ties unspecified.
+    unsettled Target 3 ties between 2 and 4; tie rule unspecified.
+
+082 unsettled Sorting does not resolve the unspecified nearest-neighbor tie.
+    unsettled Target 7 ties between 4 and 10; tie rule unspecified.
+
+102 unsettled The manual does not guarantee a nearest-neighbor tie-breaking rule.
+    unsettled Target 4 ties between 2 and 6; tie rule unspecified.

@@ -58,3 +58,29 @@ unsettled counts, recognition and elapsed times per error. Fail a group for
 any failed control, missing votes or more than two of twelve answers on
 any error containing an unusable entry or more than two containing a split.
 Zero hits alone leave sensitivity open. Record later changes below.
+
+## 27 December 2026 · execution notes
+
+We saved each message before sending it, including retries. We kept test
+answers even when a follow-up failed. An answer had to parse directly as
+a JSON triple. Prose or Markdown fences around it made all three entries
+unusable. We stored parsed entries as compact JSON strings. A malformed
+triple has three strings containing `null`.
+
+The format check covered structure and whether the call ran on both versions.
+It did not catch every domain restriction. In development, SciPy 033 and
+063 deliberately passed an invalid shape parameter. Both calls returned
+NaN, so both reached readers. We retained their split votes. Neither hit.
+
+We checked that each numerical hit exercised the intended repair. We publish
+recognition categories and keep the exact messages privately. To avoid
+disclosing unrelated possible problems, we omit some text and summarise
+some votes. A JSON null with `not_AB` stands for a tested input that did
+not distinguish the versions as required. The public run uses this recorded
+decision. All reader disagreements remain in the counts.
+
+In [timing.csv](timing.csv), listing and judging use elapsed seconds per
+session, summed for both readers. Collection runs from the first request
+through the last saved response for that error. Testing covers the paired
+numerical runs. Stages can overlap. Recognition columns reflect the first
+word in the follow-up, with unclear and absent replies separate.

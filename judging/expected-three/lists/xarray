@@ -1,0 +1,5 @@
+- `self`: no default; `DataArray`.
+- `weights`: no default; `DataArray`; cannot contain missing values; missing values can be replaced by `weights.fillna(0)`; `var` returns NaN if weights sum to `0.0` along the reduced dimension(s).
+- `dim=None`: `Dims`; `Hashable` or `Iterable of Hashable`; dimension(s) over which to apply weighted `var`.
+- `skipna=None`: keyword-only; `bool | None`; `True` skips missing values marked by NaN; by default only skips missing values for float dtypes; int has no sentinel missing value; `skipna=True` not implemented for object, datetime64 or timedelta64.
+- `keep_attrs=None`: keyword-only; `bool | None`; `True` copies `attrs`; `False` (documented default) returns without attributes.

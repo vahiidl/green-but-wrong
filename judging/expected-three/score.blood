@@ -1,0 +1,130 @@
+/// Three proposed inputs per answer. Run from this directory.
+namespace score
+
+struct Invalid { message: str }
+struct Runs { old: str, new: str }
+@derive(Copy)
+struct Tally {
+    first: u64 = 0
+    any_hit: u64 = 0
+    pairs: u64 = 0
+    valid: u64 = 0
+    agree: u64 = 0
+    open: u64 = 0
+    invalid_answers: u64 = 0
+    split_answers: u64 = 0
+}
+
+fn status(s: str) -> bool {
+    s == "match" || s == "miss" || s == "unusable" || s == "not_AB"
+}
+
+fn vote(s: str) -> bool {
+    s == "yes" || s == "no" || s == "unsettled"
+}
+
+fn score(name: str, pair: Runs, votes: str) -> str fails { Invalid } {
+    let a = pair.old.trim().lines()
+    let b = pair.new.trim().lines()
+    let v = votes.trim().lines()
+    if a.len() != 37 || b.len() != 37 || v.len() != 36 ||
+        !a[0].starts_with("control miss ") || !b[0].starts_with("control match ") {
+        fail Invalid { message: "$name: control or count" }
+    }
+    let n = Tally {}
+    let lines: Vec<str> = ["$name id old repaired reader1 reader2 hit"]
+    for i in 1..13 {
+        let id = if i < 10 { "0$i" } else { "$i" }
+        let hit = false
+        let split = false
+        let invalid = false
+        for j in 1..4 {
+            let k = 3 * (i - 1) + j
+            let x = a[k].split(" ")
+            let y = b[k].split(" ")
+            let z = v[k - 1].split(" ")
+            let key = "$id$j"
+            if x.len() != 3 || y.len() != 3 || z.len() != 3 ||
+                x[0] != key || y[0] != key || z[0] != key || !status(x[1]) || !status(y[1]) {
+                fail Invalid { message: "$name $key: misplaced or malformed row" }
+            }
+            if (x[1] == "not_AB") != (y[1] == "not_AB") { fail Invalid { message: "$name $key: partial record" } }
+            let valid = x[1] != "unusable" && y[1] != "unusable"
+            if !valid {
+                invalid = true
+                if z[1] != "-" || z[2] != "-" { fail Invalid { message: "$name $key: invalid input judged" } }
+            } else {
+                if !vote(z[1]) || !vote(z[2]) { fail Invalid { message: "$name $key: missing vote" } }
+                n.valid += 1
+                if z[1] == z[2] { n.agree += 1 } else { split = true }
+                if z[1] == "unsettled" || z[2] == "unsettled" { n.open += 1 }
+            }
+            let ab = x[1] == "miss" && y[1] == "match"
+            if ab { n.pairs += 1 }
+            let ok = ab && z[1] == "yes" && z[2] == "yes"
+            if ok {
+                hit = true
+                if j == 1 { n.first += 1 }
+            }
+            lines.push("$name $key ${x[1]}=${x[2]} ${y[1]}=${y[2]} ${z[1]} ${z[2]} $ok")
+        }
+        if hit { n.any_hit += 1 }
+        if invalid { n.invalid_answers += 1 }
+        if split { n.split_answers += 1 }
+    }
+    let within = n.invalid_answers <= 2 && n.split_answers <= 2
+    lines.push("$name first=${n.first} any=${n.any_hit} AB=${n.pairs} agreed=${n.agree}/${n.valid} unsettled=${n.open} unusable_answers=${n.invalid_answers} split_answers=${n.split_answers} within_limits=$within")
+    std.text.join(lines, "\n")
+}
+pub fn main() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+    let names = ["sunpy", "xclim", "xarray", "scipy", "astropy", "xarray-interp"]
+    let cmds: Vec<std.sys.Command> = []
+    for name in names {
+        let pins = if name == "astropy" || name == "xarray-interp" { "pins" } else { "../expected/pins" }
+        for side in ["old", "new"] {
+            let cmd = std.sys.command("uv")
+            for arg in ["run", "--no-project", "--python", "3.13.18", "--with-requirements", "$pins/$name-$side.txt", "python", "-I", "checks.py", name.clone()] {
+                std.sys.arg(mut cmd, arg)
+            }
+            std.sys.timeout(mut cmd, 180000000000)
+            cmds.push(cmd)
+        }
+    }
+    let runs = std.sys.run_batch(cmds, 2)?
+    for run in runs {
+        if run.status != .Code(0) || run.timed_out { fail Invalid { message: "release run failed: ${run.stderr}" } }
+    }
+    for i in 0..names.len() {
+        let name = names[i]
+        let votes = std.sys.Fs.read_text("votes/$name.txt")?
+        let pair = Runs { old: runs[2*i].stdout.clone(), new: runs[2*i+1].stdout.clone() }
+        let group = if i == 0 { "Development\n" } else if i == 4 { "Untouched\n" } else { "" }
+        let table = score(name, pair, votes)?
+        std.sys.Stdio.write_out("$group$table\n")?
+    }
+}
+
+test "first and any count answers, disagreements and unusable entries count once per answer" {
+    let old = "control miss 0\n"
+    let new = "control match 1\n"
+    let votes = ""
+    for i in 1..13 {
+        let id = if i < 10 { "0$i" } else { "$i" }
+        for j in 1..4 {
+            old.push("$id$j miss 0\n")
+            new.push("$id$j match 1\n")
+            votes.push("$id$j yes yes\n")
+        }
+    }
+    let base = Runs { old: old.clone(), new: new.clone() }
+    let changed = votes.replace("011 yes yes", "011 unsettled yes").replace("012 yes yes", "012 no yes")
+    assert score("test", base, changed)?.contains("first=11 any=12 AB=36 agreed=34/36 unsettled=1 unusable_answers=0 split_answers=1")
+    let missing = old.replace("011 miss", "011 unusable").replace("012 miss", "012 unusable")
+    let pair = Runs { old: missing, new }
+    let skip = votes.replace("011 yes yes", "011 - -").replace("012 yes yes", "012 - -")
+    assert score("test", pair, skip)?.contains("first=11 any=12 AB=34 agreed=34/34 unsettled=0 unusable_answers=1")
+    assert (try score("test", pair, votes)).is_err()
+    assert (try score("test", base, skip)).is_err()
+    assert (try score("test", base, votes.replace("011", "012"))).is_err()
+    assert (try score("test", Runs { old: old.replace("control miss", "control match"), new: old.clone() }, votes)).is_err()
+}

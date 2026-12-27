@@ -1,0 +1,5 @@
+- `tasmax`: `xr.DataArray`, no default; maximum daily temperature.
+- `tasmin`: `xr.DataArray`, no default; minimum daily temperature.
+- `tas`: `xr.DataArray`, no default; mean daily temperature.
+- `thresh`: `Quantified`, no default; temperature threshold below which degree days are accumulated; `thresh > tasmax`, `tasmax >= thresh > tas`, `tas >= thresh > tasmin`, `tasmin > thresh`.
+- `freq`: `Freq`, no default; resampling frequency.

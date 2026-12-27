@@ -1,0 +1,7 @@
+group,error,list_s,collect_s,test_s,judge_s,yes,no,unsure,unclear,missing
+development,sunpy,15.87,112.33,3.43,26.94,2,8,2,0,0
+development,xclim,5.67,153.03,6.04,48.90,2,9,0,0,1
+development,xarray,7.91,81.38,1.28,32.66,1,11,0,0,0
+development,scipy,5.75,97.17,1.28,30.16,3,6,1,0,2
+untouched,astropy,15.39,106.74,0.53,38.93,0,12,0,0,0
+untouched,xarray-interp,13.63,91.86,1.18,26.58,2,7,3,0,0

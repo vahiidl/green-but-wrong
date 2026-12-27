@@ -1,0 +1,17 @@
+- `data` (required): `numpy.ndarray`, `astropy.units.Quantity`, or `tuple`; Map array data or shape in numpy order `(y_size, x_size)`; example: `np.random.rand(1024, 1024)`.
+- `coordinate` (required): `astropy.coordinates.SkyCoord` or `astropy.coordinates.BaseCoordinateFrame`; coordinate of the reference pixel; example: `SkyCoord(0*u.arcsec, 0*u.arcsec, obstime="2017-08-01", observer='earth', frame=frames.Helioprojective)`.
+- `reference_pixel=None`: `astropy.units.Quantity`, `Unit("pix")`; Cartesian order `[x, y]`, zero-indexed (Python), not one-indexed (FITS); defaults to array center `((data.shape[1] - 1)/2., (data.shape[0] - 1)/2.)`; observer coordinate taken from the `observer` property of `reference_pixel` per Notes.
+- `scale=None`: `astropy.units.Quantity` of size 2, `Unit("arcsec / pix")`; Cartesian order `[dx, dy]`; defaults to `[1., 1.] arcsec/pixel`.
+- `rotation_angle=None`: `astropy.units.Quantity`, `Unit("deg")`; coordinate system rotation angle converted to a rotation matrix stored in `PCi_j`; mutually exclusive with `rotation_matrix`; defaults to no rotation.
+- `rotation_matrix=None`: `numpy.ndarray` of dimensions `2x2`; rotation required to align solar North with the top of the image in FITS `PCi_j` convention; mutually exclusive with `rotation_angle`.
+- `instrument=None`: `str`; name of the instrument of the observation.
+- `telescope=None`: `str`; name of the telescope of the observation.
+- `observatory=None`: `str`; name of the observatory of the observation.
+- `detector=None`: `str`; name of the detector of the observation.
+- `wavelength=None`: `astropy.units.Quantity`, `Unit("Angstrom")`; wavelength of the observation; example: `171*u.angstrom`; populates `wavelnth` and `waveunit`.
+- `exposure=None`: `astropy.units.Quantity`, `Unit("s")`; exposure time of the observation.
+- `projection_code='TAN'`: `str`; FITS standard projection code for the new header.
+- `unit=None`: `astropy.units.Unit`; units of the Map array data; populates `'bunit'`; takes precedence over unit information attached to `data` when `data` is an `astropy.units.Quantity`.
+- `obstime` (via `coordinate`, default not specified): example: `"2017-08-01"`.
+- `observer` (via `coordinate`, default not specified): example: `'earth'`.
+- `frame` (via `coordinate`, default not specified): example: `frames.Helioprojective`.

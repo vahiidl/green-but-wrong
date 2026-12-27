@@ -1,0 +1,3 @@
+- `k` (required): array_like, int; quantiles; `k=1,2,3,...`; example: `x = np.arange(yulesimon.ppf(0.01, alpha), yulesimon.ppf(0.99, alpha))`.
+- `alpha` (required, via `*args`): array_like; shape parameter; `alpha > 0`; example: `alpha = 11`.
+- `loc` (default `0`, via `**kwds`): array_like, optional; location parameter; shifts the distribution by `loc`.

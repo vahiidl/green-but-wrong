@@ -1,0 +1,11 @@
+- `self`: no default; `DataArray`.
+- `coords`: default `None`; `Mapping[Any, Any] | None`, dict; mapping from dimension names to new coordinates (scalar, array-like or `DataArray`); `DataArray` dimensions determine broadcasting; missing values are skipped; one of `coords` or `coords_kwargs` must be provided.
+- `method`: default `'linear'`; `InterpOptions`; `"linear"`, `"nearest"`, `"zero"`, `"slinear"`, `"quadratic"`, `"cubic"`, `"quintic"`, `"polynomial"`, `"pchip"`, `"barycentric"`, `"krogh"`, `"akima"`, `"makima"`; multidimensional `interpn` methods: `"linear"`, `"nearest"`, `"slinear"`, `"cubic"`, `"quintic"`, `"pchip"`; `"polynomial"` requires `order`.
+- `assume_sorted`: default `False`; `bool`; `False` allows any order and sorts first; `True` requires monotonically increasing values of `x`.
+- `kwargs`: default `None`; `Mapping[str, Any] | None`, dict-like; additional interpolator keyword arguments; valid options and behavior depend on `interp1d` or `interpn`; example: `{"fill_value": "extrapolate"}`.
+- `fill_value` (via `kwargs`): out-of-range values default to `NaN`; `"extrapolate"` enables extrapolation.
+- `order` (via `kwargs`): no default stated; required if `method='polynomial'`.
+- `makima` (via `Akima1dInterpolator`): no default stated; flag passed for `method="makima"`.
+- `**coords_kwargs`: no explicit default; `Any`, `{dim: coordinate, ...}`; optional keyword argument form of `coords`; one of `coords` or `coords_kwargs` must be provided.
+- `x` (via `coords` or `coords_kwargs`): no default stated; scalar, array-like or `DataArray`; examples: `[0, 0.75, 1.25, 1.75]`, `[1, 1.5, 2.5, 3.5]`.
+- `y` (via `coords` or `coords_kwargs`): no default stated; scalar, array-like or `DataArray`; example: `[11, 13, 15]`.

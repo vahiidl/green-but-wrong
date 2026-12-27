@@ -1,0 +1,12 @@
+- `data` (required): `ArrayLike`, array-like, `numpy.ndarray`, `numpy.ma.MaskedArray`; `NaN` and `inf` automatically clipped; integer-type arrays converted to `numpy.float32` when `masked=False` and `axis` specified.
+- `sigma=3.0`: `float`; number of standard deviations for both clipping limits; overridden by `sigma_lower` and `sigma_upper`; examples: `2`, `2.3`, `3`, `4.`.
+- `sigma_lower=None`: `float` or `None`; number of standard deviations for the lower clipping limit; `None` uses `sigma`.
+- `sigma_upper=None`: `float` or `None`; number of standard deviations for the upper clipping limit; `None` uses `sigma`.
+- `maxiters=5`: `int` or `None`; maximum number of clipping iterations; `None` iterates until convergence; stops early if no values are clipped.
+- `cenfunc='median'`: `'median'`, `'mean'`, or `collections.abc.Callable`; callable function/object; examples: `numpy.nanmean`, `numpy.mean`; when `axis` is used, must ignore NaNs, accept the `axis` keyword, and return an array with the specified dimension(s) removed.
+- `stdfunc='std'`: `'std'`, `'mad_std'`, or `collections.abc.Callable`; callable function/object; example: `numpy.nanstd`; when `axis` is used, must ignore NaNs, accept the `axis` keyword, and return an array with the specified dimension(s) removed.
+- `axis=None`: `int`, `tuple[int, ...]`, or `None`; axis or axes along which to clip; passed to `cenfunc` and `stdfunc`; `None` uses flattened data; example: `0`.
+- `masked=True`: `bool` or `None`; `True` returns a `numpy.ma.MaskedArray` with clipped and previously masked values masked; `False` returns a `numpy.ndarray`, removing clipped values when `axis=None` or replacing them with `np.nan` when `axis` is specified.
+- `return_bounds=False`: `bool` or `None`; `True` additionally returns minimum and maximum clipping bounds; scalars when `masked=False` and `axis=None`, `numpy.ndarray`s when `masked=False` and `axis` is specified.
+- `copy=True`: `bool` or `None`; `True` copies data; `False` shares input array data when `masked=True` for `numpy.ndarray` or `numpy.ma.MaskedArray`, or modifies input data in-place when `masked=False`.
+- `grow=False`: `float`, `Literal[False]`, or `NoneType`; neighbouring-pixel masking radius in pixels, applied only along `axis` if specified; 2D examples: `1` masks nearest neighbours in a cross pattern, `1.5` also masks nearest diagonal neighbours.
