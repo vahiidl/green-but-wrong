@@ -40,6 +40,34 @@ needs both the array and dataframe dependencies.
   The commands at the top of each test show the dependencies we used.
 
 <details>
+<summary>Check a dependency upgrade in two Python environments</summary>
+
+Keep the current environment. Install the proposed upgrade in a second
+one. Record both sets of package versions. Use the same checkout and
+the same test files in both. Change `-q` to `-v` in your package command
+to see each test name. For example, activate each environment in turn
+and run this from the repository root.
+
+```bash
+python -m pytest -v cases/2-pandas-rolling-variance.py cases/pandas-duration-median.py cases/pandas-quantile-bins.py cases/pandas-rolling-sem.py
+```
+
+Match **names and outcomes** before comparing numbers. Here is what we
+saw in clean environments with Python 3.12 and pytest 8.4.2.
+
+| Environment | What ran | What to check |
+| --- | --- | --- |
+| pandas 2.3.3, NumPy 2.2.6 | Four assertion failures | Rolling standard error gave 0.7071 instead of 0.5. |
+| pandas 3.0.0, NumPy 2.2.6 | Same four passed | The [same assertion](pandas-rolling-sem.py) now accepts the result. |
+| pandas missing | Four collection errors, no tests ran | Fix the import before comparing. |
+
+A skipped or missing test tells you nothing about its result. Two passes
+can also hide a change within tolerance. Check your lab's own inputs
+before switching.
+
+</details>
+
+<details>
 <summary>Compare a whole pip freeze or requirements.txt file locally</summary>
 
 Activate your Python environment and run this from the repository root in Bash on Linux.
