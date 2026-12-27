@@ -99,6 +99,10 @@ Fortran stdlib. The repaired commits passed in both
 [Boost](TESTED.md) and [Fortran stdlib](../docs/candidates/after-v1.md#fortran-stdlib--the-middle-of-a-logarithmic-grid).
 The mlpack test did not compile. The commands in the tests use the original versions.
 
+[Saved output](release-checks.txt) covers the separate [GitHub run](https://github.com/vahiidl/green-but-wrong/actions/runs/52054923774)
+for Python and Boost and a local repeat of the six failures. For other
+release checks we kept the table alone.
+
 **GeoCAT-comp is outside the six.** Its newest GitHub release passed,
 but the latest version on [PyPI](https://pypi.org/project/geocat-comp/2026.4.0/),
 2026.4.0, still gave [0.14466955 instead of about 0.144746 at 68 °F](geocat-vapor-slope.py).

@@ -1,0 +1,57 @@
+27 December 2026. Table from GitHub Actions run 52054923774.
+
+| Test | Release | Result |
+|---|---|---|
+| 1-xarray-weighted-mean | 2026.12.0 | Passed |
+| 2-pandas-rolling-variance | 3.1.2 | Passed |
+| 3-sklearn-bayesian-ridge | 1.10.0 | Passed |
+| 4-sklearn-median-error | 1.10.0 | Passed |
+| astropy-linear-clip | 8.0.3 | Passed |
+| astropy-masked-limit | 8.0.3 | Passed |
+| astropy-polar-angle | 8.0.3 | Passed |
+| astropy-refraction-units | 8.0.3 | Passed |
+| dask-cumulative-product | 2026.11.0 | Passed |
+| dask-lookup-partitions | 2026.11.0 | Passed |
+| geocat-vapor-slope | 2026.11.0 | Passed |
+| mdanalysis-frames | 2.11.0 | Passed |
+| mdanalysis-speed | 2.11.0 | Passed |
+| numpy-repeated-axis | 2.5.5 | Passed |
+| numpy-zero-weight | 2.5.5 | Passed |
+| pandas-duration-median | 3.1.2 | Passed |
+| pandas-quantile-bins | 3.1.2 | Passed |
+| pandas-rolling-sem | 3.1.2 | Passed |
+| pvlib-sunrise | 0.16.2 | Passed |
+| rdkit-chain | 2026.9.3 | Passed |
+| scanpy-group-scores | 1.13.1 | Passed |
+| scipy-integer-minimum | 1.18.1 | Passed |
+| scipy-noncentral-t | 1.18.1 | Passed |
+| scipy-tukey-support | 1.18.1 | Passed |
+| scipy-yule-weights | 1.18.1 | Passed |
+| sklearn-grid-score | 1.10.0 | Passed |
+| statsmodels-equivalence | 0.15.0 | Passed |
+| statsmodels-fdr-order | 0.15.0 | Passed |
+| 5-boost-histogram-merge | boost-1.93.0 | Passed |
+| boost-histogram-circular | boost-1.93.0 | Passed |
+| boost-histogram-unsigned | boost-1.93.0 | Same wrong number |
+| boost-math-binomial | boost-1.93.0 | Same wrong number |
+| boost-math-gamma | boost-1.93.0 | Same wrong number |
+| boost-math-hypergeometric | boost-1.93.0 | Same wrong number |
+| boost-math-inverse-gaussian | boost-1.93.0 | Same wrong number |
+| boost-math-mad | boost-1.93.0 | Passed |
+
+28 December 2026. Repeated the six tests in releases.md on Linux x86-64.
+Each test exited with status 1. Selected output without the Fortran backtrace follows.
+
+inverse-gaussian
+Mean 1, scale 1 gives kurtosis 12, expected 18
+binomial
+n=3, p=0.25 gives median 0, expected 1
+gamma
+Scale 0.5, x 0 gives density 0, expected 2
+hypergeometric
+One draw, 2 successes in 4 gives excess kurtosis 1, expected -2
+histogram
+Axis [2,5) maps 1 to 3, expected -1
+stdlib
+ERROR STOP assertion failed: wrong midpoint
+Expected 2, got 1.0000000000000000
