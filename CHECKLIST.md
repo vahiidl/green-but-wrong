@@ -48,9 +48,9 @@ part of the answer you can predict without either of them.
 At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of **0.142723**
 against an [old reference](docs/candidates/new-cases.md#single-value) of
 **0.142793** kPa/°C. Its test allowed about seventy times that gap.
-Allow what rounding needs, not what makes the test pass. For a short calculation
-`pytest.approx(expected, rel=1e-9)` is a wide enough start. Add `abs=0` if the expected number is very small. For an expected zero, `rel` does nothing:
-give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
+Allow for rounding in the calculation and in the reference.
+For a purely relative limit use `pytest.approx(expected, rel=limit, abs=0)`.
+For an expected zero, give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
 first test the function on data without noise, where you know the exact answer.
 
 **Is converting there and back your only check?** 1 Å/fs is **1000** Å/ps.
@@ -75,8 +75,9 @@ In [scikit-learn](cases/3-sklearn-bayesian-ridge.py) the old [prediction check](
 Its authors had told pytest to expect that, so the run still counted as a success (`XFAIL`).
 Run your own tests with `pytest -ra -v`, or without installing pytest with
 `uv run --with pytest pytest -ra -v test_yours.py`. It lists every test that ran and marks these as `XFAIL` or `SKIPPED`.
-Look for each of your tests in that list. Pytest says nothing about a file that is not named
-`test_*.py` or `*_test.py`, or a function whose name does not start with `test`.
+Look for each of your tests in that list. By default pytest searches directories
+for `test_*.py` and `*_test.py` and collects functions starting with `test`.
+Passing a file by name bypasses the file pattern.
 
 ## What to do next
 

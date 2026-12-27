@@ -37,8 +37,9 @@ Know an error but have no time? [Send the link](../../issues/new?template=new-ca
    the wrong number, and one command per version. Use the new filename in both
    commands, without `cases/`. Each runs in a folder with only that file.
    Julia and R tests run in a Docker image. Choose one that both versions support.
-4. Write the test. Say the rule in its name or first line. Put the arithmetic for the right number in a comment. Is that number close
-   to zero? Then give `pytest.approx` an `abs=0` too. Otherwise it accepts anything within 10⁻¹².
+4. Write the test. Say the rule in its name or first line. Put the arithmetic for the right number in a comment.
+   Near zero, the default `pytest.approx` accepts differences up to 10⁻¹² even if you set a tight relative limit.
+   For a purely relative check use `pytest.approx(expected, rel=limit, abs=0)`.
 5. Check it from the root of this repository. This needs Bash, `timeout` from GNU
    coreutils and [the tools for your language](README.md#use-a-case-in-your-own-project):
 
