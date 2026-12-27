@@ -12,7 +12,7 @@ The groups say [what happened to the wrong number](reasons/RESULT.md), most freq
 **Which input would make this go wrong, and does any test use it?**
 Try zero, and values just before, on and just after the point where your function starts to do something else.
 The old [NumPy](cases/numpy-zero-weight.py) test for weighted quantiles never gave the smallest value a weight of zero.
-Take the values 0, 1 and 2 with weights 0, 0 and 1: no copies of 0 and 1, so only 2 is left and the smallest is 2. NumPy gave **0**.
+Read weights as counts. With values 0, 1, 2 and counts 0, 0, 1, only 2 remains. NumPy gave **0**. The [old coverage rule](docs/contracts.md) alone allows more than one answer at probability zero.
 Decide also what should happen for bad input, such as an empty list or a missing value. An error can be the right answer.
 In pytest, `with pytest.raises(ValueError):` above the call passes only if that error comes.
 
@@ -82,9 +82,10 @@ Passing a file by name bypasses the file pattern.
 ## What to do next
 
 Write down one thing that must always be true of your result, and for which inputs.
-For a rolling variance: a value that has left the window no longer matters.
-[Hypothesis](https://hypothesis.readthedocs.io/) then picks inputs from the range you give
-and calls the test once for each, normally 100 times. Save this as `test_old_value.py`:
+For [rolling variance](docs/contracts.md), try one earlier value and allow for rounding.
+[Hypothesis](https://hypothesis.readthedocs.io/) draws inputs from the range you give.
+Its default limit of 100 passing examples can differ from the number of calls.
+Save this as `test_old_value.py`:
 
 ```python
 import pandas as pd, pytest
@@ -100,7 +101,7 @@ def test_old_value_does_not_matter(old):
 uv run --python 3.12 --with pandas==2.3.3 --with hypothesis --with pytest pytest test_old_value.py
 ```
 
-It should fail, because pandas 2.3.3 has the error. With 3.0.0 it passes.
+A draw can expose the error on pandas 2.3.3, but a run can miss it.
 Make the range as wide as what your function should accept. In a [similar test](bench/RESULT.md) of ours it found nothing between −10 and 10, and with up to 10^150 it found the error in 19 of 20.
 
 **Keep the failure.** One run gave us `old=9999250.0`. Yours may differ.
@@ -110,5 +111,5 @@ Hypothesis now tries that value even on a machine with no saved examples.
 With that input alone, pandas 2.3.3 gave 0.329427 instead of 1/3 and
 3.0.0 passed the assertion.
 
-We read selected tests with AI agents, not whole test suites, and have not tried this
+AI agents read selected checks. We have not tried this
 page with people.

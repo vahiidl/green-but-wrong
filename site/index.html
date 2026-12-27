@@ -6,7 +6,7 @@
 <title>Green but Wrong</title>
 <meta name="description" content="Wrong results in scientific software, the checks that missed them and tests you can run.">
 <meta name="color-scheme" content="light dark">
-<!-- Preview for shared links. Check the address once the page is live. -->
+<!-- Preview for shared links. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Green but Wrong">
 <meta property="og:description" content="Wrong results in scientific software, the checks that missed them and tests you can run.">
@@ -42,8 +42,8 @@
 <section class="try split">
   <div class="ask">
     <p class="quiet">pandas got this one wrong for five years</p>
-    <h2>What is the standard error of the mean of two independent readings, 0 and 1?</h2>
-    <p>It says how far an average may be off. Use the sample standard deviation.</p>
+    <h2>How do we estimate the standard error of the mean for readings 0 and 1?</h2>
+    <p>It estimates how much the mean varies across samples. Assume independent readings from the same distribution.</p>
   </div>
 
   <!-- The line runs from -0.3 to 1.3. A bar reaches 0.5 or 0.7071 to each side of the mean, 0.5. -->
@@ -77,11 +77,11 @@
 </section>
 
 <section class="finding">
-  <h2>Why did the tests not notice?</h2>
+  <h2>Why did the tests let it through?</h2>
   <p class="big"><b>26</b> <span>of 38 old tests never tried an input that goes wrong.</span></p>
 
   <!-- One <i> is one case. The 26 are two rows of 13, and each other group has its own row. -->
-  <p class="label">One square is one wrong number. Green: the old test did not notice.</p>
+  <p class="label">One square per case in the first 38 we kept. Green means the check missed the error.</p>
   <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <ul class="wall-rest">
     <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6</b> accepted the wrong number</span></li>
@@ -172,7 +172,7 @@
       </dl>
     </div>
     <div>
-      <p>The <a href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/trials/README.md#dask-lookup-partitions">test just before the fix</a> stopped at a name mismatch before comparing the wrong values.</p>
+      <p>When we ran the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/trials/README.md#dask-lookup-partitions">test from just before the fix</a> on Dask 2026.3.0, it stopped at a name mismatch before comparing values.</p>
     <a class="button small" href="https://github.com/dask/dask/pull/12432"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in Dask</a>
     </div>
   </article>
@@ -197,7 +197,7 @@
     <p class="again">Repeating the plain request with GPT gave 5 instead of 7.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/README.md">Input trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
     <table>
-      <caption>Agreement with our labels. Each format had 144 judgements (24 warnings × 2 models × 3 repeats). We labelled half the warnings false alarms, one with doubt.</caption>
+      <caption>Agreement with our labels. Each format had 144 judgements (24 warnings × 2 models × 3 repeats). We labelled half the warnings false alarms, including one our plan said to exclude.</caption>
       <tbody>
         <tr><th scope="row">Only the failing test</th><td><b>85.4%</b></td></tr>
         <tr><th scope="row">With our rule and worked answer</th><td><b>83.3%</b></td></tr>

@@ -11,9 +11,10 @@ but passed on GitHub’s newer release.
 
 Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and reviewed most of it. We know of no independent expert review.
 
-**What is the standard error of the mean of two independent readings, 0 and 1?**
+**How do we estimate the standard error of the mean for readings 0 and 1?**
+Assume independent readings from the same distribution.
 The [sample standard deviation](cases/pandas-rolling-sem.py#L15-L19) is √0.5,
-so the standard error is √0.5 / √2 = **0.5**.
+so our estimate is √0.5 / √2 = **0.5**.
 
 pandas gave **0.7071** in a rolling window for
 [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error)
@@ -62,7 +63,7 @@ and a standalone test in Python, C++, Julia, R or Fortran. One checks
 The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
 allows 0.1% for four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
 allows 1% after [random draws found errors up to 0.4%](random/RESULT.md?plain=1#L66).
-Both let one reading leave the window. With several large ones
+[pandas warns about earlier values](docs/contracts.md). With several large ones
 [the error can persist](https://github.com/pandas-dev/pandas/issues/72910).
 
 Step 3 uses Bash on Linux. uv fetches Python, pytest and the library.
@@ -73,7 +74,7 @@ and performance also need git. The Julia integer mean test uses `sed` too.
 `git clone --revision` needs git 2.49 or newer.
 Fortran needs gfortran, gcc, CMake, Make, uv, curl and GNU tar.
 
-## Why did the old tests not notice?
+## Why did the old tests let it through?
 
 After checking the [old documentation](docs/contracts.md), we
 [withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction)
@@ -119,7 +120,7 @@ Across input requests GPT said it might
 [recognise](judging/first-line/recognised.csv) 5 of 12 errors and Claude 8.
 We included tentative recall, so the role of memory is uncertain.
 [Try your advice](judging/first-line/TRY.md) on the same 12 cases with at least
-24 model calls and about 2.4 GB of disk space.
+24 model calls. The environments took about 2.4 GiB here.
 
 To judge predictions, we tried [asking for a manual quote](judging/quote/)
 and later [giving readers written rules](judging/promise/).
@@ -139,7 +140,7 @@ two in 18 and 19 of 20 runs. The agent recognised eight cases.
 - **How common such errors are.** We chose the cases knowing the errors. The
   later eight come from a search in other fields that also looked for old tests
   that may have accepted the error, so we count them apart.
-- **Anything about whole test suites.** In 35 of the first 39 cases,
+- **That entire suites passed.** In 35 of the first 39 cases,
   at least one selected check passed normally before the fix.
 - **That our rules came out right the first time.** We tried the first 39 on
   random inputs with the repaired versions, and only 19 showed no
@@ -148,8 +149,8 @@ two in 18 and 19 of 20 runs. The agent recognised eight cases.
   [failed on 3,681 of 10,000 draws](random/RESULT.md?plain=1#L44)
   on pandas 3.0.0. It allowed earlier windows and large offsets.
   All 10,000 draws in the [narrower scope](cases/pandas-rolling-sem.case#L3) passed.
-- **That a model would answer the same way twice.** We kept the original
-  answers so you can check the scoring.
+- **That a model would answer the same way twice.** We kept the [input](judging/first-line/answers/)
+  and [warning](judging/raw/) replies. Some follow-ups publish only parsed or redacted answers.
 
 ## Learned from
 
@@ -157,7 +158,7 @@ two in 18 and 19 of 20 runs. The agent recognised eight cases.
 - [CodeRefinery, Test design](https://coderefinery.github.io/testing/test-design/): think of integers that become too large. Several of our cases are about that.
 - [Software Carpentry, Defensive Programming](https://swcarpentry.github.io/python-novice-inflammation/10-defensive.html): ask on which side a value at the boundary belongs.
 - [Hypothesis](https://hypothesis.readthedocs.io/) and [GeMTest](https://github.com/tum-i4/gemtest): state what must hold for many inputs, or between two runs, instead of one expected number.
-- Studies that gave names to the ways a test can miss an error: [expectations that move with the fault](https://arxiv.org/abs/2608.17214), [right by coincidence](https://arxiv.org/abs/1808.09233), [too wide a tolerance](https://arxiv.org/abs/2605.17437), [tests that never reach their check](https://hal.inria.fr/hal-03281836), [weak checks and missing coverage](https://arxiv.org/abs/2506.12320), [wrong expected values in generated tests](https://arxiv.org/abs/2610.11835), and [tests of scientific software](https://pmc.ncbi.nlm.nih.gov/articles/PMC4128280/) in general.
+- Studies of related problems, including [expectations that move with the fault](https://arxiv.org/abs/2608.17214), [right by coincidence](https://arxiv.org/abs/1808.09233), [too wide a tolerance](https://arxiv.org/abs/2605.17437), [tests that never reach their check](https://hal.inria.fr/hal-03281836), [weak checks and missing coverage](https://arxiv.org/abs/2506.12320), [wrong expected values in generated tests](https://arxiv.org/abs/2610.11835), and [tests of scientific software](https://pmc.ncbi.nlm.nih.gov/articles/PMC4128280/) in general.
 
 ## More
 

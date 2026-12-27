@@ -280,7 +280,8 @@ The first CRAN release, [0.1.0](https://github.com/cran/performance/tree/dc74611
 and 0.13.0 both returned 0.9. Version 0.14.0 returned 0. To check the
 first release use the same standalone command with argument `0.1.0`.
 
-The report's ordinal example reproduced. Each observed predictor has a
+The report used multinomial regression. We adapted its missing-row example
+to an ordinal model. Each observed predictor value has a
 third of its rows in each category. The best common distribution already
 attains the maximum in each group. Both log likelihoods should be
 −6 ln(3), giving zero improvement. Restoring six omitted rows in the

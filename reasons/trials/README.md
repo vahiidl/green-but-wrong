@@ -1,6 +1,6 @@
 # Which changes to old tests exposed the wrong number?
 
-Two readers each proposed one edit per case. At least one edit exposed
+Two AI readers each proposed one edit per case. At least one edit exposed
 the wrong number in **38 of the original 39**. After we
 [withdrew RidgeCV](../../docs/candidates/after-v1.md#ridgecv-correction)
 that became **37 of 38**. The table keeps the original counts.
@@ -9,7 +9,7 @@ The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
 passes after. **Not shown** means the test ran but did not meet both
 conditions.
-Verdicts concern the edits only.
+A third AI agent ran the edits and recorded the verdicts below.
 
 | Reader | Shown | Not shown |
 |---|---:|---:|
@@ -73,6 +73,15 @@ marked rows had different totals. Three had the same totals despite the
 name failure. The parent test uses unseeded draws, so compare totals
 within each row. On 2026.6.0 the parent test had nine XPASS and seven
 passes. With the mark removed all 16 passed.
+
+“Never looked” describes the partition test both readers picked, run
+on the affected release. It had a value assertion but stopped earlier.
+Another [parent test](https://github.com/dask/dask/blob/55e016a7f19cd7b46f007b53a29c333f4209e9d9/dask/dataframe/tests/test_map.py#L152-L213)
+is closer to our example in one respect. It maps every key with two
+partitions on each side. Its Series cases were marked as expected failures.
+With `--runxfail`, the first int16 example on 2026.3.0 raised a
+`ValueError` while checking divisions, before comparing values.
+The same example passed on 2026.6.0.
 
 ## Running the trials
 
