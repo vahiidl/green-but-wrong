@@ -1,5 +1,6 @@
 name: Check current releases
 on:
+  workflow_dispatch:
   schedule:
     - cron: '37 6 * * 2'
 permissions: {contents: read}
@@ -78,3 +79,5 @@ jobs:
               except errors:
                   result = "Not tested"
               print(f"| {path.stem} | {tag} | {result} |", file=summary)
+          summary.close()
+          print(Path(summary.name).read_text())

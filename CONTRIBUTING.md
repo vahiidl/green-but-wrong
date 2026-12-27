@@ -66,7 +66,8 @@ must pass. We check the other languages by hand.
 
 A separate [weekly check](.github/workflows/releases.yml) tries the latest
 Python package and Boost releases. Its summary flags changes for review.
-It never updates the tables.
+It never updates the tables. With write access, you can also start it
+from **Actions → Check current releases → Run workflow**.
 
 For every language we review the links, the arithmetic and whether the
 assertion failed for the stated reason, including the number and its sign.
