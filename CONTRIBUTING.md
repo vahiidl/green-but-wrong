@@ -75,7 +75,10 @@ For every language we review the links, the arithmetic and whether the
 assertion failed for the stated reason, including the number and its sign.
 We try the rule on [random inputs](random/METHOD.md) with the repaired version. If it
 fails, we say more exactly where it holds, or leave the case out and tell you why. We also
-read what the project's old test did with the wrong number ([method](reasons/METHOD.md)),
+read the [old test](reasons/METHOD.md) and link the assertion and any fixture or marker
+that decides what it checks. We distinguish our examples from the reporter’s
+and [record](docs/contracts.md) conflicting examples or objections in the
+project discussion. Then we
 write the [`.case` file](docs/rules.md) that repeats the check on many inputs, and add the case to the list.
 
 ## Other help
