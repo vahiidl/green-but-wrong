@@ -34,7 +34,8 @@ We [used these four](../expected/README.md) to revise the method.
 | [xarray variance](https://github.com/pydata/xarray/pull/11921) | 0 | 0 | 29/33 | 4 | 4 | 1 |
 | [SciPy](https://github.com/scipy/scipy/pull/26726) | 5 | 10 | 34/36 | 3 | 2 | 0 |
 
-**Failed the limits.** Three xclim answers wrapped JSON in Markdown.
+**Failed the limits.** Three xclim answers failed the format check.
+Only one of the three is public. It wrapped JSON in Markdown.
 Readers split on temperature ties and negative weights.
 The lists omitted radial coordinates, mixed units, complex data and
 fractional quantiles. SciPy listed a location shift. Readers accepted

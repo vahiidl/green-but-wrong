@@ -66,7 +66,7 @@ the separate recognition check.
 
 Each request has four replies per case before exclusions. A slot is one prediction. Any U counts as open. Votes are Astra then Opus. A catch needs two F votes, a mismatch on the recorded error and a match after repair. First and Any count replies. Kept counts replies with at least one slot both readers said the manual covered. Last counts replies still catching an error after this restriction.
 
-See the [plan](PLAN.md) and [all outcomes](results.txt). Timings are elapsed minutes per case from the first request to the last saved answer or follow-up, and the interval spanning both judging sessions. Preparation and setup are excluded. Some transport retries outlasted the last saved answer.
+See the [plan](PLAN.md) and [all outcomes](results.txt). Timings are elapsed minutes per case from the first request to the last saved answer or follow-up, and the interval spanning both judging sessions. We published the durations without start or end times. Preparation and setup are excluded. Some transport retries outlasted the last saved answer.
 
 | Case | Writers | Readers |
 |---|---:|---:|

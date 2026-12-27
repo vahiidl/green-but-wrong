@@ -1,6 +1,7 @@
 # Random inputs for every rule
 
-Written before the first run. The aim is to find inputs inside the stated scope where a rule fails on the repaired version.
+We wrote this before the first run, but [the public commit](https://github.com/vahiidl/green-but-wrong/commit/6f11863e3c296f22f4cce6bc7263b18cecebc285) includes the first results too. Its date cannot verify the order.
+The aim is to find inputs inside the stated scope where a rule fails on the repaired version.
 
 **Drawing.** Each word of the scope sets a range. What the scope does not limit is drawn too: length, order, ties, number type, magnitude. "Finite" means every finite value of the type. Each sample comes from one named family: small integers, short decimals, ordinary reals, a small spread on a large offset, magnitudes spread evenly in the exponent over the whole type, and boundary values (zero, smallest, largest, all equal). Lengths go from the smallest allowed to at least a hundred where the scope sets no limit. Where a scope is vague ("small"), the generator states the reading used.
 

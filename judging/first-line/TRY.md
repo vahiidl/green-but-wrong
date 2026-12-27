@@ -121,4 +121,5 @@ python3 counts.py "$run"
 
 To repeat, go back to the root of the clone and start at step 1, which makes
 a new run folder. After saving your results you can delete the run folders. Each
-shows as about 2.4 GB, but may share most of that with uv's own cache.
+can share files with uv's cache. On Linux, `du -sh "$ENVS"` showed
+about 2.4 GiB for our 15 environments.

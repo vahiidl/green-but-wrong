@@ -3,6 +3,7 @@
 Neither AI trial showed that advice helped. [Suggesting inputs](first-line/)
 tested whether a model could expose an error. [Judging warnings](RESULT.md)
 tested whether an explanation helped a model tell errors from false alarms.
+The readers who selected and checked the warnings were also AI agents.
 
 ## How should we judge an expected result?
 
@@ -29,10 +30,19 @@ requests and replies without Git or a model login.
 2. Run `python3 judging/score.py sides.csv`. To test the schedule, pilot,
    retries and scoring, run `python3 -m unittest discover -s judging`.
 
+The original text commit in the manifest is unavailable in a public
+clone. [These public copies](https://github.com/vahiidl/green-but-wrong/tree/2cb394e4764a4215a677ff36227462762b2abd73/judging/texts)
+without the final paragraphs reproduce all 96 request hashes. They appeared in the
+public history **after** the answers. The hashes verify content.
+They cannot establish when the texts were fixed or whether guesses
+were blind.
+
 <details>
 <summary>How the warning sessions ran</summary>
 
 See [the plan](PLAN.md) and [the isolation check](ISOLATION.md).
+For a new trial, use a separate clone and move `judging/raw` aside
+first. Keep the original answers for scoring the published trial.
 New sessions need both command line clients signed in and `TMPDIR`
 set to a private scratch folder.
 

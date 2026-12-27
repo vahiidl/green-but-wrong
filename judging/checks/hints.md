@@ -1,5 +1,9 @@
 # Hints in the 24 warnings
 
+These are an AI reader’s notes on the [first texts](https://github.com/vahiidl/green-but-wrong/tree/b350af337d367a8ccec6d1583d77c3e8501eaaf7/judging/texts), before revision.
+The original commit named below is outside the public history.
+The [public copy of the guesses](https://github.com/vahiidl/green-but-wrong/blob/2cb394e4764a4215a677ff36227462762b2abd73/judging/checks/guess-tests.csv) has the same contents.
+
 I committed [the guesses](guess-tests.csv) in `baa3466731ec1c4d3c9f63b1497ad935a28df821` after reading just the 24 “Existing tests” extracts from the texts. Confidence is a percentage. I did not see the sides or score the guesses. The plan calls for a rewrite at 17 or more matches.
 
 I found no direct verdict or reference to an issue or maintainer. No text claims to know the implementation. The main risks are unequal test details, conclusions about what a test can demand, and explanations that work back from the displayed result. The differences most likely to affect a comparison concern w08 (file handles), w16 (p-values and ties) and w20 (graph and token changes). I found no wrong worked number. I left all texts and tests unchanged.

@@ -1,5 +1,6 @@
 # What fresh readers got stuck on
 
+This log describes the pages at the time of each review. Some have changed since.
 Readers who have never seen this project get a copy of it and one real task.
 They write down every place where they get stuck or believe something false.
 **All readers so far were AI agents**, so this finds unclear pages. It does not
@@ -75,16 +76,3 @@ show that the project helps people. Their reports are not stored here. Problems 
 | 5 | Check own helpers: trimmed mean, weighted median, time zones (Codex) | A case fitted only in part: the reader's median takes the lower middle value. The steps did not say what to do then | Keep the inputs and work out your own right number, with an example |
 | 5 | same | The checklist's pytest command needs pytest on the machine, and it gave no hint for choosing inputs where the list has no case | A command that needs only uv, and one line about the points where a function changes |
 | 5 | Add a case in C++ or R (Codex) | Nothing stopped or misled this reader. Git's messages hid the failing line | Those messages are left out |
-
-In round 1 the first reader found two errors in their own new code with our
-cases, and the third built a working case from a fixed SciPy error.
-In round 2 the first reader found an error in their own new code with our SciPy
-case: a conversion that lost one unit from very large numbers.
-
-In round 3 the first reader found two errors in their own new code with our cases,
-and the third built a working case from a fixed SciPy error. The second
-found with the checklist that two readings at almost the same time gave their growth
-rate a meaningless number. In round 4 the first reader
-built a working case from a fixed scikit-learn error, the second one in Julia. In round 5 the first reader found three errors in
-their own new helpers with the project's questions and cases, and the second built a
-working C++ case.

@@ -76,7 +76,7 @@ test helper missing in the newer release.
 From choosing this known repair to the first write-up took 5.88 minutes
 by the clock, including waiting and a session interruption. We timed
 these steps separately to the nearest second. They overlap and exclude
-handoffs, so do not add them up.
+handoffs, so do not add them up. We published durations without the timestamps.
 
 | Step | Minutes |
 | --- | ---: |

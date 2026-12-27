@@ -1,5 +1,11 @@
 # Standalone test results
 
+For the grid runs and upstream checks see the AI agents’ notes for
+[Python wheels](../docs/candidates/python-a.md), [pandas and related cases](../docs/candidates/python-b.md),
+[Boost](../docs/candidates/cpp.md) and [Julia and R](../docs/candidates/julia-r.md).
+The [replay logs](../logs/) cover the pinned runs. Some notes report
+additional runs for which we kept no separate transcript.
+
 This table covers the 38 cases we kept from the first 39. For the other
 results see [eight more in v1.0](../docs/candidates/new-cases.md) and
 [three since v1.0](../docs/candidates/after-v1.md#additions).

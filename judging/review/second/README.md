@@ -1,7 +1,7 @@
 # Did more rules settle the open answers?
 
 **The extra rules settled none of the four questions both readers
-left open.** We tried five [rules](plan.md) on a [second set of twelve
+left open.** We gave readers five [rules](plan.md) for a [second set of twelve
 predictions](items.md). The only disagreement concerned negative weights.
 
 | Instructions | Astra open | Opus open | Either open | Both open | Same vote |

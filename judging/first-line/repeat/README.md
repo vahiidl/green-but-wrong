@@ -1,9 +1,9 @@
 # A second run of the plain request
 
 An AI agent tested [the instructions](../TRY.md) on 26 December 2026
-with GPT-6.3-Astra. The same plain request found 5 of 12 cases here and
-7 of 12 in the [original trial](../README.md). A difference of two
-occurred without changing the question. We did not store the full text that was sent.
+with GPT-6.3-Astra. The plain request found 5 of 12 cases here and
+7 of 12 in the [original trial](../README.md). We did not store
+the full request, so we cannot check that its wording was identical.
 
 The agent’s [advice](advice.txt) concerned working out the expected
 number, outside the scope of this exercise. With it the model found
