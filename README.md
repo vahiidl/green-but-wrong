@@ -41,6 +41,9 @@ That does not make each calculation right for all inputs: a pandas rolling varia
 
 ## Use a case in your own project
 
+**[Can your assertion catch a real error?](docs/exercise.md)** Try it on two
+Astropy releases before you look at the answer.
+
 **[Do I have one of these Python versions?](cases/versions.md)** Compare your
 `pip freeze` output with the releases we ran, down to the function and input.
 
