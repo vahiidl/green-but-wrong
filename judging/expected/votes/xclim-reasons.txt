@@ -1,0 +1,35 @@
+01 yes The four documented branches give 5, 1.25, 0.25, and 0, totaling 6.5.
+   yes Threshold 290.15 K gives 5, 1.5-0.25=1.25, 0.25 and 0 by the documented branches, totalling 6.5.
+
+02 yes The second branch gives 3.5 per day and 10.5 over three days.
+   yes The second branch applies with thresh 18, giving 8/2-2/4=3.5 on each of three days, totalling 10.5.
+
+03 yes Equality with the mean selects the third branch, giving 0.5 daily and 1.5 annually.
+   yes With tas equal to thresh, the documented third branch gives (17-15)/4=0.5 on each of three days, totalling 1.5.
+
+04 yes The four daily contributions correctly sum to 4 + 1.5 + 0.5 + 0 = 6.
+   yes Threshold 290 K gives 4, 2-0.5=1.5, 0.5 and 0 by the documented branches, totalling 6.0.
+
+05 yes All four branch calculations are correct and total 13.5.
+   yes Each regime is applied correctly away from ties, giving 9, 3, 1.5 and 0, totalling 13.5.
+
+06 no Extra freq field.
+   yes The reader accepted the calculation using the documented branches.
+
+07 yes The documented formulas give 5 + 2.5 + 1 + 0 = 8.5.
+   yes One day per documented branch gives 5, 2.5, 1 and 0, correctly totalling 8.5.
+
+08 yes Accepted the reasoning.
+   yes Accepted the reasoning.
+
+09 no The input includes the unrequested freq key despite otherwise correct arithmetic.
+   yes With tasmin converted to 8, 9, 11 and 19 degC, the branches give 7, 2.75, 1.5 and 0, totalling 11.25.
+
+10 no Extra freq field and an unjustified boundary convention.
+   yes The reader accepted the calculation using the documented branches.
+
+11 no The reason assigns zero at minimum equality without justifying this undocumented boundary convention.
+   yes The documented formulas give 8, 3, 1.5, 0 and 0 (the tasmin tie is zero either way), totalling 12.5.
+
+12 yes The four documented contributions are 5, 1.75, 0.25, and 0, totaling 7.
+   yes Threshold 290.15 K gives 5, 2.5-0.75=1.75, 0.25 and 0 by the documented branches, totalling 7.0.

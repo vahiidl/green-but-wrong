@@ -1,0 +1,35 @@
+01 yes Accepted the reasoning.
+   yes Accepted the reasoning.
+
+02 yes The discrete CDF at 2.5 equals the summed masses 2/3 + 1/6 = 5/6.
+   yes cdf(2.5) = pmf(1)+pmf(2) = 2/3 + 1/6 = 5/6, and the unfloored 0.8730 is also correct.
+
+03 yes The CDF remains 11/12 throughout the interval from 1 inclusive to 2 exclusive.
+   yes A discrete CDF is flat between 1 and 2, so cdf(1.5) = cdf(1) = 11/12.
+
+04 yes Subtracting loc gives 2, whose cumulative probability is 77/78.
+   yes The documented loc shift gives an effective quantile of 2, and P(X=1)+P(X=2) = 77/78 is correct.
+
+05 yes Accepted the reasoning.
+   yes Accepted the reasoning.
+
+06 yes The shifted lower support boundary has cumulative probability 11/12.
+   yes The shifted quantile is exactly 1, so the CDF is the mass there, alpha/(alpha+1) = 11/12.
+
+07 yes The shifted quantile is 2, and the stated masses correctly sum to 77/78.
+   yes k-loc=2 gives 11/12 + 11/156 = 77/78, though its side claim about catching an ignored loc fails if k is floored.
+
+08 yes The CDF at 1.5 equals the first probability mass B(1,2) = 0.5.
+   yes The step-function CDF gives cdf(1.5) = pmf(1) = B(1,2) = 0.5, and the unfloored value 0.6 checks out.
+
+09 yes Flooring 1.5 gives 1, whose probability mass is 2B(1,3) = 2/3.
+   yes The CDF is constant between support points, so cdf(1.5) = pmf(1) = 2*B(1,3) = 2/3, and the unfloored 0.7714 is also correct.
+
+10 yes Subtracting the location gives 1, where the CDF is 11/12.
+   yes k-loc=1 is the first support point, so the CDF is pmf(1) = 11*B(1,12) = 11/12.
+
+11 yes The shifted quantile 2.5 floors to 2, yielding 1 − 2B(2,12) = 77/78.
+   yes k-loc=2.5 floors to 2, giving 77/78, and the contrasting value cdf(3)=0.99725 is also correct.
+
+12 yes The shifted quantile 2.7 floors to 2, and the first two masses sum to 77/78.
+   yes k-loc=2.7 floors to 2, and 11/12 + 11/156 = 77/78 follows from the documented pmf and the step-function CDF.

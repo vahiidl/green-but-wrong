@@ -1,0 +1,5 @@
+error,prepare_s,collect_s,judge_s,test_s
+sunpy,11.18,123.29,25.00,2.77
+xclim,15.23,166.79,39.02,3.62
+xarray,3.29,58.91,19.29,0.63
+scipy,4.4,71.81,23.45,1.03

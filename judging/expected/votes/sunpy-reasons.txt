@@ -1,0 +1,35 @@
+01 yes Signed scale ratios at 90 degrees give off-diagonal entries 2.5 and -0.4.
+   no It asserts that a negative x scale requires signed ratios without support from the documentation, the test or a stated convention.
+
+02 yes The stated rotation formula and scale ratio correctly yield all four entries at 30 degrees.
+   yes With r=2.5 and sin=0.5, the stated formula correctly gives -1.25 and 0.2, and the swapped-value comparison is also right.
+
+03 yes A quarter-turn gives zero diagonals and reciprocal off-diagonal terms of -2 and 0.5.
+   yes A 90-degree rotation with scales 3 and 6 gives signed reciprocal ratios -2 and 0.5, consistent with the existing test.
+
+04 yes The negative sine and scale ratio of 0.5 correctly produce 0.25 and -1.
+   yes The stated formula with lam=0.5 and angle -30 degrees correctly gives 0.25 and -1.0, and latitude does not affect PC.
+
+05 yes The explicit trigonometric calculation correctly distinguishes swapped sine and cosine terms.
+   yes The explicit derivation -0.5·5/2=-1.25 and 0.5·2/5=0.2 is correct and matches the convention in the existing test.
+
+06 yes The stated formula correctly combines negative sine and cosine with the reciprocal scale ratios.
+   yes With dy/dx=0.5 and sin=-0.8660, the stated formula correctly gives 0.4330 and -1.7321 with diagonals of -0.5.
+
+07 yes The quarter-turn and x-dominant scale correctly give off-diagonal entries -0.5 and 2.
+   yes A 90-degree rotation with scales 4 and 2 gives signed reciprocal ratios -0.5 and 2.0, consistent with the existing test.
+
+08 yes Axis reversal preserves signed scale ratios, yielding 2.5 and -0.4 with zero diagonals.
+   no It assumes negative scales are accepted and keep their sign, which the documentation and test do not establish and the reason does not justify.
+
+09 yes The stated quarter-turn formula correctly gives -2/5 and 5/2.
+   yes The stated off-diagonals -dy/dx=-2/5 and dx/dy=5/2 give exactly -0.4 and 2.5.
+
+10 yes A quarter-turn isolates the signed reciprocal scale ratios of -2.5 and 0.4.
+   yes At 90 degrees the diagonals vanish, and the signed reciprocal ratios for scales 2 and 5 are -2.5 and 0.4, consistent with the existing test.
+
+11 yes The stated formula correctly gives positive 0.25 and negative 1 for the off-diagonal entries.
+   yes With dy/dx=0.5 and sin=-0.5, the stated formula correctly gives off-diagonals 0.25 and -1.0.
+
+12 yes The stated convention correctly yields negative diagonals and the scaled sine terms at 120 degrees.
+   yes The test-supported formula with cos=-0.5 and sin=0.8660 gives -2.5·0.8660=-2.1651 and 0.4·0.8660=0.3464.

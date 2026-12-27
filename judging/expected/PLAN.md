@@ -56,3 +56,15 @@ times. Call the procedure unworkable if a control fails, more than two of
 twelve answers on any error cannot run, or readers disagree on more than
 two there. These are practical limits for review. Zero hits alone is
 inconclusive. Date any changes below.
+
+## 27 December 2026 · after collection
+
+We kept the prompts, votes and limits. Both readers saw the function-specific
+format but we left the common JSON instruction out of their [brief](reader.txt).
+One follow-up failed before we could retry it. We retried two later transport
+failures in their original sessions. We kept the first test answer each time.
+
+We retained the original responses privately. We publish recognition categories,
+summarise six pairs of votes and withhold the corresponding inputs and one
+unrelated comment to avoid disclosing possible separate problems. The public
+rerun uses the measured statuses for these six rows.

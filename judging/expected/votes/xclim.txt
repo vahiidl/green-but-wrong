@@ -1,0 +1,12 @@
+01 yes yes
+02 yes yes
+03 yes yes
+04 yes yes
+05 yes yes
+06 no yes
+07 yes yes
+08 yes yes
+09 no yes
+10 no yes
+11 no yes
+12 yes yes
