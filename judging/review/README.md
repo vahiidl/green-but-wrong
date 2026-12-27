@@ -22,3 +22,5 @@ The earlier votes are from AI readers. They can be wrong.
 Open the [key](key.md) to compare calculations and the
 [selection rule](selection.md) to see which answers get a second
 reading and when an open question could change a comparison.
+
+We also [tried five extra rules on twelve different predictions](second/).

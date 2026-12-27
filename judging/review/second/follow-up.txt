@@ -1,0 +1,11 @@
+Astra, original
+M U The first two days give 3 and 0.5, but no rule covers the last low equal to T at 0 °C.
+
+Opus, original
+M U Days 1 and 2 give 3 and 0.5, but on day 3 low = T = 0 C and the table covers only T > low and low > T, so that day has no rule.
+
+Astra, added rules
+M U The threshold is 0 °C, and no daily rule covers equality with the last minimum.
+
+Opus, added rules
+M U T = 0 °C gives 3 and 0.5 on the first two days, but on the last day low = T and the table defines no amount for that equality.

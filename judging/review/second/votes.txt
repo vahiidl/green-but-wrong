@@ -1,0 +1,55 @@
+Astra, original
+A F Masking NaN leaves 1, 3 and 5 within three standard deviations of 3, averaging 3 km.
+B F The first mass is at 1, so the sum through 0 is empty.
+C U The manual specifies integer k and gives no behavior for 2.5.
+D U The rotation rule covers positive scales only, leaving the effect of negative dx unspecified.
+E F At zero degrees the steps stay (2, 0) and (0, 5), giving identity after scaling.
+F U Both 2 and 4 are one unit from 3 and no tie rule is given.
+G F Sorting puts 1 halfway between coordinates 0 and 2, so the value is (0 + 20)/2 = 10.
+H U The formula gives -2 with signed weights, but the manual does not settle whether negative weights are accepted.
+I F Skipping the missing observation leaves equal weights on 1 and 3, both one unit from their mean.
+J U The first low is exactly 17 C and no branch covers low equal to T.
+K F The converted means are 5, 15 and 25 C, giving 10 + (15 - 10)/4 + 0 = 11.25.
+L F The daily amounts sum to 5 + (3/2 - 1/4) + 1/4 + 0 = 6.5.
+
+Opus, original
+A F NaN is masked; median 3 and SD 1.63 clip nothing else, so the mean is 9/3 = 3 km.
+B F Unshifted support starts at j = 1, so no mass lies at or below k = 0 and the sum is 0.
+C U The manual lists k as an integer quantile and gives no behaviour for 2.5; 5/6 needs an unstated extension to non-integers.
+D U The rotation rule is given only for positive scales; the text does not say how the angle acts when dx = -2.
+E F At 0 degrees the steps are (dx,0) and (0,dy), so PC is the identity for any positive scales.
+F U Target 3 is equally far from 2 and 4, and the manual gives no tie rule for nearest.
+G F Sorted x = 0,2,4 has values 0,20,40, so linear interpolation at 1 gives 10.
+H F Only missing weights are barred; weight sum 1, mean (2-2)/1 = 0, variance (2*1-1*4)/1 = -2.
+I F Skipping the NaN leaves 1 and 3 with equal weights, so mean 2 and variance (1+1)/2 = 1.
+J U On day 1 low = T = 17 C, but the table covers only T > low and low > T, so equality has no rule.
+K F Day 1 15-5 = 10; day 2 has mean = T so (15-10)/4 = 1.25; day 3 low > T gives 0; total 11.25.
+L F Days give 17-12 = 5, 3/2-1/4 = 1.25, 1/4 = 0.25 and 0; total 6.5.
+
+Astra, added rules
+A F Masking NaN leaves 1, 3 and 5 within three standard deviations of 3, averaging 3 km.
+B F The first mass is at 1, so the sum through 0 is empty.
+C U The manual specifies integer k and gives no rule for accepting 2.5.
+D U The rotation rule covers only positive scales, leaving the sign convention for dx = −2 unspecified.
+E F At zero degrees the sky steps (2, 0) and (0, 5) give identity columns after scaling back.
+F U Coordinates 2 and 4 are equally near 3 and no rule selects between 20 and 40.
+G F Sorting puts the target halfway between (0, 0) and (2, 20), giving 10.
+H F Both weights are present and sum to 1, so the mean is 0 and the variance is 2×1² − 2² = −2.
+I F Skipping the missing pair leaves 1 and 3 equally weighted, each one unit from the mean of 2.
+J U The first low is 17 °C and no daily rule covers low = T.
+K F The converted means are 5, 15 and 25 °C, giving 10 + (15 − 10)/4 + 0 = 11.25.
+L F The four branches give 5 + (3/2 − 1/4) + 1/4 + 0 = 6.5.
+
+Opus, added rules
+A F NaN is masked; 1, 3, 5 have median 3 and sd 1.633, so 3 sigma clips nothing and the mean is 9/3 = 3 km.
+B F Mass starts at j = 1, so with loc 0 there is no mass at or below k = 0 and the sum is 0.
+C U pmf(1) + pmf(2) = 2/3 + 1/6 = 5/6, but k is listed as an integer quantile and no behaviour is given for k = 2.5.
+D U The rotation rule is stated only for positive scales; with dx = -2 the matrix depends on an unstated sign convention.
+E F At angle 0 the steps are (dx, 0) and (0, dy); dividing by dx and dy gives the identity matrix.
+F U Target 3 is equally far from 2 and 4, giving 20 or 40, and no tie rule is stated.
+G F Sorting gives x 0, 2, 4 with values 0, 20, 40; linear interpolation at 1 gives 10.
+H F Weight sum is 1 and mean is 2 - 2 = 0, so variance is 2*1 - 1*4 = -2; only missing weights are excluded by the text.
+I F Skipping NaN and its weight leaves 1 and 3 with equal weights, mean 2 and variance (1 + 1)/2 = 1.
+J U T = 290.15 K equals the first day's low, and the table defines no amount for low = T.
+K F Day 1 is 15 - 5 = 10, day 2 has mean = T so (15 - 10)/4 = 1.25, day 3 is 0; total 11.25.
+L F Days give 17 - 12 = 5, 3/2 - 1/4 = 1.25, 1/4 = 0.25 and 0; total 6.5.
