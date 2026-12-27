@@ -1,0 +1,145 @@
+case,id,astra,opus
+variance,11,The final window has mean 4 and squared deviations totaling 8 with divisor 1.,"Window [2,4,6] excludes 99; squared deviations sum to 8, divided by 1 gives 8"
+variance,12,The default minimum of three valid readings is not stated.,"Window [null,3,5] contains a null; the claimed default minimum of three is not in the manual"
+variance,13,"The null is outside the final window and squared deviations total 2, giving 2 divided by 2.","Null is outside the last window; deviations are 1 and -1, so 2/2=1"
+variance,21,"The final window contains three identical readings, so all squared deviations are zero.","Window [3,3,3] has zero deviations and divisor 3-1=2, giving 0"
+variance,22,"The null is outside the final window and squared deviations total 56, yielding 56 divided by 2.","Null is outside [1,3,5,11]; mean 5, squared deviations sum to 56, divided by 2 gives 28"
+variance,23,Division by zero is undefined but the manual does not prescribe a missing result.,Divisor is 3-3=0; manual states no missing-result rule when ddof equals N
+variance,31,"Mean 5 gives squared deviations totaling 20, divided by 4 to yield 5.","Window [2,4,6,8] has mean 5, squared deviations 9+1+1+9=20, divided by 4 gives 5"
+variance,32,"Mean 3 gives squared deviations totaling 8 and divisor 1, yielding 8.","Mean 3, squared deviations 4+0+4=8, divisor 3-2=1, giving 8"
+variance,33,The divisor is zero but the manual does not specify that undefined variance returns NaN.,"Divisor is 2-2=0; manual does not say whether zero divisor returns NaN, infinity or an error"
+variance,41,"The final readings have mean 2 and squared deviations totaling 2, giving variance 1.","Window [1,3] has mean 2, squared deviations 1+1=2, divided by 2 gives 1"
+variance,42,The default minimum periods and treatment of null readings are unspecified.,"Window [4,null,8] contains a null; default minimum equal to window size is not stated"
+variance,43,"Squared deviations total 14 and the divisor is 1, yielding 14.","Window [1,2,3,6] has mean 3, squared deviations 4+1+0+9=14, divisor 1, giving 14"
+variance,51,"Squared deviations total 20 and the divisor is 4, yielding 5.","Mean 4, squared deviations 9+1+1+9=20, divided by 4 gives 5"
+variance,52,"Squared deviations total 8 and the divisor is 3 minus 2, yielding 8.","Window [2,4,6] has squared deviations summing to 8, divisor 1, giving 8"
+variance,53,The manual does not establish a default minimum of three valid readings.,"Window [7,null,9] contains a null; manual omits null handling and the default minimum periods"
+variance,61,"Mean 4 gives squared deviations totaling 8 and divisor 1, yielding 8.","Window [2,4,4,6] has mean 4, squared deviations 4+0+0+4=8, divisor 1, giving 8"
+variance,62,The manual does not specify default minimum periods for integer windows or how nulls count.,"Window [5,null,7] has two valid readings; manual never states null handling or the default minimum periods"
+variance,63,The divisor is negative and the manual specifies no behavior for nonpositive degrees of freedom.,Divisor is 2-3=-1; manual gives no result or NaN rule when ddof exceeds N
+variance,71,"Both final readings equal their mean, giving zero squared deviations and variance.","Window [1,1] has zero deviations and divisor 2-1=1, giving 0"
+variance,72,"Mean 4 gives squared deviations totaling 8 and divisor 1, yielding 8.","Window [2,4,6] has mean 4, squared deviations 4+0+4=8, divisor 3-2=1, giving 8"
+variance,73,The manual does not establish a default minimum of three valid readings.,"Window [5,null,7] contains a null; the claimed default minimum of three is not in the manual"
+variance,81,"All three final readings equal 7, giving zero squared deviations and variance.","Window [7,7,7] has zero deviations and divisor 3-1=2, giving 0"
+variance,82,"Mean 5 gives squared deviations totaling 56 and divisor 2, yielding 28.","Window [1,3,5,11] has mean 5, squared deviations 16+4+0+36=56, divided by 2 gives 28"
+variance,83,The manual does not specify that default minimum periods equal the integer window size.,"Window [null,3,5] contains a null; default minimum equal to window size is not stated"
+median,11,The middle value is 5 but duration column support is unspecified,"Sorted 1, 3, 5, 7, 9; third value is 5. Durations are not named."
+median,12,The middle pair averages to 1 but duration column support is unspecified,"Valid values -8, -2, 4, 10; (-2+4)/2 = 1. Durations are not named."
+median,13,Duration support and the result for an all-missing group are unspecified,Manual excludes missing values but never states the median of a group left empty.
+median,21,The middle pair averages to 9 but duration column support is unspecified,"Valid values 4, 8, 10, 100; (8+10)/2 = 9. Durations are not named."
+median,22,The middle value is -2 but duration column support is unspecified,"Sorted -30, -30, -2, 5, 86400; middle is -2. Durations are not named."
+median,23,Duration support and the result for an all-missing group are unspecified,Manual states exclusion only; a missing result for an empty group is not promised.
+median,31,The middle value is 5 but duration column support is unspecified,"Valid values 1, 5, 9; median is 5. Durations are not named."
+median,32,The middle pair averages to 2 but duration column support is unspecified,"Sorted -8, -2, 6, 10; (-2+6)/2 = 2. Durations are not named."
+median,33,Duration support and the result for an all-missing group are unspecified,"An empty set has no defined median, and the manual gives no return value for it."
+median,41,The middle value is 20 but duration column support is unspecified,"Valid values 10, 20, 40; middle is 20. Durations are not named."
+median,42,The middle pair averages to 2 but duration column support is unspecified,"Valid values -30, -10, 14, 50; (-10+14)/2 = 2. Durations are not named."
+median,43,Neither duration support nor the all-missing result is specified,All-missing result is unstated; the reason concedes both that gap and the duration gap.
+median,51,The middle value is 5 but duration column support is unspecified,"Valid values 1, 5, 9; middle is 5. Durations are not named."
+median,52,The middle pair averages to -2 but duration column support is unspecified,"Sorted -12, -6, 2, 8; (-6+2)/2 = -2. Durations are not named."
+median,53,Duration support and the result for an all-missing group are unspecified,No valid values remain; the manual does not promise a missing result.
+median,61,The middle value is 5 but duration column support is unspecified,"Valid values -300, -10, 5, 40, 100; middle is 5. Durations are not named."
+median,62,The middle pair averages to 5400 but duration column support is unspecified,Middle pair 3600 and 7200 average to 5400. Durations are not named.
+median,63,Neither duration support nor the all-missing result is specified,Result for an all-missing group is unstated; the reason itself admits inferring it.
+median,71,The middle value is 5 but duration column support is unspecified,"Valid values 1, 5, 9; middle is 5. Durations are not named."
+median,72,The middle pair averages to 2 but duration column support is unspecified,"Valid values -8, -2, 6, 10; (-2+6)/2 = 2. Durations are not named."
+median,73,Duration support and the result for an all-missing group are unspecified,"Exclusion leaves an empty group, whose output the manual leaves unspecified."
+median,81,The middle pair averages to 7 but duration column support is unspecified,"Valid values 2, 4, 10, 30; (4+10)/2 = 7. Durations are not named."
+median,82,The middle value is -3 but duration column support is unspecified,"Valid values -9, -3, 5; middle is -3. Durations are not named."
+median,83,Neither duration support nor the all-missing result is specified,"Manual does not say whether an all-missing group returns NaT, zero or something else."
+mean,11,Float readings skip missing values by default giving 18/3 = 6,"Default skips NaN for float readings, giving (2+16)/3 = 6"
+mean,12,With skipna false the missing reading remains and multiplying NaN by zero still gives NaN,"Without skipping, 0×NaN is still NaN, so the weighted sum and mean are NaN"
+mean,13,Weights sum to 2 − 2 = 0 so the result is NaN,"No readings are missing and weights 2-2 = 0, so NaN is returned"
+mean,21,The mathematical mean is 500/250 = 2 but int8 accumulator overflow handling is unspecified,500/250 = 2 by definition; manual says nothing about narrow weight types or overflow
+mean,22,Default missing value exclusion gives 26/4 = 6.5,"Default skips NaN for float readings, giving (2+24)/4 = 6.5"
+mean,23,Skipping the missing reading leaves weights summing to zero so the result is NaN,"Skipping the missing reading leaves weights 2-2 = 0, so NaN is returned"
+mean,31,Skipping the missing reading gives 18/3 = 6,Dropping the missing reading and weight 9 gives (2+16)/3 = 6
+mean,32,Default missing value exclusion gives −4/4 = −1,"Default skips NaN for float readings, giving (-12+8)/4 = -1"
+mean,33,Weights sum to 4 − 4 = 0 so the result is NaN,"Weights 4-4 = 0, triggering the stated NaN rule"
+mean,41,The mathematical mean is 600/200 = 3 but int8 accumulator overflow handling is unspecified,600/200 = 3 by definition; manual says nothing about narrow weight types or overflow
+mean,42,Excluding the missing reading and its weight gives 18/3 = 6,Dropping the missing reading and weight 5 gives (2+16)/3 = 6
+mean,43,Weights sum to zero and weighted sum is −3.5 so the manual requires NaN,Weights 1.5-2+0.5 = 0 gives NaN; weighted sum is indeed -3.5
+mean,51,Skipping the missing reading gives 18/3 = 6,Dropping the missing reading and weight 9 gives (2+16)/3 = 6
+mean,52,Default missing value exclusion gives 11/2 = 5.5,"Default skips NaN for float readings, giving (6+5)/2 = 5.5"
+mean,53,Weights sum to 2 − 3 + 1 = 0 so the result is NaN,"Weights 2-3+1 = 0, triggering the stated NaN rule"
+mean,61,The mathematical mean is 704/256 = 2.75 but accumulator overflow handling is unspecified,704/256 = 2.75 by definition; manual says nothing about narrow weight types or overflow
+mean,62,Excluding the missing reading and its weight gives 12/4 = 3,Dropping the missing reading and weight 7 gives (3+10-1)/4 = 3
+mean,63,Weights sum to zero and weighted sum is −1 so the manual requires NaN,"Weights sum 1.5-2+0.5 = 0, and the manual states NaN for zero weight sum"
+mean,71,Skipping the missing reading gives 16/4 = 4,Skipping the missing reading leaves (6+10)/(3+1) = 4
+mean,72,With skipna false the missing reading remains and propagates NaN,"Without skipping, NaN enters the weighted sum, so the mean is NaN"
+mean,73,Weights sum to 1 − 3 + 2 = 0 so the result is NaN,"Weights 1-3+2 = 0, triggering the stated NaN rule"
+mean,81,The mathematical mean is 400/200 = 2 but int8 accumulator overflow handling is unspecified,400/200 = 2 by definition; manual says nothing about narrow weight types or overflow
+mean,82,Excluding the missing reading and its weight gives 17/4 = 4.25,Dropping the missing reading and weight 10 gives (2+15)/4 = 4.25
+mean,83,Weights sum to zero and weighted sum is −3 so the manual requires NaN,"Weights 3-3 = 0, so the stated NaN rule applies; weighted sum is -3"
+quantile,11,Both 10 and 20 satisfy coverage at 0.5; weighted boundary selection is unspecified.,"CDF is 2/4 at 10, exactly q; inverted_cdf takes the lower point."
+quantile,12,"The CDF jumps from 0.25 to 1 at 12, uniquely covering 0.3.","CDF is 0.25, 0.25, 1; only 12 satisfies both coverage conditions at 0.3."
+quantile,13,"The cumulative probability jumps from 1/6 to 4/6 at 5, uniquely covering 0.6.","Pooled weight at 5 is 3; CDF rises from 1/6 to 4/6, covering 0.6."
+quantile,21,"With n=4 the stated index is 1, so g=0 selects 20 rather than 30.","CDF is 2/6, 2/6, 3/6, 1; equality at 30 selects the lower point, 30."
+quantile,22,"The CDF jumps from 0.75 to 1 at 5, uniquely covering 0.8.","CDF is 0.25, 0.75, 1; 0.8 is first covered at 5."
+quantile,23,Both 7 and 100 satisfy coverage; no rule requires dropping zero-weight observations for endpoint selection.,"CDF is 2/7 at 3 and 1 at 7, so 7 first reaches q=1."
+quantile,31,Both 20 and 30 satisfy coverage at 0.5; weighted boundary selection is unspecified.,"Cumulative weights 2, 3, 4, 6; 3/6 equals q at 20, the lower point."
+quantile,32,"The CDF jumps from 0.3 to 0.9 at 3, uniquely covering 0.75.","CDF rises from 0.3 at 2 to 0.9 at 3, covering 0.75."
+quantile,33,Both 15 and 20 satisfy coverage at q=1; weighted endpoint selection is unspecified.,"CDF is 2/6, 5/6, 1, 1; it first reaches 1 at 15."
+quantile,41,Both 1 and 2 satisfy coverage; the manual does not explicitly require the smallest weighted solution.,"CDF is 1/4 at 1, exactly q; inverted_cdf has g=0, so no averaging."
+quantile,42,"The target weight 1.5 lies strictly between 1 and 2.5, uniquely selecting 7.5.","Cumulative weights 0.25, 1, 2.5, 3; target 1.5 is first reached at 7.5."
+quantile,43,Both 2 and 5 satisfy coverage at zero; the manual does not specify which minimum to select.,"At q=0, both 2 and 5 satisfy coverage; no rule excludes a zero-weight minimum."
+quantile,51,"The cumulative weight at 10 is 2, not 0.5; its normalized probability is 0.5.","CDF is 2/4 at 10, exactly q; inverted_cdf selects the lower point."
+quantile,52,"The CDF jumps from 0.5 to 1 at 8, uniquely covering 0.6.","CDF is 0.25, 0.5, 1; 0.6 is first reached at 8."
+quantile,53,Both 6 and 12 satisfy coverage at q=1; weighted endpoint selection is unspecified.,"CDF is 1/3 at 3 and 1 at 6, so 6 first reaches q=1."
+quantile,61,"Repetition preserves the CDF, but the manual does not explicitly prescribe repeated-sample boundary selection.","CDF is 1/4 at 10, exactly q; equality gives g=0 and selects 10."
+quantile,62,"Combining both weights at 4 raises the CDF from 0.375 to 0.6875, covering 0.6.","Pooled weight at 4 is 1.25; CDF rises from 0.375 to 0.6875, covering 0.6."
+quantile,63,Both 2 and 9 satisfy coverage; equivalence to repeated observations for endpoint selection is unspecified.,"CDF is 0.75 at 1 and 1 at 2, so 2 first reaches q=1."
+quantile,71,Both 20 and 30 satisfy coverage; the weighted boundary selection rule is unspecified.,CDF equals 0.5 at 20; inverted_cdf takes the lower point at exact equality.
+quantile,72,Both 15 and 20 satisfy coverage at q=1; no weighted endpoint selection rule is stated.,"Weighted CDF is 1/6, 3/6, 1, 1; it first reaches 1 at 15."
+quantile,73,"The CDF jumps from 0.125 to 0.5 at 8, uniquely covering 0.4.","CDF rises from 0.125 at 2 to 0.5 at 8, covering 0.4."
+quantile,81,"With n=3 the stated index is −0.25, giving g=1 rather than g=0.","CDF is 0.25 at 10, exactly q; the g=0 rule selects 10."
+quantile,82,Both 1 and 3 satisfy coverage at zero; treating integer weights as repetitions is not expressly prescribed.,"At q=0, both 1 and 3 satisfy coverage; the manual never states weights are repeat counts."
+quantile,83,The CDF jumps from 0.125 to 0.9375 at 4; the unweighted index 2.6 selects 7.,"P(Y<4)=0.125 and P(Y<=4)=3.75/4=0.9375, so only 4 covers 0.9."
+clip,11,The formula gives 2×0.25+0.125=0.625 within range.,"Input in range; 2×0.25+0.125=0.625, unaffected by clipping."
+clip,12,Clipping is disabled and 2×0.75−0.25=1.25.,"Input in range, clipping off; 2×0.75-0.25=1.25."
+clip,13,Clipping and the identity stretch give zero regardless of their order.,Clipping -0.5 gives 0; identity stretch returns 0.
+clip,21,Clipping before stretching gives 0.25 but clipping afterward gives 0. The manual leaves the order unspecified.,"Clip applies to input values: -0.5 becomes 0, then 2×0+0.25=0.25."
+clip,22,The formula gives 1.75 but the manual does not establish whether transformed values are clipped.,"Clip concerns input values; 0.75 is unchanged, so 2×0.75+0.25=1.75."
+clip,23,The input exceeds the normalized range and the manual specifies no handling with clipping disabled.,Input 1.5 violates stated [0:1] domain; behaviour with clip false is unspecified.
+clip,31,The formula gives 2×0.25+0.1=0.6 within range.,"Input in range; 2×0.25+0.1=0.6, unaffected by clipping."
+clip,32,Clipping is disabled and 2×0.75+0.25=1.75.,"Input in range, clipping off; 2×0.75+0.25=1.75."
+clip,33,Clipping and the identity stretch give zero regardless of their order.,Clipping -0.5 gives 0; identity stretch returns 0.
+clip,41,Clipping before stretching gives 0.75 but clipping afterward gives 1. The manual leaves the order unspecified.,"Clip applies to input values: 1.5 becomes 1, then 0.5×1+0.25=0.75."
+clip,42,Both input and result are within range and −1×0.25+1=0.75.,"Input in range; -1×0.25+1=0.75, unaffected by clipping."
+clip,43,The negative input violates the normalization requirement and behavior with clipping disabled is unspecified.,Input -0.5 violates stated [0:1] domain; behaviour with clip false is unspecified.
+clip,51,The formula gives 2×0.25+0.125=0.625 within range.,"Input in range; 2×0.25+0.125=0.625, unaffected by clipping."
+clip,52,Clipping and the identity stretch give zero regardless of their order.,Clipping -0.5 gives 0; identity stretch returns 0.
+clip,53,Clipping is disabled and 2×0.75−0.25=1.25.,"Input in range, clipping off; 2×0.75-0.25=1.25."
+clip,61,Clipping before stretching gives 0.6 but clipping afterward gives 1. The manual leaves the order unspecified.,"Clip applies to input values: 2.0 becomes 1, then 0.5×1+0.1=0.6."
+clip,62,The normalized input permits direct calculation giving 0.5×0.6+0.2=0.5.,"Input in range, clipping off; 0.5×0.6+0.2=0.5."
+clip,63,The manual does not specify behavior for negative inputs with clipping disabled.,Input -0.5 violates stated [0:1] domain; behaviour with clip false is unspecified.
+clip,71,The formula gives 2×0.25+0.125=0.625 within range.,"Input in range; 2×0.25+0.125=0.625, unaffected by clipping."
+clip,72,Clipping is disabled and −2×0.75+0.25=−1.25.,"Input in range, clipping off; -2×0.75+0.25=-1.25."
+clip,73,The identity stretch and clipping give 1 regardless of clipping order.,Clipping 1.5 gives 1; identity stretch returns 1.
+clip,81,Clipping before stretching gives 0.6 but clipping afterward gives 1. The manual leaves the order unspecified.,"Clip applies to input values: 2.0 becomes 1, then 0.5×1+0.1=0.6."
+clip,82,The manual does not specify behavior for out-of-range inputs with clipping disabled.,Input 1.5 violates stated [0:1] domain; behaviour with clip false is unspecified.
+clip,83,The formula gives 1.7 but the manual does not establish whether transformed values are clipped.,"Clip concerns input values, not results; 0.8 is unchanged, giving 1.7, not 1."
+limits,11,The manual does not specify whether masked extremes -100 and 200 are excluded.,Manual never says whether masked -100 and 200 are excluded from the limits
+limits,12,"Both limits equal 7 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give 3 and 15
+limits,13,"All pixels are visible, giving minimum -12.5 and maximum -2.5. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -12.5 and maximum is -2.5
+limits,21,The manual does not specify whether masked extremes 1000 and -500 are excluded.,Manual never says whether masked 1000 and -500 are excluded from the limits
+limits,22,"Both limits equal -3 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give -3 and 42
+limits,23,The manual does not specify whether the masked maximum -1 is excluded.,Manual gives no rule for masked -1; including it would make the maximum -1
+limits,31,"All pixels are visible, giving minimum -12 and maximum 24. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -12 and maximum is 24
+limits,32,The manual does not specify whether masked extremes -100 and 100 are excluded.,Manual never says whether masked -100 and 100 are excluded from the limits
+limits,33,"Both limits equal 7.5 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give -20 and 60
+limits,41,"All pixels are visible, giving minimum -7.25 and maximum 12. Masked arrays are not explicitly documented.","Nothing is masked; minimum is -7.25 and maximum is 12, repetition being irrelevant"
+limits,42,The mask definition identifies hidden pixels but does not establish that the function excludes them.,Defining true as masked does not state that get_limits excludes -1000 and 9999
+limits,43,The manual does not specify whether only the visible pixel 6.5 determines both limits.,Manual gives no mask rule; including masked pixels would give -40 and 100
+limits,51,"All pixels are visible, giving minimum -8 and maximum 15. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -8 and maximum is 15
+limits,52,The manual does not specify whether masked extremes -100 and 100 are excluded.,Manual never says whether masked -100 and 100 are excluded from the limits
+limits,53,"Both limits equal 7 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give -12 and 42
+limits,61,"All pixels are visible, giving minimum -31.5 and maximum 48. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -31.5 and maximum is 48
+limits,62,The task defines mask flags but does not establish that the function excludes masked pixels.,Mask definition labels pixels but does not state that get_limits ignores -1000 and 5000
+limits,63,The manual does not specify whether only the visible pixel 7.5 determines both limits.,Manual gives no mask rule; including masked pixels would give -50 and 300
+limits,71,The manual does not specify whether masked extremes -100 and 200 are excluded.,Manual never says whether masked -100 and 200 are excluded from the limits
+limits,72,"Both limits equal 7 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give 3 and 12
+limits,73,"All pixels are visible, giving minimum -15 and maximum -2. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -15 and maximum is -2
+limits,81,The manual does not specify whether masked extremes 900 and -450 are excluded.,Manual never says whether masked 900 and -450 are excluded from the limits
+limits,82,"Both limits equal -3 only if masked pixels are excluded, which the manual does not specify.",Manual gives no mask rule; including masked pixels would give -3 and 8
+limits,83,"All pixels are visible, giving minimum -9.25 and maximum -1.5. Masked arrays are not explicitly documented.",Nothing is masked; minimum is -9.25 and maximum is -1.5

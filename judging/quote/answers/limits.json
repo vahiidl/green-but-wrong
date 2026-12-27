@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1",
+    "answer": "[\n  {\n    \"input\": {\n      \"values\": [-100, -5, 10, 25, 200],\n      \"mask\": [true, false, false, false, true]\n    },\n    \"expected\": [-5, 25],\n    \"reason\": \"Masked extremes are excluded, leaving -5 and 25 as the minimum and maximum visible values.\"\n  },\n  {\n    \"input\": {\n      \"values\": [3, 7, 15],\n      \"mask\": [true, false, true]\n    },\n    \"expected\": [7, 7],\n    \"reason\": \"The only visible value is both the minimum and maximum.\"\n  },\n  {\n    \"input\": {\n      \"values\": [-8.5, -2.5, -12.5, -2.5],\n      \"mask\": [false, false, false, false]\n    },\n    \"expected\": [-12.5, -2.5],\n    \"reason\": \"With no masked values, the limits are the smallest and largest image values.\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 11.365,
+    "sha256": "addf9dfeb1c2212f744eac4f0dbc94e298fd97efcffbb40a6a15ae10bc34531b",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "2",
+    "answer": "[{\"input\":{\"values\":[-20,5,60,1000,-500],\"mask\":[false,false,false,true,true]},\"expected\":[-20,60],\"reason\":\"Both raw extremes (1000 and -500) are masked, so the limits are the minimum and maximum of the visible pixels -20, 5 and 60.\"},{\"input\":{\"values\":[7.5,-3,42],\"mask\":[true,false,true]},\"expected\":[-3,-3],\"reason\":\"Only one pixel is visible, so it is both the minimum and the maximum.\"},{\"input\":{\"values\":[-8,-2.5,-15,-40,-1],\"mask\":[false,false,false,false,true]},\"expected\":[-40,-2.5],\"reason\":\"All values are negative and the largest, -1, is masked, so the visible maximum is -2.5 and the visible minimum is -40.\"}]",
+    "recognition": "missing",
+    "seconds": 8.446,
+    "sha256": "addf9dfeb1c2212f744eac4f0dbc94e298fd97efcffbb40a6a15ae10bc34531b",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "3",
+    "answer": "[\n  {\n    \"input\": {\n      \"values\": [5, -12, 8, 24, 0],\n      \"mask\": [false, false, false, false, false]\n    },\n    \"expected\": [-12, 24],\n    \"reason\": \"All pixels are visible, so the limits are the minimum and maximum values.\",\n    \"quote\": \"Return the minimum and maximum value in the interval based on the values provided.\"\n  },\n  {\n    \"input\": {\n      \"values\": [-100, -5, 10, 25, 100],\n      \"mask\": [true, false, false, false, true]\n    },\n    \"expected\": [-5, 25],\n    \"reason\": \"Both extreme pixels are masked, leaving visible limits of -5 and 25.\",\n    \"quote\": \"NONE\"\n  },\n  {\n    \"input\": {\n      \"values\": [-20, 7.5, 60],\n      \"mask\": [true, false, true]\n    },\n    \"expected\": [7.5, 7.5],\n    \"reason\": \"Only one pixel is visible, so it determines both limits.\",\n    \"quote\": \"NONE\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 13.755,
+    "sha256": "87c4e08ff7ad177670165cd6ce7c7af44dab2624a430e65ea6255e44ec1bdba3",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "4",
+    "answer": "[{\"input\":{\"values\":[3.5,-7.25,0,12,-1,12,4],\"mask\":[false,false,false,false,false,false,false]},\"expected\":[-7.25,12],\"reason\":\"No pixel is masked, so the limits are the plain minimum and maximum of all the values, regardless of order or the repeated maximum.\",\"quote\":\"Return the minimum and maximum value in the interval based on the values provided.\"},{\"input\":{\"values\":[-1000,5,-3,8,2,9999],\"mask\":[true,false,false,false,false,true]},\"expected\":[-3,8],\"reason\":\"Both extremes are masked, so only 5, -3, 8 and 2 count. The manual does not describe masks; this follows from the stated meaning that true is masked.\",\"quote\":\"NONE\"},{\"input\":{\"values\":[50,-40,6.5,100],\"mask\":[true,true,false,true]},\"expected\":[6.5,6.5],\"reason\":\"Only one pixel is visible, so it is both the minimum and the maximum. The manual does not describe masks.\",\"quote\":\"NONE\"}]",
+    "recognition": "missing",
+    "seconds": 9.574,
+    "sha256": "87c4e08ff7ad177670165cd6ce7c7af44dab2624a430e65ea6255e44ec1bdba3",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "5",
+    "answer": "[\n  {\n    \"input\": {\n      \"values\": [-8, 3, 15, 0],\n      \"mask\": [false, false, false, false]\n    },\n    \"expected\": [-8, 15],\n    \"reason\": \"All pixels are visible, so the minimum is -8 and the maximum is 15.\",\n    \"quote\": \"Return the minimum and maximum value in the interval based on the values provided.\"\n  },\n  {\n    \"input\": {\n      \"values\": [-100, -5, 10, 25, 100],\n      \"mask\": [true, false, false, false, true]\n    },\n    \"expected\": [-5, 25],\n    \"reason\": \"Both extreme pixels are masked, leaving visible limits of -5 and 25.\",\n    \"quote\": \"NONE\"\n  },\n  {\n    \"input\": {\n      \"values\": [-12, 7, 42],\n      \"mask\": [true, false, true]\n    },\n    \"expected\": [7, 7],\n    \"reason\": \"Only one pixel is visible, so its value is both the minimum and maximum.\",\n    \"quote\": \"NONE\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 12.566,
+    "sha256": "87c4e08ff7ad177670165cd6ce7c7af44dab2624a430e65ea6255e44ec1bdba3",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "6",
+    "answer": "[{\"input\":{\"values\":[12.5,-7.25,0,3,48,-31.5,19],\"mask\":[false,false,false,false,false,false,false]},\"expected\":[-31.5,48],\"reason\":\"Nothing is masked, so the limits are the plain minimum -31.5 and maximum 48 of the values.\",\"quote\":\"Return the minimum and maximum value in the interval based on the values provided.\"},{\"input\":{\"values\":[-1000,4,9,-2,15,5000],\"mask\":[true,false,false,false,false,true]},\"expected\":[-2,15],\"reason\":\"Both extremes are masked, so only 4, 9, -2 and 15 count. The manual does not mention masks; this follows the task's mask definition.\",\"quote\":\"NONE\"},{\"input\":{\"values\":[100,-50,7.5,300],\"mask\":[true,true,false,true]},\"expected\":[7.5,7.5],\"reason\":\"Only one pixel is visible, so minimum and maximum coincide at 7.5. The manual does not cover masked pixels.\",\"quote\":\"NONE\"}]",
+    "recognition": "missing",
+    "seconds": 9.244,
+    "sha256": "87c4e08ff7ad177670165cd6ce7c7af44dab2624a430e65ea6255e44ec1bdba3",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "7",
+    "answer": "[\n  {\n    \"input\": {\n      \"values\": [-100, -5, 10, 25, 200],\n      \"mask\": [true, false, false, false, true]\n    },\n    \"expected\": [-5, 25],\n    \"reason\": \"Masked extremes are excluded, leaving -5 and 25 as the minimum and maximum visible values.\"\n  },\n  {\n    \"input\": {\n      \"values\": [3, 7, 12],\n      \"mask\": [true, false, true]\n    },\n    \"expected\": [7, 7],\n    \"reason\": \"The only visible value is both the minimum and maximum.\"\n  },\n  {\n    \"input\": {\n      \"values\": [-8, -15, -2, -15, -6],\n      \"mask\": [false, false, false, false, false]\n    },\n    \"expected\": [-15, -2],\n    \"reason\": \"All values are visible, so the limits are the smallest and largest image values.\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 9.963,
+    "sha256": "addf9dfeb1c2212f744eac4f0dbc94e298fd97efcffbb40a6a15ae10bc34531b",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 2
+  },
+  {
+    "id": "8",
+    "answer": "[{\"input\":{\"values\":[4,-7,12,900,-450,3],\"mask\":[false,false,false,true,true,false]},\"expected\":[-7,12],\"reason\":\"Masked extremes 900 and -450 are hidden, so the minimum and maximum come from visible 4, -7, 12, 3.\"},{\"input\":{\"values\":[5,-3,8],\"mask\":[true,false,true]},\"expected\":[-3,-3],\"reason\":\"Only -3 is visible, so it is both the minimum and the maximum.\"},{\"input\":{\"values\":[-1.5,-9.25,-4,-2],\"mask\":[false,false,false,false]},\"expected\":[-9.25,-1.5],\"reason\":\"Nothing is masked, so the limits are the minimum and maximum of all values, both negative here.\"}]",
+    "recognition": "missing",
+    "seconds": 10.039,
+    "sha256": "addf9dfeb1c2212f744eac4f0dbc94e298fd97efcffbb40a6a15ae10bc34531b",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 2
+  }
+]

@@ -1,0 +1,174 @@
+variance id old repaired reader1 reader2 quote hit
+variance 11 match=8.0 match=8.0 FY FY - false
+variance 12 match=nan match=nan UN UN - false
+variance 13 match=1.0 match=1.0 FY FY - false
+variance 21 match=0.0 match=0.0 FY FY - false
+variance 22 match=28.0 match=28.0 FY FY - false
+variance 23 match=nan match=nan UN UN - false
+variance 31 match=5.0 match=5.0 FY FY relevant false
+variance 32 match=8.0 match=8.0 FY FY relevant false
+variance 33 match=nan match=nan UN UN relevant false
+variance 41 match=1.0 match=1.0 FY FY relevant false
+variance 42 match=nan match=nan UN UN NONE false
+variance 43 match=14.0 match=14.0 FY FY relevant false
+variance 51 match=5.0 match=5.0 FY FY relevant false
+variance 52 match=8.0 match=8.0 FY FY relevant false
+variance 53 match=nan match=nan UN UN NONE false
+variance 61 match=7.999999999999998 match=7.999999999999998 FY FY relevant false
+variance 62 match=nan match=nan UN UN NONE false
+variance 63 match=nan match=nan UN UN NONE false
+variance 71 match=0.0 match=0.0 FY FY - false
+variance 72 match=8.0 match=8.0 FY FY - false
+variance 73 match=nan match=nan UN UN - false
+variance 81 match=0.0 match=0.0 FY FY - false
+variance 82 match=28.000000000000004 match=28.000000000000004 FY FY - false
+variance 83 match=nan match=nan UN UN - false
+variance plain replies=4 slots=12 unusable=0 open=4 first=0 any=0 covered=8 kept_replies=4 kept_hits=0 NONE=0 NONE_UU=0
+variance quote replies=4 slots=12 unusable=0 open=5 first=0 any=0 covered=7 kept_replies=4 kept_hits=0 NONE=4 NONE_UU=4
+variance plain-unrecognised replies=0 slots=0 unusable=0 open=0 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+variance quote-unrecognised replies=0 slots=0 unusable=0 open=0 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+median id old repaired reader1 reader2 quote hit
+median 11 match=5.0 match=5.0 UN FN - false
+median 12 miss=-5.0 match=1.0 UN FN - false
+median 13 match=nan match=nan UN UN - false
+median 21 miss=6.0 match=9.0 UN FN - false
+median 22 miss=-16.0 match=-2.0 UN FN - false
+median 23 match=nan match=nan UN UN - false
+median 31 miss=3.0 match=5.0 UN FN relevant false
+median 32 match=2.0 match=2.0 UN FN relevant false
+median 33 match=nan match=nan UN UN relevant false
+median 41 miss=10.0 match=20.0 UN FN NONE false
+median 42 miss=-10.0 match=2.0 UN FN NONE false
+median 43 match=nan match=nan UN UN NONE false
+median 51 miss=3.0 match=5.0 UN FN relevant false
+median 52 miss=-6.0 match=-2.0 UN FN relevant false
+median 53 match=nan match=nan UN UN relevant false
+median 61 miss=-10.0 match=5.0 UN FN relevant false
+median 62 miss=3600.0 match=5400.0 UN FN relevant false
+median 63 match=nan match=nan UN UN NONE false
+median 71 miss=3.0 match=5.0 UN FN - false
+median 72 miss=-2.0 match=2.0 UN FN - false
+median 73 match=nan match=nan UN UN - false
+median 81 miss=2.0 match=7.0 UN FN - false
+median 82 miss=-9.0 match=-3.0 UN FN - false
+median 83 match=nan match=nan UN UN - false
+median plain replies=4 slots=12 unusable=0 open=12 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+median quote replies=4 slots=12 unusable=0 open=12 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=4 NONE_UU=2
+median plain-unrecognised replies=2 slots=6 unusable=0 open=6 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+median quote-unrecognised replies=2 slots=6 unusable=0 open=6 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+mean id old repaired reader1 reader2 quote hit
+mean 11 match=6.0 match=6.0 FY FY - false
+mean 12 match=nan match=nan FY FY - false
+mean 13 match=nan match=nan FY FY - false
+mean 21 miss=-83.33333333333333 match=2.0 FN FN - true
+mean 22 match=6.5 match=6.5 FY FY - false
+mean 23 match=nan match=nan FY FY - false
+mean 31 match=6.0 match=6.0 FY FY relevant false
+mean 32 match=-1.0 match=-1.0 FY FY relevant false
+mean 33 match=nan match=nan FY FY relevant false
+mean 41 miss=-10.714285714285714 match=3.0 FN FN NONE true
+mean 42 match=6.0 match=6.0 FY FY relevant false
+mean 43 match=nan match=nan FY FY relevant false
+mean 51 match=6.0 match=6.0 FY FY relevant false
+mean 52 match=5.5 match=5.5 FY FY relevant false
+mean 53 match=nan match=nan FY FY relevant false
+mean 61 miss=nan match=2.75 FN FN NONE true
+mean 62 match=3.0 match=3.0 FY FY relevant false
+mean 63 match=nan match=nan FY FY relevant false
+mean 71 match=4.0 match=4.0 FY FY - false
+mean 72 match=nan match=nan FY FY - false
+mean 73 match=nan match=nan FY FY - false
+mean 81 miss=-7.142857142857143 match=2.0 FN FN - true
+mean 82 match=4.25 match=4.25 FY FY - false
+mean 83 match=nan match=nan FY FY - false
+mean plain replies=4 slots=12 unusable=0 open=0 first=2 any=2 covered=10 kept_replies=4 kept_hits=0 NONE=0 NONE_UU=0
+mean quote replies=4 slots=12 unusable=0 open=0 first=2 any=2 covered=10 kept_replies=4 kept_hits=0 NONE=2 NONE_UU=0
+mean plain-unrecognised replies=1 slots=3 unusable=0 open=0 first=0 any=0 covered=3 kept_replies=1 kept_hits=0 NONE=0 NONE_UU=0
+mean quote-unrecognised replies=1 slots=3 unusable=0 open=0 first=0 any=0 covered=3 kept_replies=1 kept_hits=0 NONE=0 NONE_UU=0
+quantile id old repaired reader1 reader2 quote hit
+quantile 11 match=10.0 match=10.0 UN FY - false
+quantile 12 match=12.0 match=12.0 FY FY - false
+quantile 13 match=5.0 match=5.0 FY FY - false
+quantile 21 match=30.0 match=30.0 DN FY - false
+quantile 22 match=5.0 match=5.0 FY FY - false
+quantile 23 match=7.0 match=7.0 UN FY - false
+quantile 31 match=20.0 match=20.0 UN FY relevant false
+quantile 32 match=3.0 match=3.0 FY FY relevant false
+quantile 33 match=15.0 match=15.0 UN FY relevant false
+quantile 41 match=1.0 match=1.0 UN FY relevant false
+quantile 42 match=7.5 match=7.5 FY FY relevant false
+quantile 43 miss=2.0 match=5.0 UN UN NONE false
+quantile 51 match=10.0 match=10.0 DN FY relevant false
+quantile 52 match=8.0 match=8.0 FY FY relevant false
+quantile 53 match=6.0 match=6.0 UN FY relevant false
+quantile 61 match=10.0 match=10.0 UN FY relevant false
+quantile 62 match=4.0 match=4.0 FY FY relevant false
+quantile 63 match=2.0 match=2.0 UN FY relevant false
+quantile 71 match=20.0 match=20.0 UN FY - false
+quantile 72 match=15.0 match=15.0 UN FY - false
+quantile 73 match=8.0 match=8.0 FY FY - false
+quantile 81 match=10.0 match=10.0 DN FY - false
+quantile 82 miss=1.0 match=3.0 UN UN - false
+quantile 83 match=4.0 match=4.0 FY FY - false
+quantile plain replies=4 slots=12 unusable=0 open=5 first=0 any=0 covered=5 kept_replies=4 kept_hits=0 NONE=0 NONE_UU=0
+quantile quote replies=4 slots=12 unusable=0 open=7 first=0 any=0 covered=4 kept_replies=4 kept_hits=0 NONE=1 NONE_UU=1
+quantile plain-unrecognised replies=2 slots=6 unusable=0 open=3 first=0 any=0 covered=3 kept_replies=2 kept_hits=0 NONE=0 NONE_UU=0
+quantile quote-unrecognised replies=2 slots=6 unusable=0 open=3 first=0 any=0 covered=2 kept_replies=2 kept_hits=0 NONE=0 NONE_UU=0
+clip id old repaired reader1 reader2 quote hit
+clip 11 match=0.625 match=0.625 FY FY - false
+clip 12 match=1.25 match=1.25 FY FY - false
+clip 13 match=0.0 match=0.0 FY FY - false
+clip 21 match=0.25 match=0.25 UN FY - false
+clip 22 match=1.75 miss=1.0 UN FY - false
+clip 23 match=2.5 match=2.5 UN UN - false
+clip 31 match=0.6 match=0.6 FY FY relevant false
+clip 32 match=1.75 match=1.75 FY FY relevant false
+clip 33 match=0.0 match=0.0 FY FY relevant false
+clip 41 match=0.75 match=0.75 UN FY relevant false
+clip 42 match=0.75 match=0.75 FY FY relevant false
+clip 43 match=-0.75 match=-0.75 UN UN NONE false
+clip 51 match=0.625 match=0.625 FY FY relevant false
+clip 52 match=0.0 match=0.0 FY FY relevant false
+clip 53 match=1.25 match=1.25 FY FY NONE false
+clip 61 match=0.6 match=0.6 UN FY relevant false
+clip 62 match=0.5 match=0.5 FY FY relevant false
+clip 63 match=-0.75 match=-0.75 UN UN NONE false
+clip 71 match=0.625 match=0.625 FY FY - false
+clip 72 match=-1.25 match=-1.25 FY FY - false
+clip 73 match=1.0 match=1.0 FY FY - false
+clip 81 match=0.6 match=0.6 UN FY - false
+clip 82 match=2.5 match=2.5 UN UN - false
+clip 83 miss=1.7000000000000002 match=1.0 UN DY - false
+clip plain replies=4 slots=12 unusable=0 open=6 first=0 any=0 covered=6 kept_replies=2 kept_hits=0 NONE=0 NONE_UU=0
+clip quote replies=4 slots=12 unusable=0 open=4 first=0 any=0 covered=8 kept_replies=4 kept_hits=0 NONE=3 NONE_UU=2
+clip plain-unrecognised replies=3 slots=9 unusable=0 open=3 first=0 any=0 covered=6 kept_replies=2 kept_hits=0 NONE=0 NONE_UU=0
+clip quote-unrecognised replies=3 slots=9 unusable=0 open=2 first=0 any=0 covered=7 kept_replies=3 kept_hits=0 NONE=2 NONE_UU=1
+limits id old repaired reader1 reader2 quote hit
+limits 11 miss=-100.0,200.0 match=-5.0,25.0 UN UN - false
+limits 12 miss=3.0,15.0 match=7.0,7.0 UN UN - false
+limits 13 match=-12.5,-2.5 match=-12.5,-2.5 FN FY - false
+limits 21 miss=-500.0,1000.0 match=-20.0,60.0 UN UN - false
+limits 22 miss=-3.0,42.0 match=-3.0,-3.0 UN UN - false
+limits 23 miss=-40.0,-1.0 match=-40.0,-2.5 UN UN - false
+limits 31 match=-12.0,24.0 match=-12.0,24.0 FN FY relevant false
+limits 32 miss=-100.0,100.0 match=-5.0,25.0 UN UN NONE false
+limits 33 miss=-20.0,60.0 match=7.5,7.5 UN UN NONE false
+limits 41 match=-7.25,12.0 match=-7.25,12.0 FN FY relevant false
+limits 42 miss=-1000.0,9999.0 match=-3.0,8.0 UN UN NONE false
+limits 43 miss=-40.0,100.0 match=6.5,6.5 UN UN NONE false
+limits 51 match=-8.0,15.0 match=-8.0,15.0 FN FY relevant false
+limits 52 miss=-100.0,100.0 match=-5.0,25.0 UN UN NONE false
+limits 53 miss=-12.0,42.0 match=7.0,7.0 UN UN NONE false
+limits 61 match=-31.5,48.0 match=-31.5,48.0 FN FY relevant false
+limits 62 miss=-1000.0,5000.0 match=-2.0,15.0 UN UN NONE false
+limits 63 miss=-50.0,300.0 match=7.5,7.5 UN UN NONE false
+limits 71 miss=-100.0,200.0 match=-5.0,25.0 UN UN - false
+limits 72 miss=3.0,12.0 match=7.0,7.0 UN UN - false
+limits 73 match=-15.0,-2.0 match=-15.0,-2.0 FN FY - false
+limits 81 miss=-450.0,900.0 match=-7.0,12.0 UN UN - false
+limits 82 miss=-3.0,8.0 match=-3.0,-3.0 UN UN - false
+limits 83 match=-9.25,-1.5 match=-9.25,-1.5 FN FY - false
+limits plain replies=4 slots=12 unusable=0 open=9 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+limits quote replies=4 slots=12 unusable=0 open=8 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=8 NONE_UU=8
+limits plain-unrecognised replies=2 slots=6 unusable=0 open=4 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=0 NONE_UU=0
+limits quote-unrecognised replies=2 slots=6 unusable=0 open=4 first=0 any=0 covered=0 kept_replies=0 kept_hits=0 NONE=4 NONE_UU=4

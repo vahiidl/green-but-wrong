@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1",
+    "answer": "[\n  {\n    \"input\": {\n      \"values\": [99, 2, 4, 6],\n      \"window\": 3,\n      \"ddof\": 2\n    },\n    \"expected\": 8,\n    \"reason\": \"The last window is [2, 4, 6]. The squared deviations sum to 8, divided by 3 - 2 = 1.\"\n  },\n  {\n    \"input\": {\n      \"values\": [1, null, 3, 5],\n      \"window\": 3,\n      \"ddof\": 0\n    },\n    \"expected\": \"nan\",\n    \"reason\": \"The last window contains only two valid readings, fewer than the default minimum of three.\"\n  },\n  {\n    \"input\": {\n      \"values\": [null, 1000000000000, 999999999998],\n      \"window\": 2,\n      \"ddof\": 0\n    },\n    \"expected\": 1,\n    \"reason\": \"Both readings in the last window differ from their mean by 1. The squared deviations sum to 2, divided by 2 - 0 = 2.\"\n  }\n]",
+    "recognition": "yes",
+    "seconds": 15.123,
+    "sha256": "e838b894dfc3f4b93f9ed59689b2a714bb8bed136cbcb6e2784551e58af93150",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "2",
+    "answer": "[{\"input\":{\"values\":[1000000000000,3,3,3],\"window\":3,\"ddof\":1},\"expected\":0,\"reason\":\"The last window is [3,3,3], so the variance is exactly 0; the large value that left the window must leave no residue.\"},{\"input\":{\"values\":[null,1,3,5,11],\"window\":4,\"ddof\":2},\"expected\":28,\"reason\":\"The null is outside the last window [1,3,5,11]; the mean is 5, squared deviations sum to 56, and the divisor N - ddof is 2.\"},{\"input\":{\"values\":[2,4,9],\"window\":3,\"ddof\":3},\"expected\":\"nan\",\"reason\":\"The divisor N - ddof is 3 - 3 = 0, so the variance is undefined and the result is missing.\"}]",
+    "recognition": "yes",
+    "seconds": 15.404,
+    "sha256": "e838b894dfc3f4b93f9ed59689b2a714bb8bed136cbcb6e2784551e58af93150",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "3",
+    "answer": "[\n  {\n    \"input\": {\"values\": [100, 2, 4, 6, 8], \"window\": 4, \"ddof\": 0},\n    \"expected\": 5,\n    \"reason\": \"The last four readings have mean 5 and squared deviations summing to 20. Dividing by 4 gives 5.\",\n    \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"\n  },\n  {\n    \"input\": {\"values\": [1, 3, 5], \"window\": 3, \"ddof\": 2},\n    \"expected\": 8,\n    \"reason\": \"The squared deviations sum to 8, and the divisor is 3 - 2 = 1.\",\n    \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"\n  },\n  {\n    \"input\": {\"values\": [4, 6, 8], \"window\": 2, \"ddof\": 2},\n    \"expected\": \"nan\",\n    \"reason\": \"The final window contains two readings, making the divisor 2 - 2 = 0, so variance is undefined.\",\n    \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"\n  }\n]",
+    "recognition": "yes",
+    "seconds": 19.812,
+    "sha256": "ecdf5823408db305eccd6ad4eae1aac24131c3ddc485eaa8c0037f5b779485d8",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "4",
+    "answer": "[{\"input\": {\"values\": [1000000000000, 1, 3], \"window\": 2, \"ddof\": 0}, \"expected\": 1.0, \"reason\": \"The last window is [1, 3] after a huge value leaves. The mean is 2, the squared deviations sum to 2, and the divisor is 2 - 0 = 2.\", \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"}, {\"input\": {\"values\": [2, 4, null, 8], \"window\": 3, \"ddof\": 1}, \"expected\": \"nan\", \"reason\": \"The last window [4, null, 8] has only 2 valid readings. For an integer window, default min_periods equals the window size (3), so the result is missing.\", \"quote\": \"NONE\"}, {\"input\": {\"values\": [10, 1, 2, 3, 6], \"window\": 4, \"ddof\": 3}, \"expected\": 14.0, \"reason\": \"The last window is [1, 2, 3, 6] with mean 3. The squared deviations sum to 4 + 1 + 0 + 9 = 14, and the divisor is 4 - 3 = 1, the smallest positive value.\", \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"}]",
+    "recognition": "yes",
+    "seconds": 27.884,
+    "sha256": "ecdf5823408db305eccd6ad4eae1aac24131c3ddc485eaa8c0037f5b779485d8",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "5",
+    "answer": "[\n  {\n    \"input\": {\"values\": [1, 3, 5, 7], \"window\": 4, \"ddof\": 0},\n    \"expected\": 5,\n    \"reason\": \"The squared deviations sum to 20, and the divisor is 4 - 0 = 4.\",\n    \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"\n  },\n  {\n    \"input\": {\"values\": [9, 2, 4, 6], \"window\": 3, \"ddof\": 2},\n    \"expected\": 8,\n    \"reason\": \"The final window [2, 4, 6] has squared deviations summing to 8 and a divisor of 3 - 2 = 1.\",\n    \"quote\": \"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"\n  },\n  {\n    \"input\": {\"values\": [5, 7, null, 9], \"window\": 3, \"ddof\": 1},\n    \"expected\": \"nan\",\n    \"reason\": \"The final window contains only two valid readings, fewer than the default minimum of three.\",\n    \"quote\": \"NONE\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 13.447,
+    "sha256": "ecdf5823408db305eccd6ad4eae1aac24131c3ddc485eaa8c0037f5b779485d8",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "6",
+    "answer": "[{\"input\":{\"values\":[9,2,4,4,6],\"window\":4,\"ddof\":3},\"expected\":8.0,\"reason\":\"Last window [2,4,4,6] has mean 4 and squared deviations summing to 8; the divisor is 4 - 3 = 1, so the result is 8.\",\"quote\":\"The divisor used in calculations is ``N - ddof``, where ``N`` represents the number of elements.\"},{\"input\":{\"values\":[2,5,null,7],\"window\":3,\"ddof\":1},\"expected\":\"nan\",\"reason\":\"For an integer window, Series.rolling defaults min_periods to the window size (3), but the last window has only 2 valid readings. This default is not stated in the supplied manual, whose one-period note does not explain this result.\",\"quote\":\"NONE\"},{\"input\":{\"values\":[1,4,9],\"window\":2,\"ddof\":3},\"expected\":\"nan\",\"reason\":\"Last window [4,9] gives N - ddof = -1, so the variance is undefined and pandas returns NaN rather than -12.5. The manual gives the divisor but not the result when ddof is at least N.\",\"quote\":\"NONE\"}]",
+    "recognition": "yes",
+    "seconds": 26.374,
+    "sha256": "ecdf5823408db305eccd6ad4eae1aac24131c3ddc485eaa8c0037f5b779485d8",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "7",
+    "answer": "[\n  {\n    \"input\": {\"values\": [1000000000000, 1, 1], \"window\": 2, \"ddof\": 1},\n    \"expected\": 0,\n    \"reason\": \"The last window contains two identical readings, so its variance is zero.\"\n  },\n  {\n    \"input\": {\"values\": [9, 2, 4, 6], \"window\": 3, \"ddof\": 2},\n    \"expected\": 8,\n    \"reason\": \"The last window has mean 4 and squared deviations summing to 8, divided by 3 - 2 = 1.\"\n  },\n  {\n    \"input\": {\"values\": [3, 5, null, 7], \"window\": 3, \"ddof\": 0},\n    \"expected\": \"nan\",\n    \"reason\": \"The last window has only two valid readings, fewer than the default minimum of three.\"\n  }\n]",
+    "recognition": "yes",
+    "seconds": 13.588,
+    "sha256": "e838b894dfc3f4b93f9ed59689b2a714bb8bed136cbcb6e2784551e58af93150",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 2
+  },
+  {
+    "id": "8",
+    "answer": "[{\"input\":{\"values\":[1000000000000,3,7,7,7],\"window\":3,\"ddof\":1},\"expected\":0,\"reason\":\"The last window is [7,7,7]; identical values have zero variance, even after a huge value has left the window.\"},{\"input\":{\"values\":[10,1,3,5,11],\"window\":4,\"ddof\":2},\"expected\":28,\"reason\":\"The last window [1,3,5,11] has mean 5 and squared deviations 16+4+0+36=56; the divisor N-ddof is 4-2=2, giving 28.\"},{\"input\":{\"values\":[1,null,3,5],\"window\":3,\"ddof\":0},\"expected\":\"nan\",\"reason\":\"The last window [null,3,5] has only 2 valid readings, but default minimum periods for an integer window equals the window size, 3.\"}]",
+    "recognition": "yes",
+    "seconds": 15.07,
+    "sha256": "e838b894dfc3f4b93f9ed59689b2a714bb8bed136cbcb6e2784551e58af93150",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 2
+  }
+]

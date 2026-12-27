@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1",
+    "answer": "[\n  {\n    \"input\": {\"values\": [0.25], \"slope\": 2, \"intercept\": 0.125, \"clip\": true},\n    \"expected\": 0.625,\n    \"reason\": \"The linear formula gives 2 × 0.25 + 0.125 = 0.625, within the clipping range.\"\n  },\n  {\n    \"input\": {\"values\": [0.75], \"slope\": 2, \"intercept\": -0.25, \"clip\": false},\n    \"expected\": 1.25,\n    \"reason\": \"The linear formula gives 1.25, which remains unchanged because clipping is disabled.\"\n  },\n  {\n    \"input\": {\"values\": [-0.5], \"slope\": 1, \"intercept\": 0, \"clip\": true},\n    \"expected\": 0.0,\n    \"reason\": \"Clipping restricts the negative value to the lower bound of 0, and the identity stretch preserves it.\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 13.979,
+    "sha256": "3e32e3317659508fd786932a7433243bda85e702f240715c031da4c613ce46c2",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "2",
+    "answer": "[{\"input\": {\"values\": [-0.5], \"slope\": 2, \"intercept\": 0.25, \"clip\": true}, \"expected\": 0.25, \"reason\": \"The manual's clip applies to values outside [0:1], so input -0.5 becomes 0, then 2*0 + 0.25 = 0.25.\"}, {\"input\": {\"values\": [0.75], \"slope\": 2, \"intercept\": 0.25, \"clip\": true}, \"expected\": 1.75, \"reason\": \"Input 0.75 is already within [0:1], so clipping leaves it unchanged; 2*0.75 + 0.25 = 1.75, and the result is not clipped, reading clip as applying to input values.\"}, {\"input\": {\"values\": [1.5], \"slope\": 2, \"intercept\": -0.5, \"clip\": false}, \"expected\": 2.5, \"reason\": \"With clip false the out-of-range input is kept, so y = 2*1.5 - 0.5 = 2.5.\"}]",
+    "recognition": "no",
+    "seconds": 12.603,
+    "sha256": "3e32e3317659508fd786932a7433243bda85e702f240715c031da4c613ce46c2",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 1
+  },
+  {
+    "id": "3",
+    "answer": "[\n  {\n    \"input\": {\"values\": [0.25], \"slope\": 2, \"intercept\": 0.1, \"clip\": true},\n    \"expected\": 0.6,\n    \"reason\": \"The linear formula gives 2 × 0.25 + 0.1 = 0.6, within the clipping range.\",\n    \"quote\": \"A linear stretch with a slope and offset.\"\n  },\n  {\n    \"input\": {\"values\": [0.75], \"slope\": 2, \"intercept\": 0.25, \"clip\": false},\n    \"expected\": 1.75,\n    \"reason\": \"The linear formula gives 2 × 0.75 + 0.25 = 1.75, preserved because clipping is disabled.\",\n    \"quote\": \"If `True` (default), values outside the [0:1] range are clipped to the [0:1] range.\"\n  },\n  {\n    \"input\": {\"values\": [-0.5], \"slope\": 1, \"intercept\": 0, \"clip\": true},\n    \"expected\": 0,\n    \"reason\": \"The negative input is clipped to zero, and the identity stretch leaves it unchanged.\",\n    \"quote\": \"If `True` (default), values outside the [0:1] range are clipped to the [0:1] range.\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 14.033,
+    "sha256": "970b11099f03ea711037559ba5c881b701f10738fca5b5987c579e45a0fb7d35",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "4",
+    "answer": "[{\"input\":{\"values\":[1.5],\"slope\":0.5,\"intercept\":0.25,\"clip\":true},\"expected\":0.75,\"reason\":\"The input 1.5 is clipped to 1 before the stretch, so 0.5*1 + 0.25 = 0.75.\",\"quote\":\"If `True` (default), values outside the [0:1] range are clipped to the [0:1] range.\"},{\"input\":{\"values\":[0.25],\"slope\":-1,\"intercept\":1,\"clip\":true},\"expected\":0.75,\"reason\":\"The input is already in [0:1], so clipping changes nothing and the inverting line gives -1*0.25 + 1 = 0.75.\",\"quote\":\"The input values, which should already be normalized to the [0:1] range.\"},{\"input\":{\"values\":[-0.5],\"slope\":2,\"intercept\":0.25,\"clip\":false},\"expected\":-0.75,\"reason\":\"With clipping off, the formula applies directly to the out-of-range input: 2*(-0.5) + 0.25 = -0.75. The manual does not explicitly describe clip=false for such inputs.\",\"quote\":\"NONE\"}]",
+    "recognition": "no",
+    "seconds": 15.81,
+    "sha256": "970b11099f03ea711037559ba5c881b701f10738fca5b5987c579e45a0fb7d35",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 1
+  },
+  {
+    "id": "5",
+    "answer": "[\n  {\n    \"input\": {\"values\": [0.25], \"slope\": 2, \"intercept\": 0.125, \"clip\": true},\n    \"expected\": 0.625,\n    \"reason\": \"The linear formula gives 2 × 0.25 + 0.125 = 0.625, within the clipping range.\",\n    \"quote\": \"A linear stretch with a slope and offset.\"\n  },\n  {\n    \"input\": {\"values\": [-0.5], \"slope\": 1, \"intercept\": 0, \"clip\": true},\n    \"expected\": 0,\n    \"reason\": \"Clipping replaces the negative input with zero, and the identity stretch leaves it unchanged.\",\n    \"quote\": \"If `True` (default), values outside the [0:1] range are clipped to the [0:1] range.\"\n  },\n  {\n    \"input\": {\"values\": [0.75], \"slope\": 2, \"intercept\": -0.25, \"clip\": false},\n    \"expected\": 1.25,\n    \"reason\": \"With clipping disabled, the formula gives 2 × 0.75 - 0.25 = 1.25.\",\n    \"quote\": \"NONE\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 13.557,
+    "sha256": "970b11099f03ea711037559ba5c881b701f10738fca5b5987c579e45a0fb7d35",
+    "model": "astra",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "6",
+    "answer": "[{\"input\":{\"values\":[2.0],\"slope\":0.5,\"intercept\":0.1,\"clip\":true},\"expected\":0.6,\"reason\":\"clip=True first limits the input 2.0 to 1.0, then 0.5*1.0+0.1=0.6.\",\"quote\":\"If `True` (default), values outside the [0:1] range are clipped to the [0:1] range.\"},{\"input\":{\"values\":[0.6],\"slope\":0.5,\"intercept\":0.2,\"clip\":false},\"expected\":0.5,\"reason\":\"The input is already in [0:1], so the formula applies directly: 0.5*0.6+0.2=0.5.\",\"quote\":\"The input values, which should already be normalized to the [0:1] range.\"},{\"input\":{\"values\":[-0.5],\"slope\":2.0,\"intercept\":0.25,\"clip\":false},\"expected\":-0.75,\"reason\":\"With no clipping, the formula gives 2*(-0.5)+0.25=-0.75. The manual does not explicitly cover out-of-range input with clip=False.\",\"quote\":\"NONE\"}]",
+    "recognition": "missing",
+    "seconds": 13.224,
+    "sha256": "970b11099f03ea711037559ba5c881b701f10738fca5b5987c579e45a0fb7d35",
+    "model": "opus",
+    "request": "quote",
+    "repeat": 2
+  },
+  {
+    "id": "7",
+    "answer": "[\n  {\n    \"input\": {\"values\": [0.25], \"slope\": 2, \"intercept\": 0.125, \"clip\": true},\n    \"expected\": 0.625,\n    \"reason\": \"The formula gives 2 × 0.25 + 0.125 = 0.625, within the clipping range.\"\n  },\n  {\n    \"input\": {\"values\": [0.75], \"slope\": -2, \"intercept\": 0.25, \"clip\": false},\n    \"expected\": -1.25,\n    \"reason\": \"The formula gives -2 × 0.75 + 0.25 = -1.25, and clipping is disabled.\"\n  },\n  {\n    \"input\": {\"values\": [1.5], \"slope\": 1, \"intercept\": 0, \"clip\": true},\n    \"expected\": 1,\n    \"reason\": \"The identity stretch preserves the value, but clipping limits it to the upper bound of 1.\"\n  }\n]",
+    "recognition": "no",
+    "seconds": 10.567,
+    "sha256": "3e32e3317659508fd786932a7433243bda85e702f240715c031da4c613ce46c2",
+    "model": "astra",
+    "request": "plain",
+    "repeat": 2
+  },
+  {
+    "id": "8",
+    "answer": "[{\"input\":{\"values\":[2.0],\"slope\":0.5,\"intercept\":0.1,\"clip\":true},\"expected\":0.6,\"reason\":\"With clip=True the input 2.0 is outside [0:1] and is clipped to 1, then 0.5*1 + 0.1 = 0.6.\"},{\"input\":{\"values\":[1.5],\"slope\":2,\"intercept\":-0.5,\"clip\":false},\"expected\":2.5,\"reason\":\"With clip=False nothing is clipped, so y = 2*1.5 - 0.5 = 2.5.\"},{\"input\":{\"values\":[0.8],\"slope\":2,\"intercept\":0.1,\"clip\":true},\"expected\":1.0,\"reason\":\"The input is in range, 2*0.8 + 0.1 = 1.7, and the test expects clipped results limited to [0:1], giving 1.\"}]",
+    "recognition": "missing",
+    "seconds": 8.544,
+    "sha256": "3e32e3317659508fd786932a7433243bda85e702f240715c031da4c613ce46c2",
+    "model": "opus",
+    "request": "plain",
+    "repeat": 2
+  }
+]
