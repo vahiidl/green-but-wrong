@@ -1,6 +1,9 @@
-# Trials of the proposed test changes
+# Which changes to old tests exposed the wrong number?
 
-This records the original v1.0 study. We later [withdrew RidgeCV](../../docs/candidates/after-v1.md#ridgecv-correction).
+Two readers each proposed one edit per case. At least one edit exposed
+the wrong number in **38 of the original 39**. After we
+[withdrew RidgeCV](../../docs/candidates/after-v1.md#ridgecv-correction)
+that became **37 of 38**. The table keeps the original counts.
 
 The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
@@ -13,14 +16,10 @@ Verdicts concern the edits only.
 | [A](../second-pass/reader-a.md) | 38 | 1 |
 | [B](../second-pass/reader-b.md) | 36 | 3 |
 
-Together they show the wrong number in 38 of the 39 cases. The exception is
-`dask-cumulative-product`, where both tests stopped earlier, at a dtype check.
-
-All 78 edits failed before the fix and passed after. Four failures came
-before any comparison of the wrong numbers. Both Dask accumulation edits
-stopped at a chunk dtype check. B's map edit stopped at the Series name.
-B's repeated-axis FFT edit stopped at the shape check. In that run the
-first entries also differed, but the array comparison never reached them.
+All 78 edits failed before the fix and passed after. Four failed too
+early to expose the number. Both edits for `dask-cumulative-product`
+stopped at a data type check. B's map edit stopped at the Series name,
+and B's repeated-axis FFT edit at the array shape.
 
 The short outputs give the exits and selected comparisons for A's
 [Python](python.txt) and [other cases](native.txt), and [B's cases](reader-b.txt).

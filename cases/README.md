@@ -7,9 +7,10 @@ its top. The first fails and prints the wrong result. The second passes.
 The fix may be in a commit only. [Check your release](versions.md).
 We checked the release status in the last column on 27 December 2026.
 
-Each rule is short here. The `scope` line in the `.case` file says for which inputs and
-settings it holds. Every scope also assumes ordinary sizes: in the repaired version's calculation all squares,
-products, sums and quotients stay well inside the range of their number type.
+In each `.case` file, `scope` describes where the rule should hold.
+`sizes` lists the lengths tried in replay. The standalone test can use
+fewer examples and hand calculations. All scopes assume squares, products,
+sums and quotients fit comfortably in the repaired version’s number types.
 
 "Wrong" and "Right" come from that test, rounded to at most six digits. How to work
 out the right number by hand is in the test. "The old test" says what the

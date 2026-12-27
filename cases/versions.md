@@ -12,9 +12,12 @@ repository root in your own environment.
 still gave 12 instead of 18. [Run it in an empty folder](releases.md#boostmath-1930).
 
 Compare your **exact version** on each row. **Wrong** means we saw the
-error on that input. **Repaired** means the test passed. Any other version
-is **not tested by us in this comparison**, even between two listed versions.
+error on that input. **Repaired** means the test passed on the listed inputs.
+Any other version is **not tested by us in this comparison**, even between listed versions.
 A commit alone tells us nothing about a release number.
+
+For example, pandas 3.0.0 passed the rolling variance test after one large
+reading left the window but [can still fail after several](https://github.com/pandas-dev/pandas/issues/72910).
 
 We cover [a small set of examples](README.md). An unlisted package may
 still have errors. A match tells you which test to try on your machine.
