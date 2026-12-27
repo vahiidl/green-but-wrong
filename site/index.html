@@ -208,12 +208,13 @@
 <section class="split use" id="use">
   <div>
     <h2>How can I use it?</h2>
-    <p>Of the 47 cases, 27 are in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia and 5 in R. They come from 45 fixes.</p>
-    <p>Repaired means that the reported error is gone. A pandas rolling variance <a href="https://github.com/pandas-dev/pandas/issues/72910">can still be wrong</a> after several large values.</p>
+    <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Check my Python packages</a></p>
+    <p>Find your version and run the tests locally. <a href="https://github.com/pandas-dev/pandas/issues/72910">Other inputs can still fail.</a></p>
+    <p>45 fixes across 27 Python, 10 <span class="nowrap">C++</span>, 5 Julia and 5 R cases.</p>
   </div>
   <div>
     <ol>
-      <li>Find a calculation you also have.
+      <li>Find a calculation you use.
       <ul class="kinds">
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#means-and-sums">Means and sums <b>5</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#variance-standard-error-and-spread">Variance, standard error and spread <b>7</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
@@ -247,8 +248,8 @@ uv run --python 3.12 --with pytest \
   pytest cases/pandas-rolling-sem.py</code></pre>
     </details>
     <dl class="next">
-      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/CONTRIBUTING.md">Add a case</a></dt><dd>One test file is all we need. <code>./check-case</code> checks it first. No time? Send the link to the fix in an issue.</dd></div>
-      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/TRY.md">Try your own advice</a></dt><dd>Only for advice about choosing inputs: the same 12 cases, at least 24 model calls and about 2.4 GB of disk space.</dd></div>
+      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/exercise.md">Try the exercise</a></dt><dd>Can your assertion catch a real error in Astropy?</dd></div>
+      <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/CONTRIBUTING.md">Add a case</a></dt><dd>Send one test file or a link to the fix.</dd></div>
     </dl>
   </div>
 </section>
