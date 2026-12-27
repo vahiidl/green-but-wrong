@@ -127,6 +127,11 @@ and Docker images.
 
 `SCICHECK_JOBS=2` limits replay to two concurrent project commands. The default is 12. Replay stores separate runs in `.replay/runs/` and refreshes the corresponding files in `logs/`. The summary labels earlier results from cases outside a partial run. Worked examples provide evidence on broken versions and must match on fixed versions. Replay exit 0 means the recorded expectations matched.
 
+In the [summary](../logs/summary.txt), **partial** means fewer pairs were
+comparable than selected. For example, all 1,116 xarray inputs ran on the
+repaired version. The 70 matching NaN pairs left 1,046 finite comparisons.
+A nonfinite disagreement still breaks the rule.
+
 ## How it works
 
 | Folder | Contents |

@@ -53,7 +53,11 @@ pub fn observe(mut n: Counts, c: Case, line: str) -> bool fails { Broken } {
 }
 
 pub fn coverage(n: Counts) -> str {
-    let mark = if n.comparable == 0 && n.broken == 0 { "incomplete" } else if n.comparable < n.selected { "partial" } else { "complete" }
+    let mark = if n.comparable == 0 && n.broken == 0 {
+        "incomplete"
+    } else if n.comparable < n.selected {
+        "partial (${n.comparable} of ${n.selected} selected pairs were comparable)"
+    } else { "complete" }
     let extra = if n.comparable > n.both_finite { ", comparable including documented matches ${n.comparable}" } else { "" }
     "$mark — grid ${n.grid}, selected ${n.selected}, ran ${n.ran}, both finite ${n.both_finite}$extra, matching NaN ${n.matching_nan}, matching infinity ${n.matching_infinity}, broken ${n.broken}"
 }
@@ -79,7 +83,7 @@ test "nonfinite mismatches break the rule and special matches require documentat
     for line in ["1 2", "NaN 2", "-inf inf"] { assert observe(mut n, c, line)? }
     assert n.ran == 7 && n.comparable == 2 && n.broken == 3
     assert n.matching_nan == 1 && n.matching_infinity == 2
-    assert coverage(n).starts_with("partial")
+    assert coverage(n).starts_with("partial (2 of 7 selected pairs were comparable)")
     let explicit = parse_rule("$source\nnonfinite pairs: nan | infinity")?
     assert !observe(mut n, explicit, "NaN NaN")?
     assert !observe(mut n, explicit, "inf inf")?
