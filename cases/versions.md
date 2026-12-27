@@ -67,6 +67,10 @@ We tried all 49 tests on the projects’ newest stable releases. **42 passed**.
 Fortran stdlib. Their [repaired commits](TESTED.md) passed. The mlpack test
 did not compile. The commands in the tests use the original versions.
 
+**GeoCAT-comp is outside the six.** Its newest GitHub release passed,
+but the latest version on [PyPI](https://pypi.org/project/geocat-comp/2026.4.0/),
+2026.4.0, still gave [0.14466955 instead of about 0.144746 at 68 °F](geocat-vapor-slope.py).
+
 ### Python releases
 
 All 28 tests passed on Python 3.13.18 with the versions below. Each package
@@ -88,11 +92,6 @@ from PyPI except where noted.
 | [scipy](#scipy) | 1.18.1 | 4 |
 | [statsmodels](#statsmodels) | 0.15.0 | 2 |
 | [xarray](#xarray) | 2026.12.0 | 1 |
-
-**GeoCAT-comp depends on where you installed it.** The newest version on
-[PyPI](https://pypi.org/project/geocat-comp/2026.4.0/) was 2026.4.0.
-It still gave [0.14466955 instead of about 0.144746 at 68 °F](geocat-vapor-slope.py).
-The project's newer GitHub release above contains the repair and passed.
 
 **Scanpy** passed with scikit-learn 1.7.2. With scikit-learn 1.10.0
 the test stopped before computing a score because `LogisticRegression`

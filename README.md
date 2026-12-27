@@ -6,6 +6,8 @@ We ran selected checks without running full suites.
 
 On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
 [six wrong answers](cases/versions.md#release-checks-on-27-december-2026), all fixed in the source code.
+[GeoCAT-comp](cases/versions.md#geocat-comp) also failed on PyPI’s latest version
+but passed on GitHub’s newer release.
 
 Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and reviewed most of it. We know of no independent expert review.
 
@@ -28,15 +30,15 @@ uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-roll
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
 
-Something that moves 1 Å per femtosecond moves 1000 Å per
-picosecond. MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
+1 Å per femtosecond is 1000 Å per picosecond.
+MDAnalysis gave [0.001](cases/mdanalysis-speed.py), and its test
 [expected that too](docs/candidates/new-cases.md#mdanalysis-speed). Converting back
 gave 1 again, so a round trip looked fine.
 
 ## What is here
 
 **[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects.
-Each gives a rule, the wrong and right numbers, a link to the fix and a
+Each gives a rule, wrong and right numbers, the fix and a
 standalone test in Python, C++, Julia, R or Fortran.
 Even after a fix, a pandas rolling variance can
 [still be wrong](https://github.com/pandas-dev/pandas/issues/72910) after several large values.
@@ -91,10 +93,10 @@ and on all 8 others in v1.0. [Counts and disagreements](reasons/RESULT.md)
 
 ## Does advice help to find such errors?
 
-We tried twice, with AI models in place of people, and **could not show that it does**.
+Two trials with AI models **could not show that it does**.
 
-**Asking for the input that goes wrong.** Models suggested inputs for 12 old tests.
-We counted the cases in which one of the inputs exposed the known error:
+**Asking for inputs.** We counted how often the models’ inputs exposed
+the known error in 12 old tests.
 
 | Request | GPT-6.3-Astra | Claude Opus 5.6 |
 |---|---:|---:|
@@ -102,10 +104,10 @@ We counted the cases in which one of the inputs exposed the known error:
 | Also: "Which input would make this function go wrong, and does the test use it?" | 5 | 8 |
 | Also a list of things to try, such as a zero or unequal weights | 4 | 10 |
 
-The plain request alone, asked again later, [found 5 instead of 7](judging/first-line/repeat/),
-so a difference of two can come from repeating alone. To score an input we compared the versions
-before and after the fix. In real work nobody has the repaired version, so this does
-not show that anyone would notice. [Result](judging/first-line/README.md) ·
+Repeating the plain request alone [found 5 instead of 7](judging/first-line/repeat/).
+We scored inputs by comparing versions before and after the fix.
+That cannot tell us who would notice the error without the fix.
+[Result](judging/first-line/README.md) ·
 [one answer and its score](judging/first-line/README.md#one-answer-and-its-score)
 
 **Explaining a warning.** Two models judged 24 warnings three times each.
