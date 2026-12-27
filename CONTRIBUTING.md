@@ -64,6 +64,10 @@ runs the scoring tests and `./check-case` on every standalone Python test.
 The affected version must fail on an assertion and the repaired version
 must pass. We check the other languages by hand.
 
+A separate [weekly check](.github/workflows/releases.yml) tries the latest
+Python package and Boost releases. Its summary flags changes for review.
+It never updates the tables.
+
 For every language we review the links, the arithmetic and whether the
 assertion failed for the stated reason, including the number and its sign.
 We try the rule on [random inputs](random/METHOD.md) with the repaired version. If it

@@ -1,0 +1,80 @@
+name: Check current releases
+on:
+  schedule:
+    - cron: '37 6 * * 2'
+permissions: {contents: read}
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.12", enable-cache: false}
+      - name: Compare Python and Boost with the published examples
+        shell: python
+        run: |
+          import functools, json, os, re, subprocess
+          from pathlib import Path
+          from urllib.request import urlopen
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          errors = (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a")
+          print("Python 3.13 (Scanpy with scikit-learn 1.7.2) and Boost. Review changes by hand.\n", file=summary)
+          print("| Test | Release | Result |\n|---|---|---|", file=summary)
+          index = Path("cases/README.md").read_text().splitlines()
+          @functools.cache
+          def latest(repo):
+              with urlopen(f"https://api.github.com/repos/{repo}/releases/latest", timeout=20) as r:
+                  return json.load(r)["tag_name"]
+          def run(*cmd, check=True):
+              return subprocess.run(cmd, check=check, cwd=tmp, capture_output=True, text=True, timeout=180)
+          for path in sorted(Path("cases").glob("*.py")):
+              name = path.read_text().split(" affected:")[0].split()[-1].lower()
+              version = "unknown"
+              try:
+                  repo = re.search(r"github.com/([^/]+/[^/]+)/", path.read_text())[1]
+                  tag = latest(repo)
+                  parts = re.sub(r"^(v|release-|package-|Release_)", "", tag).replace("_", ".")
+                  version = ".".join(str(int(n)) for n in parts.split("."))
+                  dep = "dask[array,dataframe]" if name == "dask" else name
+                  spec = f"{dep}=={version}"
+                  if name == "geocat-comp":
+                      spec = f"git+https://github.com/NCAR/geocat-comp.git@{tag}"
+                  spec += ",scikit-learn==1.7.2" if name == "scanpy" else ""
+                  test = run("uv", "run", "--no-project", "--python", "3.13", "--with", spec,
+                             "--with", "pytest", "python", "-B", "-m", "pytest", "-p", "no:cacheprovider",
+                             path.resolve(), check=False)
+                  result = "Passed" if not test.returncode else "Not tested"
+                  if test.returncode == 1 and re.search(r"^E +(?:assert|AssertionError)", test.stdout, re.M):
+                      result = "**Review assertion**"
+              except errors:
+                  result = "Not tested"
+              print(f"| {path.stem} | {version} | {result} |", file=summary)
+          tag = "unknown"
+          try:
+              tag = re.fullmatch(r"boost-\d+\.\d+\.\d+", latest("boostorg/boost"))[0]
+              libs = "math histogram config core assert static_assert throw_exception mp11 variant2".split()
+              for lib in libs:
+                  run("git", "clone", "-q", "--depth=1", "-b", tag, f"https://github.com/boostorg/{lib}")
+              flags = [f"-I{lib}/include" for lib in libs]
+          except errors:
+              flags = None
+          for path in sorted(Path("cases").glob("*boost*.cpp")):
+              row = next((line for line in index if f"({path.name})" in line), "")
+              try:
+                  if not flags:
+                      raise ValueError("Missing headers")
+                  run("g++", "-std=c++17", *flags, path.resolve(), "-o", "example")
+                  test = run("./example", check=False)
+                  known = "not released yet" in row
+                  wrong = row.split("|")[3].strip() if known else ""
+                  result = "**Review**"
+                  if not test.returncode:
+                      result = "**Changed to pass**" if known else "Passed"
+                  elif known and test.returncode == 1 and f" {wrong}, expected " in test.stdout:
+                      result = "Same wrong number"
+              except errors:
+                  result = "Not tested"
+              print(f"| {path.stem} | {tag} | {result} |", file=summary)
