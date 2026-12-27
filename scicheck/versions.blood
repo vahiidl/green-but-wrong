@@ -25,6 +25,7 @@ priv fn label(value: str, git: bool) -> str {
 
 priv fn table() -> str needs { std.sys.Fs } fails { std.sys.IoError, scicheck.Broken } {
     let rows: Vec<str> = []
+    let paths: Vec<str> = []
     for entry in std.sys.Fs.list("../cases")? {
         let f = entry.name
         if !f.ends_with(".py") { continue }
@@ -58,10 +59,29 @@ priv fn table() -> str needs { std.sys.Fs } fails { std.sys.IoError, scicheck.Br
             "statsmodels-fdr-order.py" => "fdrcorrection_twostage with BKY on p-values 0.5, 0.1",
             _ => fail scicheck.Broken { message: "Add the function and input for $f to versions.blood" },
         }
-        rows.push(row(f, example, scicheck.read_input("../cases/$f")?)?)
+        let line = row(f, example, scicheck.read_input("../cases/$f")?)?
+        paths.push("${line.split("|")[0]}|cases/$f")
+        rows.push(line)
     }
     rows.sort()
-    std.text.join(rows, "\n")
+    paths.sort()
+    let links: Vec<str> = []
+    let sections: Vec<str> = []
+    let first: u64 = 0
+    while first < rows.len() {
+        let name = rows[first].split("|")[0].clone()
+        links.push("[$name](#$name)")
+        let lines: Vec<str> = ["## $name", "", "Package|Wrong|Repaired|Function and example (opens the test)", "---|---|---|---"]
+        let command: Vec<str> = ["python -m pytest -q"]
+        while first < rows.len() && rows[first].starts_with("$name|") {
+            lines.push(rows[first].clone())
+            command.push(paths[first].split("|")[1].clone())
+            first += 1
+        }
+        lines.push("\n```bash\n${std.text.join(command, " ")}\n```")
+        sections.push(std.text.join(lines, "\n"))
+    }
+    "${std.text.join(links, " · ")}\n\n${std.text.join(sections, "\n\n")}"
 }
 
 pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, scicheck.Broken } {
@@ -71,7 +91,7 @@ pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, scich
 test "the Python version table agrees with every standalone header" {
     provide { std.sys.Host } {
         let doc = scicheck.read_input("../cases/versions.md")?
-        let sections = doc.split("---|---|---|---\n")
+        let sections = doc.split("<!-- blood run scicheck.versions.main -->\n\n")
         assert sections.len() == 2 && sections[1] == "${table()?}\n"
     }
 }
