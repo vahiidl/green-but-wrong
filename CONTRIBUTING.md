@@ -60,7 +60,8 @@ Your test falls under the [MIT licence](LICENSE), like the others.
 ## What we do then
 
 On pushes and pull requests, [GitHub Actions](.github/workflows/checks.yml)
-runs the scoring tests and `./check-case` on each Python test in `cases/`.
+runs the scoring tests and `./check-case` on each Python test in `cases/`
+and separately on the [worked example](judging/worked/interpolation.py).
 The affected version must fail on an assertion and the repaired version
 must pass. We check the other languages by hand.
 

@@ -55,3 +55,6 @@ jobs:
             echo "::endgroup::"
           done
           exit "$status"
+      - name: Check the worked interpolation example separately
+        if: matrix.batch == 0
+        run: ./check-case judging/worked/interpolation.py

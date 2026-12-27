@@ -4,23 +4,24 @@
 
 Can a suggestion help someone write a test that catches a wrong number?
 Our [two trials](README.md#does-advice-help-to-find-such-errors) left that open.
-Models recognised some errors. In the input trial we supplied the comparison
-with the repaired version, so the model could score without knowing the right answer.
+Models recognised some errors. In one trial we supplied the comparison,
+so a model could score without knowing the right answer.
 
 A stronger trial needs fresh errors kept out of the examples, and the same
-task with and without advice. Ask for both an input and the expected number.
-Count an answer only if it rejects the old result and accepts the repair.
-People outside this project should check the arithmetic and whether the
-function promised that result, without seeing which advice was given.
-You can [try this with twelve earlier answers](judging/review/).
+task with and without advice. Ask for three different inputs, each with
+an expected result and reason. A prediction must reject the old result
+and accept the repair. Outside reviewers should check the arithmetic
+and what the function promised without seeing which advice was given.
+The [worked example](judging/worked/) separates the task, judging rules
+and evidence.
 
-Our [four-error rehearsal](judging/expected/README.md) exceeded the limits
-we set for tests we could not run and reader disagreement. The
-[three-input revision](judging/expected-three/README.md) met those limits on
-both untouched errors but exceeded them on xclim and xarray variance during development.
+In a [comparison using the same predictions](judging/promise/), two AI
+readers given written promises left 17 of 144 open. Another pair without
+promises left 46 open. All extra catches came from masked pixels.
+Votes also changed between sessions without promises.
 
-It remains open how to check for recognition and whether advice that
-helps a model also helps a person.
+Can we describe the rules without hinting at the error? Does the same
+advice help people and models? How can we check for recognition?
 
 ## New cases
 
