@@ -47,11 +47,13 @@ URLs and environment markers. It reads the list locally.
 printf 'Only listed cases. Any other version = not tested by us in this comparison.\n'
 printf 'Package|Yours|Wrong|Repaired|Function and example (test)\n'
 python -m pip freeze | grep -E '^[a-zA-Z0-9._-]+==[a-zA-Z0-9.!+_-]+$' |
-  tr '[:upper:]_' '[:lower:]-' | tr -s '=' '|' | LC_ALL=C sort |
+  LC_ALL=C awk -F '==' '{gsub(/[-_.]+/, "-", $1); print tolower($1) "|" $2}' |
+  LC_ALL=C sort |
   LC_ALL=C join -t '|' - <(grep -E '^[a-z0-9][a-z0-9-]*[|]' cases/versions.md)
 ```
 
-This selects by package name. Read **Yours** against **Wrong** and
+This matches package names such as `geocat.comp` and `geocat-comp`.
+Read **Yours** against **Wrong** and
 **Repaired** for each input. If you see only the headings, check for errors
 and make sure your list has plain pins for packages below.
 
@@ -200,7 +202,7 @@ python -m pytest -q cases/dask-cumulative-product.py cases/dask-lookup-partition
 
 Package|Wrong|Repaired|Function and example (opens the test)
 ---|---|---|---
-geocat-comp|commit 59122e9|commit f862408|[saturation_vapor_pressure_slope at 68 °F](geocat-vapor-slope.py)
+geocat-comp|PyPI 2026.4.0, tag v2026.04.0, commit 59122e9|tag v2026.11.0, commit f862408|[saturation_vapor_pressure_slope at 68 °F](geocat-vapor-slope.py)
 
 ```bash
 python -m pytest -q cases/geocat-vapor-slope.py
@@ -311,7 +313,7 @@ python -m pytest -q cases/statsmodels-equivalence.py cases/statsmodels-fdr-order
 
 Package|Wrong|Repaired|Function and example (opens the test)
 ---|---|---|---
-xarray|commit 6a18b1d02329|commit f12ea29d55a6|[weighted().mean() on 1, 1, 2 with uint8 weights 1, 1, 255](1-xarray-weighted-mean.py)
+xarray|PyPI 2026.9.0, tag v2026.09.0, commit 6a18b1d02329|PyPI 2026.12.0, tag v2026.12.0, commit f12ea29d55a6|[weighted().mean() on 1, 1, 2 with uint8 weights 1, 1, 255](1-xarray-weighted-mean.py)
 
 ```bash
 python -m pytest -q cases/1-xarray-weighted-mean.py

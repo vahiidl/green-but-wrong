@@ -1,5 +1,5 @@
 # Fix: https://github.com/pydata/xarray/pull/11868
-# xarray affected: 6a18b1d02329f72a8c923f448860a6e183f35bd3 | repaired: f12ea29d55a6e3a8851a9490918c43d455e201cb
+# xarray affected: PyPI 2026.9.0, tag v2026.09.0, commit 6a18b1d02329 | repaired: PyPI 2026.12.0, tag v2026.12.0, commit f12ea29d55a6
 # Wrong value: 512
 # uv run --python 3.13 --with git+https://github.com/pydata/xarray@6a18b1d02329f72a8c923f448860a6e183f35bd3 --with pytest pytest 1-xarray-weighted-mean.py
 # uv run --python 3.13 --with git+https://github.com/pydata/xarray@f12ea29d55a6e3a8851a9490918c43d455e201cb --with pytest pytest 1-xarray-weighted-mean.py

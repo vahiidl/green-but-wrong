@@ -18,7 +18,7 @@ priv fn row(file: str, example: str, source: str) -> str fails { scicheck.Broken
 }
 
 priv fn label(value: str, git: bool) -> str {
-    if !git { return value.clone() }
+    if !git || value.contains("commit ") { return value.clone() }
     let short = value[0..value.floor_char_boundary(std.num.min(value.len(), 12))].clone()
     "commit $short"
 }
@@ -103,4 +103,9 @@ test "a version header can name several exact releases or two Git commits" {
     let commits = "# Demo affected: abcdef0 | repaired: 1234567\n# uv run --with git+https://example.org/demo"
     assert row("b.py", "g(1)", commits)? == "demo|commit abcdef0|commit 1234567|[g(1)](b.py)"
     assert (try row("c.py", "h(1)", "# Demo affected: 1.0")).is_err()
+}
+
+test "keep package and tag names next to the exact commits" {
+    let pins = "# Demo affected: PyPI 1.0, tag v1.0, commit abcdef0 | repaired: tag v1.1, commit 1234567\n# uv run --with git+https://example.org/demo"
+    assert row("a.py", "f(1)", pins)? == "demo|PyPI 1.0, tag v1.0, commit abcdef0|tag v1.1, commit 1234567|[f(1)](a.py)"
 }
