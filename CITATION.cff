@@ -1,5 +1,7 @@
 cff-version: 1.2.0
-message: Cite the release you used. For changes between releases, include the exact commit URL.
+message: >-
+  Cite the release you used. For changes between releases, include the exact
+  commit URL. MIT covers code and comments. Markdown files use CC BY 4.0.
 title: "Green but Wrong: wrong numbers in scientific software and the tests that missed them"
 type: software
 repository-code: "https://github.com/vahiidl/green-but-wrong"
