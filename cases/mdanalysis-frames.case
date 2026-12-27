@@ -1,0 +1,29 @@
+name: mdanalysis-frames
+rule: Parallel GNMAnalysis returns one eigenvector row per frame and one column per selected atom
+scope: Two multiprocessing workers, 4, 6 or 8 frames, 3 to 5 points along x at unit spacing translated one unit per frame. Select all atoms with cutoff 1.5 and no extra groups.
+units: rows or columns
+bug: https://github.com/MDAnalysis/mdanalysis/issues/5494
+fix: https://github.com/MDAnalysis/mdanalysis/pull/5495
+language: python
+toolchain: 3.12
+run: mdanalysis-2.10.0 broken
+run: mdanalysis-2.11.0 holds
+setup: import MDAnalysis as mda
+setup: import numpy as np
+setup: from MDAnalysis.analysis.gnm import GNMAnalysis
+setup: coords = lambda f, a: (np.arange(f)[:, None, None] + np.arange(a)[None, :, None]) * np.array([1, 0, 0], dtype=np.float32)
+setup: points = lambda f, a: mda.Universe.empty(a).load_new(coords(f, a))
+setup: shape = lambda f, a: GNMAnalysis(points(f, a), select="all", cutoff=1.5).run(backend="multiprocessing", n_workers=2).results.eigenvectors.shape
+example: Rows for four frames of three points | shape(4, 3)[0] | 4
+example source: Each worker returns two vectors of length three. Stacking the rows gives 2 + 2 = 4 rows of three entries
+sizes: 1
+one frames: 4 | 6 | 8
+one atoms: 3 | 4 | 5
+one axis: 0 | 1
+result: shape({frames}, {atoms})[{axis}]
+reference: ({frames}, {atoms})[{axis}]
+rtol: 0
+tolerance reason: Array dimensions are integer counts.
+show: {frames} frames of {atoms} points, axis {axis} (0 for rows, 1 for columns)
+show result: parallel output dimension
+show reference: input dimension

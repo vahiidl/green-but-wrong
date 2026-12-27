@@ -41,6 +41,7 @@ priv fn table() -> str needs { std.sys.Fs } fails { std.sys.IoError, scicheck.Br
             "dask-cumulative-product.py" => "cumprod on 1.5, 2.5 in separate chunks with an int64 accumulator",
             "dask-lookup-partitions.py" => "Series.map on product IDs 2, 0 with prices 2, 5, 11 split across two partitions",
             "geocat-vapor-slope.py" => "saturation_vapor_pressure_slope at 68 °F",
+            "mdanalysis-frames.py" => "GNMAnalysis on 4 frames of 3 points split between 2 workers",
             "mdanalysis-speed.py" => "units.convert from 1 Å/fs to Å/ps",
             "numpy-repeated-axis.py" => "fft.rfftn on a 2 × 2 array of ones with axes (0, 0, 1) and lengths (2, 4, 2)",
             "numpy-zero-weight.py" => "quantile at zero on 0, 1, 2 with weights 0, 0, 1 and inverted CDF",

@@ -93,10 +93,11 @@ python -m pytest -q cases/geocat-vapor-slope.py
 
 Package|Wrong|Repaired|Function and example (opens the test)
 ---|---|---|---
+mdanalysis|2.10.0|2.11.0|[GNMAnalysis on 4 frames of 3 points split between 2 workers](mdanalysis-frames.py)
 mdanalysis|2.9.0|2.10.0|[units.convert from 1 Å/fs to Å/ps](mdanalysis-speed.py)
 
 ```bash
-python -m pytest -q cases/mdanalysis-speed.py
+python -m pytest -q cases/mdanalysis-frames.py cases/mdanalysis-speed.py
 ```
 
 ## numpy

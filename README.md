@@ -31,8 +31,8 @@ In both examples the old test expected the wrong number. More often it
 
 ## What is here
 
-**[All 48 cases](cases/README.md)**: 46 fixes in 21 projects, among them NumPy,
-SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 28 cases
+**[All 49 cases](cases/README.md)**: 47 fixes in 21 projects, among them NumPy,
+SciPy, scikit-learn, Astropy, RDKit, Boost.Math, Stan Math and matrixStats. 29 cases
 are in Python, 10 in C++, 5 in Julia and 5 in R. Each has the rule that must
 hold, the wrong and the right number, a link to the fix and a test that needs
 nothing else from this repository. The reported error is gone in the repaired version of each.
