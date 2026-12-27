@@ -12,5 +12,8 @@ Print one copy per person, single-sided on A4. Hand out page one first.
 Keep the leader’s sheet on page two for marking and discussion. If you
 work alone, finish all six before opening the key.
 
-To run a real test afterwards, follow a link in the key. Each file has
+With a projector, try the [ten-minute pandas demonstration](bin-demo.md)
+afterwards. Change one assertion and see which version fails.
+
+To run one of the six tests, follow a link in the key. Each file has
 commands at the top to try the affected and repaired versions.
