@@ -12,11 +12,40 @@ predictions](items.md). The only disagreement concerned negative weights.
 **One selection error.** All twelve inputs were different from the first
 packet, but K came from the same triple as an earlier item. Excluding K
 leaves the open counts unchanged and agreement at 10 of 11 and 11 of 11.
-We [recorded the correction](correction.md) before asking the same readers
+We [recorded the correction](#selection-correction) before asking the same readers
 for the intended item M separately. [All four left M open](follow-up.txt).
 Its first two days give 3 and 0.5. The third has the same missing boundary
 as J. Replacing K with M leaves five jointly open in each pair and the
 same agreement as above. This mixes first votes with a follow-up.
+
+## Selection correction
+
+On 27 December 2026 we committed [the correction](https://github.com/vahiidl/green-but-wrong/blob/b02af75747449411235cb24c6ebc540c2bfe408b/judging/review/second/correction.md)
+(`b02af75`) before collecting any follow-up votes.
+
+After all four ballots arrived, a check against the first packet found
+that item K (xclim 043) shared a source answer with 042. The questions
+were different but the [plan](plan.md) excluded the whole triple.
+The first eligible entry for that slot was [xclim 123](../../expected-three/answers/xclim.jsonl#L12).
+Of the entries with an exact mean tie, 012 shares a triple with J,
+042 and 043 share the excluded triple, and 123 remains.
+
+Keep all twelve first votes per reader and also report the eleven
+without K. Ask the same sessions for the missing prediction separately,
+with no feedback, keeping their own instructions. This is a follow-up,
+so report it apart from the first votes. Keep the two sets of rules
+unchanged. No other replacements.
+
+### Supplement to the heating degree days table
+
+Use the same daily rules, annual total and units as before.
+
+#### Item M
+
+- Input T = 273.15 K. High [−1, 2, 4] °C, low [−5, −2, 0] °C,
+  mean [−3, 0, 2] °C.
+- Expected 3.5 degree days
+- “Tests reverse unit conversion, negative temperatures, and a zero Celsius threshold equal to the minimum on the last day.”
 
 ## What remains unclear
 
