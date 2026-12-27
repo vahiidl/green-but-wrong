@@ -1,6 +1,7 @@
 # Did the old documentation promise that result?
 
-We read the affected versions for all 50 examples at [d7deb90](https://github.com/vahiidl/green-but-wrong/tree/d7deb90).
+We checked 50 examples at [d7deb90](https://github.com/vahiidl/green-but-wrong/tree/d7deb90),
+the 49 current cases and [RidgeCV, which we withdrew](candidates/after-v1.md#ridgecv-correction).
 Each case name opens the old manual, docstring or source comment.
 Unless marked, we found no text specifying the disputed result. Where
 the manual is silent, the rule states our assumption. Check it before reuse.
