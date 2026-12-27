@@ -1,22 +1,27 @@
 # What comes next
 
-The first version was a program for checking rules in your own project. We think a short
-test of your own does that just as well, so the collection comes first now. The
-program repeats its cases, and can still check a rule of your own.
+## Which testing advice helps?
 
-In this order:
+Can a suggestion help someone write a test that catches a wrong number?
+Our [two trials](README.md#does-advice-help-to-find-such-errors) left that open.
+Models recognised some errors. In the input trial we supplied the comparison
+with the repaired version, so the model could score without knowing the right answer.
 
-1. **Repair what gets in the way of real users.** A test that does not run, a
-   rule that does not hold, a sentence that is unclear. Problems from people go before
-   everything else here.
-2. **Cases from people who know a field.** One needs a repaired error, a right number
-   worked out by hand and one test file. The [guide](CONTRIBUTING.md) is meant for one evening.
-   We count new cases apart from the first 39,
-   because each was chosen for a different reason.
-3. **Advice that is shown to help.** Our two trials did not show that ours does.
-   The next one asks for the input and the expected number, and counts an answer
-   only if that number rejects the wrong version and accepts the repaired one.
-   It needs errors that models have not seen, and people as well as models.
+A stronger trial needs fresh errors kept out of the examples, and the same
+task with and without advice. Ask for both an input and the expected number.
+Count an answer only if it rejects the old result and accepts the repair.
+People outside this project should check the arithmetic and whether the
+function promised that result, without seeing which advice was given.
+
+It remains open how to check for recognition and whether advice that
+helps a model also helps a person.
+
+## New cases
+
+We welcome cases from people who know a field. Each needs a public repair,
+a right number worked out by hand and [one test file](CONTRIBUTING.md).
+We count later additions separately because the searches differed.
+If a test fails to run or a rule needs a narrower scope, [tell us](CONTRIBUTING.md#other-help).
 
 We do not plan our own input generator, mutation tool or review bot.
 [Hypothesis](https://hypothesis.readthedocs.io/) and
