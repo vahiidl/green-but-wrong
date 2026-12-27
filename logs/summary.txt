@@ -1,4 +1,4 @@
-scicheck 0.1.0 (Git 32057d62b5e03128638c0c82d18f5fc9cdb8788f, Blood 0.0.23)
+scicheck 0.1.0 (Git 419159d394c27c58706eee6308354f4af93fc99c, Blood 0.0.23)
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -584,6 +584,27 @@ julia-range-mean (julia)
   as expected  jl-range-mean-before: the test program passed
   as expected  jl-range-mean-after: the test program passed
 
+mdanalysis-frames (python)
+  Rule: Parallel GNMAnalysis returns one eigenvector row per frame and one column per selected atom.
+  Bug: https://github.com/MDAnalysis/mdanalysis/issues/5494
+  Fix: https://github.com/MDAnalysis/mdanalysis/pull/5495
+  Scope: Two multiprocessing workers, 4, 6 or 8 frames, 3 to 5 points along x at unit spacing translated one unit per frame. Select all atoms with cutoff 1.5 and no extra groups.
+  Units: rows or columns
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Array dimensions are integer counts.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each worker returns two vectors of length three. Stacking the rows gives 2 + 2 = 4 rows of three entries.
+  mdanalysis-2.10.0 isolation: bubblewrap
+  Note: mdanalysis-2.10.0: the worked example also shows the bug — Rows for four frames of three points differs (observed 2, expected 4) from shape(4, 3)[0]
+  as expected  mdanalysis-2.10.0: RULE BROKEN — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 18
+                 18 of 18 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     4 frames of 3 points, axis 0 (0 for rows, 1 for columns)
+                     parallel output dimension: 2 from shape(4, 3)[0]
+                     input dimension: 4 from (4, 3)[0]
+  mdanalysis-2.11.0 isolation: bubblewrap
+  as expected  mdanalysis-2.11.0: Rows for four frames of three points matches (observed 4, expected 4)
+  as expected  mdanalysis-2.11.0: rule holds — complete — grid 18, selected 18, ran 18, both finite 18, matching NaN 0, matching infinity 0, broken 0
+                 0 of 18 inputs break the rule
+
 mdanalysis-speed (python)
   Rule: A constant speed covers 1000 times as much distance in a picosecond as in a femtosecond.
   Bug: https://github.com/MDAnalysis/mdanalysis/issues/5051
@@ -1118,4 +1139,4 @@ statsmodels-fdr-order (python)
   as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
 
-Checks took 301 s. Results that differ from the case files: 0.
+Checks took 343 s. Results that differ from the case files: 0.
