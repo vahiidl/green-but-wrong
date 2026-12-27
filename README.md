@@ -10,9 +10,13 @@ The sample standard deviation is √0.5 and there are two values, so it is √0.
 pandas gave **0.7071** in a rolling window from version 1.2.0 of December 2020
 until 3.0.0 of January 2026, [five years](docs/candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error).
 Its own test [expected 0.7071](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175).
-See it with [uv](https://docs.astral.sh/uv/), from a copy of this repository:
+On Linux with git and [uv](https://docs.astral.sh/uv/), run these commands
+one at a time. Skip the first two if you are already in the repository.
+The first test should fail and print the wrong number. The second should pass.
 
 ```bash
+git clone https://github.com/vahiidl/green-but-wrong
+cd green-but-wrong
 uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py  # fails: 0.7071
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
@@ -45,9 +49,9 @@ That does not make each calculation right for all inputs: a pandas rolling varia
    function may promise more or less, and sometimes only a part fits. Then keep the inputs and work out the right number
    for your own definition. If your median takes the lower of two middle values, the
    median of 1 and 2 is 1, not 1.5.
-3. If you want to see the error itself, copy the test to an empty folder and run the
-   two commands at its top. The first fails and prints the wrong number. The
-   second ends without an error.
+3. If you want to see the error itself, copy the test to an empty folder.
+   In that folder, run the two commands at the top of the file without the
+   leading `#` or `//`. The first fails and prints the wrong number. The second passes.
 4. Copy the whole test into your own suite and call your function instead. Keep
    every input, also those in the loop: a function can pass the first one and fail the
    next. Keep the right number and the comment that explains it. **Choose the
@@ -58,10 +62,11 @@ That does not make each calculation right for all inputs: a pandas rolling varia
 If your function is in another language, copy all the inputs and the right numbers.
 Know an error that is missing? [Add it](CONTRIBUTING.md).
 
-Only step 3 needs more than your own setup. It is written for Linux. Python tests need
-uv, which fetches Python, pytest and the library for that one command and keeps them
-in its own folders. Two of them, xarray and GeoCAT, also need git. C++ tests need git and
-`g++`, and the mlpack one also curl, tar and ar. Julia and R tests need git and Docker.
+Step 3 uses Bash on Linux. Python tests need uv, which fetches Python, pytest and
+the library for that command. The xarray and GeoCAT tests also need git.
+C++ tests use `g++` with C++17 and git, except mlpack, which uses curl, GNU tar,
+xz and ar in place of git. Julia and R tests need Docker. All but Distributions.jl
+and performance also need git. The Julia integer mean test uses `sed` too.
 Where a command has `git clone --revision`, git must be 2.49 or newer.
 
 ## Why did the old tests not notice?

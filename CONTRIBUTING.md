@@ -29,18 +29,20 @@ That already helps.
    other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
    [Julia](cases/distributions-truncated-quantile.jl) or [R](cases/performance-nagelkerke.R) test.
 3. Change the lines at the top: links to the repair and to the report if there is one, both versions,
-   the wrong number, and one command per version. Julia and R tests run in a Docker image. Choose
-   one that both versions support.
+   the wrong number, and one command per version. Use the new filename in both
+   commands, without `cases/`. Each runs in a folder with only that file.
+   Julia and R tests run in a Docker image. Choose one that both versions support.
 4. Write the test. Say the rule in its name or first line. Put the arithmetic for the right number in a comment. Is that number close
    to zero? Then give `pytest.approx` an `abs=0` too. Otherwise it accepts anything within 10⁻¹².
-5. Check it from the root of this repository. This needs Bash and what your two commands need:
+5. Check it from the root of this repository. This needs Bash, `timeout` from GNU
+   coreutils and [the tools for your language](README.md#use-a-case-in-your-own-project):
 
    ```bash
    ./check-case cases/pandas-rolling-sem.py   # put your own file here
    ```
 
-   It copies the file to two empty folders, runs one command in each and tells you what
-   is missing. At the end it lists what only you can check.
+   It runs both commands and shows the failure next to the wrong value you wrote.
+   Check that the number and sign match, even if the script says “Good”.
    The commands run with your own permissions, so read them first if the file is not yours.
 6. Open a pull request with this one file, from a branch in your fork. GitHub shows
    you a [short form](.github/pull_request_template.md) to fill in. **That is all we need from you.**
