@@ -1,4 +1,4 @@
-scicheck 0.1.0 (Git 419159d394c27c58706eee6308354f4af93fc99c, Blood 0.0.23)
+scicheck 0.1.0 (Git 84b721cac71c3188a0844ff87621d33fa885a102, Blood 0.0.23)
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -14,7 +14,7 @@ xarray-weighted-mean (python)
   as expected  xarray-buggy: 300 ones, float64 weights of 1, weighted mean = 1.0
   as expected  xarray-buggy: 300 ones, uint8 weights of 1, chunked mean = 1.0
   Note: xarray-buggy: the worked example also shows the bug — Unequal values with 257 total occurrences differs (observed 512.0, expected 1.9922178988326849) from mean([1.0, 1.0, 2.0], [1, 1, 255], "uint8")
-  as expected  xarray-buggy: RULE BROKEN — partial — grid 1116, selected 1116, ran 1116, both finite 934, matching NaN 70, matching infinity 0, broken 560
+  as expected  xarray-buggy: RULE BROKEN — partial (934 of 1116 selected pairs were comparable) — grid 1116, selected 1116, ran 1116, both finite 934, matching NaN 70, matching infinity 0, broken 560
                  bool: 0 of 84 inputs break the rule
                  uint8: 140 of 258 inputs break the rule
                    smallest failing example (number 27 in the search order):
@@ -42,7 +42,7 @@ xarray-weighted-mean (python)
   as expected  xarray-fixed: 300 ones, float64 weights of 1, weighted mean = 1.0
   as expected  xarray-fixed: 300 ones, uint8 weights of 1, chunked mean = 1.0
   as expected  xarray-fixed: Unequal values with 257 total occurrences matches (observed 1.9922178988326849, expected 1.9922178988326849)
-  as expected  xarray-fixed: rule holds — partial — grid 1116, selected 1116, ran 1116, both finite 1046, matching NaN 70, matching infinity 0, broken 0
+  as expected  xarray-fixed: rule holds — partial (1046 of 1116 selected pairs were comparable) — grid 1116, selected 1116, ran 1116, both finite 1046, matching NaN 70, matching infinity 0, broken 0
                  bool: 0 of 84 inputs break the rule
                  uint8: 0 of 258 inputs break the rule
                  int8: 0 of 258 inputs break the rule
@@ -456,7 +456,7 @@ distributions-truncated-quantile (julia)
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The density is positive throughout (0, 1). Every smaller value leaves positive mass above it. At 1 all mass is included..
   distributions-before isolation: Docker, network disabled, read-only
   Note: distributions-before: the worked example also shows the bug — mean 0.1 and deviation 0.01 differs (observed Inf, expected 1) from endpoint(0.1, 0.01)
-  as expected  distributions-before: RULE BROKEN — partial — grid 6, selected 6, ran 6, both finite 0, matching NaN 0, matching infinity 0, broken 6
+  as expected  distributions-before: RULE BROKEN — partial (0 of 6 selected pairs were comparable) — grid 6, selected 6, ran 6, both finite 0, matching NaN 0, matching infinity 0, broken 6
                  6 of 6 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      mean 0.1, standard deviation 0.01
@@ -708,7 +708,7 @@ pandas-duration-median (python)
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Ignore the missing duration. The midpoint of the two remaining durations is (1 + 9) / 2 = 5 seconds..
   pandas-buggy isolation: bubblewrap
   Note: pandas-buggy: the worked example also shows the bug — one and nine seconds with a missing duration differs (observed 1.0, expected 5) from pd.Series(pd.to_timedelta([1, 9, None], unit="s")).groupby(lambda row: 0).median().iloc[0].total_seconds()
-  as expected  pandas-buggy: RULE BROKEN — partial — grid 117, selected 117, ran 117, both finite 114, matching NaN 0, matching infinity 0, broken 51
+  as expected  pandas-buggy: RULE BROKEN — partial (114 of 117 selected pairs were comparable) — grid 117, selected 117, ran 117, both finite 114, matching NaN 0, matching infinity 0, broken 51
                  51 of 117 inputs break the rule
                    smallest failing example (number 2 in the search order):
                      [1] seconds and 1 missing durations in one group
@@ -999,7 +999,7 @@ scipy-tukey-support (python)
   Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The quantile is scale × (p^shape − (1 − p)^shape)/shape. As p tends to 1 the numerator at unit scale tends to 1 − 0. Dividing by 1/2 gives 2..
   scipy-1.14.1 isolation: bubblewrap
   Note: scipy-1.14.1: the worked example also shows the bug — Shape one half at unit scale differs (observed inf, expected 2) from tukeylambda.support(0.5)[1]
-  as expected  scipy-1.14.1: RULE BROKEN — partial — grid 8, selected 8, ran 8, both finite 0, matching NaN 0, matching infinity 0, broken 8
+  as expected  scipy-1.14.1: RULE BROKEN — partial (0 of 8 selected pairs were comparable) — grid 8, selected 8, ran 8, both finite 0, matching NaN 0, matching infinity 0, broken 8
                  8 of 8 inputs break the rule
                    smallest failing example (number 1 in the search order):
                      shape 0.25 and scale 1
@@ -1139,4 +1139,4 @@ statsmodels-fdr-order (python)
   as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
 
-Checks took 343 s. Results that differ from the case files: 0.
+Checks took 196 s. Results that differ from the case files: 0.
