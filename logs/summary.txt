@@ -1,4 +1,126 @@
-scicheck 0.1.0 (Git 7aaa1fff537026e3923cf8962ddd330176116b27, Blood 0.0.23)
+scicheck 0.1.0 (Git 0318bacaa13bcda854e6ef2bc0d5ed4d2162706f, Blood 0.0.23)
+Installed the pinned versions in 0 s.
+
+rdkit-chain (python)
+  Rule: For an unbranched carbon chain, AvgIpc equals the entropy of the counts of matchings by size.
+  Bug: https://github.com/rdkit/rdkit/pull/9657
+  Fix: https://github.com/rdkit/rdkit/pull/9657
+  Scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit hydrogens, single bonds and no ring. Use the default distance matrix.
+  Units: bits
+  Tolerance: 1e-8 plus 0.0 times the absolute reference. Reason: Empirical allowance in bits. Across all 119 lengths the repaired values differed by less than 3e-13 bits here. Leave room for rounding on other machines. The old 0.001 bits missed a gap above 2e-6 at length 80.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: In the determinant of xI minus the path adjacency matrix, k disjoint adjacent swaps give the same sign and power of x. Collapse each pair to one block and choose the k pairs among 120 - k blocks. Divide each binomial(120 - k, k) for k from 0 to 60 by their sum 8670007398507948658051921 and add -p log2(p).
+  rdkit-before isolation: bubblewrap
+  Note: rdkit-before: the worked example also shows the bug — 120 carbons differs (observed 1.400676974335929, expected 3.759268578010805) from AvgIpc(Chem.MolFromSmiles("C" * 120))
+  as expected  rdkit-before: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 6
+                 6 of 9 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     80 carbon atoms
+                     AvgIpc: 3.466866198166465 from AvgIpc(Chem.MolFromSmiles("C" * 80))
+                     entropy from disjoint pairs: 3.4668641308764414 from entropy(counts(80))
+  rdkit-after isolation: bubblewrap
+  as expected  rdkit-after: 120 carbons matches (observed 3.75926857801087, expected 3.759268578010805)
+  as expected  rdkit-after: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
+                 0 of 9 inputs break the rule
+
+Checks took 0 s. Results that differ from the case files: 0.
+
+Earlier results, not run this time:
+
+statsmodels-fdr-order (python)
+  Rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis.
+  Bug: https://github.com/statsmodels/statsmodels/issues/8619
+  Fix: https://github.com/statsmodels/statsmodels/pull/8623
+  Scope: Two-stage Benjamini, Krieger and Yekutieli correction at alpha 0.05 for the same family of valid p-values. This excludes procedures where the test order determines priority.
+  Units: none, an adjusted p-value
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresholds i × 0.05 / (2 × 1.05) for ranks i = 1, 2. With no rejections the largest adjusted value is (2/2) × 0.5 × 1.05 = 0.525. It belongs to the first input..
+  statsmodels-013 isolation: bubblewrap
+  Note: statsmodels-013: the worked example also shows the bug — larger p-value listed first differs (observed 0.21000000000000002, expected 0.525) from adjusted([0.5, 0.1])[0]
+  as expected  statsmodels-013: RULE BROKEN — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 22
+                 22 of 108 inputs break the rule
+                   smallest failing example (number 4 in the search order):
+                     raw p-values [0.1, 0.5]
+                     every adjusted p-value follows its hypothesis (1 for yes): 0 from int(len(values := adjusted([0.1, 0.5])) == 2 and list(values) == list(adjusted([0.1, 0.5][::-1])[::-1]))
+                     required agreement: 1 from 1
+  statsmodels-014 isolation: bubblewrap
+  as expected  statsmodels-014: larger p-value listed first matches (observed 0.525, expected 0.525)
+  as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
+                 0 of 108 inputs break the rule
+
+dask-cumulative-product (python)
+  Rule: a chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator.
+  Bug: https://github.com/dask/dask/issues/12054
+  Fix: https://github.com/dask/dask/pull/12097
+  Scope: An int64 accumulator with the default method. The factors are positive and finite and are truncated to int64 before they are multiplied. Every factor and every product fits in int64.
+  Units: none, the factors are dimensionless
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: All factors are exactly representable and the integer products fit in int64. No relative error is needed.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Truncating 1.5 and 2.5 gives 1 and 2. Their product is 2..
+  dask-202509 isolation: bubblewrap
+  Note: dask-202509: the worked example also shows the bug — two fractional factors in separate chunks differs (observed 3.75, expected 2) from da.cumprod(da.from_array(np.array([1.5, 2.5]), chunks=1), dtype=np.int64).compute()[-1]
+  as expected  dask-202509: RULE BROKEN — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 68
+                 68 of 72 inputs break the rule
+                   smallest failing example (number 3 in the search order):
+                     factors [1.0, 1.5], chunk size 1
+                     all cumulative products agree with NumPy in order (1 for yes): 0 from int(da.cumprod(da.from_array(np.array([1.0, 1.5]), chunks=1), dtype=np.int64).compute().tolist() == np.cumprod([1.0, 1.5], dtype=np.int64).tolist())
+                     required agreement: 1 from 1
+  dask-202510 isolation: bubblewrap
+  as expected  dask-202510: two fractional factors in separate chunks matches (observed 2, expected 2)
+  as expected  dask-202510: rule holds — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
+                 0 of 72 inputs break the rule
+
+sklearn-median-error (python)
+  Rule: giving every sample the same weight must equal giving no weights.
+  Bug: https://github.com/scikit-learn/scikit-learn/pull/30787
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/30787
+  Scope: A nonempty finite sample with one output, stored as float64, float32 or integers, and the midpoint median for even counts. Every observation has the same positive whole number as weight. The weights add up to at most 2^53, or 2^24 for float32.
+  Units: none. Errors here are dimensionless. Absolute errors retain the response unit.
+  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Equal whole weights select the same middle values. The midpoints here are exact in binary. A relative allowance of 1e-9 could accept the lower of two errors one unit apart near a billion.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The sorted absolute errors are 1 and 2. Their median is (1 + 2)/2 = 1.5..
+  sklearn-buggy isolation: bubblewrap
+  Note: sklearn-buggy: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
+  as expected  sklearn-buggy: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
+                 48 of 120 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     errors [1.0, 2.0]
+                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
+                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
+  sklearn-mid isolation: bubblewrap
+  Note: sklearn-mid: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
+  as expected  sklearn-mid: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
+                 48 of 120 inputs break the rule
+                   smallest failing example (number 5 in the search order):
+                     errors [1.0, 2.0]
+                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
+                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
+  sklearn-fixed isolation: bubblewrap
+  as expected  sklearn-fixed: Two equally weighted errors matches (observed 1.5, expected 1.5)
+  as expected  sklearn-fixed: rule holds — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 0
+                 0 of 120 inputs break the rule
+
+sklearn-bayesian-ridge (python)
+  Rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times.
+  Bug: https://github.com/scikit-learn/scikit-learn/issues/16298
+  Fix: https://github.com/scikit-learn/scikit-learn/pull/30644
+  Scope: One float64 predictor and response with an intercept. The repeated-row grid uses default priors and starting values. The worked example uses zero prior parameters, unit initial precisions and one update. Compare fits after the same number of updates, at most 300. Positive integer counts total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
+  Units: none. Both predictor and response are dimensionless. The slope measures response per predictor unit.
+  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: Compare equal update counts. Allow relative rounding in centering and the fit. This is an empirical margin. Repaired random pairs differed by less than 5e-13 in two seeded runs. A 0.1% stopping threshold is not an accuracy bound.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Four rows give centered sums Sxx = 2, Sxy = 2, Syy = 3. Initial slope and effective dimension γ both equal 2/3. Residual sum = 3 − 8/3 + 8/9 = 11/9. With zero hyperparameters λ = γ/(2/3)² = 3/2 and α = (4 − γ)/(11/9) = 30/11. Refit slope = 2/(2 + λ/α) = 40/51..
+  sklearn-buggy isolation: bubblewrap
+  Note: sklearn-buggy: the worked example also shows the bug — One evidence update with unit initial precisions differs (observed 0.7179487179487176, expected 0.7843137254901961) from BayesianRidge(max_iter=1, alpha_init=1, lambda_init=1, alpha_1=0, alpha_2=0, lambda_1=0, lambda_2=0).fit([[-1.0], [0.0], [1.0]], [-1.0, 1.0, 1.0], sample_weight=np.array([1, 2, 1])).coef_[0]
+  as expected  sklearn-buggy: RULE BROKEN — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 72
+                 72 of 72 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     two updates, x [0, 1, 2, 4], y [0.0, 0.0, 1.0, 4.0], weights [1, 1, 1, 2]
+                     fitted slope using the weights: 1.083668405520388 from BayesianRidge(max_iter=2).fit(x, [0.0, 0.0, 1.0, 4.0], sample_weight=np.array([1, 1, 1, 2])).coef_[0]
+                     fitted slope with each row repeated that many times: 1.0905252824124658 from BayesianRidge(max_iter=2).fit(np.repeat(x, [1, 1, 1, 2], axis=0), np.repeat([0.0, 0.0, 1.0, 4.0], [1, 1, 1, 2])).coef_[0]
+  sklearn-mid isolation: bubblewrap
+  as expected  sklearn-mid: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
+  as expected  sklearn-mid: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
+                 0 of 72 inputs break the rule
+  sklearn-fixed isolation: bubblewrap
+  as expected  sklearn-fixed: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
+  as expected  sklearn-fixed: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
+                 0 of 72 inputs break the rule
 
 xarray-weighted-mean (python)
   Rule: widening the weights' number type must not change the weighted mean.
@@ -72,60 +194,6 @@ pandas-rolling-variance (python)
   as expected  pandas-fixed: Three readings after a large value leaves matches (observed 0.3333333333333333, expected 0.3333333333333333)
   as expected  pandas-fixed: rule holds — complete — grid 1521, selected 1404, ran 1404, both finite 1404, matching NaN 0, matching infinity 0, broken 0
                  0 of 1404 inputs break the rule
-
-sklearn-bayesian-ridge (python)
-  Rule: positive integer frequency weights must give the same Bayesian ridge slope as repeating each row that many times.
-  Bug: https://github.com/scikit-learn/scikit-learn/issues/16298
-  Fix: https://github.com/scikit-learn/scikit-learn/pull/30644
-  Scope: One float64 predictor and response with an intercept. The repeated-row grid uses default priors and starting values. The worked example uses zero prior parameters, unit initial precisions and one update. Compare fits after the same number of updates, at most 300. Positive integer counts total at most 100,000. The correlation is at least 0.01 in size, and no value is larger than 1,000 times its standard deviation.
-  Units: none. Both predictor and response are dimensionless. The slope measures response per predictor unit.
-  Tolerance: 0.0 plus 0.001 times the absolute reference. Reason: With the same number of updates the two fits differ only by rounding. The allowance of 0.1% is far larger than that and still catches the affected version on every input here.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Four rows give centered sums Sxx = 2, Sxy = 2, Syy = 3. Initial slope and effective dimension γ both equal 2/3. Residual sum = 3 − 8/3 + 8/9 = 11/9. With zero hyperparameters λ = γ/(2/3)² = 3/2 and α = (4 − γ)/(11/9) = 30/11. Refit slope = 2/(2 + λ/α) = 40/51..
-  sklearn-buggy isolation: bubblewrap
-  Note: sklearn-buggy: the worked example also shows the bug — One evidence update with unit initial precisions differs (observed 0.7179487179487176, expected 0.7843137254901961) from BayesianRidge(max_iter=1, alpha_init=1, lambda_init=1, alpha_1=0, alpha_2=0, lambda_1=0, lambda_2=0).fit([[-1.0], [0.0], [1.0]], [-1.0, 1.0, 1.0], sample_weight=np.array([1, 2, 1])).coef_[0]
-  as expected  sklearn-buggy: RULE BROKEN — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 72
-                 72 of 72 inputs break the rule
-                   smallest failing example (number 1 in the search order):
-                     x [0, 1, 2, 4], y [0.0, 0.0, 1.0, 4.0], weights [1, 1, 1, 2]
-                     fitted slope using the weights: 1.0848004014690864 from BayesianRidge().fit(x, [0.0, 0.0, 1.0, 4.0], sample_weight=np.array([1, 1, 1, 2])).coef_[0]
-                     fitted slope with each row repeated that many times: 1.0909438895721417 from BayesianRidge().fit(np.repeat(x, [1, 1, 1, 2], axis=0), np.repeat([0.0, 0.0, 1.0, 4.0], [1, 1, 1, 2])).coef_[0]
-  sklearn-mid isolation: bubblewrap
-  as expected  sklearn-mid: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
-  as expected  sklearn-mid: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
-                 0 of 72 inputs break the rule
-  sklearn-fixed isolation: bubblewrap
-  as expected  sklearn-fixed: One evidence update with unit initial precisions matches (observed 0.7843137254901958, expected 0.7843137254901961)
-  as expected  sklearn-fixed: rule holds — complete — grid 162, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
-                 0 of 72 inputs break the rule
-
-sklearn-median-error (python)
-  Rule: giving every sample the same weight must equal giving no weights.
-  Bug: https://github.com/scikit-learn/scikit-learn/pull/30787
-  Fix: https://github.com/scikit-learn/scikit-learn/pull/30787
-  Scope: A nonempty finite sample with one output, stored as float64, float32 or integers, and the midpoint median for even counts. Every observation has the same positive whole number as weight. The weights add up to at most 2^53, or 2^24 for float32.
-  Units: none. Errors here are dimensionless. Absolute errors retain the response unit.
-  Tolerance: 0.0 plus 1e-9 times the absolute reference. Reason: Small integers and their midpoints are exact in binary. The one part per billion allowance for weight normalization is far smaller than a half-step.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: The sorted absolute errors are 1 and 2. Their median is (1 + 2)/2 = 1.5..
-  sklearn-buggy isolation: bubblewrap
-  Note: sklearn-buggy: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
-  as expected  sklearn-buggy: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
-                 48 of 120 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     errors [1.0, 2.0]
-                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
-                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
-  sklearn-mid isolation: bubblewrap
-  Note: sklearn-mid: the worked example also shows the bug — Two equally weighted errors differs (observed 1.0, expected 1.5) from error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0])
-  as expected  sklearn-mid: RULE BROKEN — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 48
-                 48 of 120 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     errors [1.0, 2.0]
-                     median error with every weight 1: 1.0 from error([0.0] * 2, [1.0, 2.0], sample_weight=[1.0] * 2)
-                     median error without weights: 1.5 from error([0.0] * 2, [1.0, 2.0])
-  sklearn-fixed isolation: bubblewrap
-  as expected  sklearn-fixed: Two equally weighted errors matches (observed 1.5, expected 1.5)
-  as expected  sklearn-fixed: rule holds — complete — grid 120, selected 120, ran 120, both finite 120, matching NaN 0, matching infinity 0, broken 0
-                 0 of 120 inputs break the rule
 
 boost-histogram-merge (cplusplus)
   Rule: splitting the data in two and merging must give the same variance as using all of it at once.
@@ -403,27 +471,6 @@ boost-math-mad (cplusplus)
   as expected  math-mad-after: deviation of zero and two shifted by one matches (observed 1, expected 1)
   as expected  math-mad-after: rule holds — complete — grid 108, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
                  0 of 108 inputs break the rule
-
-dask-cumulative-product (python)
-  Rule: a chunked cumulative product with an integer accumulator must agree with NumPy using that accumulator.
-  Bug: https://github.com/dask/dask/issues/12054
-  Fix: https://github.com/dask/dask/pull/12097
-  Scope: An int64 accumulator with the default method. The factors are positive and finite and are truncated to int64 before they are multiplied. Every factor and every product fits in int64.
-  Units: none, the factors are dimensionless
-  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: All factors are exactly representable and the integer products fit in int64. No relative error is needed.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Truncating 1.5 and 2.5 gives 1 and 2. Their product is 2..
-  dask-202509 isolation: bubblewrap
-  Note: dask-202509: the worked example also shows the bug — two fractional factors in separate chunks differs (observed 3.75, expected 2) from da.cumprod(da.from_array(np.array([1.5, 2.5]), chunks=1), dtype=np.int64).compute()[-1]
-  as expected  dask-202509: RULE BROKEN — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 68
-                 68 of 72 inputs break the rule
-                   smallest failing example (number 3 in the search order):
-                     factors [1.0, 1.5], chunk size 1
-                     last cumulative product from Dask: 1.5 from da.cumprod(da.from_array(np.array([1.0, 1.5]), chunks=1), dtype=np.int64).compute()[-1]
-                     last cumulative product from NumPy: 1 from np.cumprod([1.0, 1.5], dtype=np.int64)[-1]
-  dask-202510 isolation: bubblewrap
-  as expected  dask-202510: two fractional factors in separate chunks matches (observed 2, expected 2)
-  as expected  dask-202510: rule holds — complete — grid 72, selected 72, ran 72, both finite 72, matching NaN 0, matching infinity 0, broken 0
-                 0 of 72 inputs break the rule
 
 dask-lookup-partitions (python)
   Rule: looking up prices in partitions must give the same total as looking them up together.
@@ -923,27 +970,6 @@ r-mixed-addition (r)
   as expected  r-mixed-addition-before: the test program passed
   as expected  r-mixed-addition-after: the test program passed
 
-rdkit-chain (python)
-  Rule: The average information content of an unbranched carbon chain equals the entropy of its path counts.
-  Bug: https://github.com/rdkit/rdkit/pull/9657
-  Fix: https://github.com/rdkit/rdkit/pull/9657
-  Scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit hydrogens, single bonds and no ring. Use the default distance matrix.
-  Units: bits
-  Tolerance: 0.001 plus 0.0 times the absolute reference. Reason: RDKit's testIpc already allows an absolute difference of 0.001 bits on the average. Keep that allowance and change the chain length.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: In the determinant of xI minus the path adjacency matrix, k disjoint adjacent swaps give the same sign and power of x. Collapse each pair to one block and choose the k pairs among 120 - k blocks. Divide each binomial(120 - k, k) for k from 0 to 60 by their sum 8670007398507948658051921 and add -p log2(p).
-  rdkit-before isolation: bubblewrap
-  Note: rdkit-before: the worked example also shows the bug — 120 carbons differs (observed 1.400676974335929, expected 3.759268578010805) from AvgIpc(Chem.MolFromSmiles("C" * 120))
-  as expected  rdkit-before: RULE BROKEN — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 5
-                 5 of 9 inputs break the rule
-                   smallest failing example (number 5 in the search order):
-                     90 carbon atoms
-                     AvgIpc: 3.552967017382576 from AvgIpc(Chem.MolFromSmiles("C" * 90))
-                     entropy from disjoint pairs: 3.5518018103261726 from entropy(counts(90))
-  rdkit-after isolation: bubblewrap
-  as expected  rdkit-after: 120 carbons matches (observed 3.75926857801087, expected 3.759268578010805)
-  as expected  rdkit-after: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
-                 0 of 9 inputs break the rule
-
 scanpy-group-scores (python)
   Rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts.
   Bug: https://github.com/scverse/scanpy/pull/2589
@@ -1120,26 +1146,3 @@ statsmodels-equivalence (python)
   as expected  statsmodels-014: observed difference at the lower margin matches (observed 0.5, expected 0.5)
   as expected  statsmodels-014: rule holds — complete — grid 32, selected 32, ran 32, both finite 32, matching NaN 0, matching infinity 0, broken 0
                  0 of 32 inputs break the rule
-
-statsmodels-fdr-order (python)
-  Rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis.
-  Bug: https://github.com/statsmodels/statsmodels/issues/8619
-  Fix: https://github.com/statsmodels/statsmodels/pull/8623
-  Scope: Two-stage Benjamini, Krieger and Yekutieli correction at alpha 0.05 for the same family of valid p-values. This excludes procedures where the test order determines priority.
-  Units: none, an adjusted p-value
-  Tolerance: 0.0 plus 0.0 times the absolute reference. Reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
-  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresholds i × 0.05 / (2 × 1.05) for ranks i = 1, 2. With no rejections the largest adjusted value is (2/2) × 0.5 × 1.05 = 0.525. It belongs to the first input..
-  statsmodels-013 isolation: bubblewrap
-  Note: statsmodels-013: the worked example also shows the bug — larger p-value listed first differs (observed 0.21000000000000002, expected 0.525) from adjusted([0.5, 0.1])[0]
-  as expected  statsmodels-013: RULE BROKEN — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 22
-                 22 of 108 inputs break the rule
-                   smallest failing example (number 4 in the search order):
-                     raw p-values [0.1, 0.5], tracking the first hypothesis
-                     adjusted p-value in original order: 0.21000000000000002 from adjusted([0.1, 0.5])[0]
-                     adjusted p-value in reverse order: 0.525 from adjusted([0.1, 0.5][::-1])[-1]
-  statsmodels-014 isolation: bubblewrap
-  as expected  statsmodels-014: larger p-value listed first matches (observed 0.525, expected 0.525)
-  as expected  statsmodels-014: rule holds — complete — grid 117, selected 108, ran 108, both finite 108, matching NaN 0, matching infinity 0, broken 0
-                 0 of 108 inputs break the rule
-
-Checks took 209 s. Results that differ from the case files: 0.
