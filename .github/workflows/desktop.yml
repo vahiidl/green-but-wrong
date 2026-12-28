@@ -1,0 +1,85 @@
+name: Check Python examples on macOS and Windows
+on: workflow_dispatch
+permissions: {contents: read}
+
+jobs:
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PY_COLORS: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.12", enable-cache: false}
+      - name: Run the printed commands in fresh directories
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $script:problems = 0
+          "$env:RUNNER_OS $env:RUNNER_ARCH, PowerShell $($PSVersionTable.PSVersion)" >> $env:GITHUB_STEP_SUMMARY
+          "`n| Example | Affected | Repaired |`n|---|---|---|" >> $env:GITHUB_STEP_SUMMARY
+
+          function Compare-Pair($label, $commands, $path, $code = $null) {
+            if ($commands.Count -ne 2) { throw "Expected two commands for $label" }
+            Write-Host "::group::$label"
+            $row = "| $label |"
+            foreach ($i in 0,1) {
+              $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP (New-Guid))
+              $target = Join-Path $dir $path
+              if ($path -like 'cases/*') { New-Item -ItemType Directory (Join-Path $dir cases) | Out-Null }
+              if ($code) { Set-Content $target $code }
+              else { Copy-Item $file.FullName $target }
+              Push-Location $dir
+              try {
+                Write-Host $commands[$i]
+                $log = & ([scriptblock]::Create($commands[$i])) 2>&1 | Out-String
+                $status = $LASTEXITCODE
+                Write-Host $log
+              } finally { Pop-Location }
+
+              $result = 'Review log'
+              if ($code) {
+                if ($log -match '(?m)^Labels pass\r?$') {
+                  if ($label -eq 'Labels' -and $status -eq 0) { $result = 'Pass' }
+                  if ($label -eq 'Membership') {
+                    if ($i -eq 0 -and $status -eq 1 -and $log -match 'Bin code for 1: 1' -and $log -match 'AssertionError: 1 belongs') { $result = 'Assertion failed' }
+                    if ($i -eq 1 -and $status -eq 0 -and $log -match 'Bin code for 1: 0') { $result = 'Pass' }
+                  }
+                }
+              } elseif ($log -notmatch '\d+ (error|skipped|deselected|xfailed|xpassed)') {
+                if ($i -eq 0 -and $status -eq 1 -and $log -match '\d+ failed' -and $log -match '(?m)^E +(?:assert |.*AssertionError)') { $result = 'Assertion failed' }
+                if ($i -eq 1 -and $status -eq 0 -and $log -match '\d+ passed') { $result = 'Pass' }
+              }
+              if ($result -eq 'Review log') { $script:problems++ }
+              $row += " $result |"
+            }
+            $row >> $env:GITHUB_STEP_SUMMARY
+            Write-Host '::endgroup::'
+          }
+
+          $tests = @(Get-ChildItem cases/*.py) + @(Get-Item judging/worked/interpolation.py,docs/candidates/ridge-score.py)
+          foreach ($file in $tests) {
+            $commands = @(Get-Content $file | Where-Object { $_ -match '^# uv run ' }) -replace '^# ', ''
+            Compare-Pair $file.Name $commands $file.Name
+          }
+          $file = Get-Item cases/pandas-rolling-sem.py
+          $commands = @(Get-Content README.md | Where-Object { $_ -match '^uv run .* cases/pandas-rolling-sem.py' })
+          Compare-Pair README $commands "cases/$($file.Name)"
+
+          $lesson = Get-Content docs/exercise.md -Raw
+          $parts = [regex]::Matches($lesson, '(?ms)^```python\r?\n(.*?)^```')
+          $runs = @($lesson -split '\r?\n' | Where-Object { $_ -match '^uv run .* python bins.py$' })
+          if ($parts.Count -ne 2 -or $runs.Count -ne 4) { throw 'Check the exercise blocks' }
+          $labels = $parts[0].Groups[1].Value
+          Compare-Pair Labels $runs[0..1] bins.py $labels
+          Compare-Pair Membership $runs[2..3] bins.py ($labels + $parts[1].Groups[1].Value)
+          exit [int]($script:problems -gt 0)
