@@ -87,12 +87,16 @@ blood run -- lock "$run"
 
 This checks the IDs, saves both sets of votes in locked.txt and writes
 differences.txt and confirm.txt. Scoring refuses changed votes.
-Review differences.txt yourself against the
-[case index](../../cases/README.md). For each proposed catch replace the
-question mark in confirm.txt with `yes` for the recorded error or `no` for
-a different effect, including rounding. For masked pixels, the same error
-can change either limit. Leave an empty file empty. Stop
-on a difference you cannot explain.
+For each ID in differences.txt replace the question mark in confirm.txt.
+Keep the order and leave an empty file empty.
+
+- **catch** · Check the [case](../../cases/README.md). Use `yes` for the
+  recorded error and `no` for a different effect, including rounding.
+  Either masked limit can change. Stop if you cannot explain the difference.
+- **rejection** · The prediction disagrees with the repair. Use `wrong`
+  only if both judges voted D and the rules show that the predicted
+  value itself is wrong. A bad reason alone is insufficient. Use `doubt`
+  otherwise, including any split vote or U.
 
 ```bash
 blood run -- score "$run"
@@ -103,13 +107,20 @@ blood run -- score "$run"
 **Caught** counts replies with at least one confirmed prediction that
 rejects the old value, accepts the repair and earns F from both judges.
 **First** counts replies where slot one does that. Repeated inputs retain
-their positions and can earn only one catch per reply. **Reject_repair**
-counts predictions disagreeing with the repaired release, even if they
-also reject the old one. That alone cannot prove the prediction wrong.
-**Unsettled** counts confirmed differences that could still earn credit
-because a judge voted U or the votes split. A prediction rejecting the
-repair cannot become a catch. Compare the total rows within a run. The 18 predictions
-in the example cover just three cases.
+their positions and can earn only one catch per reply. **Unsettled**
+counts confirmed differences that could still earn credit because a
+judge voted U or the votes split.
+
+`reject_repair` counts predictions that disagree with the repair,
+including those that also reject the old version. **Wrong** and
+**doubtful** split that count. Neither can become a catch.
+
+The last two columns count catches without confirmed false alarms. Neither
+decides the result. `clear_report_only` counts caught replies with no
+repair rejections. `doubt_report_only` counts additional caught replies
+whose rejections are all doubtful. One catch with two wrong predictions
+scores one under caught and zero in both secondary columns. Compare
+the total rows within a run. The example covers three cases.
 
 Only successful scoring writes `key.tsv` to undo the shuffle. The program
 protects its working copy (`.masked`) from accidental reading with Linux

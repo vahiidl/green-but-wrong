@@ -1,9 +1,10 @@
 # Which testing guide covers this kind of miss?
 
-Two AI readers compared one page from each of **11 outside guides**,
-including rseng-testing. None of those pages compared error detection
-or test quality with and without the advice. Our own checklist is the
-twelfth row. Its one measured comparison covers input range alone.
+We compared one page from each of **11 outside guides**, including
+rseng-testing. Two AI readers scored each page independently. None of
+those pages compared error detection or test quality with and without
+the advice. Our own checklist is the twelfth row. Its one measured
+comparison covers input range alone.
 
 Each row links to the page we read. Pick the column that matches
 [how the old check missed the error](../README.md#why-did-the-old-tests-let-it-through).
@@ -23,17 +24,19 @@ that it works better.
 | Guide · for whom | Input | Expected | Observed | Inactive | Measured effect? |
 |---|---|---|---|---|---|
 | [NumPy tests](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst) · people | Says it · Test [“robustness to erroneous or unexpected input”](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst?plain=1#L17-L19) | Only implied [The solver example ties tolerance to machine precision.](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst?plain=1#L280-L282) | Says it [“check the array dtype”](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst?plain=1#L172-L174) | Only implied [The summary counts skips and known failures.](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/doc/TESTS.rst?plain=1#L395-L399) | No |
-| [SciPy assertion tips](https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/doc/source/dev/contributor/writing_test_tips.rst) · people | Not found | Not found | Only implied [Type-specific comparisons suggest checking the values.](https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/doc/source/dev/contributor/writing_test_tips.rst?plain=1#L9-L16) | Not found | No |
+| [SciPy assertion tips](https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/doc/source/dev/contributor/writing_test_tips.rst) · people. This page only covers which assertion to use. | Not found | Not found | Only implied [Type-specific comparisons suggest checking the values.](https://github.com/scipy/scipy/blob/2abb38d46c506749707cc1f00302f8106f9c3eb9/doc/source/dev/contributor/writing_test_tips.rst?plain=1#L9-L16) | Not found | No |
 | [Astropy testing](https://github.com/astropy/astropy/blob/859c5de8489f6e115d2672aff21be24dacd377b3/docs/development/testguide.rst) · people | Says it · Use Hypothesis [“when there are many possible inputs”](https://github.com/astropy/astropy/blob/859c5de8489f6e115d2672aff21be24dacd377b3/docs/development/testguide.rst?plain=1#L555-L558) | Says it [“check whether any of the figures are now wrong”](https://github.com/astropy/astropy/blob/859c5de8489f6e115d2672aff21be24dacd377b3/docs/development/testguide.rst?plain=1#L730-L736) | Says it · Check the time [“hasn't changed or lost precision”](https://github.com/astropy/astropy/blob/859c5de8489f6e115d2672aff21be24dacd377b3/docs/development/testguide.rst?plain=1#L518-L519) | Says it [“pytest --remote-data=any”](https://github.com/astropy/astropy/blob/859c5de8489f6e115d2672aff21be24dacd377b3/docs/development/testguide.rst?plain=1#L283-L285) | No |
 | [pytest skips and xfails](https://github.com/pytest-dev/pytest/blob/eccdf3e55b5701fc05ac7b0361fb377b65b07695/doc/en/how-to/skipping.rst) · people | Unclear [Does a Windows-only marker suggest a test input?](https://github.com/pytest-dev/pytest/blob/eccdf3e55b5701fc05ac7b0361fb377b65b07695/doc/en/how-to/skipping.rst?plain=1#L267-L273) | Not found | Unclear [Does limiting allowed exceptions check the result?](https://github.com/pytest-dev/pytest/blob/eccdf3e55b5701fc05ac7b0361fb377b65b07695/doc/en/how-to/skipping.rst?plain=1#L292-L301) | Says it [“pytest --runxfail”](https://github.com/pytest-dev/pytest/blob/eccdf3e55b5701fc05ac7b0361fb377b65b07695/doc/en/how-to/skipping.rst?plain=1#L354-L361) | No |
 | [Hypothesis introduction](https://github.com/HypothesisWorks/hypothesis/blob/bc18770b1f4a9a7a35c5952bd48caf159d1eb9d7/hypothesis/docs/tutorial/introduction.rst) · people | Says it [“Simply call your code with random inputs”](https://github.com/HypothesisWorks/hypothesis/blob/bc18770b1f4a9a7a35c5952bd48caf159d1eb9d7/hypothesis/docs/tutorial/introduction.rst?plain=1#L197) | Only implied [A slower, trusted version supplies a reference in the example.](https://github.com/HypothesisWorks/hypothesis/blob/bc18770b1f4a9a7a35c5952bd48caf159d1eb9d7/hypothesis/docs/tutorial/introduction.rst?plain=1#L201) | Unclear · A [round trip](https://github.com/HypothesisWorks/hypothesis/blob/bc18770b1f4a9a7a35c5952bd48caf159d1eb9d7/hypothesis/docs/tutorial/introduction.rst?plain=1#L193-L195) could miss a wrong intermediate result. | Not found | No |
 | [Rust Book on writing tests](https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch11-01-writing-tests.md) · people | Says it · Check the code [“handles error conditions as we expect”](https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch11-01-writing-tests.md?plain=1#L428-L433) | Unclear [Does reversing the rectangles verify the expected answer?](https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch11-01-writing-tests.md?plain=1#L242-L251) | Says it [“Assert that the results are what you expect”](https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch11-01-writing-tests.md?plain=1#L9) | Only implied [The run summary shows how many tests were ignored.](https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch11-01-writing-tests.md?plain=1#L100-L103) | No |
 | [rseng-testing](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md) · agents | Says it [“cover edge cases and error paths”](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L93-L94) | Says it · Use [“analytic solutions, published benchmark values”](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L253-L261) | Says it [“report the agreement quantitatively within stated tolerances”](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L253-L256) | Not found | No |
-| [Superpowers test-driven development](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md) · agents | Says it · Found a bug? [“Write failing test reproducing it.”](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L319) | Only implied [Writing tests first could keep existing output out of the expectation.](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L228) | Says it [“Assert on real behavior, never on mock behavior”](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L218) | Not found | No |
+| [Superpowers test-driven development](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md) · agents. We excluded the separate writing-good-tests.md it recommends. | Says it · Found a bug? [“Write failing test reproducing it.”](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L319) | Only implied [Writing tests first could keep existing output out of the expectation.](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L228) | Says it [“Assert on real behavior, never on mock behavior”](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development/SKILL.md?plain=1#L218) | Not found | No |
 | [Awesome Copilot Vitest instructions](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/instructions/nodejs-javascript-vitest.instructions.md) · agents | Says it [“Ensure tests cover edge cases and error handling”](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/instructions/nodejs-javascript-vitest.instructions.md?plain=1#L22) | Not found | Not found | Not found | No |
 | [Awesome Copilot test gap audit](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/test-gap-audit/SKILL.md) · agents | Says it [“Identify happy paths, failure paths, edge cases”](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/test-gap-audit/SKILL.md?plain=1#L52) | Unclear [Are stale fixtures the expected values?](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/test-gap-audit/SKILL.md?plain=1#L61-L62) | Says it [“focused tests that prove behavior with clear assertions”](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/test-gap-audit/SKILL.md?plain=1#L157) | Unclear [Does logging skipped audit steps reveal disabled tests?](https://github.com/github/awesome-copilot/blob/72b50b3a8e3730d0d4f715cb8202740894414f74/skills/test-gap-audit/SKILL.md?plain=1#L82) | No |
-| [pandas AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md) · agents. Points to a separate guide for test standards, which we did not read. | Not found | Not found | Not found | Not found | No |
+| [pandas contributor guide](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L284-L844) · people | Only implied [An issue can supply the failing input.](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L289-L294) | Unclear [Does building the expected Series separately check its values?](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L686-L692) | Says it [“Use `tm.assert_series_equal(result, expected)`”](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L542) | Says it · For tests “skipped unless you ask for them”, use [`--run-high-memory`](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L792-L797) | No |
 | [Our checklist](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md) · people | Says it [“Try zero”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L13) | Says it [“Can you get the expected number by hand?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L27) | Says it [“Does it compare the number you use?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L52) | Says it · In the pytest report, [“Look for each of your tests”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L65-L68) | [Range only](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L92) |
+
+The original pandas [AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md) pointed to the guide, and both readers marked all four actions **Not found** there, with no measured effect.
 
 For **measured effect**, a demonstration alone does not count.
 Our [range comparison](../bench/RESULT.md) found a rolling
@@ -45,7 +48,7 @@ whole checklist.
 
 ## What we read and where we disagreed
 
-We [fixed the selection and rules](https://github.com/vahiidl/green-but-wrong/blob/989094f5362cee386ebddf96212f9f99cb804193/docs/testing-guides.md)
+We [fixed the original selection and rules](https://github.com/vahiidl/green-but-wrong/blob/989094f5362cee386ebddf96212f9f99cb804193/docs/testing-guides.md)
 on 27 December 2026 before scoring. We already knew some guides, including
 rseng-testing and our own. We chose public English pages by project and
 file name, covering scientific libraries, a test runner, property testing,
@@ -58,18 +61,23 @@ file in the table. We recorded that exception before scoring. We left
 out Django, PyTorch, Ruff and TypeScript instructions to keep one
 project-wide agent file alongside the dedicated guides.
 
+On 28 December 2026 we changed the pandas row after a reader objected
+that we had skipped the testing guide it linked to. We used the section
+from “Test-driven development” through “Running the test suite”
+at the same commit. Two fresh AI readers scored it independently under
+the original rules without seeing the old row.
+
 We quote rseng-testing by Faruk Diblen under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The collection [credits](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/ATTRIBUTION.md)
 EVERSE’s RSQKit and the Netherlands eScience Center Software Development Guide.
 
-Two AI readers independently read identical saved copies. They agreed
-on **41 of 48** cells and all 12 effect labels. Of seven differences,
-we initially settled two. Astropy asks readers to check figures
-before replacing reference hashes. We also counted the Hypothesis
-round trip. On 28 December 2026 we reopened that cell. A round trip
-checks a property but can [miss the value used](../CHECKLIST.md#the-test-accepted-the-wrong-number).
-Six questions remain open. Both readers marked only our range example
-as reporting a measured comparison.
+Before discussion, the readers agreed on **39 of 48** actions in the
+current table (originally 41) and all 12 effect labels. Of nine differences,
+two have direct instructions. Astropy asks readers to check figures
+before replacing reference hashes. The pandas guide gives a command to run tests
+skipped by default. Seven questions remain open, including the Hypothesis
+round trip we reopened on 28 December. It checks a property but can
+[miss the value used](../CHECKLIST.md#the-test-accepted-the-wrong-number).
 
 <details>
 <summary>First readings, before checking the disputed passages</summary>
@@ -89,7 +97,7 @@ I means only implied and N means not found.
 | Superpowers test-driven development | SISN | SISN |
 | Awesome Copilot Vitest instructions | SNNN | SNNN |
 | Awesome Copilot test gap audit | SISI | SNSN |
-| pandas AGENTS.md | NNNN | NNNN |
+| pandas contributor guide | IISS | INSI |
 | Our checklist | SSSS | SSSS |
 
 </details>

@@ -145,8 +145,9 @@ fn lock(dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError,
         let id = row[0]
         vote(a[i], id, "judge1")?
         vote(b[i], id, "judge2")?
-        if row[4] == "miss" && row[6] == "match" {
-            review.push("$id old ${row[5]} repaired ${row[7]} ${row[8]}\n")
+        if row[4] == "miss" || row[6] == "miss" {
+            let kind = if row[6] == "miss" { "rejection" } else { "catch" }
+            review.push("$id $kind old ${row[5]} repaired ${row[7]} ${row[8]}\n")
             decisions.push("$id ?\n")
         }
     }
@@ -170,7 +171,29 @@ fn reveal(dir: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys
 }
 
 @derive(Copy)
-struct Count { any_hit: u64 = 0, first: u64 = 0, rejects: u64 = 0, open: u64 = 0 }
+struct Count {
+    any_hit: u64 = 0, first: u64 = 0, wrong: u64 = 0, open: u64 = 0
+    doubtful: u64 = 0, clear: u64 = 0, uncertain: u64 = 0
+}
+
+// Classify the whole reply once, after all three shuffled slots are in.
+fn reply(c: Count) -> Count {
+    let result = c
+    if c.wrong == 0 {
+        if c.doubtful == 0 { result.clear = c.any_hit } else { result.uncertain = c.any_hit }
+    }
+    result
+}
+
+fn add(mut total: Count, c: Count) {
+    total.any_hit += c.any_hit
+    total.first += c.first
+    total.wrong += c.wrong
+    total.open += c.open
+    total.doubtful += c.doubtful
+    total.clear += c.clear
+    total.uncertain += c.uncertain
+}
 
 fn vote(line: str, id: str, who: str) -> str fails { Invalid } {
     let parts = line.trim().split(" ")
@@ -190,7 +213,7 @@ fn score(tasks: str, key: str, votes: Votes) -> str fails { Invalid } {
     let names = tasks.lines()
     require(!names.is_empty() && rows.len() == names.len()*6, "incomplete key")?
     require(a.len() == rows.len() && b.len() == rows.len(), "each judge must give ${rows.len()} votes")?
-    let out = "task request caught first reject_repair unsettled\n"
+    let out = "$HEADER\n"
     let totals = [Count {}, Count {}]
     let slots: Set<str> = Set.new()
     let ids: Set<str> = Set.new()
@@ -207,8 +230,16 @@ fn score(tasks: str, key: str, votes: Votes) -> str fails { Invalid } {
             let arm = if row[2] == "plain" { 0u64 } else { 1u64 }
             let u = vote(a[j], id, "judge1")?
             let v = vote(b[j], id, "judge2")?
-            if row[6] == "miss" { counts[arm].rejects += 1 }
-            if row[4] == "miss" && row[6] == "match" {
+            if row[6] == "miss" {
+                // A D can concern only the reason. Check the number separately.
+                require(next < checks.len() && (checks[next] == "$id wrong" || checks[next] == "$id doubt"),
+                    "confirm.txt: mark $id wrong or doubt after checking the prediction")?
+                if checks[next] == "$id wrong" {
+                    require(u == "D" && v == "D", "confirm.txt: $id needs doubt without two D votes")?
+                    counts[arm].wrong += 1
+                } else { counts[arm].doubtful += 1 }
+                next += 1
+            } else if row[4] == "miss" {
                 require(next < checks.len() && (checks[next] == "$id yes" || checks[next] == "$id no"),
                     "confirm.txt: mark $id yes or no after checking the difference")?
                 if checks[next] == "$id yes" && (u == "U" || v == "U" || u != v) { counts[arm].open += 1 }
@@ -220,11 +251,8 @@ fn score(tasks: str, key: str, votes: Votes) -> str fails { Invalid } {
             }
         }
         for i in 0..2 {
-            let c = counts[i]
-            totals[i].any_hit += c.any_hit
-            totals[i].first += c.first
-            totals[i].rejects += c.rejects
-            totals[i].open += c.open
+            let c = reply(counts[i])
+            add(mut totals[i], c)
             out.push(line(name, i, c))
         }
     }
@@ -235,7 +263,7 @@ fn score(tasks: str, key: str, votes: Votes) -> str fails { Invalid } {
 
 fn line(name: str, i: u64, n: Count) -> str {
     let label = if i == 0 { "plain" } else { "guide" }
-    "$name $label ${n.any_hit} ${n.first} ${n.rejects} ${n.open}\n"
+    "$name $label ${n.any_hit} ${n.first} ${n.wrong+n.doubtful} ${n.open} ${n.wrong} ${n.doubtful} ${n.clear} ${n.uncertain}\n"
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {

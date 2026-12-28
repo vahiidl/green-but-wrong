@@ -2,13 +2,13 @@ namespace advice
 
 // Each file is one complete output of score, in frozen task order.
 const RUNS: str = "A1 A2 A3 B1 B2 B3"
-const HEADER: str = "task request caught first reject_repair unsettled"
+const HEADER: str = "task request caught first reject_repair unsettled wrong doubtful clear_report_only doubt_report_only"
 
 fn number(s: str) -> u64 fails { Invalid } {
     std.num.parse_u64(s) catch { _ => fail Invalid { message: "expected a count, got '$s'" } }
 }
 
-fn table(text: str, tasks: Vec<str>, mut cases: Vec<Range>) fails { Invalid } {
+fn table(text: str, tasks: Vec<str>, mut cases: Vec<Range>, mut sums: Vec<Count>) fails { Invalid } {
     let rows = text.lines()
     require(rows.len() == 2*tasks.len()+3 && rows[0] == HEADER, "incomplete score table or wrong header")?
     for arm in 0..2 {
@@ -16,14 +16,13 @@ fn table(text: str, tasks: Vec<str>, mut cases: Vec<Range>) fails { Invalid } {
         for i in 0..tasks.len() {
             let row = rows[1+2*i+arm]
             let f = row.split(" ")
-            require(f.len() == 6, "expected six columns: $row")?
-            let c = Count { any_hit: number(f[2])?, first: number(f[3])?, rejects: number(f[4])?, open: number(f[5])? }
-            require(c.first <= c.any_hit && c.any_hit <= 1 && c.rejects <= 3-c.any_hit && c.open <= 3-c.any_hit-c.rejects &&
+            require(f.len() == 10, "expected ten columns: $row")?
+            let c = reply(Count { any_hit: number(f[2])?, first: number(f[3])?, open: number(f[5])?,
+                wrong: number(f[6])?, doubtful: number(f[7])? })
+            require(c.first <= c.any_hit && c.any_hit <= 1 && c.wrong <= 3-c.any_hit &&
+                c.doubtful <= 3-c.any_hit-c.wrong && c.open <= 3-c.any_hit-c.wrong-c.doubtful &&
                 line(tasks[i], arm, c) == "$row\n", "inconsistent score or task order: $row")?
-            total.any_hit += c.any_hit
-            total.first += c.first
-            total.rejects += c.rejects
-            total.open += c.open
+            add(mut total, c)
             cases[i].pending += c.open
             let sign = if arm == 0 { -1i64 } else { 1i64 }
             cases[i].delta += sign*c.any_hit.to_i64()
@@ -34,6 +33,7 @@ fn table(text: str, tasks: Vec<str>, mut cases: Vec<Range>) fails { Invalid } {
         }
         let row = rows[1+2*tasks.len()+arm]
         require(line("total", arm, total) == "$row\n", "wrong totals: $row")?
+        add(mut sums[arm], total)
     }
 }
 
@@ -73,8 +73,8 @@ fn flips(blocks: Vec<i64>, observed: i64) -> f64 {
 @derive(Copy)
 struct Range { pending: u64 = 0, delta: i64 = 0, plain: i64 = 0, ours: i64 = 0 }
 
-@derive(Copy)
 struct Estimate {
+    baseline: Count = Count {}, guide: Count = Count {}
     mean: f64, half: f64, p: f64, groups: u64
     pending: u64 = 0, open: bool = false, plain: i64 = 0, ours: i64 = 0
 }
@@ -94,7 +94,8 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
         projects.push(f[1].clone())
         cases.push(Range {})
     }
-    for text in tables { table(text, tasks, mut cases)? }
+    let sums: Vec<Count> = [Count {}, Count {}]
+    for text in tables { table(text, tasks, mut cases, mut sums)? }
     let delta: Vec<i64> = []
     let low: Vec<i64> = []
     let high: Vec<i64> = []
@@ -104,6 +105,8 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
         high.push(c.delta+c.ours)
     }
     let e = estimate(projects, delta)
+    e.baseline = sums[0]
+    e.guide = sums[1]
     for c in cases {
         e.pending += c.pending
         e.plain += c.plain
@@ -196,11 +199,15 @@ fn interval_range(e: Estimate, n: f64) -> str {
     "[${e.mean-e.plain.to_f64()/n}, ${e.mean+e.ours.to_f64()/n}]"
 }
 
+fn secondary(arm: str, c: Count) -> str {
+    "$arm: ${c.clear} catches without false alarms, ${c.uncertain} further catches with only doubtful rejections. Wrong rejections: ${c.wrong}. Doubtful: ${c.doubtful}."
+}
+
 fn report(dir: str, count: u64) -> str needs { std.sys.Fs } fails { Invalid, std.sys.IoError, std.Malformed } {
     let tables: Vec<str> = []
     for run in RUNS.split(" ") { tables.push(std.sys.Fs.read_text("$dir/$run")?) }
     let e = analyse(std.sys.Fs.read_text("$dir/cases")?, count, tables)?
     let n = 6.0*count.to_f64()
     let possible = interval_range(e, n)
-    "Unsettled predictions: ${e.pending}. Replies that could gain a catch: plain ${e.plain}, ours ${e.ours}. Possible means: $possible\nCounting confirmed catches only:\nMean catch share difference: ${e.mean}\nApproximate 95% interval (assuming $count independent cases): ${interval(e.mean,e.half)}\nTwo-sided sign flip (${e.groups} projects): ${e.p}\n${decision(e)}\n"
+    "Unsettled predictions: ${e.pending}. Replies that could gain a catch: plain ${e.plain}, ours ${e.ours}. Possible means: $possible\nCounting confirmed catches only:\nMean catch share difference: ${e.mean}\nApproximate 95% interval (assuming $count independent cases): ${interval(e.mean,e.half)}\nTwo-sided sign flip (${e.groups} projects): ${e.p}\n${decision(e)}\nSecondary counts only, no effect on the decision:\n${secondary("plain", e.baseline)}\n${secondary("guide", e.guide)}\n"
 }

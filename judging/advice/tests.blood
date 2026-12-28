@@ -14,17 +14,17 @@ test "confirmation and two independent votes on the same entry are required" {
     }
     let test_votes = Votes { first: votes.clone(), second: votes.clone(), confirm: yes.clone() }
     let all = score("limits", key, test_votes)?
-    assert all.contains("total plain 1 1 0 0\ntotal guide 1 1 0 0")
+    assert all.contains("total plain 1 1 0 0 0 0 1 0\ntotal guide 1 1 0 0 0 0 1 0")
     test_votes.first = votes.replace("plain1 F", "plain1 U").replace("guide1 F", "guide1 D")
     test_votes.second = votes.replace("plain2 F", "plain2 D").replace("guide2 F", "guide2 U")
     test_votes.confirm = yes.replace("guide3 yes", "guide3 no")
     let mixed = score("limits", key, test_votes)?
-    assert mixed.contains("total plain 1 0 0 2\ntotal guide 0 0 0 2")
+    assert mixed.contains("total plain 1 0 0 2 0 0 1 0\ntotal guide 0 0 0 2 0 0 0 0")
     test_votes.confirm = yes.replace("yes", "?")
     assert (try score("limits", key, test_votes)).is_err()
-    test_votes.confirm = ""
+    test_votes.confirm = yes.replace("yes", "doubt")
     let wrong = key.replace("match", "miss")
-    assert score("limits", wrong, test_votes)?.contains("total plain 0 0 3 0")
+    assert score("limits", wrong, test_votes)?.contains("total plain 0 0 3 0 0 3 0 0")
     assert (try score("limits", "", test_votes)).is_err()
     test_votes.first = votes.replace("plain1 F", "plain2 F")
     assert (try score("limits", wrong, test_votes)).is_err()
@@ -67,13 +67,18 @@ test "two versions, hidden labels, duplicate inputs and a bad prediction" {
         std.sys.write_text("$dir/judge2.txt", votes)?
         lock(dir)?
         assert try { lock(dir)?; false } catch { Invalid { .. } => true, _ => ? }
-        let yes = std.sys.Fs.read_text("$dir/confirm.txt")?.replace("?", "yes")
+        let yes = ""
+        for row in std.sys.Fs.read_text("$dir/differences.txt")?.lines() {
+            let f = row.split(" ")
+            let mark = if f[1] == "catch" { "yes" } else { "doubt" }
+            yes.push("${f[0]} $mark\n")
+        }
         std.sys.write_text("$dir/confirm.txt", yes)?
         std.sys.write_text("$dir/judge1.txt", votes.replace(" F ", " D "))?
         assert try { reveal(dir)?; false } catch { Invalid { .. } => true, _ => ? }
         assert !std.sys.Fs.exists("$dir/key.tsv")?
         std.sys.write_text("$dir/judge1.txt", votes)?
-        assert reveal(dir)?.contains("total plain 0 0 2 0\ntotal guide 1 1 0 0")
+        assert reveal(dir)?.contains("total plain 0 0 2 0 0 2 0 0\ntotal guide 1 1 0 0 0 0 1 0")
         assert std.sys.Fs.read_text("$dir/key.tsv")?.contains("plain\t3\tmatch\t0.0\tmiss\t2.0")
     }
 }
@@ -108,9 +113,9 @@ fn example(last: u64) -> str {
     let text = "$HEADER\n"
     for task in ["a", "b", "c", "d", "e", "f"] {
         let hit = if task == "f" { last } else { 1u64 }
-        text.push("$task plain 0 0 0 0\n$task guide $hit 0 0 0\n")
+        text.push("$task plain 0 0 0 0 0 0 0 0\n$task guide $hit 0 0 0 0 0 $hit 0\n")
     }
-    text.push("total plain 0 0 0 0\ntotal guide ${5+last} 0 0 0\n")
+    text.push("total plain 0 0 0 0 0 0 0 0\ntotal guide ${5+last} 0 0 0 0 0 ${5+last} 0\n")
     text
 }
 
@@ -151,9 +156,13 @@ test "ties, no variance and a single unresolved potential catch" {
     let same = analyse(ROSTER, 6, tables)?
     assert same.mean == 1.0 && same.half == 0.0 && decision(same).starts_with("We did not")
     for i in 0..6 {
-        tables[i] = example(1).replace("d guide 1", "d guide 0").replace("e guide 1", "e guide 0").replace("f guide 1", "f guide 0")
-            .replace("d plain 0", "d plain 1").replace("e plain 0", "e plain 1").replace("f plain 0", "f plain 1")
-            .replace("total plain 0", "total plain 3").replace("total guide 6", "total guide 3")
+        let swapped = example(1)
+        for task in ["d","e","f"] {
+            swapped = swapped.replace("$task guide 1 0 0 0 0 0 1 0","$task guide 0 0 0 0 0 0 0 0")
+                .replace("$task plain 0 0 0 0 0 0 0 0","$task plain 1 0 0 0 0 0 1 0")
+        }
+        tables[i] = swapped.replace("total plain 0 0 0 0 0 0 0 0","total plain 3 0 0 0 0 0 3 0")
+            .replace("total guide 6 0 0 0 0 0 6 0","total guide 3 0 0 0 0 0 3 0")
     }
     let tie = analyse(ROSTER, 6, tables)?
     assert tie.mean == 0.0 && tie.half > 0.0 && tie.p == 1.0 && decision(tie).starts_with("We did not")
@@ -165,10 +174,12 @@ test "missing cases, repeats, impossible scores and inconsistent totals stop ana
     assert (try analyse(ROSTER, 6, [])).is_err()
     let tables = six()
     let invalid = six()
-    invalid[0] = example(1).replace("a guide 1 0 0 0","a guide 1 0 2 1").replace("total guide 6 0 0 0","total guide 6 0 2 1")
+    invalid[0] = example(1).replace("a guide 1 0 0 0 0 0 1 0","a guide 1 0 2 1 2 0 0 0")
+        .replace("total guide 6 0 0 0 0 0 6 0","total guide 6 0 2 1 2 0 5 0")
     assert (try analyse(ROSTER,6,invalid)).is_err()
-    for bad in ["", "a guide 1 0 0 0\n", "b guide 0 1 0 0\n", "b guide 0 0 0 0\n", "b guide 1 0 3 0\n"] {
-        tables[3] = example(0).replace("b guide 1 0 0 0\n", bad)
+    for bad in ["", "a guide 1 0 0 0 0 0 1 0\n", "b guide 0 1 0 0 0 0 0 0\n", "b guide 0 0 0 0 0 0 0 0\n",
+        "b guide 1 0 3 0 3 0 0 0\n", "b guide 1 0 0 0 0 0 0 0\n", "b guide 1 0 0 0\n"] {
+        tables[3] = example(0).replace("b guide 1 0 0 0 0 0 1 0\n", bad)
         assert (try analyse(ROSTER, 6, tables)).is_err()
     }
 }
@@ -193,6 +204,7 @@ test "the scorer feeds the analysis without reformatting" {
     for _ in 0..6 { tables.push(text.clone()) }
     let e = analyse("mean x\nlimits x", 2, tables)?
     assert e.mean == 0.5 && e.p == 1.0 && e.groups == 1
+    assert e.guide.clear == 6 && e.baseline.clear == 0
 }
 
 test "interior settlements matter even if both endpoints agree" {
@@ -230,4 +242,48 @@ test "prepare reproduces all three published requests" {
             assert std.sys.Fs.read_text("$dir/variance-guide.txt")? == guide
         }
     }
+}
+
+test "rejections in the same reply change only the secondary counts" {
+    // H catches, M matches both versions, W is a confirmed wrong rejection,
+    // U is disputed. Identical predictions still occupy separate slots.
+    let key = ""
+    let votes = ""
+    let review = ""
+    let patterns = ["HWW", "HHH", "WWW", "UHM", "MMH", "MMM"]
+    let names = ["a","b","c"]
+    for i in 0..6 {
+        let arm = if i%2 == 0 { "plain" } else { "guide" }
+        for j in 0..3 {
+            let id = "p$i-$j"
+            let mark = patterns[i][j..j+1]
+            let old = if mark == "M" { "match" } else { "miss" }
+            let new = if mark == "W" || mark == "U" { "miss" } else { "match" }
+            key.push("$id\t${names[i/2]}\t$arm\t${j+1}\t$old\t1\t$new\t2\t{}\n")
+            let vote = if new == "miss" { "D" } else { "F" }
+            votes.push("$id $vote scripted\n")
+            if mark == "H" { review.push("$id yes\n") }
+            if mark == "W" { review.push("$id wrong\n") }
+            if mark == "U" { review.push("$id doubt\n") }
+        }
+    }
+    let inputs = Votes { first: votes.clone(), second: votes.replace("p3-0 D", "p3-0 U"), confirm: review.clone() }
+    let text = score("a\nb\nc", key, inputs)?
+    assert text.contains("a plain 1 1 2 0 2 0 0 0\na guide 1 1 0 0 0 0 1 0")
+    assert text.contains("b plain 0 0 3 0 3 0 0 0\nb guide 1 0 1 0 0 1 0 1")
+    assert text.contains("c plain 1 0 0 0 0 0 1 0\nc guide 0 0 0 0 0 0 0 0")
+    assert text.contains("total plain 2 1 5 0 5 0 1 0\ntotal guide 2 1 1 0 0 1 1 1")
+    inputs.confirm = review.replace("doubt","wrong")
+    assert (try score("a\nb\nc", key, inputs)).is_err()
+    inputs.confirm = review.replace("wrong","?")
+    assert (try score("a\nb\nc", key, inputs)).is_err()
+    let tables: Vec<str> = []
+    for _ in 0..6 { tables.push(text.clone()) }
+    let e = analyse("a P\nb Q\nc R",3,tables)?
+    assert e.mean == 0.0 && !gained(e) && !e.open && e.pending == 0
+    assert e.baseline.clear == 6 && e.baseline.wrong == 30 && e.baseline.uncertain == 0
+    assert e.guide.clear == 6 && e.guide.uncertain == 6 && e.guide.doubtful == 6
+    tables[0] = text.replace("a plain 1 1 2 0 2 0 0 0","a plain 1 1 2 0 2 0 1 0")
+        .replace("total plain 2 1 5 0 5 0 1 0","total plain 2 1 5 0 5 0 2 0")
+    assert (try analyse("a P\nb Q\nc R",3,tables)).is_err()
 }

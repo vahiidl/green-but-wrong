@@ -61,7 +61,7 @@ column gives the range across scenarios when advice has no effect.
 For a 20-point gain in the middle scenario, detection rises from
 68% to 81%.
 
-**Treat twelve people as a pilot.** Everyone starts plain. Six chosen
+**Treat twelve people as a [pilot](../people/PLAN.md).** Everyone starts plain. Six chosen
 at random then get advice. With two errors per block, comparing changes
 between groups barely reaches 80% detection even if advice brings
 catches to 100%. Using only the second block still takes a very large
