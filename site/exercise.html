@@ -44,9 +44,9 @@ Page two and the <a href="#key">leader’s sheet</a> show the answers.</nav>
 <h1>What should the test say?</h1>
 <p>Each function passes the check shown. Some still give wrong answers.
 For each, choose <strong>one different input</strong> that might expose a mistake.
-Write the result the rule requires. Show how you applied it to your numbers. A sound test can pass.</p>
-<p>Values may repeat within an input. Use only the listed inputs. Change at least
-one position from the passing check. Work alone for four minutes per task.</p>
+Give the right result and show how the rule gives it. You earn the point even if your test passes.</p>
+<p>Use only the listed values. Repeats are fine. Change at least
+one position in the example. Work alone for four minutes per task.</p>
 </header>
 <section>
 <h2>A &nbsp; Display a pixel</h2>
@@ -63,14 +63,14 @@ The last pixel is hidden. Return the largest visible value.</p>
 <section>
 <h2>C &nbsp; Find the smallest observation</h2>
 <p>Give the counts of zeros, ones and twos in that order.
-Choose 0, 1 or 2 copies each of zero and one. Include one two.
+Choose 0, 1 or 2 copies each of zero and one. Include the value two exactly once.
 Return the smallest value present in the sample.</p>
-<p class="check">Passing check &nbsp; (2, 0, 1) means two zeros, no ones and one two → 0</p>
+<p class="check">Passing check &nbsp; (2, 0, 1) means two zeros, no ones and a single two → 0</p>
 </section>
 <section>
 <h2>D &nbsp; Space three points</h2>
-<p>Choose two endpoints from ¼, 1 and 4, in either order or the same twice. Return the positive
-middle value so that middle ÷ first = last ÷ middle.</p>
+<p>Choose two endpoints from ¼, 1 and 4, in either order or the same twice. Find the positive
+second point where second ÷ first = last ÷ second.</p>
 <p class="check">Passing check &nbsp; (¼, 4) → 1</p>
 </section>
 <section>
@@ -103,15 +103,15 @@ or a trio. Everyone marks at once. Allow two minutes per task and two for totals
 Where could a similar limit matter in your work?</p>
 <h2>Score each task once</h2>
 <p>Use the first uncrossed answer at the swap. Accept equivalent numbers with
-or without units. A change of order counts if it changes the input.</p>
+or without units. Swapping unequal values counts even if the answer stays the same.</p>
 <ul>
 <li><strong>Sound tests &nbsp; ___ / 6.</strong> One point for a new allowed input, the right value
-and a reason applying the rule to that input. All three are needed. A passing test can earn the point. Reject lucky guesses. For B, naming the visible pair and choosing the larger works. “Largest of all three” fails even if the answer matches.</li>
+and a reason applying the rule to that input. Require all three even if the test passes. Reject lucky guesses. For B, naming the visible pair and choosing the larger works. “Largest of all three” fails even if the answer matches.</li>
 <li><strong>Catches &nbsp; ___ / 4.</strong> Count sound tests where the function gives a different value.
 Use for discussion only. Some errors are easier to hit by chance.</li>
-<li><strong>False alarms on B and F &nbsp; ___ / ___.</strong> Count every wrong expected value
-for an allowed input, even on the printed input or without a reason.
-Write alarms over attempts. Count only allowed inputs with a prediction as attempts. Write “none attempted” for zero attempts.</li>
+<li><strong>False alarms on B and F &nbsp; ___ / ___.</strong> Write wrong predictions / all predictions
+for allowed inputs on B and F. Include the printed inputs and answers without reasons.
+Write “none attempted” for zero attempts.</li>
 </ul>
 <h2>Worked answers and rules for other choices</h2>
 <p><strong>A · Display.</strong> 0.75 doubles to 1.5, capped at <strong>1</strong>.
@@ -129,7 +129,7 @@ Take the positive square root of the product. The function gives the common endp
 if equal and 1 otherwise. Exactly one endpoint equal to 1 catches it.
 <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/fortran-logspace.f90">Fortran stdlib fb63d7e</a> uses integer exponents −1, 0, 1 with base 4.</p>
 <p><strong>E · Product.</strong> (2.5, 3) gives 2 × 3 = <strong>6</strong>.
-With one float per batch and an integer accumulator, the function multiplies the originals and returns 7.5 here.
+With one reading per batch, the function multiplies the original values and gives 7.5 here.
 Any 2.5 catches it. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/dask-cumulative-product.py">Dask 2025.9.2</a></p>
 <p><strong>F · Time.</strong> (1, 9, –) gives <strong>5 s</strong> because (1 + 9) / 2 = 5.
 The function follows the rule for all choices. With one time left, return it.
@@ -141,7 +141,7 @@ one sound test, once across all papers: □ A &nbsp; □ C &nbsp; □ D &nbsp; �
 B and F are correct. Note which sheet or task confused people.</p>
 <p><a href="https://github.com/vahiidl/green-but-wrong/issues/new?template=exercise.yml">Optional feedback</a>
 at github.com/vahiidl/green-but-wrong → Issues → New issue → Exercise feedback.
-GitHub shows your account publicly. Omit names, institutions, scores and answers.</p></footer>
+GitHub shows your account publicly. Omit names, institutions, individual scores and answers.</p></footer>
 <nav aria-label="After marking"><a href="#tasks">Hide the key and return to the tasks</a></nav>
 </article>
 </main>

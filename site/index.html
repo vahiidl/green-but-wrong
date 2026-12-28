@@ -34,9 +34,9 @@
 
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
-  <p class="lead">In 31 of 49 cases the old check never tried an input that goes wrong. The counts cover selected checks across 22 projects.</p>
-  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>. The fixes awaited release.</p>
-  <p class="ways"><a class="button main" href="#use">Use a case</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
+  <p class="lead">In 31 of 49 cases the old test missed every input that exposed the error. We checked selected tests across 22 projects.</p>
+  <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>. The projects had yet to release the fixes.</p>
+  <p class="ways"><a class="button main" href="#use">Use a case or teach a class</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
 </section>
 
 <section class="try split">
@@ -90,15 +90,15 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 <section class="agent-runs split">
   <h2><span>AI agents left</span> 56 of 63 <span>early test runs green</span></h2>
   <div>
-    <p>Two models tested code with old, public errors. Green means the run reported success, even if a test caught the error but was marked as an expected failure.</p>
-    <p>On the same 22 functions, counting expected failures, the models caught the error in 30 of 44 runs with our instructions and 15 of 44 without them. The runs with instructions came later, and we knew many of the errors when we wrote the instructions. So the difference doesn’t prove the instructions helped.</p>
+    <p>Two models tested code with old, public errors. Green means the run reported success. A test marked as an expected failure can still expose the error.</p>
+    <p>Both models completed both requests on 22 functions. Including verified expected failures, tests caught the error in 30 of 44 runs with instructions and 15 of 44 without. We tried the instructions later and already knew many errors when we wrote them. The difference doesn’t prove they helped.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/run/README.md">See the test and results<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
 
 <section class="finding">
   <h2>Why did the tests let it through?</h2>
-  <p class="big"><b>31</b> <span>of 49 old tests never tried an input that goes wrong.</span></p>
+  <p class="big"><b>31</b> <span>of 49 cases had tests that never tried an input that exposed the error.</span></p>
   <p class="label" aria-hidden="true">One square per case</p>
   <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <ul class="wall-rest">
@@ -155,7 +155,7 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
       </dl>
     </div>
     <div>
-      <p>The old test expected the wrong number too. Converting back gave 1 again, so a round trip looked fine.</p>
+      <p>The old test expected the wrong number too. Converting back gave 1 again. Check each direction separately.</p>
     <a class="button small" href="https://github.com/MDAnalysis/mdanalysis/pull/5053"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in MDAnalysis</a>
     </div>
   </article>
@@ -197,8 +197,8 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 <section class="split advice">
   <div>
     <h2>Does advice help to find such errors?</h2>
-    <p class="answer">The earlier input trial showed no clear gain.</p>
-    <p>In the input trial, GPT said it might recognise 5 of 12 errors and Claude 8. The role of memory is uncertain.</p>
+    <p class="answer">Asking agents which input might expose an error showed no clear gain.</p>
+    <p>GPT said it might recognise 5 of 12 errors and Claude 8. We don’t know how much they remembered.</p>
     <p>We also asked for <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/expected-three">expected results and reasons</a>. See <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/worked">one worked example</a> and <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/power">how large a gain we could detect</a>.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/tree/main/judging">Trials and follow-ups<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
@@ -246,7 +246,7 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
         <li><a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md#tables-images-and-transforms">Tables, images and transforms <b>5</b><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
       </ul>
       </li>
-      <li>Does the rule fit? If nothing matches, try the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CHECKLIST.md">checklist</a> or its <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/test-instructions.md">agent instructions</a>. We have yet to try them with people.</li>
+      <li>Does the rule fit? If nothing matches, try the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CHECKLIST.md">checklist</a> or its <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/test-instructions.md">agent instructions</a>. The instructions repeat the checklist and add notes on pytest and other tools. We haven’t tested them with people.</li>
       <li>Copy the whole test with every input, call your own function and <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/tolerance.md">work out a tolerance</a>. Near zero, an absolute tolerance can hide the entire error.
       <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#use-a-case-in-your-own-project">Use a case in your project<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
     </ol>
@@ -260,7 +260,7 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 </main>
 
 <footer>
-  <p>The errors were found and fixed by the contributors of each project. AI agents wrote and reviewed most of this collection. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#what-this-does-not-show">What this does not show</a></p>
+  <p>Contributors to each project found and fixed the errors. AI agents wrote and reviewed most of this collection. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#what-this-does-not-show">What this does not show</a></p>
   <p>Our code and comments use the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/LICENSE">MIT licence</a>. Our Markdown and <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV files</a> use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Text, code and data from other projects keep their own licences. Cite with <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CITATION.cff">CITATION.cff</a>.</p>
 </footer>
 

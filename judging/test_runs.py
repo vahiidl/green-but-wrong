@@ -168,20 +168,23 @@ class PublishedRuns(unittest.TestCase):
         red, caught = expected[-1][5:7]
         self.assertEqual(red + len(hidden), caught)
         self.assertIn(f"adds {len(hidden)} catches", page)
+        _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
         for file in ("README.md", "judging/README.md", "site/index.html"):
             text = (ROOT / file).read_text()
             if file.endswith("html"):
                 text = text.split('class="agent-runs split"')[1].split("</section>")[0]
                 text = re.sub("<[^>]+>", "", text)
-                _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
                 numbers = [green, total, n, after, 2*n, before, 2*n]
             else:
+                paragraphs = text.split("\n\n")
                 text = next(p.splitlines()[0] if file == "judging/README.md" else p
-                            for p in text.split("\n\n") if "](judging/run/README.md)" in p or "](run/)" in p)
+                            for p in paragraphs if "](judging/run/README.md)" in p or "](run/)" in p)
                 numbers = [cases, green, total, quiet]
                 if file == "README.md":
                     numbers.append(expected[-1][6])
+                    matched = next(p for p in paragraphs if "](judging/run/)" in p)
+                    self.assertEqual(list(map(int, re.findall(r"\b\d+\b", matched))),
+                                     [n, before, 2*n, after, 2*n])
                 if file == "judging/README.md":
-                    _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
                     numbers += [before, 2*n, after, 2*n]
             self.assertEqual(list(map(int, re.findall(r"(?<![.\w-])\d+\b", text))), numbers, file)

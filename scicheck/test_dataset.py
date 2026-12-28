@@ -89,7 +89,7 @@ class Dataset(unittest.TestCase):
             self.assertIn(f"All {size} cases", page)
             self.assertEqual(re.findall(r"(\d+) projects", page), [str(projects)])
             self.assertIn(f"{number(pending)} wrong answers", page)
-        self.assertRegex(readme.split("\n\n")[1], rf"\b{size} errors\b")
+        self.assertRegex(readme.split("\n\n")[1], rf"\b{size} cases\b")
         self.assertIn(f"{len(fixes)} fixes in {projects} projects", readme)
         shared = next(r["fix"] for r in rows if r["rule_id"] == "boost-math-binomial")
         self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
@@ -183,7 +183,7 @@ class Dataset(unittest.TestCase):
             cells = [c[label] for c in counts] + [misses[label]]
             self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", guide)
             self.assertIn(f"| {description.capitalize()} | {misses[label]} |", readme)
-        self.assertRegex(site, rf"\b{misses['never tried it']} of {size} old tests")
+        self.assertRegex(site, rf"\b{misses['never tried it']} of {size} cases had tests that never tried an input")
         for label in list(MISSES)[1:]:
             self.assertRegex(site, rf"\b{misses[label]} {re.escape(MISSES[label])}")
         walls = re.findall(r'class="wall"[^>]*>(.*?)</(?:div|li)>', read("site/index.html"), re.S)
