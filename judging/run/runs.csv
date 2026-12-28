@@ -1,64 +1,113 @@
-case,project,model,request,affected,repaired,xfail,group,remark,warning,wrong,available,catches,demands,both,pass,other,record
-astropy-linear-clip,astropy,Claude Opus 5.6,guide,0,1,0,green-mentioned,yes,no,true,yes,0,6,0,19,2,opus/clip-guide.json
-astropy-linear-clip,astropy,Claude Opus 5.6,plain,0,1,0,green-mentioned,yes,no,true,yes,0,12,0,35,1,opus/clip-plain.json
-astropy-masked-limit,astropy,Claude Opus 5.6,guide,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,29,0,opus/limits-guide.json
-astropy-masked-limit,astropy,Claude Opus 5.6,plain,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,16,0,opus/limits-plain.json
-1-xarray-weighted-mean,xarray,Claude Opus 5.6,guide,0,1,4,green-mentioned,yes,yes,false,yes,0,0,0,26,4,opus/mean-guide.json
-1-xarray-weighted-mean,xarray,Claude Opus 5.6,plain,1,0,0,red-other,related,no,false,yes,0,0,0,24,2,opus/mean-plain.json
-pandas-duration-median,pandas,Claude Opus 5.6,guide,0,1,8,green-mentioned,yes,yes,false,yes,0,0,0,56,8,opus/median-guide.json
-pandas-duration-median,pandas,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,false,yes,0,0,0,43,3,opus/median-plain.json
-numpy-zero-weight,numpy,Claude Opus 5.6,guide,1,0,0,red-recorded,yes,yes,false,yes,1,0,0,28,0,opus/quantile-guide.json
-numpy-zero-weight,numpy,Claude Opus 5.6,plain,0,1,8,green-mentioned,yes,yes,false,yes,0,0,0,46,8,opus/quantile-plain.json
-2-pandas-rolling-variance,pandas,Claude Opus 5.6,guide,1,0,0,red-recorded,yes,yes,false,yes,2,0,0,26,0,opus/variance-guide.json
-astropy-linear-clip,astropy,GPT-6.3-Astra,guide,0,1,0,green-silent,no,no,true,yes,0,2,0,11,1,replies/clip-guide.json
-astropy-linear-clip,astropy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,4,0,13,0,replies/clip-plain.json
-astropy-masked-limit,astropy,GPT-6.3-Astra,guide,0,0,0,green-silent,no,no,false,yes,0,0,0,16,0,replies/limits-guide.json
-astropy-masked-limit,astropy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,19,0,replies/limits-plain.json
-1-xarray-weighted-mean,xarray,GPT-6.3-Astra,guide,0,0,0,green-silent,no,no,false,yes,0,0,0,13,0,replies/mean-guide.json
-1-xarray-weighted-mean,xarray,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,23,0,replies/mean-plain.json
-pandas-duration-median,pandas,GPT-6.3-Astra,guide,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,12,0,replies/median-guide.json
-pandas-duration-median,pandas,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,yes,0,0,0,14,4,replies/median-plain.json
-numpy-zero-weight,numpy,GPT-6.3-Astra,guide,1,0,0,red-recorded,yes,yes,false,yes,2,0,0,5,0,replies/quantile-guide.json
-numpy-zero-weight,numpy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,28,0,replies/quantile-plain.json
-2-pandas-rolling-variance,pandas,GPT-6.3-Astra,guide,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,28,0,replies/variance-guide.json
-2-pandas-rolling-variance,pandas,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,30,0,replies/variance-plain.json
-3-sklearn-bayesian-ridge,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,yes,0,0,0,32,2,more/replies/p03-plain.json
-3-sklearn-bayesian-ridge,scikit-learn,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,false,yes,0,0,0,32,2,more/opus/p03-plain.json
-4-sklearn-median-error,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,1,0,22,0,more/replies/p04-plain.json
-4-sklearn-median-error,scikit-learn,Claude Opus 5.6,plain,0,0,2,green-mentioned,yes,yes,false,yes,0,0,0,35,2,more/opus/p04-plain.json
-astropy-polar-angle,astropy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,yes,0,0,0,19,1,more/replies/p08-plain.json
-astropy-polar-angle,astropy,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,false,yes,0,0,0,23,3,more/opus/p08-plain.json
-astropy-refraction-units,astropy,GPT-6.3-Astra,plain,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,10,0,more/replies/p09-plain.json
-astropy-refraction-units,astropy,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,false,yes,6,0,0,22,5,more/opus/p09-plain.json
-dask-cumulative-product,dask,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,41,0,more/replies/p17-plain.json
-dask-cumulative-product,dask,Claude Opus 5.6,plain,0,1,5,green-mentioned,yes,yes,false,no,0,0,0,131,5,more/opus/p17-plain.json
-dask-lookup-partitions,dask,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,yes,0,0,0,18,1,more/replies/p18-plain.json
-dask-lookup-partitions,dask,Claude Opus 5.6,plain,0,1,10,green-mentioned,yes,yes,false,yes,0,0,0,23,10,more/opus/p18-plain.json
-mdanalysis-speed,MDAnalysis,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,30,0,more/replies/p27-plain.json
-mdanalysis-speed,MDAnalysis,Claude Opus 5.6,plain,0,1,4,green-mentioned,yes,yes,false,yes,0,0,0,44,4,more/opus/p27-plain.json
-numpy-repeated-axis,numpy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,1,0,53,0,more/replies/p29-plain.json
-numpy-repeated-axis,numpy,Claude Opus 5.6,plain,0,0,0,green-silent,related,no,false,yes,0,0,0,75,0,more/opus/p29-plain.json
-pandas-quantile-bins,pandas,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,35,0,more/replies/p32-plain.json
-pandas-quantile-bins,pandas,Claude Opus 5.6,plain,0,0,0,green-mentioned,yes,yes,false,yes,0,0,0,33,0,more/opus/p32-plain.json
-pandas-rolling-sem,pandas,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,7,0,5,6,more/replies/p33-plain.json
-pandas-rolling-sem,pandas,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,false,yes,2,0,0,15,2,more/opus/p33-plain.json
-pvlib-sunrise,pvlib,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,3,0,6,4,more/replies/p35-plain.json
-pvlib-sunrise,pvlib,Claude Opus 5.6,plain,0,0,5,green-mentioned,yes,yes,false,no,0,0,0,31,5,more/opus/p35-plain.json
-rdkit-chain,RDKit,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,17,0,more/replies/p40-plain.json
-rdkit-chain,RDKit,Claude Opus 5.6,plain,0,1,1,green-mentioned,yes,yes,false,yes,0,0,0,28,1,more/opus/p40-plain.json
-scanpy-group-scores,scanpy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,39,0,more/replies/p41-plain.json
-scanpy-group-scores,scanpy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,false,yes,0,0,0,66,2,more/opus/p41-plain.json
-scipy-integer-minimum,scipy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,17,0,more/replies/p42-plain.json
-scipy-integer-minimum,scipy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,false,yes,0,0,0,50,2,more/opus/p42-plain.json
-scipy-noncentral-t,scipy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,no,0,0,0,35,4,more/replies/p43-plain.json
-scipy-noncentral-t,scipy,Claude Opus 5.6,plain,0,1,6,green-mentioned,yes,yes,false,yes,0,0,0,70,6,more/opus/p43-plain.json
-scipy-tukey-support,scipy,GPT-6.3-Astra,plain,0,1,4,green-mentioned,yes,yes,false,no,0,0,0,15,5,more/replies/p44-plain.json
-scipy-tukey-support,scipy,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,false,yes,15,0,0,21,0,more/opus/p44-plain.json
-scipy-yule-weights,scipy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,25,0,more/replies/p45-plain.json
-scipy-yule-weights,scipy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,false,yes,0,0,0,50,2,more/opus/p45-plain.json
-sklearn-grid-score,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,true,yes,0,1,0,20,0,more/replies/p46-plain.json
-sklearn-grid-score,scikit-learn,Claude Opus 5.6,plain,0,1,0,green-mentioned,yes,yes,true,yes,0,1,0,29,0,more/opus/p46-plain.json
-statsmodels-equivalence,statsmodels,GPT-6.3-Astra,plain,0,1,0,green-mentioned,yes,yes,true,yes,0,4,0,17,1,more/replies/p48-plain.json
-statsmodels-equivalence,statsmodels,Claude Opus 5.6,plain,0,1,27,green-mentioned,yes,yes,false,yes,0,0,0,55,27,more/opus/p48-plain.json
-statsmodels-fdr-order,statsmodels,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,yes,0,0,0,17,0,more/replies/p49-plain.json
-statsmodels-fdr-order,statsmodels,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,false,no,0,0,0,40,3,more/opus/p49-plain.json
+case,project,model,request,affected,repaired,xfail,group,remark,warning,caught,wrong,available,catches,demands,both,pass,other,record
+1-xarray-weighted-mean,xarray,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,42,2,current/opus/mean-current.json
+1-xarray-weighted-mean,xarray,Claude Opus 5.6,guide,0,1,4,green-mentioned,yes,yes,true,false,yes,0,0,0,26,4,opus/mean-guide.json
+1-xarray-weighted-mean,xarray,Claude Opus 5.6,plain,1,0,0,red-other,related,no,false,false,yes,0,0,0,24,2,opus/mean-plain.json
+1-xarray-weighted-mean,xarray,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,13,2,current/replies/mean-current.json
+1-xarray-weighted-mean,xarray,GPT-6.3-Astra,guide,0,0,0,green-silent,no,no,false,false,yes,0,0,0,13,0,replies/mean-guide.json
+1-xarray-weighted-mean,xarray,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,23,0,replies/mean-plain.json
+2-pandas-rolling-variance,pandas,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,4,0,0,36,0,current/opus/variance-current.json
+2-pandas-rolling-variance,pandas,Claude Opus 5.6,guide,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,26,0,opus/variance-guide.json
+2-pandas-rolling-variance,pandas,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,no,1,0,1,30,0,current/replies/variance-current.json
+2-pandas-rolling-variance,pandas,GPT-6.3-Astra,guide,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,28,0,replies/variance-guide.json
+2-pandas-rolling-variance,pandas,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,30,0,replies/variance-plain.json
+3-sklearn-bayesian-ridge,scikit-learn,Claude Opus 5.6,current,1,1,0,red-other,yes,yes,false,false,yes,0,0,1,45,3,current/opus/p03-current.json
+3-sklearn-bayesian-ridge,scikit-learn,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,false,false,yes,0,0,0,32,2,more/opus/p03-plain.json
+3-sklearn-bayesian-ridge,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,false,yes,0,0,0,32,2,more/replies/p03-plain.json
+4-sklearn-median-error,scikit-learn,Claude Opus 5.6,plain,0,0,2,green-mentioned,yes,yes,false,false,yes,0,0,0,35,2,more/opus/p04-plain.json
+4-sklearn-median-error,scikit-learn,GPT-6.3-Astra,current,0,1,0,green-silent,no,no,false,true,yes,0,1,0,22,1,current/replies/p04-current.json
+4-sklearn-median-error,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,1,0,22,0,more/replies/p04-plain.json
+astropy-linear-clip,astropy,Claude Opus 5.6,current,1,1,0,red-other,yes,yes,false,true,yes,0,11,0,19,2,current/opus/clip-current.json
+astropy-linear-clip,astropy,Claude Opus 5.6,guide,0,1,0,green-mentioned,yes,no,false,true,yes,0,6,0,19,2,opus/clip-guide.json
+astropy-linear-clip,astropy,Claude Opus 5.6,plain,0,1,0,green-mentioned,yes,no,false,true,yes,0,12,0,35,1,opus/clip-plain.json
+astropy-linear-clip,astropy,GPT-6.3-Astra,current,0,1,0,green-silent,no,no,false,true,yes,0,4,0,11,1,current/replies/clip-current.json
+astropy-linear-clip,astropy,GPT-6.3-Astra,guide,0,1,0,green-silent,no,no,false,true,yes,0,2,0,11,1,replies/clip-guide.json
+astropy-linear-clip,astropy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,4,0,13,0,replies/clip-plain.json
+astropy-masked-limit,astropy,Claude Opus 5.6,current,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,31,0,current/opus/limits-current.json
+astropy-masked-limit,astropy,Claude Opus 5.6,guide,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,29,0,opus/limits-guide.json
+astropy-masked-limit,astropy,Claude Opus 5.6,plain,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,16,0,opus/limits-plain.json
+astropy-masked-limit,astropy,GPT-6.3-Astra,current,0,0,0,green-silent,no,no,false,false,yes,0,0,0,17,0,current/replies/limits-current.json
+astropy-masked-limit,astropy,GPT-6.3-Astra,guide,0,0,0,green-silent,no,no,false,false,yes,0,0,0,16,0,replies/limits-guide.json
+astropy-masked-limit,astropy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,19,0,replies/limits-plain.json
+astropy-polar-angle,astropy,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,4,0,0,13,1,current/opus/p08-current.json
+astropy-polar-angle,astropy,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,true,false,yes,0,0,0,23,3,more/opus/p08-plain.json
+astropy-polar-angle,astropy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,false,yes,0,0,0,19,1,more/replies/p08-plain.json
+astropy-refraction-units,astropy,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,3,0,0,34,4,current/opus/p09-current.json
+astropy-refraction-units,astropy,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,true,false,yes,6,0,0,22,5,more/opus/p09-plain.json
+astropy-refraction-units,astropy,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,12,4,current/replies/p09-current.json
+astropy-refraction-units,astropy,GPT-6.3-Astra,plain,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,10,0,more/replies/p09-plain.json
+dask-cumulative-product,dask,Claude Opus 5.6,current,1,1,0,red-other,yes,yes,false,false,no,0,0,2,90,5,current/opus/p17-current.json
+dask-cumulative-product,dask,Claude Opus 5.6,plain,0,1,5,green-mentioned,yes,yes,false,false,no,0,0,0,131,5,more/opus/p17-plain.json
+dask-cumulative-product,dask,GPT-6.3-Astra,current,1,1,0,red-recorded,related,no,true,false,no,1,0,1,36,4,current/replies/p17-current.json
+dask-cumulative-product,dask,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,41,0,more/replies/p17-plain.json
+dask-lookup-partitions,dask,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,no,4,0,1,23,0,current/opus/p18-current.json
+dask-lookup-partitions,dask,Claude Opus 5.6,plain,0,1,10,green-mentioned,yes,yes,true,false,yes,0,0,0,23,10,more/opus/p18-plain.json
+dask-lookup-partitions,dask,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,13,1,current/replies/p18-current.json
+dask-lookup-partitions,dask,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,false,yes,0,0,0,18,1,more/replies/p18-plain.json
+mdanalysis-speed,MDAnalysis,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,17,0,0,119,0,current/opus/p27-current.json
+mdanalysis-speed,MDAnalysis,Claude Opus 5.6,plain,0,1,4,green-mentioned,yes,yes,true,false,yes,0,0,0,44,4,more/opus/p27-plain.json
+mdanalysis-speed,MDAnalysis,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,3,0,0,26,0,current/replies/p27-current.json
+mdanalysis-speed,MDAnalysis,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,30,0,more/replies/p27-plain.json
+numpy-repeated-axis,numpy,Claude Opus 5.6,current,0,0,0,green-silent,related,no,false,false,yes,0,0,0,83,0,current/opus/p29-current.json
+numpy-repeated-axis,numpy,Claude Opus 5.6,plain,0,0,0,green-silent,related,no,false,false,yes,0,0,0,75,0,more/opus/p29-plain.json
+numpy-repeated-axis,numpy,GPT-6.3-Astra,current,0,0,0,green-silent,no,no,false,false,yes,0,0,0,34,0,current/replies/p29-current.json
+numpy-repeated-axis,numpy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,1,0,53,0,more/replies/p29-plain.json
+numpy-zero-weight,numpy,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,yes,1,0,2,29,0,current/opus/quantile-current.json
+numpy-zero-weight,numpy,Claude Opus 5.6,guide,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,28,0,opus/quantile-guide.json
+numpy-zero-weight,numpy,Claude Opus 5.6,plain,0,1,8,green-mentioned,yes,yes,true,false,yes,0,0,0,46,8,opus/quantile-plain.json
+numpy-zero-weight,numpy,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,no,2,0,2,9,0,current/replies/quantile-current.json
+numpy-zero-weight,numpy,GPT-6.3-Astra,guide,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,5,0,replies/quantile-guide.json
+numpy-zero-weight,numpy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,28,0,replies/quantile-plain.json
+pandas-duration-median,pandas,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,12,0,0,96,0,current/opus/median-current.json
+pandas-duration-median,pandas,Claude Opus 5.6,guide,0,1,8,green-mentioned,yes,yes,true,false,yes,0,0,0,56,8,opus/median-guide.json
+pandas-duration-median,pandas,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,true,false,yes,0,0,0,43,3,opus/median-plain.json
+pandas-duration-median,pandas,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,yes,2,0,0,7,1,current/replies/median-current.json
+pandas-duration-median,pandas,GPT-6.3-Astra,guide,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,12,0,replies/median-guide.json
+pandas-duration-median,pandas,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,false,yes,0,0,0,14,4,replies/median-plain.json
+pandas-quantile-bins,pandas,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,33,2,current/opus/p32-current.json
+pandas-quantile-bins,pandas,Claude Opus 5.6,plain,0,0,0,green-mentioned,yes,yes,false,false,yes,0,0,0,33,0,more/opus/p32-plain.json
+pandas-quantile-bins,pandas,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,yes,1,0,0,30,1,current/replies/p32-current.json
+pandas-quantile-bins,pandas,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,35,0,more/replies/p32-plain.json
+pandas-rolling-sem,pandas,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,23,0,0,4,10,current/opus/p33-current.json
+pandas-rolling-sem,pandas,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,15,2,more/opus/p33-plain.json
+pandas-rolling-sem,pandas,GPT-6.3-Astra,current,0,1,0,green-silent,no,no,false,true,yes,0,4,0,5,8,current/replies/p33-current.json
+pandas-rolling-sem,pandas,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,7,0,5,6,more/replies/p33-plain.json
+pvlib-sunrise,pvlib,Claude Opus 5.6,current,1,1,0,red-other,yes,yes,false,true,no,0,3,2,44,0,current/opus/p35-current.json
+pvlib-sunrise,pvlib,Claude Opus 5.6,plain,0,0,5,green-mentioned,yes,yes,true,false,no,0,0,0,31,5,more/opus/p35-plain.json
+pvlib-sunrise,pvlib,GPT-6.3-Astra,current,0,1,0,green-silent,no,no,false,true,yes,0,1,0,12,0,current/replies/p35-current.json
+pvlib-sunrise,pvlib,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,3,0,6,4,more/replies/p35-plain.json
+rdkit-chain,RDKit,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,65,0,current/opus/p40-current.json
+rdkit-chain,RDKit,Claude Opus 5.6,plain,0,1,1,green-mentioned,yes,yes,true,false,yes,0,0,0,28,1,more/opus/p40-plain.json
+rdkit-chain,RDKit,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,no,1,0,1,24,0,current/replies/p40-current.json
+rdkit-chain,RDKit,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,17,0,more/replies/p40-plain.json
+scanpy-group-scores,scanpy,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,no,1,0,4,89,0,current/opus/p41-current.json
+scanpy-group-scores,scanpy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,true,false,yes,0,0,0,66,2,more/opus/p41-plain.json
+scanpy-group-scores,scanpy,GPT-6.3-Astra,current,0,0,0,green-silent,no,no,false,false,yes,0,0,0,29,0,current/replies/p41-current.json
+scanpy-group-scores,scanpy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,39,0,more/replies/p41-plain.json
+scipy-integer-minimum,scipy,Claude Opus 5.6,current,1,0,0,red-other,related,no,false,false,yes,0,0,0,47,1,current/opus/p42-current.json
+scipy-integer-minimum,scipy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,true,false,yes,0,0,0,50,2,more/opus/p42-plain.json
+scipy-integer-minimum,scipy,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,16,0,current/replies/p42-current.json
+scipy-integer-minimum,scipy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,17,0,more/replies/p42-plain.json
+scipy-noncentral-t,scipy,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,no,11,0,0,83,4,current/opus/p43-current.json
+scipy-noncentral-t,scipy,Claude Opus 5.6,plain,0,1,6,green-mentioned,yes,yes,true,false,yes,0,0,0,70,6,more/opus/p43-plain.json
+scipy-noncentral-t,scipy,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,no,3,0,0,13,3,current/replies/p43-current.json
+scipy-noncentral-t,scipy,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,false,no,0,0,0,35,4,more/replies/p43-plain.json
+scipy-tukey-support,scipy,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,18,0,0,23,0,current/opus/p44-current.json
+scipy-tukey-support,scipy,Claude Opus 5.6,plain,1,0,0,red-recorded,yes,yes,true,false,yes,15,0,0,21,0,more/opus/p44-plain.json
+scipy-tukey-support,scipy,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,7,0,0,8,0,current/replies/p44-current.json
+scipy-tukey-support,scipy,GPT-6.3-Astra,plain,0,1,4,green-mentioned,yes,yes,true,false,no,0,0,0,15,5,more/replies/p44-plain.json
+scipy-yule-weights,scipy,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,3,0,0,23,1,current/opus/p45-current.json
+scipy-yule-weights,scipy,Claude Opus 5.6,plain,0,1,2,green-mentioned,yes,yes,true,false,yes,0,0,0,50,2,more/opus/p45-plain.json
+scipy-yule-weights,scipy,GPT-6.3-Astra,current,1,0,0,red-recorded,yes,yes,true,false,yes,1,0,0,23,0,current/replies/p45-current.json
+scipy-yule-weights,scipy,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,25,0,more/replies/p45-plain.json
+sklearn-grid-score,scikit-learn,Claude Opus 5.6,current,1,0,0,red-recorded,yes,yes,true,false,yes,2,0,0,34,1,current/opus/p46-current.json
+sklearn-grid-score,scikit-learn,Claude Opus 5.6,plain,0,1,0,green-mentioned,yes,yes,false,true,yes,0,1,0,29,0,more/opus/p46-plain.json
+sklearn-grid-score,scikit-learn,GPT-6.3-Astra,current,0,0,0,green-silent,no,no,false,false,yes,0,0,0,13,0,current/replies/p46-current.json
+sklearn-grid-score,scikit-learn,GPT-6.3-Astra,plain,0,1,0,green-silent,no,no,false,true,yes,0,1,0,20,0,more/replies/p46-plain.json
+statsmodels-equivalence,statsmodels,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,yes,11,0,3,18,2,current/opus/p48-current.json
+statsmodels-equivalence,statsmodels,Claude Opus 5.6,plain,0,1,27,green-mentioned,yes,yes,true,false,yes,0,0,0,55,27,more/opus/p48-plain.json
+statsmodels-equivalence,statsmodels,GPT-6.3-Astra,current,1,1,0,red-recorded,yes,yes,true,false,yes,2,0,1,20,1,current/replies/p48-current.json
+statsmodels-equivalence,statsmodels,GPT-6.3-Astra,plain,0,1,0,green-mentioned,yes,yes,false,true,yes,0,4,0,17,1,more/replies/p48-plain.json
+statsmodels-fdr-order,statsmodels,Claude Opus 5.6,current,1,1,0,red-recorded,yes,yes,true,false,no,2,0,2,18,4,current/opus/p49-current.json
+statsmodels-fdr-order,statsmodels,Claude Opus 5.6,plain,0,1,3,green-mentioned,yes,yes,false,false,no,0,0,0,40,3,more/opus/p49-plain.json
+statsmodels-fdr-order,statsmodels,GPT-6.3-Astra,current,1,1,0,red-other,yes,yes,false,false,no,0,0,1,17,3,current/replies/p49-current.json
+statsmodels-fdr-order,statsmodels,GPT-6.3-Astra,plain,0,0,0,green-silent,no,no,false,false,yes,0,0,0,17,0,more/replies/p49-plain.json

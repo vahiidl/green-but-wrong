@@ -12,8 +12,9 @@ deviation. Assuming independent readings from the same distribution, we
 divide it by √2 to [estimate the standard error](cases/pandas-rolling-sem.py#L15-L19).
 That gives √0.5 / √2 = **0.5**.
 
-GPT-6.3-Astra repeated that mistake. Across 26 faulty functions, two models’
-tests ended green in [56 of 63 runs](judging/run/README.md), 29 without a warning.
+GPT-6.3-Astra repeated that mistake. Across 26 faulty functions,
+[56 of 63 early runs](judging/run/README.md) ended green, 29 without a warning.
+Including expected failures, 21 caught the error.
 
 Our test of [one complete window](cases/pandas-rolling-sem.case#L3)
 fails on pandas 2.3.3 and passes on 3.0.0. Run the two [uv](https://docs.astral.sh/uv/)

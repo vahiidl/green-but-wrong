@@ -5,6 +5,7 @@ import pytest
 from pytest import hookimpl
 
 rows = {}
+unmark = sys.argv[1:] == ["--runxfail"]
 
 
 @hookimpl(hookwrapper=True, tryfirst=True)
@@ -16,7 +17,7 @@ def pytest_runtest_makereport(item, call):
         return
     if report.skipped and hasattr(report, "wasxfail"):
         rows[key] = "xfail"
-    elif report.skipped or hasattr(report, "wasxfail") or item.get_closest_marker("xfail"):
+    elif report.skipped or (not unmark and (hasattr(report, "wasxfail") or item.get_closest_marker("xfail"))):
         rows[key] = "inactive"
     elif report.failed:
         assertion = call.excinfo and call.excinfo.errisinstance(AssertionError)
@@ -25,7 +26,7 @@ def pytest_runtest_makereport(item, call):
         rows[key] = "pass"
 
 
-status = pytest.main(["-q", "-p", "no:cacheprovider"], plugins=[sys.modules[__name__]])
+status = pytest.main(["-q", "-p", "no:cacheprovider", *sys.argv[1:]], plugins=[sys.modules[__name__]])
 if status not in (0, 1) or not rows:
     sys.exit(2)
 print("===OUTCOMES===")

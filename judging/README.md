@@ -1,6 +1,6 @@
 # What the trials showed
 
-- [Write and run tests](run/). On 26 faulty functions, 56 of 63 completed runs ended green. In 29 of those, the agent gave no warning.
+- [Write and run tests](run/). On 26 faulty functions, 56 of 63 early runs ended green, 29 without a warning. On the paired cases, tests caught errors in 15 of 44 plain runs and 30 of 44 later runs with instructions, including expected failures. The order was fixed.
 - [Suggest inputs](first-line/). Asking which input could go wrong exposed two fewer errors with GPT and the same number with Claude.
 - [Judge warnings](RESULT.md). Adding a rule and a worked answer changed accuracy from 85.4% to 83.3%.
 

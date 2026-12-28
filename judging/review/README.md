@@ -95,14 +95,14 @@ within this design. The earlier 144 were all judged.
 ### When agents run code
 
 The [separate comparison](../run/PLAN.md) adds up to 96 files and final
-messages to review. In the [63 completed runs](../run/runs.csv), 42 files
-had 208 tests to check beyond straightforward passes. Count catches,
-wrong demands, failures on both versions and other outcomes, including
-inactive tests. Taking 24 times the average for each model and request
-gives about **283 tests in 61 files** and 160 minutes of model time.
-Each guided average comes from only six runs.
+messages to review. In the [51 plain and 49 current runs](../run/runs.csv),
+78 files had 449 tests to check beyond straightforward passes. Count
+catches, wrong demands, failures on both versions and other outcomes,
+including inactive tests. Taking 24 times the average for each model and
+request gives about **432 tests in 75 files** and 174 minutes of model time.
+This replaces the estimate based on six functions with an earlier guide.
 
-Allow about **34 organiser hours** for two hours of setup, five minutes
+Allow about **46 organiser hours** for two hours of setup, five minutes
 per file and message together and five more per flagged test. This is
 an untimed estimate for one review, excluding case preparation and
 independent second readings.

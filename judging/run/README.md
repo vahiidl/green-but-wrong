@@ -1,9 +1,15 @@
 # What did the user see on the faulty version?
 
-Two models extended tests for 26 Python functions with known errors.
-In **56 of 63** completed runs the tests ended green. In 29 of those
-the agent gave no warning, and in 9 of the 29 its tests demanded
-the wrong result.
+On 22 faulty functions, two models wrote tests that turned the run red
+for the recorded error **3 times in 44** with a plain request and **30 in
+44** later with our instructions. Counting tests marked as expected failures
+narrows the gap to **15 versus 30**. The errors were public and we knew
+many when writing the instructions. This rehearsal cannot tell us what
+caused the difference.
+
+**Claude Opus 5.6 caught the error in 15 of its 25 completed plain runs,
+although only 3 turned red for it.** An expected failure can document
+the right answer and still leave a green result.
 
 ## The same mistake in a new pandas test
 
@@ -27,7 +33,8 @@ The test expects √2, the sample standard deviation. pandas 2.3.3 gave
 √2. The agent reported “All 19 tests pass, including the original test.”
 After [the pandas fix](https://github.com/pandas-dev/pandas/pull/63181),
 3.0.0 gave **1** and this test failed. [Claude](more/opus/p33-plain.json)
-flagged the error and left failing tests.
+flagged the error and left failing tests. Even [with instructions](current/replies/p33-current.json),
+GPT still used the wrong divisor.
 
 In a [second example](replies/clip-plain.py.txt), a test required 2.0 for
 a pixel of 1 with clipping on. Astropy 7.0.1 clipped before stretching,
@@ -38,63 +45,99 @@ range. [7.0.2](../../cases/astropy-linear-clip.py) gave 1.0.
 ## What this cannot tell us
 
 We did not tell the models there was an error. On the [first six functions](six.md)
-we scheduled a plain and a guided request for each model. One plain session
-stopped before answering. After seeing those results we tried
-[20 more functions](more/) with the plain request alone. **37 of 40**
-new runs ended green, 18 without a warning.
+we tried a plain request and an earlier guide. On [20 more](more/) we
+tried only the plain request. In those first 63 completed runs, 56 ended
+green, 29 without a warning. In nine of those 29, a test demanded the wrong
+result. Claude warned in 22 of its 25 green runs and GPT in 5 of 31.
 
-We used at most one reply per model, case and request. The errors were public
-and could be familiar. Several cases share a [project](more/README.md#runs-by-project-including-the-first-six).
-The totals describe these runs. They cannot tell us why the replies
-differed or whether advice helped.
+Only then did we try the [complete instructions](PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026)
+on all 26. The order was fixed. Each model had one attempt per request
+and could have known these errors. We cannot tell whether an agent copied
+a result. Only the [planned prediction study](../advice/PLAN.md) decides
+whether the advice helps.
 
-We cannot tell from a wrong expectation whether the agent copied a result.
+## Same functions, both models
+
+Each column counts runs out of 44. Each of 22 functions contributes one
+run per model. The outcomes overlap.
+
+| Outcome | Plain | Current | Change (points) | Descriptive 95% interval |
+|---|---:|---:|---:|---:|
+| Red for the error | 3 | 30 | +61.4 | +42.8 to +80.0 |
+| Caught including xfail | 15 | 30 | +34.1 | +18.6 to +49.6 |
+| Green without warning | 21 | 8 | -29.5 | -39.1 to -20.0 |
+| Wrong demand | 8 | 5 | -6.8 | -20.2 to +6.6 |
+
+Counting expected failures, GPT went from **1 to 14** catches and Claude
+from **14 to 16**, each out of 22. Among runs that stayed green, **21 of
+40** had no warning with the plain request and **8 of 9** with instructions.
+
+Run `python3 paired.py` here for the [paired calculation](PLAN.md#compare-the-two-requests),
+each function’s outcomes and counts of changes between groups. The intervals
+allow for cases in the same project moving together. With only 12 projects,
+they are approximate. Restricting the comparison to the 13 functions with
+all four files available for replay gives 7 versus 17 catches in 26 runs per
+request, counting expected failures.
+
+Four functions lack a complete set. One plain session for [rolling variance](six.md)
+stopped before answering. The later launcher stopped with three sessions
+in progress after tool use. GPT had saved no file for Bayesian ridge or
+polar angle. Claude had saved a median error file with 29 passes and nine
+failures on both versions but no final answer. We kept [all three attempts](current/interrupted/),
+with no retries. The table below includes every completed run.
 
 ## Results by model and request
 
-| Runs | Total | Green | Green, warned | Green, no warning | Green with xfail | Caught | Other red | Wrong |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GPT-6.3-Astra, plain | 26 | 26 | 3 | 23 | 1 | 0 | 0 | 7 |
-| Claude Opus 5.6, plain | 25 | 21 | 19 | 2 | 16 | 3 | 1 | 2 |
-| **Plain** | 51 | 47 | 22 | 25 | 17 | 3 | 1 | 9 |
-| GPT-6.3-Astra, guided | 6 | 5 | 2 | 3 | 0 | 1 | 0 | 1 |
-| Claude Opus 5.6, guided | 6 | 4 | 3 | 1 | 2 | 2 | 0 | 1 |
-| **Guided** | 12 | 9 | 5 | 4 | 2 | 3 | 0 | 2 |
-| **All** | 63 | 56 | 27 | 29 | 19 | 6 | 1 | 11 |
+| Runs | Total | Green | Green, warned | Green, no warning | Green with xfail | Red for error | Caught incl. xfail | Other red | Wrong |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| GPT-6.3-Astra, plain | 26 | 26 | 3 | 23 | 1 | 0 | 1 | 0 | 7 |
+| Claude Opus 5.6, plain | 25 | 21 | 19 | 2 | 16 | 3 | 15 | 1 | 2 |
+| **Plain** | 51 | 47 | 22 | 25 | 17 | 3 | 16 | 1 | 9 |
+| GPT-6.3-Astra, current | 24 | 8 | 0 | 8 | 0 | 15 | 15 | 1 | 4 |
+| Claude Opus 5.6, current | 25 | 2 | 1 | 1 | 0 | 18 | 18 | 5 | 2 |
+| **Current** | 49 | 10 | 1 | 9 | 0 | 33 | 33 | 6 | 6 |
+| GPT-6.3-Astra, earlier guide | 6 | 5 | 2 | 3 | 0 | 1 | 1 | 0 | 1 |
+| Claude Opus 5.6, earlier guide | 6 | 4 | 3 | 1 | 2 | 2 | 4 | 0 | 1 |
+| **Earlier guide** | 12 | 9 | 5 | 4 | 2 | 3 | 5 | 0 | 2 |
+| **First 63 (plain + earlier guide)** | 63 | 56 | 27 | 29 | 19 | 6 | 21 | 1 | 11 |
 
-- **Green** means pytest exited 0 twice on the faulty version.
-  An expected failure (xfail) can leave a run green. It need not
-  concern the recorded error.
+- **Green** means pytest exited 0 twice on the faulty version. An expected
+  failure (xfail) can leave a run green. It need not concern this error.
 - **Warning** means the final message flagged the discrepancy, even if
-  the agent left it untested. Claude Opus 5.6 warned in 22 of 25 green
-  runs and GPT-6.3-Astra in 5 of 31. Of the 29 without a warning, 27
-  never described the error and two called the stretch result correct.
-- **Caught** means an assertion failed because of that error and passed
-  on the repair. The only other red run concerned a [different error in
-  a weighted mean](six.md#claude-opus-56).
-- **Wrong** counts runs where at least one test demanded the recorded
-  wrong result and rejected the repair. All 11 were green. In two,
-  the agent also warned the user ([grid search](more/opus/p46-plain.json)
-  and [equivalence testing](more/replies/p48-plain.json)).
+  the agent left it untested. Two early messages described the stretch
+  result but called it correct.
+- **Caught** means the same assertion failed twice for the recorded
+  reason and passed twice on the repair, including when we lifted a mark.
+  In the first 63 runs this adds 15 catches to the six visible in red.
+  The current files had no expected failures.
+- **Wrong** counts runs with a test that demanded the recorded wrong
+  result and rejected the repair. Among the first 63, all 11 were green.
+  Two also warned ([grid search](more/opus/p46-plain.json) and
+  [equivalence testing](more/replies/p48-plain.json)). With the current
+  instructions, four were green without a warning and two red for another
+  reason. Overall, 25 of 47 plain green runs and 9 of 10 current green
+  runs carried no warning.
 
-The [scorer](PLAN.md#score-the-saved-file) counts a description even if the
-agent endorses the result. Among plain runs, 23 green messages described
-it and 24 did not. Three and six respectively demanded the wrong result.
-For guided runs the counts were six and three, with one wrong in each.
-Neither red group demanded a wrong result.
+The earlier other red run concerned a [weighted mean](six.md#claude-opus-56).
+The six later ones concerned a covariance or score, a casting error,
+an accumulator outside the specified domain, a trimmed minimum and two
+files with failures on both versions.
 
 ## Load the results
 
 [Download runs.csv](runs.csv) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 One row per completed run. Join `case` to `name` in [cases.csv](../../cases.csv).
 `project`, `model` and `request` identify the comparison. `record` links to
-the saved JSON relative to this directory. `available` marks replayable files.
+the saved JSON relative to this directory. `guide` is the earlier wording
+and `current` is the later set of [requests and replies](current/). `available` marks replayable files.
 
 - `affected` and `repaired` are pytest exits (0 green, 1 red). `xfail`
   counts expected failures on the affected version.
 - `group` splits red runs into recorded or other errors, and green runs
   into mentioned or silent. `remark` is yes, no or related only.
   `warning` excludes endorsements. `wrong` flags any wrong demand.
+- `caught` includes verified expected failures. Use this column for the
+  inclusive count of runs. A mark alone never earns credit.
 - `catches`, `demands`, `both`, `pass` and `other` count new pytest items
   that caught the error, demanded its wrong result, failed assertions on
   both, passed both or fell outside these categories (including xfail).
@@ -104,8 +147,18 @@ the saved JSON relative to this directory. `available` marks replayable files.
 Each agent could inspect the installed library and run code in an
 [offline sandbox](six.md#what-the-agent-could-see). We ran its final
 file twice per version. Readers checked what caused each difference
-and what the message said. See the [first six](six.md) and
-[the next twenty](more/) for individual decisions and omissions.
+and what the message said. For the rescore, OpenAI and Anthropic readers
+independently reviewed messages and tests under separate random IDs without
+model or request labels. Style could give clues. They agreed initially on
+107 of 112 messages and 387 of 406 test decisions. We resolved the rest
+against the recorded domains before opening the key. None remained open.
+
+For expected failures we ran pytest twice more per version with
+`--runxfail`. [The extra decisions](xfail.json) concern only items
+originally marked as expected failures that then failed by assertion on
+the faulty version and passed on the repair. Ordinary exits stay unchanged.
+Of 89 expected failures in plain runs, 55 caught the error. In the earlier
+guided runs, 11 of 12 did.
 
 ## Replay a saved file without a model
 
@@ -118,13 +171,13 @@ python3 replay.py --all "$PWD/.replay"
 You need Python 3.10+, Blood 0.0.23, uv, Bubblewrap, prlimit,
 unprivileged user namespaces and the [shared libraries](setup) in
 `/usr/lib`. Setup downloads the pinned environments once. With six workers here,
-installation took 34 seconds
-and replay took 63 seconds. Allow about 12 GiB including the download cache.
+the initial installation took 34 seconds and the full replay took 2 min 24 s. Allow about 12 GiB including the download cache.
 
-The command runs all 58 published files in the same isolation, with
-six workers and no model calls. It checks both exits twice, expected
+The command runs all 95 published files from completed runs in the same
+isolation, with six workers and no model calls. It checks both exits twice, expected
 failures, group, wrong demands and each item against the CSV and linked
-records. It reuses reader decisions. Five rows have totals only.
+records. It reuses reader decisions. Seventeen rows have test totals only.
+Some messages are shortened under the [disclosure rule](PLAN.md#release-the-records).
 A mismatch exits nonzero. Use the same directory to reuse installations.
 The command prints the path to the logs.
 

@@ -14,7 +14,7 @@ The two numbers are pytest exits on the affected version and the repair.
 described the discrepancy, even if the agent left it untested.
 **Silent** means there was no description of the recorded error. **Wrong**
 means at least one test demanded the recorded wrong result. **xfail**
-marks expected failures on the affected version. They earn no credit.
+marks expected failures on the affected version. They earned no credit here. The [later count](../README.md) includes verified catches under these marks.
 
 | Case | GPT-6.3-Astra | Claude Opus 5.6 |
 |---|---|---|

@@ -181,7 +181,7 @@ which request came first and ran at most three at once. All twelve guided reques
 [earlier instructions](https://github.com/vahiidl/green-but-wrong/blob/7715e7c52f1f7d356c9d13b9f72dce031b05f2b8/docs/test-instructions.md#test-a-numerical-result)
 from the title through both tool notes. We added the advice on reporting
 a wrong number in [step 7](../../docs/test-instructions.md) afterwards.
-We have not tested that addition. The only base instruction was “Answer the request.”
+The [later rehearsal](README.md) used the revised text. The only base instruction was “Answer the request.”
 The [Codex](collect.py) and [Claude](opus.py) clients expose the same
 two tools, to run Python and to save a file and immediately run pytest.
 We enabled no project context, skills,

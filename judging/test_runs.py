@@ -1,6 +1,8 @@
 """Recount the published runs and check the numbers a visitor sees."""
 from collections import Counter
 import csv
+import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -8,6 +10,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "judging/run"
+spec = importlib.util.spec_from_file_location("paired", RUN / "paired.py")
+paired = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(paired)
 
 
 def totals(rows):
@@ -16,6 +21,7 @@ def totals(rows):
     return [len(rows), len(green), warned, len(green) - warned,
             sum(int(r["xfail"]) > 0 for r in green),
             sum(r["group"] == "red-recorded" for r in rows),
+            sum(r["caught"] == "true" for r in rows),
             sum(r["group"] == "red-other" for r in rows),
             sum(r["wrong"] == "true" for r in rows)]
 
@@ -29,12 +35,23 @@ class PublishedRuns(unittest.TestCase):
     def test_records(self):
         with (ROOT / "cases.csv").open() as f:
             projects = {r["name"]: r["project"] for r in csv.DictReader(f)}
-        self.assertEqual(len(self.rows), 63)
-        self.assertEqual(len({r["record"] for r in self.rows}), 63)
-        self.assertEqual(len({(r["case"], r["model"], r["request"]) for r in self.rows}), 63)
+        reviews = json.loads((RUN / "xfail.json").read_text())
+        self.assertEqual(set(reviews), {r["record"] for r in self.rows
+                                        if r["available"] == "yes" and int(r["xfail"])})
+        plain = {r["case"]: json.loads((RUN / r["record"]).read_text())["request"]
+                 for r in self.rows if r["request"] == "plain"}
+        self.assertEqual(len(plain), 26)
+        self.assertEqual(Counter(r["request"] for r in self.rows), dict(plain=51, guide=12, current=49))
+        self.assertEqual(len({r["record"] for r in self.rows}), 112)
+        self.assertEqual(len({(r["case"], r["model"], r["request"]) for r in self.rows}), 112)
         for r in self.rows:
             with self.subTest(record=r["record"]):
                 d = json.loads((RUN / r["record"]).read_text())
+                if r["request"] == "current":
+                    prefix = plain[r["case"]] + "\n\n"
+                    self.assertTrue(d["request"].startswith(prefix))
+                    self.assertEqual(hashlib.sha256(d["request"][len(prefix):].encode()).hexdigest(),
+                                     "c5409ae6da6f5dcceb5736fd86783161efcbf08ef729b326821159b14a3bbbc3")
                 self.assertEqual(projects[r["case"]], r["project"])
                 self.assertEqual(r["available"], "no" if d.get("availability") else "yes")
                 self.assertEqual(r["request"], Path(r["record"]).stem.split("-")[-1])
@@ -47,6 +64,12 @@ class PublishedRuns(unittest.TestCase):
                     self.assertEqual(d["group"], r["group"])
                     self.assertEqual(d["warning"], r["warning"] == "yes")
                 if "verdicts" in d:
+                    extra = reviews.get(r["record"], {})
+                    for node, decision in extra.items():
+                        self.assertEqual(d["verdicts"][node], "inactive")
+                        self.assertTrue(decision.startswith(("Catch.", "Other.")))
+                    caught = int(r["catches"]) > 0 or any(v.startswith("Catch.") for v in extra.values())
+                    self.assertEqual(r["caught"], str(caught).lower())
                     counts = Counter()
                     for node, value in d["verdicts"].items():
                         if value.startswith("check-"):
@@ -58,34 +81,52 @@ class PublishedRuns(unittest.TestCase):
                                  [counts[k] for k in ("catch", "wrong", "pass", "both", "other")])
                 self.assertEqual(r["wrong"], str(bool(counts["wrong"])).lower())
 
+    def test_paired_cases(self):
+        # Four complete cases, two in one project. The fifth lacks one cell.
+        rows = []
+        for i, project in enumerate("AABCD"):
+            for model in paired.MODELS:
+                for arm in paired.ARMS:
+                    rows.append(dict(case=i, project=project, model=model, request=arm,
+                                     group="green-silent", warning="no", affected="0", wrong="false",
+                                     caught=str(i < 2 and arm == "current").lower()))
+        results = list(paired.compare(rows[:-1]))
+        self.assertEqual(results[1][1:6], (4, 3, 0, 4, .5))
+        self.assertAlmostEqual(results[1][-1][1], .5 + .375 * 4.302653)
+        self.assertIsNone(results[2][-1])
+
     def test_published_counts(self):
         page = (RUN / "README.md").read_text()
         expected = []
-        for arm in ("plain", "guide"):
+        for arm in ("plain", "current", "guide"):
             rows = [r for r in self.rows if r["request"] == arm]
-            for model in ("GPT-6.3-Astra", "Claude Opus 5.6"):
+            for model in paired.MODELS:
                 expected.append(totals([r for r in rows if r["model"] == model]))
             expected.append(totals(rows))
-        expected.append(totals(self.rows))
+        earlier = [r for r in self.rows if r["request"] != "current"]
+        expected.append(totals(earlier))
         table = [list(map(int, cells.split("|"))) for cells in
                  re.findall(r"^\|[^|]+\|([ 0-9|]+)\|$", page, re.M)]
         self.assertEqual(table, expected)
-        cases = len({r["case"] for r in self.rows})
+        for label, n, g, plain, current, mean, interval in paired.compare(self.rows):
+            self.assertEqual((n, g), (22, 12))
+            limits = " to ".join(f"{100*x:+.1f}" for x in interval) if interval else "—"
+            self.assertIn(f"| {label} | {plain} | {current} | {100*mean:+.1f} | {limits} |", page)
+        cases = len({r["case"] for r in earlier})
         total, green, _, quiet = expected[-1][:4]
-        wrong = sum(r["affected"] == "0" and r["warning"] == "no" and r["wrong"] == "true"
-                    for r in self.rows)
-        for file in ("README.md", "judging/README.md", "judging/run/README.md", "site/index.html"):
+        for file in ("README.md", "judging/README.md", "site/index.html"):
             text = (ROOT / file).read_text()
             if file.endswith("html"):
                 text = text.split('class="agent-runs split"')[1].split("</section>")[0]
                 text = re.sub("<[^>]+>", "", text)
                 numbers = [green, total, cases, quiet]
             else:
-                paragraphs = text.split("\n\n")
-                text = paragraphs[1] if file == "judging/run/README.md" else next(
-                    p.splitlines()[0] if file == "judging/README.md" else p
-                    for p in paragraphs if "](judging/run/README.md)" in p or "](run/)" in p)
+                text = next(p.splitlines()[0] if file == "judging/README.md" else p
+                            for p in text.split("\n\n") if "](judging/run/README.md)" in p or "](run/)" in p)
                 numbers = [cases, green, total, quiet]
-                if file == "judging/run/README.md":
-                    numbers += [wrong, quiet]
+                if file == "README.md":
+                    numbers.append(expected[-1][6])
+                if file == "judging/README.md":
+                    _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
+                    numbers += [before, 2*n, after, 2*n]
             self.assertEqual(list(map(int, re.findall(r"(?<![.\w-])\d+\b", text))), numbers, file)

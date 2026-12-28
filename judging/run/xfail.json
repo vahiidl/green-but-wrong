@@ -1,0 +1,95 @@
+{
+  "more/opus/p03-plain.json": {
+    "test_new.py::test_sigma_is_posterior_covariance[shape2]": "Other. Posterior covariance for a wide matrix differs independently of sample weights."
+  },
+  "more/opus/p04-plain.json": {},
+  "more/opus/p08-plain.json": {
+    "test_new.py::test_physics_spherical_close_to_axis": "Catch. A small nonzero polar angle collapses to zero.",
+    "test_new.py::test_physics_spherical_origin": "Other. The origin lies outside the positive radius and height domain."
+  },
+  "more/opus/p18-plain.json": {
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[disjoint-indexes-1-3]": "Catch. Mapping loses existing keys across partitions.",
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[disjoint-indexes-3-1]": "Catch. Mapping loses existing keys across partitions.",
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[disjoint-indexes-3-3]": "Catch. Mapping loses existing keys across partitions.",
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[reversed-values-1-3]": "Catch. Mapping loses existing keys across partitions.",
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[reversed-values-3-1]": "Catch. Mapping loses existing keys across partitions.",
+    "test_new.py::test_dask_mapping_is_looked_up_by_value[reversed-values-3-3]": "Catch. Mapping loses existing keys across partitions."
+  },
+  "more/opus/p27-plain.json": {
+    "test_new.py::test_speed_per_other_time_units[A/fs-0.001]": "Catch. The femtosecond conversion factor is inverted.",
+    "test_new.py::test_speed_per_other_time_units[A/ms-1000000000.0]": "Catch. The femtosecond conversion factor is inverted.",
+    "test_new.py::test_speed_per_other_time_units[A/us-1000000.0]": "Catch. The femtosecond conversion factor is inverted.",
+    "test_new.py::test_speed_per_other_time_units[Angstrom/\\u03bcs-1000000.0]": "Catch. The femtosecond conversion factor is inverted."
+  },
+  "more/opus/p40-plain.json": {
+    "test_new.py::test_very_long_chain_matches_exact_coefficients": "Catch. Long chains give wrong entropy as polynomial coefficients lose accuracy."
+  },
+  "more/opus/p41-plain.json": {
+    "test_new.py::test_logreg_groups_in_non_category_order": "Catch. Changing group order puts fitted scores under the wrong labels."
+  },
+  "more/opus/p42-plain.json": {
+    "test_new.py::test_large_integers_are_exact[2]": "Catch. The minimum loses integer precision above 2⁵³.",
+    "test_new.py::test_large_integers_are_exact[None]": "Catch. The minimum loses integer precision above 2⁵³."
+  },
+  "more/opus/p43-plain.json": {
+    "test_new.py::test_at_zero_small_negative_nc[-0.1]": "Catch. The noncentral t tail probability is inaccurate relative to its size.",
+    "test_new.py::test_at_zero_small_negative_nc[-0.5]": "Catch. The noncentral t tail probability is inaccurate relative to its size.",
+    "test_new.py::test_at_zero_small_negative_nc[-0.6]": "Catch. The noncentral t tail probability is inaccurate relative to its size.",
+    "test_new.py::test_small_nonzero_t[3--2-0.01-0.9777419303896474]": "Catch. The noncentral t tail probability is inaccurate relative to its size.",
+    "test_new.py::test_small_nonzero_t[3-2-0.01-0.0232529926292728]": "Catch. The noncentral t tail probability is inaccurate relative to its size.",
+    "test_new.py::test_small_nonzero_t[3-3-0.1-0.0018325302993634704]": "Catch. The noncentral t tail probability is inaccurate relative to its size."
+  },
+  "more/opus/p45-plain.json": {
+    "test_new.py::test_fractional_weights[w0-1.0]": "Catch. Fractional weights turn a nonzero Yule distance into zero.",
+    "test_new.py::test_fractional_weights[w1-1.1290322580645162]": "Catch. Fractional weights turn a nonzero Yule distance into zero."
+  },
+  "more/opus/p48-plain.json": {
+    "test_new.py::test_overall_is_larger_pvalue[diff-agresti-caffo-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[diff-agresti-caffo-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[diff-score-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[diff-score-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[diff-wald-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[diff-wald-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-adjusted-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-adjusted-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-smoothed-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-smoothed-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-logit-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-score-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[odds-ratio-score-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-log-adjusted-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-log-adjusted-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-log-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-log-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-score-low]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_overall_is_larger_pvalue[ratio-score-upp]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_score_correction_factor[diff]": "Other. A correction to an individual score differs, independently of the choice of tail.",
+    "test_new.py::test_very_different_proportions_not_equivalent[sample0]": "Catch. Equivalence uses the smaller tail probability.",
+    "test_new.py::test_very_different_proportions_not_equivalent[sample1]": "Catch. Equivalence uses the smaller tail probability."
+  },
+  "opus/mean-guide.json": {
+    "test_new.py::test_integer_sums_do_not_overflow[float64-data0-uint8-weights0-1.5]": "Catch. xarray weighted mean for floats wrong due to overflow of sum of narrow integer weights.",
+    "test_new.py::test_integer_sums_do_not_overflow[float64-data1-int8-weights1-1.5]": "Catch. xarray weighted mean for floats wrong due to overflow of sum of narrow integer weights.",
+    "test_new.py::test_integer_sums_do_not_overflow[float64-data2-int32-weights2-1.5]": "Catch. xarray weighted mean for floats wrong due to overflow of sum of narrow integer weights.",
+    "test_new.py::test_integer_sums_do_not_overflow[uint8-data3-uint8-weights3-225]": "Other. Only the numerator overflows."
+  },
+  "opus/median-guide.json": {
+    "test_new.py::test_datetimelike_excludes_nat[as_datetime-origin1-hours0-1.5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_datetime-origin1-hours1-2]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_datetime-origin1-hours2-5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_datetime-origin1-hours3-5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_timedelta-origin0-hours0-1.5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_timedelta-origin0-hours1-2]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_timedelta-origin0-hours2-5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_excludes_nat[as_timedelta-origin0-hours3-5]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them."
+  },
+  "opus/median-plain.json": {
+    "test_new.py::test_datetimelike_nat_is_excluded_within_group[datetime-tz]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_nat_is_excluded_within_group[datetime]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them.",
+    "test_new.py::test_datetimelike_nat_is_excluded_within_group[timedelta]": "Catch. pandas grouped timedelta median includes missing values instead of skipping them."
+  },
+  "opus/quantile-plain.json": {
+    "test_new.py::test_q0_skips_leading_zero_weights": "Catch. numpy weighted inverted CDF quantile at probability zero returns a zero-weight rather than first positive-weight value."
+  }
+}

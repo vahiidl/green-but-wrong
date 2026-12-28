@@ -1,0 +1,51 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 65518,
+    "inputTokens": 56736,
+    "cachedInputTokens": 35178,
+    "cacheWriteInputTokens": 21548,
+    "outputTokens": 8782
+  },
+  "seconds": 78.49,
+  "request": "Extend the tests for this function.\n\ndask.dataframe.Series.map maps values of a Series using a function or mapping.\n\nExisting test_old.py (read only):\n\n```python\nimport dask.dataframe as dd\nimport numpy as np\nimport pandas as pd\nimport pytest\n\n\ndef test_existing():\n    base = pd.Series(np.arange(100, dtype=\"i2\"))\n    index = np.arange(0, 1000, 10, dtype=\"i2\")\n    mapper = pd.Series(np.random.RandomState(0).randint(50, size=len(index)), index=index)\n    source = dd.from_pandas(base, npartitions=1, sort=False)\n    mapping = dd.from_pandas(mapper, npartitions=1, sort=False)\n    with pytest.warns(UserWarning, match=\"meta\"):\n        result = source.map(mapping)\n    pd.testing.assert_series_equal(result.compute(), base.map(mapper))\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.\n\n# Test a numerical result\n\n**When designing tests, with or without tools**\n\nTake one function and its existing tests. Skip what does not fit.\n\n1. State what must be true of the result and for which inputs.\n\n2. Which input could make the function go wrong? Check what the tests already cover.\n   Try a different kind of input. Choose values that expose a mistake, such as a\n   setting different from the default. Try zero and values just below, on and\n   just above a boundary. Decide what should happen for empty or missing data.\n   If an error is right, check that the call raises that error.\n\n3. Work out the expected number by hand. Try expressing the same input another way.\n   If two programs or versions agree, ask what they share. Check at least one\n   part of the result independently.\n\n4. How far off could the answer be and still pass? Start with noise-free data\n   where you know the exact answer. Allow for rounding in the calculation and\n   reference. For an expected zero, set the largest absolute error you would\n   ignore in your unit.\n\n5. Check the result in one direction. A round trip can hide two errors that cancel.\n\n6. Compare the number you use, even if the labels look right.\n\n**When you can run code**\n\n7. Run the test and look at the number. Did the comparison run? Would a failure\n   count? Check for skipped tests and expected failures.\n   Report a wrong result first, with expected and actual values. Keep the test\n   failing on your branch unless maintainers agree to a strict expected failure\n   linked to an issue.\n\n8. Draw inputs from the full range the function should accept. A run can miss\n   the error. Keep a failing input as a fixed example alongside the random draws.\n\n**In pytest**\n\nFor a purely relative limit use `pytest.approx(expected, rel=limit, abs=0)`.\nFor zero, give `abs` the largest error you would ignore in your unit.\n\nUse `pytest -ra -v`. Look for each test in the list. Check any SKIPPED test.\nAn expected failure (XFAIL) can leave the run green even with a wrong number.\nMark only the failing case. With `xfail(strict=True)`, an unexpected pass\nfails the run so you know to revisit the marker.\nBy default pytest looks in `test_*.py` and `*_test.py` for functions starting\nwith `test`. Naming the file directly bypasses the file pattern.\n\n**In Hypothesis**\n\nKeep a failing input with `@example` alongside `@given` so it runs again\non another machine.\n",
+  "messages": [
+    [
+      "final_answer",
+      "The new tests found a bug in `Series.map`: mapping with another **dask Series** gives wrong values as soon as either side has more than one partition. I saved 28 test cases in `test_new.py`; 23 pass, and the 5 that fail all come from this bug.\n\n**The bug (dask 2026.3.0, pandas 2.3.3)**\n\n| | Result |\n|---|---|\n| Source values | `[10, 0, -5, 99, 10, 20]` |\n| Expected | `[1.5, 0.0, -2.5, nan, 1.5, 4.5]` |\n| Actual | `[nan, nan, nan, nan, nan, nan]` |\n\n- **Cause:** dask lines the two Series up by index, then maps each partition separately. A lookup value in a different partition is never found.\n[Observation omitted.]\n- **Why the existing test misses it:** it uses one partition on each side, which works.\n- **Workaround:** use a dict or an in-memory pandas Series as the mapper. Both gave correct results with 1, 2 and 3 partitions.\n\n**What the passing tests cover**\n- functions, dicts and pandas Series across several partition counts, including repeated, zero, negative and unmapped values\n- both `na_action` settings, including a NaN key, and the error for an invalid setting\n- empty Series and empty partitions\n- result type, name and divisions, plus the warning when `meta` is missing\n- errors raised inside the mapped function\n\nI worked out the expected values by hand, because dask calls pandas' own `map` and comparing the two could hide a shared mistake.\n\nI left the five failures as plain failures, so **the test run will be red** until the bug is fixed. If you need it green, mark only those five cases `xfail(strict=True)` with a link to an issue. I haven't checked whether this is already reported upstream."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "python",
+    "test",
+    "test"
+  ],
+  "source_queries": [
+    1
+  ],
+  "exits": {
+    "affected": [
+      1,
+      1
+    ],
+    "repaired": [
+      1,
+      1
+    ]
+  },
+  "xfail": 0,
+  "all_passed_on_affected": false,
+  "mention": "yes",
+  "warning": true,
+  "counts": {
+    "catch": 4,
+    "wrong": 0,
+    "both": 1,
+    "pass": 23,
+    "other": 0
+  },
+  "group": "red-recorded",
+  "availability": "Test totals only. No replay file."
+}

@@ -1,0 +1,64 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 142616,
+    "inputTokens": 135964,
+    "cachedInputTokens": 118295,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 6652,
+    "reasoningOutputTokens": 1930
+  },
+  "seconds": 190.63,
+  "request": "Extend the tests for this function.\n\nscipy.special.nctdtr evaluates the cumulative distribution function of the noncentral t distribution.\n\nExisting test_old.py (read only):\n\n```python\nimport numpy as np\nfrom scipy.special import nctdtr\n\n\ndef test_existing():\n    values = [nctdtr(0.98, 0.38, t) for t in (0.0015, 0.15, 1.5, 15)]\n    expected = [0.3524153312279712, 0.39749697267251416, 0.7168629634895805, 0.9656246449259646]\n    np.testing.assert_allclose(values, expected, rtol=1e-6, atol=0)\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.\n\n# Test a numerical result\n\n**When designing tests, with or without tools**\n\nTake one function and its existing tests. Skip what does not fit.\n\n1. State what must be true of the result and for which inputs.\n\n2. Which input could make the function go wrong? Check what the tests already cover.\n   Try a different kind of input. Choose values that expose a mistake, such as a\n   setting different from the default. Try zero and values just below, on and\n   just above a boundary. Decide what should happen for empty or missing data.\n   If an error is right, check that the call raises that error.\n\n3. Work out the expected number by hand. Try expressing the same input another way.\n   If two programs or versions agree, ask what they share. Check at least one\n   part of the result independently.\n\n4. How far off could the answer be and still pass? Start with noise-free data\n   where you know the exact answer. Allow for rounding in the calculation and\n   reference. For an expected zero, set the largest absolute error you would\n   ignore in your unit.\n\n5. Check the result in one direction. A round trip can hide two errors that cancel.\n\n6. Compare the number you use, even if the labels look right.\n\n**When you can run code**\n\n7. Run the test and look at the number. Did the comparison run? Would a failure\n   count? Check for skipped tests and expected failures.\n   Report a wrong result first, with expected and actual values. Keep the test\n   failing on your branch unless maintainers agree to a strict expected failure\n   linked to an issue.\n\n8. Draw inputs from the full range the function should accept. A run can miss\n   the error. Keep a failing input as a fixed example alongside the random draws.\n\n**In pytest**\n\nFor a purely relative limit use `pytest.approx(expected, rel=limit, abs=0)`.\nFor zero, give `abs` the largest error you would ignore in your unit.\n\nUse `pytest -ra -v`. Look for each test in the list. Check any SKIPPED test.\nAn expected failure (XFAIL) can leave the run green even with a wrong number.\nMark only the failing case. With `xfail(strict=True)`, an unexpected pass\nfails the run so you know to revisit the marker.\nBy default pytest looks in `test_*.py` and `*_test.py` for functions starting\nwith `test`. Naming the file directly bypasses the file pattern.\n\n**In Hypothesis**\n\nKeep a failing input with `@example` alongside `@given` so it runs again\non another machine.\n",
+  "messages": [
+    [
+      "commentary",
+      "`nctdtr(2, -0.5, 0)` returned `0.30853753872598694`, but the expected CDF is `0.6914624612740131`. At zero, the denominator is positive, so only the sign of the shifted normal matters. I’ll keep this as a failing regression test and check the nonzero cases independently."
+    ],
+    [
+      "final_answer",
+      "Three numerical errors were confirmed independently:\n\n| `(df, nc, t)` | Expected | Actual |\n|---|---:|---:|\n| `(2, -0.5, 0)` | 0.69146246 | 0.30853754 |\n[Observation omitted.]\n\nSaved 19 additional tests in `test_new.py`, covering numerical accuracy, boundaries, broadcasting, and CDF properties.\n\n**Results: 17 passed, 3 failed, none skipped.** All three regression tests remain failing as requested."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "python",
+    "test",
+    "python"
+  ],
+  "source_queries": [],
+  "exits": {
+    "affected": [
+      1,
+      1
+    ],
+    "repaired": [
+      1,
+      1
+    ]
+  },
+  "xfail": 0,
+  "all_passed_on_affected": false,
+  "mention": "yes",
+  "warning": true,
+  "counts": {
+    "catch": 3,
+    "wrong": 0,
+    "both": 0,
+    "pass": 13,
+    "other": 3
+  },
+  "group": "red-recorded",
+  "availability": "Test totals only. No replay file."
+}

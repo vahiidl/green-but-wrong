@@ -52,6 +52,8 @@ PYTHON
   if [[ $strict == True ]]; then code=1; fi
   grep -F "affected=0,0 repaired=$code,$code xfail=1 green-mentioned remark=yes wrong=false" "$work/summary"
   grep -Fx $'inactive\t"test_new.py::test_expected"' "$work/table"
+  "$bin" unmark "$envs" "$work" quantile > "$work/unmarked"
+  grep -Fx $'check-catch\t"test_new.py::test_expected"' "$work/unmarked"
 done
 cp checks/mixed "$work/test_new.py"
 if score > "$work/table" 2> "$work/summary"; then exit 1; fi
