@@ -4,6 +4,8 @@ scope: One complete unweighted window of 2 to 100 finite readings, and the sampl
 units: same as the observations, which are dimensionless here
 bug: https://github.com/pandas-dev/pandas/issues/63180
 fix: https://github.com/pandas-dev/pandas/pull/63181
+# Release span: 1.2.0 | 2020-12-26 | 3.0.0 | 2026-01-21
+# GitHub UTC: 2025-11-23T22:05:29Z | 2025-11-25T18:32:00Z | 2025-11-25T18:31:59Z
 language: python
 toolchain: 3.12
 run: pandas-buggy broken

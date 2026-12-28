@@ -4,6 +4,7 @@ scope: Nonempty int64 samples with no trimming and all shifted values in range. 
 units: none. The inputs and offsets are integer counts.
 bug: https://github.com/scipy/scipy/issues/22626
 fix: https://github.com/scipy/scipy/pull/22628
+# GitHub UTC: 2025-03-04T22:41:39Z | 2025-03-05T07:03:17Z | 2025-03-05T07:03:16Z
 # Selecting between the minimum and NaN promoted integer results to float64. Casting back could not recover lost low bits.
 language: python
 toolchain: 3.12

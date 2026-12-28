@@ -4,6 +4,7 @@ scope: Real images of up to 20 by 20 pixels stored as float64 or integers, defau
 units: none. The pixels are dimensionless and the unscaled transforms sum pixel amplitudes.
 bug: https://github.com/numpy/numpy/issues/27159
 fix: https://github.com/numpy/numpy/pull/27471
+# GitHub UTC: 2024-08-09T17:57:31Z | 2024-09-28T16:59:00Z | 2024-09-29T00:02:15Z
 language: python
 toolchain: 3.12
 run: numpy-2.1.1 broken

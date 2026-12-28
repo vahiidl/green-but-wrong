@@ -4,6 +4,8 @@ scope: Unweighted proportional odds logistic regression with three ordered level
 units: Dimensionless.
 bug: https://github.com/easystats/performance/issues/803
 fix: https://github.com/easystats/performance/pull/804
+# Release span: 0.1.0 | 2019-04-24 | 0.14.0 | 2025-05-22
+# GitHub UTC: 2025-03-20T20:38:35Z | 2025-03-21T14:30:09Z | 2025-03-21T14:30:08Z
 language: r
 toolchain: https://github.com/cran/performance
 run: performance-0.13.0 broken 538ce30636a5b2377510782fdff9d364448ca449

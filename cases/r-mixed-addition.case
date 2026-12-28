@@ -4,6 +4,7 @@ scope: Finite quarter steps and small integers in a single cell. Operand order c
 units: Both addends and the result have the same units.
 bug: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d
+# GitHub UTC: none | none | 2026-12-12T06:12:05Z
 language: r
 toolchain: https://github.com/HenrikBengtsson/matrixStats
 run: r-mixed-addition-before broken e93156780b17468b6aa63b91cd61f7869984c830

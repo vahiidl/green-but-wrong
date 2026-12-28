@@ -5,6 +5,7 @@ scope: A nonempty finite sample with one output, stored as float64, float32 or i
 units: none. Errors here are dimensionless. Absolute errors retain the response unit.
 bug: https://github.com/scikit-learn/scikit-learn/pull/30787
 fix: https://github.com/scikit-learn/scikit-learn/pull/30787
+# GitHub UTC: 2025-02-08T10:34:05Z | 2025-06-12T09:03:54Z | 2025-06-12T09:03:54Z
 language: python
 toolchain: 3.12
 run: sklearn-buggy broken

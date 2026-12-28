@@ -4,6 +4,8 @@ scope: Latitude 40° N, longitude 80° W, fixed UTC−05, hourly local inputs in
 units: local calendar day as YYYYMMDD
 bug: https://github.com/pvlib/pvlib-python/issues/2238
 fix: https://github.com/pvlib/pvlib-python/pull/2820
+# Release span: 0.11.1 | 2024-09-26 | 0.16.0 | 2026-09-26
+# GitHub UTC: 2024-10-04T13:56:12Z | 2026-07-16T15:29:11Z | 2026-07-16T15:29:10Z
 language: python
 toolchain: 3.12
 run: pvlib-buggy broken

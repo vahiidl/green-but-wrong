@@ -4,6 +4,7 @@ scope: One channel, one input equal to its running mean, unit scale and variance
 units: Dimensionless activation, in the same units as the shift.
 bug: https://github.com/mlpack/mlpack/issues/2561
 fix: https://github.com/mlpack/mlpack/pull/2999
+# GitHub UTC: 2020-08-11T06:59:13Z | 2021-06-28T20:35:33Z | 2021-06-28T20:35:33Z
 # Never tried a nonzero shift. BatchNormSerializationTest reloaded XML, JSON
 # and binary models, but training left all ten scales at 1 and shifts at 0.
 # Reset wrote those same values, so all 2,008 assertions passed on both pins.

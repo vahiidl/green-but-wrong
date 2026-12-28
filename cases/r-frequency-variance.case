@@ -5,6 +5,7 @@ scope: At least two distinct readings with positive integer counts that total at
 units: Squared sample units. Frequencies are counts.
 bug: https://github.com/HenrikBengtsson/matrixStats/issues/72
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0
+# GitHub UTC: 2015-10-08T10:38:54Z | 2015-10-09T19:37:08Z | 2015-10-09T19:00:38Z
 language: r
 toolchain: https://github.com/HenrikBengtsson/matrixStats
 run: r-frequency-variance-before broken d4bbd78689dd0ad2b30faf559a06c996e6971f7a

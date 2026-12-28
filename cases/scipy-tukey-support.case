@@ -4,6 +4,7 @@ scope: Location zero, and a float64 scale and positive shape.
 units: none. These standardized observations and scale factors are dimensionless.
 bug: https://github.com/scipy/scipy/issues/21369
 fix: https://github.com/scipy/scipy/pull/21371
+# GitHub UTC: 2024-08-12T20:26:36Z | 2024-08-18T04:35:32Z | 2024-08-18T04:35:31Z
 language: python
 toolchain: 3.12
 run: scipy-1.14.1 broken

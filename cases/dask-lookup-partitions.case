@@ -5,6 +5,7 @@ scope: Each order row buys one item. The price list has a price in whole cents f
 units: cents, for the whole order
 bug: https://github.com/dask/dask/issues/12426
 fix: https://github.com/dask/dask/pull/12432
+# GitHub UTC: 2026-05-29T14:50:19Z | 2026-06-01T23:20:56Z | 2026-06-01T23:20:55Z
 language: python
 toolchain: 3.12
 run: dask-202603 broken

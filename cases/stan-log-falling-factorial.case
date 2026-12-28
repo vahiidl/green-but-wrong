@@ -4,6 +4,8 @@ scope: A whole number x from 1 to 20 passed as double, and an integer count from
 units: Natural log of a dimensionless count of ordered selections.
 bug: https://github.com/stan-dev/math/issues/161
 fix: https://github.com/stan-dev/math/pull/189
+# Release span: 2.5.0 | 2014-10-20 | 2.10.0 | 2016-06-15
+# GitHub UTC: 2015-08-31T15:59:34Z | 2016-04-06T02:31:28Z | 2016-04-06T02:31:27Z
 language: cplusplus
 run: stan-2.9.0 broken 81dfdb6df64ebfeb730c9a057f567de33e32adf7
 run: stan-2.10.0 holds 0bf24b5f3655c8c79d8a6510d0da60dffaa496c3

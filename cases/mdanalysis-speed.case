@@ -4,6 +4,8 @@ scope: Nonnegative binary64 speeds in Å/fs whose product with 1000 is finite.
 units: Å/ps
 bug: https://github.com/MDAnalysis/mdanalysis/issues/5051
 fix: https://github.com/MDAnalysis/mdanalysis/pull/5053
+# Release span: 0.16.0 | 2017-04-10 | 2.10.0 | 2025-10-17
+# GitHub UTC: 2025-05-27T12:28:41Z | 2025-10-14T17:00:00Z | 2025-10-14T16:59:58Z
 language: python
 toolchain: 3.12
 run: mdanalysis-buggy broken

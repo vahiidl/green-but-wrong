@@ -4,6 +4,7 @@ scope: Float64 normals with mean from 0.1 to 0.9 and standard deviation from 0.0
 units: Same as the observations.
 bug: https://github.com/JuliaStats/Distributions.jl/issues/1726
 fix: https://github.com/JuliaStats/Distributions.jl/pull/1727
+# GitHub UTC: 2023-05-23T08:30:37Z | 2023-06-19T22:26:22Z | 2023-06-19T13:58:46Z
 language: julia
 toolchain: julia:1.9.4-bookworm@sha256:e4356f2b4e91401f693d0f4e471ac14ec5e5145829f40a0d9fd94914628509c7
 run: distributions-before broken 0.25.95

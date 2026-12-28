@@ -4,6 +4,7 @@ scope: Finite float64 readings, or integers whose absolute products with the wei
 units: none. Values are dimensionless and weights count occurrences.
 bug: https://github.com/pydata/xarray/issues/11867
 fix: https://github.com/pydata/xarray/pull/11868
+# GitHub UTC: 2026-11-10T18:55:01Z | 2026-11-18T19:12:55Z | 2026-11-18T19:12:54Z
 language: python
 toolchain: 3.13
 

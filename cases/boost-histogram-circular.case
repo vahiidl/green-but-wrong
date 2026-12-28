@@ -4,6 +4,7 @@ scope: Increasing edges, and bin positions from zero up to, but not including, t
 units: axis coordinate units, the same as the bin edges
 bug: https://github.com/boostorg/histogram/pull/438
 fix: https://github.com/boostorg/histogram/commit/980e774cee404c9394146107db08200d83d30711
+# GitHub UTC: 2026-07-23T18:17:48Z | 2026-07-30T09:08:57Z | 2026-07-30T09:08:56Z
 language: cplusplus
 run: circular-before broken 5f7828d24c5e0e4b8dd7333c7f343122939d5793
 run: circular-after holds 980e774cee404c9394146107db08200d83d30711

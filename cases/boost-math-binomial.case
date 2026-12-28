@@ -4,6 +4,7 @@ scope: A nonnegative integer trial count and a success probability in [0, 1]. Th
 units: none, the rule compares probabilities and the example counts successes
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
+# GitHub UTC: 2026-11-01T00:21:10Z | 2026-11-01T16:56:05Z | 2026-11-01T16:56:03Z
 # The earlier formula returned floor(np), the middle of three candidate integers.
 language: cplusplus
 run: math-1606-before broken e52e4c485f32e0845e48c078f0efbfb49d5cee29

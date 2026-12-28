@@ -4,6 +4,7 @@ scope: A SMILES string of 2 to 120 consecutive uppercase C atoms with implicit h
 units: bits
 bug: https://github.com/rdkit/rdkit/pull/9657
 fix: https://github.com/rdkit/rdkit/pull/9657
+# GitHub UTC: 2026-10-01T09:14:29Z | 2026-10-12T11:30:04Z | 2026-10-12T11:30:04Z
 language: python
 toolchain: 3.12
 run: rdkit-before broken

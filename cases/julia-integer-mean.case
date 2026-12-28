@@ -4,6 +4,7 @@ scope: Two to four multiples of 2^61 with magnitude at most 2^62. Arbitrary Int6
 units: Same units as the observations.
 bug: https://github.com/JuliaStats/Statistics.jl/issues/22
 fix: https://github.com/JuliaStats/Statistics.jl/pull/25
+# GitHub UTC: 2020-02-03T13:24:05Z | 2020-05-01T14:58:05Z | 2020-04-14T09:27:31Z
 # An integer sum could overflow before division even when the floating-point mean was representable.
 language: julia
 toolchain: julia:1.4.2-buster@sha256:3f4d08674f5a9b330123df5e1951f8f49410ce43398522da02cca866f2c78f7a

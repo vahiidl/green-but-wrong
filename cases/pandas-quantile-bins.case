@@ -5,6 +5,7 @@ scope: At least three equally spaced numbers, stored as integers, float32 or flo
 units: none, a count of observations
 bug: https://github.com/pandas-dev/pandas/issues/59355
 fix: https://github.com/pandas-dev/pandas/pull/59409
+# GitHub UTC: 2024-07-30T15:35:25Z | 2024-08-09T17:23:24Z | 2024-08-09T17:23:23Z
 language: python
 toolchain: 3.12
 run: pandas-buggy broken

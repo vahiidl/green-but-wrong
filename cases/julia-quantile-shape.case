@@ -4,6 +4,7 @@ scope: Nonempty finite samples with alpha 0, beta 1 and probabilities from 0 to 
 units: Sample units. The probability and interpolation settings are dimensionless.
 bug: https://github.com/JuliaStats/Statistics.jl/issues/204
 fix: https://github.com/JuliaStats/Statistics.jl/pull/205
+# GitHub UTC: 2026-05-14T11:20:25Z | 2026-05-15T07:56:55Z | 2026-05-15T07:56:54Z
 language: julia
 toolchain: julia:1.11.7-bookworm@sha256:8b0ad8e6d29ed3767dcbc838f778c1f092fd68b9f7f4ff9060ee3fac461c9269
 run: jl-shape-before broken ad4a0cd12d0abd0a8aed8469a2e71c63ace1773d

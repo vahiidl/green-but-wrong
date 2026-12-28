@@ -4,6 +4,8 @@ scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all th
 units: Natural log odds, dimensionless.
 bug: https://github.com/scverse/scanpy/pull/2589
 fix: https://github.com/scverse/scanpy/pull/2589
+# Release span: 1.0 | 2018-03-29 | 1.9.4 | 2023-08-24
+# GitHub UTC: 2023-08-03T13:59:24Z | 2023-08-07T15:56:53Z | 2023-08-07T15:56:53Z
 language: python
 toolchain: 3.11
 run: scanpy-1.9.3 broken

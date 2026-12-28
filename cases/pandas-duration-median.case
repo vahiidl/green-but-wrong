@@ -4,6 +4,7 @@ scope: One group with at least one observed duration, in whole seconds of magnit
 units: seconds
 bug: https://github.com/pandas-dev/pandas/issues/57926
 fix: https://github.com/pandas-dev/pandas/pull/57957
+# GitHub UTC: 2024-03-20T09:23:14Z | 2024-03-26T20:57:53Z | 2024-03-26T20:57:52Z
 language: python
 toolchain: 3.12
 run: pandas-buggy broken

@@ -4,6 +4,7 @@ scope: The same polar motion expressed in angular units, with the supplied refra
 units: radians for the refraction coefficient. Polar motion uses radians, degrees or arcseconds.
 bug: https://github.com/astropy/astropy/pull/17742
 fix: https://github.com/astropy/astropy/pull/17742
+# GitHub UTC: 2025-02-07T21:51:27Z | 2025-02-07T23:56:27Z | 2025-02-07T23:56:27Z
 language: python
 toolchain: 3.12
 run: astropy-7.0.1 broken

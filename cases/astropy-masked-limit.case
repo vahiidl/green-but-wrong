@@ -4,6 +4,7 @@ scope: MinMaxInterval with a mask and at least one finite unmasked pixel. No upp
 units: pixel counts. The upper limit has the same unit as the readings.
 bug: https://github.com/astropy/astropy/pull/17927
 fix: https://github.com/astropy/astropy/pull/17927
+# GitHub UTC: 2025-03-24T22:25:57Z | 2025-04-21T20:53:04Z | 2025-04-21T20:53:04Z
 language: python
 toolchain: 3.12
 run: astropy-7.0.1 broken

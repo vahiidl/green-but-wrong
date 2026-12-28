@@ -1,0 +1,96 @@
+/// Export from the checkout, without network access or Git history.
+namespace scicheck.dataset
+
+priv fn require(ok: bool, what: str) fails { scicheck.Broken } {
+    if !ok { fail scicheck.Broken { message: "Check cases.csv source: $what" } }
+}
+
+priv fn record(fields: Vec<str>) -> str {
+    let escaped: Vec<str> = []
+    for field in fields { escaped.push("\"${field.replace("\"", "\"\"")}\"") }
+    std.text.join(escaped, ",")
+}
+
+priv fn one(text: str, prefix: str) -> str fails { scicheck.Broken } {
+    let matches: Vec<str> = []
+    for line in text.lines() {
+        if line.starts_with(prefix) { matches.push(line.clone()) }
+    }
+    require(matches.len() == 1, "expected one line starting with $prefix")?
+    matches[0].clone()
+}
+
+priv fn link(cell: str) -> str fails { scicheck.Broken } {
+    let parts = cell.split("](")
+    require(parts.len() >= 2 && parts[1].contains(")"), cell)?
+    parts[1].split(")")[0].clone()
+}
+
+priv fn export_rows() -> str needs { std.sys.Fs } fails { std.sys.IoError, scicheck.Broken } {
+    let index = scicheck.read_input("../cases/README.md")?
+    let checks = scicheck.read_input("../docs/contracts.md")?
+    let first = scicheck.read_input("../judging/first-line/scores.csv")?
+    let quote = scicheck.read_input("../judging/quote/PLAN.md")?
+    let rows: Vec<str> = []
+    let names: Set<str> = Set.new()
+    let topic = ""
+    for line in index.lines() {
+        if line.starts_with("## ") { topic = line[3..line.len()].clone() }
+        if !line.starts_with("| [") { continue }
+        let cells = line.split("|")
+        require(cells.len() == 8 && !topic.is_empty(), line)?
+        let file = link(cells[1])?
+        let stem = file.split(".")[0].clone()
+        require(names.insert(stem.clone()) && line.contains("[case]($stem.case)"), file)?
+        let src = scicheck.read_input("../cases/$stem.case")?
+        let c = scicheck.parse_case(src)?
+        let review = one(checks, "| [$stem](")?.split("|")
+        require(review.len() == 6 && cells[6].contains("(${c.fix})"), stem)?
+        let fn_project = cells[2].split(" · ")
+        require(fn_project.len() == 2, stem)?
+        let project_lang = fn_project[1].trim().split(", ")
+        require(project_lang.len() == 2, stem)?
+        let marked = project_lang[0].clone()
+        let cohort = if marked.ends_with("†") { "after-v1.0" } else if marked.ends_with("*") { "v1.0-extra" } else { "original" }
+        let project = marked.replace(" \\*", "").replace(" †", "")
+        let language = project_lang[1].clone()
+        require(language.replace("C++", "cplusplus").lower() == c.language, file)?
+        let pins = scicheck.read_input("../cases/$file")?.split(" affected: ")
+        require(pins.len() == 2, file)?
+        let versions = pins[1].split("\n")[0].split(" | repaired: ")
+        let dates = one(src, "# GitHub UTC: ")?.split(": ")[1].split(" | ")
+        let span: Vec<str> = if src.contains("\n# Release span: ") {
+            one(src, "# Release span: ")?.split(": ")[1].split(" | ")
+        } else { ["", "", "", ""] }
+        require(versions.len() == 2 && dates.len() == 3 && span.len() == 4, stem)?
+        let report_type = if c.bug.contains("/issues/") { "issue" } else if c.bug.contains("/pull/") { "PR" } else { "commit" }
+        let miss = cells[5].trim().split("]")[0].replace("[", "")
+        let weights = if " ${c.rule.lower()}".contains(" weight") { "yes" } else { "no" }
+        let awaiting = if cells[6].contains("[not released yet]") { "yes" } else { "no" }
+        let input_trial = if first.contains("\n${c.name},") { "yes" } else { "no" }
+        let quote_trial = if quote.contains("\n- ${c.name}\n") { "yes" } else { "no" }
+        rows.push(record([stem, project, language, fn_project[0].trim().replace("`", ""),
+            topic.clone(), miss, weights, cohort, versions[0].clone(), versions[1].clone(), cells[3].trim().replace("`", ""),
+            cells[4].trim().replace("`", ""), c.rule, c.scope, "cases/$file", link(cells[5])?,
+            c.bug, report_type, c.fix, dates[0].replace("none", ""), dates[1].replace("none", ""), dates[2].clone(),
+            span[0].clone(), span[1].clone(), span[2].clone(), span[3].clone(),
+            link(review[1])?, review[3].trim().clone(), input_trial, quote_trial, awaiting]))
+    }
+    let files: u64 = 0
+    for entry in std.sys.Fs.list("../cases")? {
+        if entry.name.ends_with(".case") { files += 1 }
+    }
+    require(files == rows.len() && checks.split("\n| [").len() == files + 1, "case files, index and project checks must agree")?
+    rows.sort()
+    let header = "name,project,language,function_name,topic,miss,uses_weights,cohort,affected,repaired,wrong,right,rule,scope,test,old_check,report,report_type,fix,opened_utc,closed_utc,fixed_utc,first_affected,first_affected_date,first_repaired,first_repaired_date,manual,manual_note,input_trial,quote_trial,awaiting_release"
+    "$header\n${std.text.join(rows, "\n")}\n"
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, scicheck.Broken } {
+    std.sys.Stdio.write_out(export_rows()?)?
+}
+
+test "CSV keeps commas, quotes and empty fields" {
+    let fields: Vec<str> = ["two, values", "\"one\"", ""]
+    assert record(fields) == "\"two, values\",\"\"\"one\"\"\",\"\""
+}

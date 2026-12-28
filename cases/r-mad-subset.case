@@ -4,6 +4,7 @@ scope: Valid nonempty selections of finite values without weights, using scale f
 units: Same units as the observations.
 bug: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d
+# GitHub UTC: none | none | 2026-12-12T15:50:30Z
 language: r
 toolchain: https://github.com/HenrikBengtsson/matrixStats
 run: r-mad-subset-before broken 9e3c8acdd055454d7bbae337bfc462ad0b3a3e7f

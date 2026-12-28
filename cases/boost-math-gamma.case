@@ -4,6 +4,7 @@ scope: Shape one, and an exponential rate equal to the reciprocal of the scale. 
 units: reciprocal units of x, because integrating density over x gives a probability
 bug: https://github.com/boostorg/math/issues/1606
 fix: https://github.com/boostorg/math/pull/1607
+# GitHub UTC: 2026-11-01T00:21:10Z | 2026-11-01T16:56:05Z | 2026-11-01T16:56:03Z
 language: cplusplus
 run: math-1606-before broken e52e4c485f32e0845e48c078f0efbfb49d5cee29
 run: math-1606-after holds b8c1f01dde84bc85c2051dc52614a0e1cc035c08

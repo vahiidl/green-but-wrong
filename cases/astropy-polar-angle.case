@@ -5,6 +5,7 @@ scope: Float64 coordinates with a positive radius and height, and a height of at
 units: metres for radius and height. The example measures the polar angle in nanoradians.
 bug: https://github.com/astropy/astropy/pull/17693
 fix: https://github.com/astropy/astropy/pull/17693
+# GitHub UTC: 2025-01-30T15:25:09Z | 2025-01-30T16:03:14Z | 2025-01-30T16:03:14Z
 language: python
 toolchain: 3.12
 run: astropy-7.0.0 broken

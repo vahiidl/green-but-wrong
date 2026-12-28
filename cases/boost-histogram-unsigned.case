@@ -4,6 +4,7 @@ scope: Identical unit bins with underflow and overflow enabled. The limits and v
 units: none, the result is a bin index
 bug: https://github.com/boostorg/histogram/issues/446
 fix: https://github.com/boostorg/histogram/pull/447
+# GitHub UTC: 2026-10-12T15:41:59Z | 2026-11-01T13:29:04Z | 2026-11-01T13:29:03Z
 language: cplusplus
 run: unsigned-before broken f9017f94684583eeef80eb230768c932a8a6e76c
 run: unsigned-after holds 865fe36e5f11b0d76103f0dd563114f32f295719

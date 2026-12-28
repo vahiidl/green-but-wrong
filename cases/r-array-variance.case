@@ -4,6 +4,7 @@ scope: One row of four finite readings in column-major order, centered on its me
 units: Squared sample units.
 bug: https://github.com/HenrikBengtsson/matrixStats/issues/185
 fix: https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f
+# GitHub UTC: 2020-10-09T02:08:19Z | 2020-12-10T16:39:15Z | 2020-12-09T05:56:59Z
 language: r
 toolchain: https://github.com/HenrikBengtsson/matrixStats
 run: r-array-variance-before broken 1855ccdbcda625bdeaca1e6512fc3738941f67fc

@@ -4,6 +4,7 @@ scope: Finite observations with nonnegative integer frequency weights and the in
 units: none. Observations are dimensionless integers and weights are counts.
 bug: https://github.com/numpy/numpy/pull/27549
 fix: https://github.com/numpy/numpy/pull/27549
+# GitHub UTC: 2024-10-14T10:15:22Z | 2024-10-14T12:26:29Z | 2024-10-14T12:26:29Z
 language: python
 toolchain: 3.12
 run: numpy-2.1.2 broken

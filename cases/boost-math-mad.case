@@ -4,6 +4,7 @@ scope: A nonempty finite sample in which every observation takes the same shift 
 units: observation units, because the statistic is a median of absolute differences
 bug: https://github.com/boostorg/math/pull/997
 fix: https://github.com/boostorg/math/commit/0852c16a2a23f25e284b796a9f69cf98ff86bea9
+# GitHub UTC: 2023-06-16T06:08:09Z | 2023-06-19T07:18:16Z | 2023-06-19T07:18:15Z
 language: cplusplus
 run: math-mad-before broken 7ce0570e4475669dffa33b8e147265af72c65fe4
 run: math-mad-after holds 0852c16a2a23f25e284b796a9f69cf98ff86bea9

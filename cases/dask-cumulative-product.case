@@ -7,6 +7,7 @@ scope: An int64 accumulator with the default method. The factors are positive an
 units: none, the factors are dimensionless
 bug: https://github.com/dask/dask/issues/12054
 fix: https://github.com/dask/dask/pull/12097
+# GitHub UTC: 2025-08-20T16:20:03Z | 2025-10-13T09:08:34Z | 2025-10-13T09:08:33Z
 language: python
 toolchain: 3.12
 run: dask-202509 broken

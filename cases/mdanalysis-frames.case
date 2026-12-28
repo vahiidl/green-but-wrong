@@ -4,6 +4,7 @@ scope: Two multiprocessing workers, 4, 6 or 8 frames, 3 to 5 points along x at u
 units: rows or columns
 bug: https://github.com/MDAnalysis/mdanalysis/issues/5494
 fix: https://github.com/MDAnalysis/mdanalysis/pull/5495
+# GitHub UTC: 2026-10-16T12:51:18Z | 2026-10-17T07:35:59Z | 2026-10-17T07:35:57Z
 language: python
 toolchain: 3.12
 run: mdanalysis-2.10.0 broken

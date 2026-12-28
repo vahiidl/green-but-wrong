@@ -4,6 +4,7 @@ scope: Nonempty unit-step Int64 ranges of at most four values whose endpoints fi
 units: Same units as the integers in the range.
 bug: https://github.com/JuliaLang/julia/issues/50982
 fix: https://github.com/JuliaStats/Statistics.jl/pull/150
+# GitHub UTC: 2023-08-19T19:45:40Z | 2023-09-14T16:14:04Z | 2023-09-14T16:14:03Z
 language: julia
 toolchain: julia:1.9.4-bookworm@sha256:e4356f2b4e91401f693d0f4e471ac14ec5e5145829f40a0d9fd94914628509c7
 run: jl-range-mean-before broken a88ae4f3bb1a2c9ae71d2dc79e8ff7548eb45cc9
