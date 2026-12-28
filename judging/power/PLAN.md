@@ -101,3 +101,20 @@ false gains stay below 5% in every scenario. Keep all cases. A second
 implementation will check the middle N = 24, R = 3 grid independently.
 Flag differences beyond four combined Monte Carlo standard errors,
 allowing one count for rounding.
+
+**28 December, after simulation.** A labelling correction only. The three-input
+row above uses full filenames in alphabetical order, so `xarray-interp.jsonl`
+(3 catches) precedes `xarray.jsonl` (0). Sorting by stem would swap them.
+No statistic or simulation setting changes.
+
+**Independent check, 28 December.** A fresh agent had this plan alone.
+Using Python's `random.Random(280317)`, one stream across the eleven
+gains in ascending order, it counted positive calls out of 20,000
+for 24 cases, three repeats and middle spread:
+
+```text
+333 2030 5476 9660 13531 16505 18448 19344 19798 19939 19980
+```
+
+For call shares p and q, the combined standard error used for comparison
+was √((p(1−p) + q(1−q)) / 20000).

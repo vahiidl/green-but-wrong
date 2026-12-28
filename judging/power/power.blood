@@ -1,0 +1,151 @@
+/// Counts out of 20,000, in five-point steps starting at zero. See PLAN.md.
+namespace power
+
+const M: u64 = 2147483647
+
+// Park–Miller generator. Compare integer fractions without rounding thresholds.
+fn draw(mut seed: u64) -> u64 {
+    seed = seed * 16807 % M
+    seed
+}
+
+fn hit(u: u64, percent: u64) -> u64 {
+    if u * 100 < M * percent { 1 } else { 0 }
+}
+
+@derive(Copy)
+struct Sample {
+    sum: u64 = 0
+    squares: u64 = 0
+}
+
+fn add(mut sample: Sample, x: u64) {
+    sample.sum += x
+    sample.squares += x*x
+}
+
+fn spread(sample: Sample, n: u64) -> u64 {
+    n * sample.squares - sample.sum * sample.sum
+}
+
+// t squared = (a-b)^2 (n-1) / q for both equal-size groups
+// (q = sum of spreads) and paired differences (q = one spread).
+fn gain(a: u64, b: u64, n: u64, q: u64, critical: u64) -> u64 {
+    if q == 0 || a <= b { return 0 }
+    if (a-b)*(a-b)*(n-1)*1000000 > critical*critical*q { 1 } else { 0 }
+}
+
+// Cumulative percentages for the three shared-draw types.
+struct Mix { label: str, same: u64, model: u64, request: u64, skill: u64 }
+
+fn paired(mut seed: u64, mix: Mix, n: u64, r: u64, g: u64, critical: u64) -> u64 {
+    let sample = Sample {}
+    for _ in 0..n {
+        let kind = draw(mut seed)*100
+        let score = 2*r // offset keeps the difference unsigned
+        if kind < mix.model*M {
+            let groups: u64 = if kind < mix.same*M { 1 } else { 2 }
+            for _ in 0..groups {
+                let u = draw(mut seed)
+                score += (hit(u, 30+g) - hit(u, 30)) * (2*r/groups)
+            }
+        } else {
+            let groups: u64 = if kind < mix.request*M { 1 } else { 2*r }
+            for _ in 0..groups {
+                let a = hit(draw(mut seed), 30+g)
+                let b = hit(draw(mut seed), 30)
+                score = score + a*(2*r/groups) - b*(2*r/groups)
+            }
+        }
+        add(mut sample, score)
+    }
+    gain(sample.sum, n*2*r, n, spread(sample,n), critical)
+}
+
+fn block(mut seed: u64, base: u64, g: u64) -> u64 {
+    let count: u64 = 0
+    for p in [base-10, base+10] {
+        if draw(mut seed)*7000 < M*(70*p + (100-p)*g) { count += 1 }
+    }
+    count
+}
+
+fn arm(mut seed: u64, skill: u64, g: u64, post: bool) -> Sample {
+    let sample = Sample {}
+    for _ in 0..6 {
+        let base = 30-skill + 2*skill*hit(draw(mut seed),50)
+        let before = block(mut seed, base, 0)
+        let after = block(mut seed, base, g)
+        add(mut sample, if post { after } else { 2+after-before })
+    }
+    sample
+}
+
+fn line(mut seed: u64, mix: Mix, n: u64, r: u64, critical: u64) -> str {
+    let people = n == 0
+    let label = if people { if r == 1 { "post" } else { "change" } } else { "$n/$r" }
+    let text = "${mix.label} $label"
+    let steps: u64 = if people { 15 } else { 11 }
+    for i in 0..steps {
+        let calls: u64 = 0
+        for _ in 0..20000 {
+            if people {
+                let a = arm(mut seed, mix.skill, i*5, r == 1)
+                let b = arm(mut seed, mix.skill, 0, r == 1)
+                calls += gain(a.sum, b.sum, 6, spread(a,6)+spread(b,6), 2228)
+            } else {
+                calls += paired(mut seed, mix, n, r, i*5, critical)
+            }
+        }
+        text = "$text $calls"
+    }
+    "$text\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let seed: u64 = 20261228
+    for mix in [Mix { label: "low", same: 10, model: 10, request: 20, skill: 0 },
+                Mix { label: "middle", same: 30, model: 50, request: 65, skill: 10 },
+                Mix { label: "high", same: 55, model: 65, request: 95, skill: 20 }] {
+        for r in [1u64, 3] {
+            std.sys.Stdio.write_out(line(mut seed, mix, 12, r, 2201))?
+            std.sys.Stdio.write_out(line(mut seed, mix, 24, r, 2069))?
+            std.sys.Stdio.write_out(line(mut seed, mix, 36, r, 2030))?
+            std.sys.Stdio.write_out(line(mut seed, mix, 48, r, 2012))?
+            std.sys.Stdio.write_out(line(mut seed, mix, 0, r, 2228))?
+        }
+        std.sys.Stdio.write_out(line(mut seed, mix, 36, 2, 2030))?
+    }
+}
+
+test "direction, zero spread and a hand-calculated t statistic" {
+    let s = Sample {}
+    for x in [1u64, 2, 3] { add(mut s, x) }
+    assert spread(s, 3) == 6
+    // Values 1, 2, 3 give t = 2 sqrt(3) against zero.
+    assert gain(s.sum, 0, 3, 6, 3464) == 1
+    assert gain(s.sum, 0, 3, 6, 3465) == 0
+    assert gain(0, s.sum, 3, 6, 2000) == 0
+    assert gain(6, 0, 3, 0, 2000) == 0
+}
+
+test "known draw, complete sharing under the null and a perfect post block" {
+    let seed: u64 = 1
+    for _ in 0..10000 { let _ = draw(mut seed) }
+    assert seed == 1043618065
+    let mix = Mix { label: "all", same: 100, model: 100, request: 100, skill: 0 }
+    assert paired(mut seed, mix, 24, 3, 0, 2069) == 0
+    assert block(mut seed, 10, 70) == 2
+}
+
+test "two groups of six use the spread of both groups" {
+    let a = Sample {}
+    let b = Sample {}
+    for x in [2u64, 2, 2, 2, 1, 0] { add(mut a, x) }
+    for x in [0u64, 0, 0, 0, 1, 2] { add(mut b, x) }
+    // Both groups have sample variance 0.7. t = 1 / sqrt(1.4/6).
+    let q = spread(a,6)+spread(b,6)
+    assert q == 42
+    assert gain(a.sum, b.sum, 6, q, 2070) == 1
+    assert gain(a.sum, b.sum, 6, q, 2071) == 0
+}
