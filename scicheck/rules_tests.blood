@@ -3,7 +3,10 @@ namespace scicheck
 test "the rule reference runs both examples and checks the C++ rule before and after the fix" {
     provide { std.sys.Host } {
         let doc = read_input("../docs/rules.md")?
-        let blocks = doc.split("```")
+        // The case index also has a fenced block. Only run the two example sections.
+        let sections = doc.split("\n## Python\n")
+        assert sections.len() == 2
+        let blocks = sections[1].split("\n## Replay only\n")[0].split("```")
         assert blocks.len() == 9
         let py = parse_rule(blocks[1].strip_prefix("case\n") ?? "")?
         let header = blocks[3].strip_prefix("cpp\n") ?? ""
