@@ -3,7 +3,9 @@
 With 24 cases in 21 projects, the [draft trial](../advice/PLAN.md)
 detected a rise from 30 to 55 catches per 100 replies in **15,657 of
 20,000 simulations**. A rise to 40 showed up only about one time in five.
-These are planning examples. We did not test any advice here.
+We simulated catch rates, without sending any [requests](../advice/requests.md).
+The rates describe assumed gains for the whole text over plain. They tell
+us nothing about the effect of particular ideas or the length of the advice.
 
 ## When both checks must pass
 

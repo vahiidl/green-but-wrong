@@ -208,3 +208,26 @@ test "interior settlements matter even if both endpoints agree" {
     assert changes(labels,[2,2,2,2,2,1],[2,2,2,2,2,3],true)
     assert !changes(labels,[-1,-1,0,0,0,0],[0,0,1,1,1,1],false)
 }
+
+test "prepare reproduces all three published requests" {
+    provide { std.sys.Host } {
+        let blocks = std.sys.Fs.read_text("requests.md")?.split("```text\n")
+        assert blocks.len() == 4
+        let plain = blocks[1].split("```")[0]
+        let instructions = std.sys.Fs.read_text("../../docs/test-instructions.md")?
+        let ours = instructions.split("**When designing tests, with or without tools**\n\n")[1].split("\n\n**When you can run code**")[0]
+        let prompt = task(index("variance")?)?
+        for i in 2..4 {
+            let temp = std.r#test.TempDir.new()?
+            defer std.r#test.TempDir.close(move temp)?
+            let dir = temp.path()
+            let guide = blocks[i].split("```")[0]
+            let excerpt = guide.split("$prompt\n\n")[1].split("\n\n$FORMAT")[0]
+            if i == 3 { assert excerpt == ours }
+            std.sys.write_text("$dir/advice.txt", "$excerpt\n")?
+            prepare(dir, ["variance"])?
+            assert std.sys.Fs.read_text("$dir/variance-plain.txt")? == plain
+            assert std.sys.Fs.read_text("$dir/variance-guide.txt")? == guide
+        }
+    }
+}

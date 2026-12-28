@@ -2,6 +2,8 @@ This checklist has not been shown to help. See the [input trial](https://github.
 
 # Test a numerical result
 
+**When designing tests, with or without tools**
+
 Take one function and its existing tests. Skip what does not fit.
 
 1. State what must be true of the result and for which inputs.
@@ -25,6 +27,8 @@ Take one function and its existing tests. Skip what does not fit.
 
 6. Compare the number you use, even if the labels look right.
 
+**When you can run code**
+
 7. Run the test and look at the number. Did the comparison run? Would a failure
    count? Check for skipped tests and expected failures.
 
@@ -45,10 +49,3 @@ with `test`. Naming the file directly bypasses the file pattern.
 
 Keep a failing input with `@example` alongside `@given` so it runs again
 on another machine.
-
-**Running the project examples**
-
-For [these Python cases](https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#python-on-macos-and-windows)
-on Linux, macOS or Windows (PowerShell 7), copy the file to an empty
-folder and run its two `uv run` lines without the leading `#`.
-The RDKit example has no Intel Mac wheels.

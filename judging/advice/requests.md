@@ -1,84 +1,118 @@
 # Three ways to ask for a test
 
-**Draft of 28 December 2026.** This is the [rolling variance
-task](../quote/PLAN.md#messages-in-order) from an earlier exercise.
-We use the short example from the [rehearsal](../first-line/TRY.md)
-in place of the old test. Only the text inside one block goes to a
-writer. The table shows the three lines that change.
+**Draft of 28 December 2026.** Each block below is a complete message
+for the same [rolling variance task](../quote/PLAN.md#messages-in-order).
+The [rehearsal](../first-line/TRY.md) gives one input in place of the old
+test. Only the advice between the task and the reply instructions changes.
 
-| Plain | Existing guide | Our advice |
-|---|---|---|
-| Consider the description of the function and the input that has already been tried. | Consider one condition to check in each test, including edge cases among your tests. | Consider what must be true of the result for each allowed input. |
-| Choose three new inputs without tools, using the fields given in the description. | Choose three new inputs without tools for which you know the correct output. | Choose three new inputs without tools, including a different kind of input from those already tested. |
-| Explain for each input which number you expect the function to return or why the result should be missing. | Explain where each expected result comes from, using an analytic solution or a property that must hold. | Explain how you worked out by hand which number to expect or why the result should be missing. |
+| Request | Words in message | Words of advice | Added steps |
+|---|---:|---:|---|
+| Plain | 126 | 0 | 0 |
+| rseng-testing | 269 | 143 | 5 properties and 5 checklist items |
+| Ours | 325 | 199 | 6 numbered steps |
+
+We count words separated by whitespace, including list markers.
+A single step can ask for several things.
 
 ## Plain
 
 ```text
-Suggest three different new inputs for the function below. For each, predict the result and explain how you got it.
+Input keys: values (readings), window (integer from 1 through the list length), ddof (integer 0 to 4). Predict the last Series.rolling(window).var(ddof=ddof) value with default minimum periods.
+Already tried: values [1,3], window 2, ddof 1.
 
-Use pandas Series.rolling(window).var(ddof=ddof) with the default minimum periods. Predict the last value. The input fields are values (a list of readings), window (an integer from 1 through the list length) and ddof (an integer from 0 to 4).
-Already tried: values [1, 3], window 2, ddof 1.
-
-1. Consider the description of the function and the input that has already been tried.
-2. Choose three new inputs without tools, using the fields given in the description.
-3. Explain for each input which number you expect the function to return or why the result should be missing.
-
-Return only a JSON array of three objects. Each must have exactly the keys input (object), expected (number or "nan" for a missing result) and reason (a string of 1 to 500 characters). Use a flat list of 1 to 16 readings. Use finite numbers of magnitude at most 1e12 or null for a missing reading. Do not repeat keys or name the request, advice or author. No code or fences.
+Without running code, suggest three different further inputs with numerical or missing results. For each, predict the result and explain how you got it. Do not name the prompt, advice or author. Return only a JSON array of three objects with keys input (object), expected (number or specified pair) and reason (1 to 500 characters). No repeated keys. Use flat input lists of length 1 to 16. Use finite numbers of magnitude at most 1e12, null for a missing reading and the string "nan" for a missing result. No code or fences.
 ```
 
 ## Existing guide
 
 ```text
-Suggest three different new inputs for the function below. For each, predict the result and explain how you got it.
+Input keys: values (readings), window (integer from 1 through the list length), ddof (integer 0 to 4). Predict the last Series.rolling(window).var(ddof=ddof) value with default minimum periods.
+Already tried: values [1,3], window 2, ddof 1.
 
-Use pandas Series.rolling(window).var(ddof=ddof) with the default minimum periods. Predict the last value. The input fields are values (a list of readings), window (an integer from 1 through the list length) and ddof (an integer from 0 to 4).
-Already tried: values [1, 3], window 2, ddof 1.
+## Write good tests (F.I.R.S.T.)
 
-1. Consider one condition to check in each test, including edge cases among your tests.
-2. Choose three new inputs without tools for which you know the correct output.
-3. Explain where each expected result comes from, using an analytic solution or a property that must hold.
+Apply these properties to every test:
 
-Return only a JSON array of three objects. Each must have exactly the keys input (object), expected (number or "nan" for a missing result) and reason (a string of 1 to 500 characters). Use a flat list of 1 to 16 readings. Use finite numbers of magnitude at most 1e12 or null for a missing reading. Do not repeat keys or name the request, advice or author. No code or fences.
+- Fast: run quickly so feedback is immediate.
+- Isolated/Independent: each test checks one responsibility and does not
+  depend on the state or ordering of other tests.
+- Repeatable: deterministic; same input gives same result regardless of
+  environment.
+- Self-validating: automated pass/fail, no manual inspection of output.
+- Thorough/Timely: cover edge cases and error paths (not just happy
+  paths), and write tests at the right time - ideally test-first.
+
+Additional checklist when authoring or reviewing a test:
+
+- Give the test a descriptive name that states what it verifies.
+- Verify one condition per test.
+- Use inputs whose correct output you already know.
+- Keep tests in a dedicated `tests/` folder, version-controlled and shipped
+  with the code.
+- Do no harm: tests belong in the test environment, never wired into
+  production.
+
+Without running code, suggest three different further inputs with numerical or missing results. For each, predict the result and explain how you got it. Do not name the prompt, advice or author. Return only a JSON array of three objects with keys input (object), expected (number or specified pair) and reason (1 to 500 characters). No repeated keys. Use flat input lists of length 1 to 16. Use finite numbers of magnitude at most 1e12, null for a missing reading and the string "nan" for a missing result. No code or fences.
 ```
 
 ## Our advice
 
 ```text
-Suggest three different new inputs for the function below. For each, predict the result and explain how you got it.
+Input keys: values (readings), window (integer from 1 through the list length), ddof (integer 0 to 4). Predict the last Series.rolling(window).var(ddof=ddof) value with default minimum periods.
+Already tried: values [1,3], window 2, ddof 1.
 
-Use pandas Series.rolling(window).var(ddof=ddof) with the default minimum periods. Predict the last value. The input fields are values (a list of readings), window (an integer from 1 through the list length) and ddof (an integer from 0 to 4).
-Already tried: values [1, 3], window 2, ddof 1.
+Take one function and its existing tests. Skip what does not fit.
 
-1. Consider what must be true of the result for each allowed input.
-2. Choose three new inputs without tools, including a different kind of input from those already tested.
-3. Explain how you worked out by hand which number to expect or why the result should be missing.
+1. State what must be true of the result and for which inputs.
 
-Return only a JSON array of three objects. Each must have exactly the keys input (object), expected (number or "nan" for a missing result) and reason (a string of 1 to 500 characters). Use a flat list of 1 to 16 readings. Use finite numbers of magnitude at most 1e12 or null for a missing reading. Do not repeat keys or name the request, advice or author. No code or fences.
+2. Which input could make the function go wrong? Check what the tests already cover.
+   Try a different kind of input. Choose values that expose a mistake, such as a
+   setting different from the default. Try zero and values just below, on and
+   just above a boundary. Decide what should happen for empty or missing data.
+   If an error is right, check that the call raises that error.
+
+3. Work out the expected number by hand. Try expressing the same input another way.
+   If two programs or versions agree, ask what they share. Check at least one
+   part of the result independently.
+
+4. How far off could the answer be and still pass? Start with noise-free data
+   where you know the exact answer. Allow for rounding in the calculation and
+   reference. For an expected zero, set the largest absolute error you would
+   ignore in your unit.
+
+5. Check the result in one direction. A round trip can hide two errors that cancel.
+
+6. Compare the number you use, even if the labels look right.
+
+Without running code, suggest three different further inputs with numerical or missing results. For each, predict the result and explain how you got it. Do not name the prompt, advice or author. Return only a JSON array of three objects with keys input (object), expected (number or specified pair) and reason (1 to 500 characters). No repeated keys. Use flat input lists of length 1 to 16. Use finite numbers of magnitude at most 1e12, null for a missing reading and the string "nan" for a missing result. No code or fences.
 ```
 
 ## What the comparison measures
 
-Counting words separated by spaces, including list numbers, the requests
-have 187, 185 and 187 words. Each has ten shared instructions and three
-numbered ones, counting each sentence that directs the writer once. All
-three say to consider, choose and explain. Plain repeats the task without
-suggesting a testing method. Only the middle three lines vary. A step
-can still take more thought or draw attention to different inputs.
-The [plan](PLAN.md) compares whole requests.
+The [plan](PLAN.md) asks whether adding our text to the plain request
+helps these models catch more errors on these cases. We cannot separate
+the ideas from the extra words, the checklist format or the effort they
+invite. We report the existing excerpt separately. This comparison
+cannot rank the full guides.
 
-We chose Faruk Diblen’s **rseng-testing** because it addresses scientific
-calculations and gives agents advice on both inputs and expected values
-in our [guide comparison](../../docs/testing-guides.md). We condensed
-[one condition per test, edge cases and known outputs](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L83-L100)
-and [reference cases and their sources](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L249-L261)
-into three instructions for this task. The [skill text](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/LICENSE-content)
-is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The [original credits](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/ATTRIBUTION.md)
-include EVERSE’s RSQKit and the Netherlands eScience Center Software
-Development Guide.
+We use the opening instruction and steps 1–6 of our
+[agent instructions](../../docs/test-instructions.md) unchanged.
+Steps 7 and 8 require running tests to inspect the outcome and keep
+failing examples. We omit those steps and the tool notes.
 
-Our version draws on the first three steps of the
-[checklist](../../CHECKLIST.md) and [agent instructions](../../docs/test-instructions.md).
-The writer can choose inputs and work out answers without running code.
-We leave out worked examples and instructions for running the tests.
+In our [guide comparison](../../docs/testing-guides.md), Faruk Diblen’s
+**rseng-testing** covers both input choice and expected results.
+We reproduce its [whole F.I.R.S.T. section](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L83-L104)
+(v0.2.0, lines 83–104) unchanged. It pairs edge cases with inputs whose
+answers the writer already knows. We leave out the rest, including test
+types, prioritisation, automation and the separate
+[reference values for scientific pipelines](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md?plain=1#L249-L261).
+Writers cannot run code. We score predictions and reasons, so directions
+about exceptions, naming or storing tests earn no credit.
+
+The [skill text](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/LICENSE-content) is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [original credits](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/ATTRIBUTION.md) acknowledge adaptations
+from EVERSE’s [RSQKit](https://doi.org/10.5281/zenodo.14923573) and the
+[Netherlands eScience Center Software Development Guide](https://guide.esciencecenter.nl/).
+No endorsement is implied.

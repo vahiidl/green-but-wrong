@@ -1,9 +1,9 @@
 # Does our advice help models catch fresh errors?
 
-**Draft of 28 December 2026.** Only [our advice](../../CHECKLIST.md) against a plain
-request decides the result. We report existing guidance separately.
-The [three requests](requests.md) match in structure and nearly in length.
-Wording can still affect effort and whether replies follow the format.
+**Draft of 28 December 2026.** We compare [our steps 1–6](../../docs/test-instructions.md)
+with a plain request. We report rseng-testing separately.
+A gain means this text helped here. The [three requests](requests.md)
+cannot separate content from length or structure.
 
 We aim for twelve recent errors in statistics and twelve in earth or
 physical science. Each needs a repair and a right answer an outside

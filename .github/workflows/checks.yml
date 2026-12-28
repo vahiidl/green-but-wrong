@@ -64,7 +64,7 @@ jobs:
           printf '%s\n' '#!/bin/sh' 'if [ "$2" = 0-5 ]; then seq 3 5; seq 0 2; else exec /usr/bin/shuf "$@"; fi' > "$RUNNER_TEMP/order/shuf"
           chmod +x "$RUNNER_TEMP/order/shuf"
           PATH="$RUNNER_TEMP/order:$PATH" "$RUNNER_TEMP/blood/blood" test | tee "$RUNNER_TEMP/advice.log"
-          grep -F 'passed=8 failed=0' "$RUNNER_TEMP/advice.log"
+          grep -F 'passed=9 failed=0' "$RUNNER_TEMP/advice.log"
 
   cases:
     runs-on: ubuntu-24.04

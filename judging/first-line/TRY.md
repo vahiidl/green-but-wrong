@@ -18,21 +18,36 @@ per judge. Those are planning examples. The program makes no model calls.
 ## Make the requests
 
 Use a clean clone on Linux x86-64, Bash, [Blood 0.0.23](../../docs/checker.md#first-ten-minutes),
-Clang 16+, Git, [uv](https://docs.astral.sh/uv/), GNU coreutils, prlimit
-and bubblewrap at /usr/bin/bwrap with user namespaces enabled. Start at
-the clone root. Replace the sample advice before you read about any error.
+Clang 16+, Git, [uv](https://docs.astral.sh/uv/), GNU coreutils, prlimit,
+sed and bubblewrap at /usr/bin/bwrap with user namespaces enabled. Start at
+the clone root. Choose your text before reading about any error.
 
 ```bash
 cd judging/advice
 mkdir -p .replay
 run=$(mktemp -d "$PWD/.replay/try.XXXXXX")
 echo "$run"
-printf '%s\n' 'Work out a small example by hand first.' > "$run/advice.txt"
-blood run -- prepare "$run" variance median limits
 ```
 
+Write your advice to `"$run/advice.txt"` or use **one** of these commands.
+The first copies our steps for writers without tools. The second copies
+the [rseng-testing excerpt](../advice/requests.md#what-the-comparison-measures).
+
+```bash
+sed -n '/^Take one function/,/^6\. Compare/p' ../../docs/test-instructions.md > "$run/advice.txt"
+```
+
+```bash
+sed -n '/^## Write good tests (F.I.R.S.T.)$/,/^  production\.$/p' requests.md > "$run/advice.txt"
+```
+
+Each run compares one text with plain. Length and structure change too.
 Choose any of variance, median, mean, quantile, clip and limits. Keep this
 shell open. For a repeat start with a new directory.
+
+```bash
+blood run -- prepare "$run" variance median limits
+```
 
 ## Bring the replies
 

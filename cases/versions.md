@@ -49,7 +49,8 @@ The [wider rule](2-pandas-rolling-variance.case#L19-L20) allows 1% because
 ## Tools for the standalone tests
 
 The two commands in each test header use the versions we checked. Run
-them in separate empty folders with a copy of the test in each.
+them in separate empty folders with a copy of the test in each. For Python, copy each
+`uv run` command without the leading `#`.
 Where a command uses `git clone --revision`, use git 2.49 or newer.
 
 | Test | What you need |
