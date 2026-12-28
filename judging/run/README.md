@@ -190,7 +190,8 @@ Each agent could inspect the installed library and run code in an
 file twice per version. Readers checked what caused each difference
 and what the message said. For the rescore, OpenAI and Anthropic readers
 independently reviewed messages and tests under separate random IDs without
-model or request labels. Style could give clues. They agreed initially on
+model or request labels. Style could give clues. We published settled decisions
+but no vote pairs. The readers agreed initially on
 107 of 112 messages and 387 of 406 test decisions. We resolved the rest
 against the recorded domains before opening the key. None remained open.
 
@@ -204,8 +205,9 @@ For expected failures we ran pytest twice more per version with
 `--runxfail`. [The extra decisions](xfail.json) concern only items
 originally marked as expected failures that then failed by assertion on
 the faulty version and passed on the repair. Ordinary exits stay unchanged.
-Of 89 expected failures in plain runs, 55 caught the error. In the earlier
-guided runs, 11 of 12 did.
+Of 89 expected failures in plain runs, 55 caught the error. The public
+records show 49 of those catches. Six are in files with totals only.
+In the earlier guided runs, 11 of 12 caught the error.
 
 ## Replay a saved file without a model
 

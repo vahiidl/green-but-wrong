@@ -156,8 +156,11 @@ One missed change let opposite infinities agree. Another counted a
 skipped check as a pass. With the new tests in CI all 42 were caught.
 This tells us about those faults alone.
 
-To repeat a row, replace `old` with `new` on the numbered line (read
-`\n` as a line break) and run the relevant [workflow steps](../.github/workflows/checks.yml).
+To repeat a row, use 61ef2e9 for the original tests or
+[531d75d](https://github.com/vahiidl/green-but-wrong/tree/531d75dd3f01d9a7eb6d811fb93783f7a1d21e78)
+for the updated tests. Line numbers refer to those revisions.
+Replace `old` with `new` on the numbered line (read `\n` as a line break)
+and run the relevant steps from that revision’s `.github/workflows/checks.yml`.
 The last two columns locate the tests in each version. A dash means no
 test caught it. For row 20 use the workflow's guide-first order, since
 a random shuffle can leave both groups in place.

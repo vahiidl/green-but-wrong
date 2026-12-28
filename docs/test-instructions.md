@@ -1,4 +1,4 @@
-This checklist has not been shown to help. See [what the trials found](https://github.com/vahiidl/green-but-wrong/tree/main/judging).
+Agents [caught more familiar errors](https://github.com/vahiidl/green-but-wrong/tree/main/judging/run) with these instructions. The rehearsal cannot tell us why.
 
 # Test a numerical result
 

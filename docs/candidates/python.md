@@ -13,7 +13,7 @@ The [2.1.2](https://github.com/numpy/numpy/blob/v2.1.2/doc/changelog/2.1.2-chang
 | [numpy-repeated-axis](https://github.com/numpy/numpy/issues/27159) | 2.1.1 → 2.1.2 | 4/9 → 0/9 | 148 → 148 | 0 → 0 |
 | [numpy-zero-weight](https://github.com/numpy/numpy/pull/27549) | 2.1.2 → 2.1.3 | 13/39 → 0/39 | 156 → 157 | 72 → 72 |
 
-- The FFT report concerns shape. The zero-frequency coefficient also changes. For lengths (2, 3, 2) along axes (0, 0, 1), the real transform gave 4 and the complex transform gave 5. The full pocketfft module passed.
+- The FFT report concerns shape. The coefficient at index (0, 0) also changes. For lengths (2, 3, 2) along axes (0, 0, 1), the real transform gave 4 and the complex transform gave [5 − i√3](../calculations/README.md#what-the-tests-expect). The check compares their real parts, 4 and 5. The full pocketfft module passed.
 - With values [0, 1] and weights [0, 1], the zeroth quantile was 0 instead of 1. TestQuantile skipped methods that do not support weights. Neither suite had failures.
 
 ## Astropy

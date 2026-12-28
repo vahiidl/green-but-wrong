@@ -165,7 +165,7 @@ The combined [review](runs.csv) records descriptions, including endorsements.
 Two readers independently reviewed 62 flagged items in 13 randomly named
 files from both models. Neither saw the model or request labels. One knew
 the earlier results, and comments and worked examples could give clues.
-The readers agreed on every item. They counted 5 catches, 24 wrong
+The readers reported full agreement. They counted 5 catches, 24 wrong
 expectations, 23 inactive tests, 9 unrelated differences and 1 error.
 These are tests, and several can come from the same run.
 

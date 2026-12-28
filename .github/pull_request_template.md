@@ -1,4 +1,4 @@
-<!-- For a new case. For anything else, delete this and say what changes and why. -->
+<!-- For a new case or an extra check. Otherwise, say what changes and why. -->
 
 - Repair:
 - The rule that must hold:

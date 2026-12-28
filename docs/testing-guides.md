@@ -3,8 +3,8 @@
 We compared one page from each of **11 outside guides**, including
 rseng-testing. Two AI readers scored each page independently. None of
 those pages compared error detection or test quality with and without
-the advice. Our own checklist is the twelfth row. Its one measured
-comparison covers input range alone.
+the advice. Our twelfth row covers the earlier checklist. Its
+comparison tested input range alone.
 
 Each row links to the page we read. Pick the column that matches
 [how the old check missed the error](../README.md#why-did-the-old-tests-let-it-through).
@@ -41,9 +41,9 @@ The original pandas [AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4
 For **measured effect**, a demonstration alone does not count.
 Our [range comparison](../bench/RESULT.md) found a rolling
 variance error in 19 of 20 runs with wide inputs and none with narrow
-ones. That tests range choice alone. When agents [wrote and ran tests on six functions](../judging/run/six.md),
-19 of 23 runs ended green on faulty code. That rehearsal used an earlier
-version of the instructions and cannot tell us whether they help.
+ones. In a [later rehearsal](../judging/run/), agents caught more old
+errors with the current instructions than in earlier plain runs.
+We cannot tell how much the instructions contributed.
 Two earlier AI trials did not establish a
 benefit from adding [an input question and hints](../judging/first-line/README.md)
 or [a rule and worked answer](../judging/RESULT.md). Neither tested the
@@ -75,7 +75,8 @@ The collection [credits](https://github.com/fdiblen/rseng-agent-skills/blob/7bb4
 EVERSE’s RSQKit and the Netherlands eScience Center Software Development Guide.
 
 Before discussion, the readers agreed on **39 of 48** actions in the
-current table (originally 41) and all 12 effect labels. Of nine differences,
+current table (originally 41) and all 12 effect labels. We published only
+the final effect labels. Of nine differences,
 two have direct instructions. Astropy asks readers to check figures
 before replacing reference hashes. The pandas guide gives a command to run tests
 skipped by default. Seven questions remain open, including the Hypothesis

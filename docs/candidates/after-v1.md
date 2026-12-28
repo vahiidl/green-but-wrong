@@ -102,7 +102,7 @@ repair commit and its parent. Replay runs the old file on both.
 The report used `logspace(10, 23, 3)`. We reproduced its first value,
 1,410,065,408 instead of 10,000,000,000, with gfortran 16.2.1.
 Our smaller example avoids integer overflow. With [a real base of 4 and
-integer endpoints](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/doc/specs/stdlib_math.md#L186-L237),
+integer endpoints](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/doc/specs/stdlib_math.md?plain=1#L186-L237),
 `logspace(0, 1, 3, 4.0d0)` should give 1, 2, 4. The
 [integer array](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/src/math/stdlib_math_logspace.fypp#L69-L75)
 lost the half in the middle exponent. That gave 4⁰ = **1** instead

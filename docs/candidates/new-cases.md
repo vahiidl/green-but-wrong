@@ -180,7 +180,7 @@ done
 
 [Report](https://github.com/JuliaStats/Distributions.jl/issues/1726) ·
 [Fix](https://github.com/JuliaStats/Distributions.jl/pull/1727) ·
-[MIT](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/LICENSE.md#L1)
+[MIT](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/LICENSE.md?plain=1#L1)
 
 Julia 1.9.4, Distributions 0.25.95 and 0.25.96. Run
 `./replay distributions-truncated-quantile` or the two commands in
@@ -444,7 +444,7 @@ This one-layer example is ours. I did not rerun the report’s MNIST
 classifier or verify the reported 88.4481% and 19.7533% accuracies.
 
 I [ran the layer](../../logs/history-mlpack-batch-norm.log) on all 16
-releases from [3.0.0](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/HISTORY.md#L1-L2)
+releases from [3.0.0](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/HISTORY.md?plain=1#L1-L2)
 (30 March 2018), the first with BatchNorm, through
 [3.4.2](https://github.com/mlpack/mlpack/blob/27bfafbae107ac5ca608d90c8e8d4709f2b437c8/doc/tutorials/ann/ann.txt#L670-L693).
 Each [tutorial](https://github.com/mlpack/mlpack/blob/c58f1127dbef163a5fe70395977e9d2affe42686/doc/tutorials/ann/ann.txt#L624-L647)
@@ -461,7 +461,7 @@ the whole network predicted 3. Saving and loading succeeded, but
 `Predict` then threw a size error. It expected 1 × 1 and got 0 × 1.
 The probe caught the exception and exited 4.
 
-[3.0.4](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/HISTORY.md#L1-L9)
+[3.0.4](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/HISTORY.md?plain=1#L1-L9)
 (13 November 2018) [restored the size and statistics](https://github.com/mlpack/mlpack/blob/4bbf0c67e0e0103122442767241f2d2c001a3661/src/mlpack/methods/ann/layer/batch_norm_impl.hpp#L149-L165).
 It was the first release to give a wrong prediction without warning
 on the same steps. Both probes gave 0 instead of 3, contrary to its

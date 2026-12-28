@@ -3,6 +3,19 @@
 **No Blood or fork needed.** [Open an issue](../../issues/new?template=new-case.yml)
 with a link to the public repair and a small test. That is enough to propose a case.
 
+## Add a check to an existing case
+
+1. Try another input for the same error. Show the arithmetic in a comment,
+   as in the [unsorted NumPy example](cases/numpy-zero-weight.py).
+2. Read the commands at the top. They run with your permissions. From the
+   repository root with Bash, GNU `timeout` and [uv](https://docs.astral.sh/uv/),
+   run `./check-case cases/numpy-zero-weight.py` with your filename.
+   An earlier assertion may stop the test. Put yours first to
+   check the failure, then restore the order and run again.
+3. Open a pull request with just that file. AI help is welcome. Say what you used it for
+   and check the answer yourself. We check the calculation and both runs,
+   then merge or explain what needs changing.
+
 ## When we accept a case
 
 - A [new example](cases/README.md) gives a wrong number without an error or
@@ -18,7 +31,7 @@ with a link to the public repair and a small test. That is enough to propose a c
 
 ## Your steps
 
-If you prefer a pull request, send **one file**.
+For a new case by pull request, send **one file**.
 
 1. Copy a test in `cases/` from the same project if possible. See [Python](cases/pandas-rolling-sem.py),
    [C++ with several Boost libraries](cases/boost-histogram-unsigned.cpp),

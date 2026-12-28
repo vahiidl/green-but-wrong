@@ -68,7 +68,7 @@ random IDs without model or request labels. Style and comments could give
 clues. One reader prepared the tasks. The other saw only the anonymous
 material and criteria. The readers agreed initially on 39 of 40 messages
 and 141 of 146 flagged items. We resolved the differences before opening
-the key. None changed the count of runs in any outcome group.
+the key. Only settled votes are public. No run changed group.
 
 - **29.** The message described another problem. It mentioned repeated
   axes without saying what went wrong.

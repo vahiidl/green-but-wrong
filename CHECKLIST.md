@@ -1,8 +1,8 @@
 # Could this test pass with the wrong number?
 
-Take one function and its tests. Skip what does not fit. This checklist is
-[not shown to help](README.md#does-advice-help-to-find-such-errors).
-AI agents read the selected checks. The groups follow
+Take one function and its tests. Skip what does not fit. We have
+[tried the instructions with agents](README.md#does-advice-help-to-find-such-errors)
+but have yet to test the checklist with people. The groups follow
 [how often each kind of miss occurred](README.md#why-did-the-old-tests-let-it-through).
 
 1. State what must be true of the result and for which inputs.
