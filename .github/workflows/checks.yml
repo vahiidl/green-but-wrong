@@ -33,18 +33,20 @@ jobs:
           (cd scicheck && "$RUNNER_TEMP/blood/blood" run scicheck.dataset.main) > "$RUNNER_TEMP/cases.csv"
           cmp cases.csv "$RUNNER_TEMP/cases.csv"
           python3 -m unittest -v scicheck/test_dataset.py scicheck/test_samplers.py
-      - name: Run the checker and command tests, including the rule examples
-        shell: bash
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bubblewrap libxml2-utils python3-numpy
-          python3 -m unittest -v scicheck/test_commands.py
-          (cd scicheck && "$RUNNER_TEMP/blood/blood" test) | tee "$RUNNER_TEMP/checker.log"
-          grep -F 'passed=81 failed=0' "$RUNNER_TEMP/checker.log"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.12"
           enable-cache: false
+      - name: Run the checker and command tests, including the rule examples
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap libxml2-utils
+          # The isolated interpreter sees the project and /usr but not /etc/alternatives.
+          uv pip install --python /usr/bin/python3 --target scicheck --only-binary :all: numpy==2.2.6
+          python3 -m unittest -v scicheck/test_commands.py
+          (cd scicheck && "$RUNNER_TEMP/blood/blood" test) | tee "$RUNNER_TEMP/checker.log"
+          grep -F 'passed=81 failed=0' "$RUNNER_TEMP/checker.log"
       - name: Test the prediction scorers
         shell: bash
         run: |
