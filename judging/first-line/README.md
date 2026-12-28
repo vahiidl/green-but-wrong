@@ -5,9 +5,10 @@ the function go wrong found two fewer cases with GPT-6.3-Astra and the
 same number with Claude Opus 5.6. The [plan](PLAN.md) required two more
 with each. Adding the hint took the sum across models from 13 to 14,
 short of 15. A case found by both models counts twice in that sum.
-The full hint missed the cutoff. Individual examples such as zero also
+Individual examples such as zero also
 appear in the [checklist](../../CHECKLIST.md).
 
+We asked for inputs alone and compared the two versions ourselves.
 Each cell counts cases where a suggested input exposed the recorded
 error. The last two columns drop a case for that model across all three
 requests if it recognised the error in any answer.
@@ -28,16 +29,12 @@ the recorded error. [Nine other differences](differences.csv) came from
 the xarray numerator (5), unset ERFA fields (3) and clipping adjusted
 p-values at one (1).
 
-Twelve cases can show only a large effect. Models stand in for people.
+Twelve cases can show only a large effect.
 We wrote the hint after seeing these cases, which may favour it here.
 Across requests, GPT said it might [recognise](recognised.csv) 5 of 12 errors
 and Claude 8. We included tentative recall, so the role of memory is uncertain.
 The [repeat](repeat/) on the same 12 cases found 5 with GPT instead of 7. We cannot
 verify identical wording. [Try your own advice](TRY.md) with predictions and reasons on six of these cases.
-
-**An input is only half of a test.** We compared versions to find the
-recorded error. Someone testing a function before the fix still needs to
-know the right number. We did not ask for it.
 
 ## One answer and its score
 

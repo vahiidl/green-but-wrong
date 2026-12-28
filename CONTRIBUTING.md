@@ -70,7 +70,7 @@ See the [worked example](judging/worked/README.md#make-the-next-one).
 
 [Correct a statement](../../issues/new?template=wrong-statement.yml) ·
 [Report a command that fails](../../issues/new?template=tool-problem.yml) ·
-[Build the checker](docs/checker.md) · [Earlier reader feedback](docs/reader-rounds.md)
+[Build the checker](docs/checker.md)
 
 Link to other people's code and issues instead of copying them. Describe
 the calculation fairly and report failures as plainly as successes.

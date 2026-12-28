@@ -82,15 +82,11 @@ The report records the project directory, Git revision and working tree state be
 
 ## Read the numbers
 
-The [rule reference](rules.md) lists every key and includes runnable Python and C++ examples.
+The grid counts all combinations before filtering, up to 50,000 with list lengths up to 4,096. List the simplest sizes and choices first. Replay reports the first failure in that order within each group.
 
-The grid counts combinations before filters. Selected counts those that survive `distinct`. Ran counts returned pairs. Comparable counts pairs of finite numbers by default. Broken counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. If no pair is comparable and nothing broke, the check is incomplete, even if a separate worked example matches. An infinite or missing answer against a finite one is a broken rule.
+**Selected** counts inputs that survive `distinct`. **Ran** counts returned pairs. **Comparable** counts finite pairs by default. **Broken** counts mismatches, including nonfinite disagreements. These counts can overlap. A partially comparable grid is labelled partial. If no pair is comparable and nothing broke, the check is incomplete even if a worked example matches.
 
-Two NaNs or two infinities of the same sign match. The report counts them separately. If the rule justifies including either in the comparable total, document why in `scope` and specify `nonfinite pairs: nan`, `nonfinite pairs: infinity` or `nonfinite pairs: nan | infinity`. Every other nonfinite pairing breaks the rule. For finite values the allowed gap is `atol` plus `rtol` times the magnitude of the reference. Both default to zero. Explain a positive allowance in `tolerance reason`.
-
-Each `example` has a label, an expression and an independently calculated finite number. Only the first and last vertical bars separate fields. Repeat the key for additional examples. State where the answer came from in `example source`. The tool checks the number but cannot verify that the source was independent. Missing facts appear as missing.
-
-The grid is exhaustive up to 50,000 combinations before filtering, with list lengths up to 4,096. List sizes and choices from simplest to most complex. The first failure follows that order within each group. `one` selects a whole value, `each` fills a list, and `distinct` requires a minimum number of different elements. A missing `sizes` defaults to 1. Replay installation steps, probes and expected outcomes are ignored by `check`.
+See the [rule reference](rules.md) for tolerances, matching infinities and NaNs, and examples in Python and C++. The checker cannot tell whether you calculated an example independently. It ignores replay installation steps, probes and expected outcomes.
 
 ## Review and share evidence
 
@@ -138,16 +134,14 @@ A nonfinite disagreement still breaks the rule.
 
 | Folder | Contents |
 |---|---|
-| `scicheck/` | The program, written in Blood |
-| `cases/` | Two files per case: a test that runs alone, and a `.case` file with the rule, inputs, versions and expected outcome |
-| `languages/` | One file per language: how to install, call and test a project |
-| `envs/` | Pinned Python packages |
-| `logs/` | Latest recorded output by case |
-| `random/` | Random inputs that test where each rule holds |
-| `reasons/` | Why the old tests did not notice |
-| `judging/`, `bench/` | Our trials and the comparison with other tools |
-| `docs/` | This page, the rule reference and notes on every candidate |
-
-For each case the program lists every input in a small grid, in the order listed, and asks each version of the project for two numbers that should agree. "Smallest" means first in that order, not smallest of all possible inputs.
+| [`scicheck/`](../scicheck/) | The program, written in Blood |
+| [`cases/`](../cases/) | Two files per case: a test that runs alone, and a `.case` file with the rule, inputs, versions and expected outcome |
+| [`languages/`](../languages/) | One file per language: how to install, call and test a project |
+| [`envs/`](../envs/) | Pinned Python packages |
+| [`logs/`](../logs/) | Latest recorded output by case |
+| [`random/`](../random/) | Random inputs that test where each rule holds |
+| [`reasons/`](../reasons/) | Why the old tests did not notice |
+| [`judging/`](../judging/), [`bench/`](../bench/) | Our trials and the comparison with other tools |
+| [`docs/`](../docs/) | This page, the rule reference and notes on every candidate |
 
 Each replay writes a short program in the project language to `logs/generated/`, and what it installed and compiled to `logs/setup/` and `logs/build-*`. Those three stay on your machine. The repository keeps the summary, the results of each rule and those of the old tests.

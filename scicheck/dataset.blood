@@ -85,14 +85,14 @@ priv fn export_rows() -> str needs { std.sys.Fs } fails { std.sys.IoError, scich
             cells[4].trim().replace("`", ""), c.rule, c.scope, "cases/$file", link(cells[5])?,
             c.bug, report_type, c.fix, dates[0].replace("none", ""), dates[1].replace("none", ""), dates[2].clone(),
             span[0].clone(), span[1].clone(), span[2].clone(), span[3].clone(),
-            link(review[1])?, review[3].trim().clone(), input_trial, quote_trial, awaiting]))
+            link(review[1])?, review[3].trim().clone(), input_trial, quote_trial, awaiting, c.name]))
     }
     for entry in std.sys.Fs.list("../cases")? {
         check_entry(entry.name, indexed)?
     }
     require(checks.split("\n| [").len() == rows.len() + 1, "index and project checks must agree")?
     rows.sort()
-    let header = "name,project,language,function_name,topic,miss,uses_weights,cohort,affected,repaired,wrong,right,rule,scope,test,old_check,report,report_type,fix,opened_utc,closed_utc,fixed_utc,first_affected,first_affected_date,first_repaired,first_repaired_date,manual,manual_note,input_trial,quote_trial,awaiting_release"
+    let header = "name,project,language,function_name,topic,miss,uses_weights,cohort,affected,repaired,wrong,right,rule,scope,test,old_check,report,report_type,fix,opened_utc,closed_utc,fixed_utc,first_affected,first_affected_date,first_repaired,first_repaired_date,manual,manual_note,input_trial,quote_trial,awaiting_release,rule_id"
     "$header\n${std.text.join(rows, "\n")}\n"
 }
 

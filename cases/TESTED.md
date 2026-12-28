@@ -4,7 +4,8 @@ These are Linux results. See [macOS and Windows](versions.md#python-on-macos-and
 for two different values on Apple silicon and one unavailable package on Intel Macs.
 
 For the grid runs and upstream checks see the AI agents’ notes for
-[Python wheels](../docs/candidates/python-a.md), [pandas and related cases](../docs/candidates/python-b.md),
+[NumPy, Astropy and SciPy](../docs/candidates/python.md),
+[pandas, statsmodels, scikit-learn and Dask](../docs/candidates/python.md#pandas-statsmodels-scikit-learn-and-dask),
 [Boost](../docs/candidates/cpp.md) and [Julia and R](../docs/candidates/julia-r.md).
 The [replay logs](../logs/) cover the pinned runs. Some notes report
 additional runs for which we kept no separate transcript.

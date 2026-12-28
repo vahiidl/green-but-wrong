@@ -20,7 +20,6 @@ calculation. A calculator is enough.
    judges to work from the packet alone.
 
 **Practice only.** As of 27 December 2026 no person had tried this packet.
-The earlier AI votes can be wrong.
 
 ## After recording your votes
 

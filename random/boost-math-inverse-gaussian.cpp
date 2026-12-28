@@ -19,8 +19,6 @@ bool corrected;
 std::mt19937_64 rng;
 double uniform(double a, double b) { return a + (b - a) * ((rng() >> 11) * 0x1p-53); }
 long whole(long a, long b) { return a + long(rng() % (std::uint64_t(b - a) + 1)); }
-// Short in half of the draws, up to the high limit in the others.
-long length(long low, long high) { return whole(low, rng() % 2 ? low + 4 : high); }
 
 // One positive finite value.
 double positive(std::string& family) {

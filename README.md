@@ -89,7 +89,7 @@ on random inputs. We narrowed those rules and five others.
 Our original standard error rule allowed earlier windows and large offsets.
 On pandas 3.0.0 it [failed on 3,681 of 10,000 random draws](random/RESULT.md?plain=1#L44).
 All 10,000 draws within the
-[narrower scope](cases/pandas-rolling-sem.case#L3) passed.
+[narrower scope](cases/pandas-rolling-sem.case#L3) passed. See the [sampling limits](random/pandas-rolling-sem.py#L34-L39).
 
 ## Who made this
 
@@ -103,7 +103,7 @@ Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and review
 
 To [propose a case](CONTRIBUTING.md), open an issue with a small test and
 a link to the public fix. Report unfixed errors to the affected project first.
-See [what comes next](ROADMAP.md).
+See [what comes next](judging/README.md#what-comes-next).
 
 ## Licence and citation
 

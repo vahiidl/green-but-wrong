@@ -1,4 +1,4 @@
-"""Score committed replies. Supply a CSV with warning,side and the two verdict strings."""
+"""Score committed replies using selected.csv or a warning,side file with verdict strings."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -131,7 +131,11 @@ def main():
     args = parser.parse_args()
     with args.sides.open(newline="") as file:
         rows = list(csv.DictReader(file))
-    sides = {r["warning"]: r["side"] for r in rows}
+    if rows and "label" in rows[0] and "warning" not in rows[0]:
+        verdict = {"real": REAL, "false alarm": FALSE}
+        sides = {r["label"]: verdict[r["side"]] for r in rows}
+    else:
+        sides = {r["warning"]: r["side"] for r in rows}
     if len(sides) != len(rows):
         raise ValueError("Duplicate warning")
     folder = ROOT / "raw"

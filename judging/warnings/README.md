@@ -24,3 +24,39 @@
 | w27 | SciPy | 1.18.1 | `comb` | `nan` | `0.0` |
 | w28 | NumPy | 2.5.5 | `corrcoef` | `1.0` | `nan` |
 | w29 | pandas | 3.1.2 | `Series.std` | `2.2212131752187e-16` | `0.0` |
+
+<details>
+<summary>How the two AI readers chose the warnings</summary>
+
+### [Reader 1](../reader-1.csv)
+
+I screened all 832 titles from September 2026 onward, including one Dask title that needed no further reading.
+I opened 259 issues and classified 104 as real, 19 as false alarms, 45 as unclear and 91 as left out.
+Both sides reached 16 before the project cap, so I stopped at September.
+
+I counted a silent wrong value even when another example crashed. I checked short calls and PyPI releases by reading only.
+I marked xarray #11899 unclear because the fix covered only unreleased indices, leaving the grouped sum unresolved.
+I followed the false alarm decision on statsmodels #10271 with reservations. The reply discusses p-values while the report concerns critical values.
+
+#### August 2026
+
+I screened 165 titles and opened 55 issues. The only Dask title concerned security.
+I found 18 real errors, 5 false alarms, 5 unclear cases and 27 to leave out.
+All 18 real errors and 4 false alarms have a short Linux example by inspection.
+For statsmodels #10126 I could not establish that the large coefficient changes on Windows would occur on Linux.
+
+NumPy #32446 relied on the rounding explanation in #32445. I followed that decision despite the finite correlation for constant inputs.
+I followed the ruling on Astropy #20259 with reservations. The explanation covers initialization while the example assigns a value.
+For pandas #66697 the original pull request was unavailable. I checked the [merged fix](https://github.com/pandas-dev/pandas/commit/0bb98850fecddc5cc318841904d715f5d2f2b5ae) and follow-up tests.
+
+### [Reader 2](../reader-2.csv)
+
+I screened 832 titles from September through December 2026. With 13 false alarms, I added all 165 August titles.
+Of 997 titles, I opened 267 issues. I found 112 real errors, 18 false alarms and 51 unclear decisions. I left out 86.
+Both Dask titles fell outside scope. Counts precede the four per project limit.
+
+I counted returned indices and counts as numbers. I checked short examples and PyPI releases by reading only.
+I used the issue link where no comment or pull request explained closure.
+NumPy #32446 relies on a linked rounding explanation. I followed the decision on statsmodels #10271 despite doubts about repeated coefficients.
+
+</details>

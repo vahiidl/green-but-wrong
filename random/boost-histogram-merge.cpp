@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
-#include <limits>
 #include <map>
 #include <random>
 #include <sstream>
@@ -13,7 +12,6 @@
 
 const long COUNT = 10000;
 const double RTOL = 1e-9;
-const double TOP = std::numeric_limits<double>::max(), TINY = std::numeric_limits<double>::denorm_min();
 bool corrected;
 std::mt19937_64 rng;
 double uniform(double a, double b) { return a + (b - a) * ((rng() >> 11) * 0x1p-53); }

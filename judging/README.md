@@ -1,71 +1,82 @@
 # What the trials showed
 
-Neither AI trial showed that advice helped. [Suggesting inputs](first-line/)
-tested whether a model could expose an error. [Judging warnings](RESULT.md)
-tested whether an explanation helped a model tell errors from false alarms.
-Two AI agents selected and checked the [warnings](warnings/README.md).
-See [reader 1](reader-1.md), [reader 2](reader-2.md) and the [explanations and sources](texts/sources.md).
+[Try your own advice](first-line/TRY.md) on six familiar cases, or
+[judge twelve predictions](review/) with a calculator.
 
+Neither AI trial showed a clear benefit. One asked models to
+[suggest inputs](first-line/) that would expose errors. The other asked
+them to [tell real errors from false alarms](RESULT.md).
 We kept the [input](first-line/answers/) and [warning](raw/) replies.
-Some follow-ups publish only parsed or redacted answers. Repeating a
-request can give a [different result](first-line/repeat/).
+Some follow-ups publish only parsed or redacted answers.
 
 ## How should we judge an expected result?
 
-[Try your own advice](first-line/TRY.md) with six public tasks and two judges.
+We tested how to score a prediction and its reason. A prediction stays
+open if either reader cannot settle it from the supplied text.
 
-These follow-ups tested the scoring method. An **open** prediction is
-one that at least one reader could not settle from the supplied text.
+| Change | Result |
+|---|---|
+| [Ask for one input and its result](expected/) | Too many unusable answers and reader disagreements. |
+| [Ask for three](expected-three/) | Met the limits on two new errors but missed them on two earlier ones. |
+| [Ask for a quote from the manual](quote/) | 36 of 72 predictions stayed open either way. |
+| [Give judges written rules](promise/) | 17 of 144 stayed open against 46 without. All extra catches came from masked pixels. |
+| [Add five rules for judges](review/second/) | The same four questions stayed open for both readers. |
 
-- [Asking for one input](expected/) produced too many unusable answers
-  and reader disagreements. The [three-input revision](expected-three/)
-  met the limits on two new errors but missed them on two earlier ones.
-- [Asking for a quote](quote/) left 36 of 72 predictions open either way.
-  [Giving readers written promises](promise/) left 17 of 144 open
-  against 46 without. All extra catches came from masked pixels.
-- [Judge twelve predictions yourself](review/) or see what happened
-  when we [gave readers five more rules](review/second/).
+## What comes next
+
+A stronger comparison needs fresh errors kept out of the examples and the
+same task with and without advice. Ask for three different inputs, each
+with a prediction and reason.
+A catch must reject the old result and accept the repair. Outside reviewers
+should check the arithmetic and the [function's promise](worked/) without
+seeing which advice was given.
+
+In a [simulation](power/), 24 cases usually detected a gain of 25 percentage
+points under the middle assumptions but missed most gains of ten points.
+Twelve people could pilot the tasks.
 
 ## Check the warning scores
 
-Use Python 3 on Linux, from the repository root. Scoring checks the archived
-requests and replies without Git or a model login.
+From the repository root on Linux, run `python3 judging/score.py judging/selected.csv`.
+It checks the archived requests and replies offline. For the tests run
+`python3 -m unittest discover -s judging`.
 
-1. Copy the `label,side` columns from [selected.csv](selected.csv) to
-   `sides.csv` with header `warning,side`. Change `real` to `real error`
-   and `false alarm` to `not a real error`.
-2. Run `python3 judging/score.py sides.csv`. To test the schedule, pilot,
-   retries and scoring, run `python3 -m unittest discover -s judging`.
-
-The original text commit in the manifest is unavailable in a public
-clone. [These public copies](https://github.com/vahiidl/green-but-wrong/tree/2cb394e4764a4215a677ff36227462762b2abd73/judging/texts)
-without the final paragraphs reproduce all 96 request hashes. They appeared in the
-public history **after** the answers. The hashes verify content.
-They cannot establish when the texts were fixed or whether guesses
-were blind.
+Two AI agents [selected the warnings](warnings/README.md). The original
+text commit in the manifest is unavailable in a public clone. Without
+their final paragraphs, [the public copies](https://github.com/vahiidl/green-but-wrong/tree/2cb394e4764a4215a677ff36227462762b2abd73/judging/texts)
+reproduce all 96 request hashes. They appeared **after** the answers.
+The hashes verify content but cannot establish timing or blinding.
 
 <details>
 <summary>How the warning sessions ran</summary>
 
-See [the plan](PLAN.md) and [the isolation check](ISOLATION.md).
-For a new trial, use a separate clone and move `judging/raw` aside
-first. Keep the original answers for scoring the published trial.
-New sessions need both command line clients signed in and `TMPDIR`
-set to a private scratch folder.
+See [the plan](PLAN.md), [sources](texts/sources.md) and [isolation check](ISOLATION.md).
+For a new trial, use a separate clone and move `judging/raw` aside first.
+Sign in to both command line clients and set `TMPDIR` to a private folder.
 
-- `python3 judging/run.py pilot` uses only the two examples in the script. Both judges returned readable answers. We kept the wording.
-- `python3 judging/run.py trial COMMIT --existing-tests include` reads both texts from the named Git commit. Use `omit` to remove the final paragraph about existing tests from both texts and the facts-only check.
-- The runner shuffles all 432 judgements and 48 separate checks with seed 20261226. It runs up to four sessions at once. Run the same command again after a stop. A completed answer stays in place. A failed command stops the run. Only an unreadable reply gets a second attempt, saved separately.
-- `raw/manifest.json` records the full text commit, the setting, the seed and a SHA-256 checksum of each exact UTF-8 request. The two models and all repeats use the same request for a given warning and version. Both resuming and scoring check the manifest.
+- `python3 judging/run.py pilot` uses the two examples in the script. Both judges returned readable answers. We kept the wording.
+- `python3 judging/run.py trial COMMIT --existing-tests include` reads both texts from the named commit. Use `omit` to drop the final paragraph about existing tests from both texts and the facts-only check.
+- The runner shuffles 432 judgements and 48 separate checks with seed 20261226. It runs up to four sessions at once. A failed command stops the run. Repeat the command to resume. Only an unreadable reply gets a second attempt, saved separately.
+- Resuming and scoring both check `raw/manifest.json` for the text commit, setting, seed and SHA-256 hash of each UTF-8 request. Both models and all repeats get the same request per warning and version.
 
-Commit new answers before scoring them.
+Commit answers before scoring. For separate labels, pass a CSV with
+columns `warning,side` and verdicts `real error` or `not a real error`.
 
 </details>
 
-## Reading the scores
+<details>
+<summary>Reading the scores</summary>
 
-Accuracy is a fraction. Differences and their intervals are in percentage points. Confidence is the mean reported percentage among readable answers, also split by whether the answer was right. A second unreadable reply scores zero and has no verdict or confidence.
+Accuracy is a fraction. Differences and intervals are in percentage points.
+Confidence is the mean reported percentage among readable answers, also split by correctness.
+A second unreadable reply scores zero with no verdict or confidence.
 
-We draw as many projects as there are in the sample, with replacement. Each draw keeps all warnings of the project. The interval uses the 2.5th and 97.5th percentiles. The exact two-sided permutation test flips the differences of all warnings from a project together. It counts ties as extreme.
+We resample whole projects with replacement, keeping the project count
+fixed. The interval uses the 2.5th and 97.5th percentiles. The exact
+two-sided test flips all differences in a project together and includes ties.
 
-The sensitivity check drops a warning for both models if any of its 18 main replies says it was recognised. The facts-only check excludes nothing. The project score assigns each project its more frequent side in this sample. It is the highest accuracy possible with one fixed verdict per project, fitted and scored on the same warnings.
+One report of recognition in 18 main replies drops the warning for both
+models in the sensitivity check. The facts-only check excludes nothing.
+The project score uses each project's majority verdict in this sample.
+
+</details>

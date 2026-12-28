@@ -20,8 +20,8 @@ documents support for masked arrays remains a separate question.
 
 ## Same replies, fresh readers
 
-Each pair had one GPT-6.3-Astra and one Claude Opus 5.6. Either reader
-could leave a prediction open. A catch had to convince both, fail on
+Each pair had one GPT-6.3-Astra and one Claude Opus 5.6.
+A catch had to convince both, fail on
 the affected version and pass on the repair. Each reply had three
 predictions. One catch sufficed to count the reply.
 

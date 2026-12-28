@@ -1,7 +1,9 @@
 # Load the cases
 
 [Download cases.csv](../cases.csv?raw=1). Each row is one independently
-testable claim. Use `name` (the file stem) as the key. Several claims can
+testable claim. Use `name` for files and `rule_id` for joins to the
+[replay log](../logs/summary.txt) and [edit trials](../reasons/trials/).
+Five file names start with a number that the rule omits. Several claims
 share a `fix`. We [chose known errors](../README.md#what-this-does-not-show),
 so counts here cannot tell you how common errors are.
 
@@ -69,7 +71,7 @@ Read the groups separately when comparing [old checks](../reasons/RESULT.md).
    in calendar days for rows with both dates, then take the median. We date
    the underlying error even if the spelling in the test came later, as
    with `A/fs` in MDAnalysis. This does not establish which intervening versions failed.
-   We used first PyPI uploads for [pandas](candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error),
+   We used first PyPI uploads for [pandas](candidates/python.md#how-long-pandas-gave-the-wrong-rolling-standard-error),
    [MDAnalysis](candidates/new-cases.md#mdanalysis-speed),
    [Scanpy](candidates/new-cases.md#scanpy-2589) and
    [pvlib](candidates/new-cases.md#pvlib-sunrise)

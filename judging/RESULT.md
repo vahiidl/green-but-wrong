@@ -23,4 +23,4 @@ The 24 warnings came from seven of eight eligible projects, so intervals may be 
 
 **One label is uncertain.** For warning [w03](warnings/w03/) the maintainers' reply was about p-values and did not explain the critical value. Both readers took it as a false alarm with reservations. Both noted that while selecting, and still kept the warning. The plan excludes unclear decisions, so it should have been left out. We did not change the label after the trial.
 
-We dropped the description of existing tests. [Blind guesses](checks/hints.md) from that part alone scored 18/24 before a rewrite and 20/24 after it. The [independent check](checks/facts.md) found errors in 0 of 48 texts. These AI judgements say nothing about people.
+We dropped the description of existing tests. Blind guesses from that part alone scored [18/24](checks/guess-tests.csv) before a rewrite and [20/24](checks/guess-tests-second.csv) after it. See the [archived notes on the first wording](checks/hints.md). The [independent check](checks/facts.md) found errors in 0 of 48 texts. These AI judgements say nothing about people.

@@ -50,9 +50,11 @@ def test_result():
 
 
 def warnings():
-    rows = (ROOT / "warnings" / "README.md").read_text().splitlines()[2:]
+    rows = (ROOT / "warnings" / "README.md").read_text().splitlines()
     libraries = {}
     for row in rows:
+        if not row.startswith("| w"):
+            continue
         label, name, version = (s.strip() for s in row.split("|")[1:4])
         if not re.fullmatch(r"w\d\d", label) or label in libraries:
             raise ValueError("Check warning labels")

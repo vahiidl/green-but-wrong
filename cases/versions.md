@@ -61,22 +61,13 @@ Where a command uses `git clone --revision`, use git 2.49 or newer.
 
 ## Try it in your Python environment
 
-The [pandas tests](#pandas) include the rolling standard error on 0 and 1.
-That check failed on 2.3.3 and passed on 3.0.0.
+For one package, run the pytest command below its table from the root of
+the clone or unpacked archive. For a single test, keep only its path after
+`-q`. Dask needs both array and dataframe dependencies for the pair.
 
-Activate the environment you use for your work. From the folder containing
-[`README.md`](../README.md) and `cases/` in a clone or unpacked archive,
-run the command below your package's table.
-It uses your installed packages and pytest. It installs nothing.
-To run just one test, keep only its path after `-q`. For Dask, the pair
-needs both the array and dataframe dependencies.
-
-- **Passed** means the checked inputs gave the expected results here.
-- **Failed** with an assertion means the check ran. Open the linked
-  test and compare the actual value with the calculation in the comments.
-- **Missing pytest, import error or unsupported call?** Check the setup
-  before drawing conclusions. A collection error can stop every test.
-  The commands at the top of each test show the dependencies we used.
+If an assertion fails, compare the value with the calculation in the
+linked test. A collection error can stop every test. Check the dependencies
+listed at the top of the file before drawing conclusions.
 
 <details>
 <summary>Check a dependency upgrade in two Python environments</summary>

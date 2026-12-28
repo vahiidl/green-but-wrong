@@ -77,6 +77,9 @@ chose incorrect oracle and voted for a common source on each.
 
 ## Recount
 
+<details>
+<summary>Python script to count agreements and list disagreements</summary>
+
 Run this with Python 3 from the repository root. Labels nobody chose
 have zero votes and full agreement.
 
@@ -115,3 +118,5 @@ for suffix, n in [("", 39), ("-new", 8)]:
         print(tag, len(left), len(right), len(left & right), n - len(left ^ right))
         print("A only", sorted(left - right), "B only", sorted(right - left))
 ```
+
+</details>

@@ -54,4 +54,3 @@ Run `blood run` here with Blood 0.0.23 and uv. Compare [results](results.txt)
 with [answers](answers/) and [votes](votes/). Six rows marked `recorded`
 use saved outcomes for [withheld inputs](PLAN.md). All four errors are
 spent and excluded from future fresh sets. They stay outside the 49 cases.
-This rehearsal cannot tell us whether advice helps.

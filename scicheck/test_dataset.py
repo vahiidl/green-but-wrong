@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 import re
-from statistics import median
+from statistics import median, stdev
 import unittest
 
 
@@ -16,7 +16,11 @@ MISSES = {
     "never looked": "ran the input but never looked at the number",
     "expected or off": "failed as expected or did not run",
 }
-WORDS = "zero one two three four five six seven eight nine ten".split()
+WORDS = dict(enumerate("zero one two three four five six seven eight nine ten".split()))
+
+
+def number(n):
+    return WORDS.get(n, str(n))
 
 
 def read(path):
@@ -48,6 +52,9 @@ class Dataset(unittest.TestCase):
         names = {r["name"] for r in rows}
         self.assertEqual(len(names), size)
         self.assertEqual(names, {p.stem for p in (ROOT / "cases").glob("*.case")})
+        logged = re.findall(r"^([\w-]+) \((?:python|cplusplus|r|julia|fortran)\)$",
+                            read("logs/summary.txt"), re.M)
+        self.assertCountEqual([r["rule_id"] for r in rows], logged)
         self.assertEqual(set(misses), set(MISSES))
         self.assertEqual(original + extra + later, size)
         for r in rows:
@@ -72,7 +79,7 @@ class Dataset(unittest.TestCase):
                 spans.append((date.fromisoformat(fields[3]) - date.fromisoformat(fields[1])).days)
         self.assertGreater(min(spans), 0)
         guide = read("docs/data.md")
-        self.assertIn(f"For {WORDS[len(spans)]} cases", guide)
+        self.assertIn(f"For {number(len(spans))} cases", guide)
         self.assertIn(f"**{median(spans):,g} days**", guide)
 
     def test_totals(self):
@@ -81,12 +88,12 @@ class Dataset(unittest.TestCase):
             self.assertIn(f"In {misses['never tried it']} of {size} cases", page)
             self.assertIn(f"All {size} cases", page)
             self.assertEqual(re.findall(r"(\d+) projects", page), [str(projects)])
-            self.assertIn(f"{WORDS[pending]} wrong answers", page)
-        self.assertIn(f"collects {size} errors in scientific software", readme)
-        self.assertIn(f"cover {len(fixes)} fixes in {projects} projects", readme)
-        shared, = [url for url, n in fixes.items() if n > 1]
+            self.assertIn(f"{number(pending)} wrong answers", page)
+        self.assertRegex(readme.split("\n\n")[1], rf"\b{size} errors\b")
+        self.assertIn(f"{len(fixes)} fixes in {projects} projects", readme)
+        shared = next(r["fix"] for r in rows if r["rule_id"] == "boost-math-binomial")
         self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
-        self.assertIn(f"One Boost.Math fix covers {WORDS[fixes[shared]]} cases", readme)
+        self.assertIn(f"One Boost.Math fix covers {number(fixes[shared])} cases", readme)
         guide = read("docs/data.md")
         by_miss = [len({r["fix"] for r in rows if r["miss"] == m}) for m in MISSES]
         a, b, c, d = by_miss
@@ -98,11 +105,11 @@ class Dataset(unittest.TestCase):
         breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
         self.assertCountEqual([(lang, int(n)) for n, lang in breakdown], languages.items())
         self.assertIn(f"original {first + extra} cases", readme)
-        self.assertIn(f"later {WORDS[extra]} come from", guide)
+        self.assertIn(f"later {number(extra)} come from", guide)
         self.assertIn(f"first {original} retained cases", index)
-        self.assertIn(f"{WORDS[extra]} more in v1.0", index)
-        self.assertIn(f"the {WORDS[extra]} cases added after the first {first}", index)
-        self.assertIn(f"{WORDS[later]} since v1.0", index)
+        self.assertIn(f"{number(extra)} more in v1.0", index)
+        self.assertIn(f"the {number(extra)} cases added after the first {first}", index)
+        self.assertIn(f"{number(later)} since v1.0", index)
 
     def test_first_example(self):
         test = "pandas-rolling-sem.py"
@@ -110,9 +117,17 @@ class Dataset(unittest.TestCase):
         commands = [line[2:].replace(test, "cases/" + test)
                     for line in header if line.startswith("# uv run ")]
         self.assertEqual(len(commands), 2)
-        lines = [line.split("#")[0].strip() for line in readme.splitlines()
-                 if line.startswith("uv run ")]
-        self.assertEqual(lines, commands)
+        example = next(r for r in rows if r["test"] == "cases/" + test)
+        deviation = stdev([0, 1])
+        wrong, right = f"{deviation:.4f}", str(deviation / 2**0.5)
+        self.assertEqual(example["wrong"], f"{deviation:.6f}")
+        self.assertEqual(example["right"], right)
+        self.assertEqual(re.findall(r"\*\*(\d+\.\d+)\*\*", readme.split("```")[0]), [wrong, right])
+        runs = [line.partition("#") for line in readme.splitlines() if line.startswith("uv run ")]
+        self.assertEqual([cmd.strip() for cmd, _, _ in runs], commands)
+        self.assertEqual([note.strip() for _, _, note in runs], ["fails: " + wrong, "passes: " + right])
+        for label, value in (("Right answer", right), ("pandas returned", wrong), ("Its test expected", wrong)):
+            self.assertEqual(re.findall(label + r"\s+([\d.]+)", site), [value, value])
 
     def test_random_counts(self):
         draws = re.findall(r"^([\w-]+): seed \d+, (\d+) pairs, (\d+) failures",
@@ -166,9 +181,8 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"We kept {original} of the first {first}", site)
         for label in list(MISSES)[1:]:
             self.assertRegex(site, rf"\b{old[label]} {re.escape(MISSES[label])}")
-        walls = [line.count("<i>") + line.count('<i class="open">')
-                 for line in read("site/index.html").splitlines() if 'class="wall"' in line]
-        self.assertEqual(walls, [old[label] for label in MISSES])
+        walls = re.findall(r'class="wall"[^>]*>(.*?)</(?:div|li)>', read("site/index.html"), re.S)
+        self.assertEqual([wall.count("</i>") for wall in walls], [old[label] for label in MISSES])
         self.assertIn(f"other {extra} cases in v1.0", site)
         self.assertIn(f"{more['never tried it']} never tried it and {more['accepted it']} accepted it", site)
         self.assertIn(f"{later} cases added since v1.0, {new['never tried it']} never tried "
@@ -177,13 +191,26 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"{terms} = {misses['never tried it']} of {size}", site)
 
     def test_retained_edits(self):
-        # The trial record names the one case where both edits stopped early.
         record = read("reasons/trials/README.md")
-        # The mixed Dask row includes ordinary passes. XPASS is a separate outcome.
-        passing = {line.split("]")[0] for line in record.splitlines()
-                   if ".patch) |" in line and line.split("|")[3].strip().endswith("pass")}
+        retained = {r["rule_id"] for r in rows if r["cohort"] == "original"}
+        cases = retained | {"sklearn-ridge-scale"}  # withdrawn after the trials
+        edits = [line.split("|") for line in record.splitlines() if ".patch) |" in line]
+        passing, shown = set(), set()
+        for reader in ("A", "B"):
+            trials = {e[1].split("]")[0].strip(" ["): e for e in edits if e[2].strip() == reader}
+            self.assertEqual(trials.keys(), cases)
+            # The mixed Dask row includes ordinary passes. XPASS is separate.
+            passing.update(k for k, e in trials.items() if e[3].strip().endswith("pass"))
+            votes = Counter(e[10].strip() for e in trials.values())
+            self.assertEqual(votes.keys(), {"shown", "not shown"})
+            self.assertIn(f"reader-{reader.lower()}.md) | {votes['shown']} | {votes['not shown']} |", record)
+            shown.update(k for k, e in trials.items() if e[10].strip() == "shown")
+        self.assertEqual(len(edits), 2 * first)
         self.assertIn(f"In {len(passing)} of the first {first} cases", record)
         exception, = re.findall(r"Both edits for `([^`]+)`", record)
-        self.assertIn(exception, {r["name"] for r in rows if r["cohort"] == "original"})
-        self.assertIn(f"In {original - 1} of those {original} cases", readme)
-        self.assertIn(f"In {original - 1} of these {original} cases", site)
+        self.assertEqual(cases - shown, {exception})
+        self.assertIn(f"{len(shown)} of the original {first}", record)
+        hits = len(shown & retained)
+        self.assertIn(f"{hits} of {original}", record)
+        self.assertIn(f"In {hits} of those {original} cases", readme)
+        self.assertIn(f"In {hits} of these {original} cases", site)

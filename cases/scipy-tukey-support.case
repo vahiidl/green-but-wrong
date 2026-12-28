@@ -23,4 +23,4 @@ example source: The quantile is scale × (p^shape − (1 − p)^shape)/shape. As
 show: shape {shape} and scale {scale}
 show result: upper support endpoint
 show reference: limiting quantile
-# The upstream test names changed. See docs/candidates/python-a.md for the pytest selection.
+# The upstream test names changed. See docs/candidates/python.md#scipy for the pytest selection.

@@ -13,7 +13,7 @@ a specified axis. Every interpolation hit mixed time resolutions.
 For each function an AI agent [listed the documented options](PLAN.md#before-each-set-of-answers).
 We gave writers the [lists](lists/) unchanged, omissions included.
 A hit had to reject the old result, accept the repair and satisfy both
-readers, who could not see the runs. This cannot tell us whether advice helps.
+readers, who could not see the runs.
 
 **First** and **any** count answers out of 12. **Agree** counts identical votes
 among runnable inputs. **Open** counts inputs with an *unsettled* vote.

@@ -136,6 +136,9 @@ lightweight_test and Boost 1.83 for the Boost.Math checks.
 
 ## Python
 
+<details>
+<summary>Patches, observed values and verdicts for both readers</summary>
+
 | Case and patch | Reader | Old before | Old after | Edit before | Edit after | Old example | Number before | Number after | Verdict | Selection and observations |
 |---|---|---|---|---|---|---|---|---|---|---|
 | [xarray-weighted-mean](a-xarray-weighted-mean.patch) | A | pass | pass | fail | pass | 1.6, 1, NaN | 257 | 1 | shown | All three original pairs matched. The changed mean uses uint8 weights. |
@@ -185,7 +188,12 @@ lightweight_test and Boost 1.83 for the Boost.Math checks.
 | [statsmodels-fdr-order](a-statsmodels-fdr-order.patch) | A | pass | pass | fail | pass | 8 rejections | [0.21, 0.525] | [0.525, 0.21] | shown | Adjusted probabilities in input order. |
 | [statsmodels-fdr-order](b-statsmodels-fdr-order.patch) | B | pass | pass | fail | pass | 8 rejections | [0.21, 0.525] | [0.525, 0.21] | shown | Adjusted probabilities in input order with iter false. |
 
+</details>
+
 ## Boost, Julia and R
+
+<details>
+<summary>Patches, observed values and verdicts for both readers</summary>
 
 | Case and patch | Reader | Old before | Old after | Edit before | Edit after | Old example | Number before | Number after | Verdict | Selection and observations |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -221,3 +229,5 @@ lightweight_test and Boost 1.83 for the Boost.Math checks.
 | [r-mad-subset](b-r-mad-subset.patch) | B | not reached | not reached | fail | pass | unweighted MAD printed 1.48 | 4.4478 | 1.4826 | shown | Line 18 is not called by the weighted subset script. The separate unweighted call only prints. Both original scripts exited 0. |
 | [r-mixed-addition](a-r-mixed-addition.patch) | A | pass | pass | fail | pass | first cell 2 | 2 | 2.5 | shown | Missing values in x only. Use + with commute true and na.rm false. |
 | [r-mixed-addition](b-r-mixed-addition.patch) | B | pass | pass | fail | pass | first cell 2 | 2 | 2.5 | shown | Single-cell matrix and integer. The old block used commute true with missing values in x only. |
+
+</details>

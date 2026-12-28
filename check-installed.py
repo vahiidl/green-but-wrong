@@ -13,7 +13,9 @@ def check(row):
     try:
         if find_spec(module.split(".")[0]) is None or find_spec(module) is None:
             return "absent", project
-        # Capture the left operand once, just as in assert (got := value) == expected, got.
+        # A plain AssertionError usually omits the value, and a second call may differ.
+        # Rewrite in memory to keep the value from the actual call without changing the file.
+        # Mark each assertion reached so an early return cannot earn a pass.
         tree = ast.parse(path.read_bytes(), str(path))
         assertions = [n for n in ast.walk(tree) if isinstance(n, ast.Assert)]
         pending = {n.lineno for n in assertions}

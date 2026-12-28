@@ -3,7 +3,7 @@
 Take one function and its tests, and answer each question for them. Skip what
 does not fit. The answers below come from real cases, and **this checklist is
 [not shown to help](README.md#does-advice-help-to-find-such-errors)**.
-AI agents read selected checks. We have not tried this page with people.
+AI agents read the selected checks.
 
 **Using a coding agent?** Try the [short instructions](docs/test-instructions.md)
 on one task first. If you keep them, add them to existing instructions at the project root.
