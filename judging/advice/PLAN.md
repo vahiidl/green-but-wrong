@@ -229,3 +229,7 @@ interval width can change. Use exactly one conclusion.
 6. Recalculate the mean treating failed plain replies as catches.
 7. Also report the result without cases either model said it recognised.
    Neither recalculation changes the decision.
+
+The [separate study with code execution](../run/PLAN.md) lets agents run
+their tests and see what the installed function returns. It counts tests
+that demand a wrong result and has no part in this decision.
