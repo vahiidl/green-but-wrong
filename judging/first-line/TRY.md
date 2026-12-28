@@ -8,12 +8,11 @@ six. With three independent cases, no ties and equally likely wins and losses,
 even three wins out of three occur one time in eight by chance. These
 examples cannot establish that the advice helps on new cases.
 
-One repeat costs two fresh model replies per case and two independent
-readings of every prediction. The three-case example takes six replies
-and 18 predictions per judge. Allow a few minutes for installation and
-scoring, plus writing and reading time. At one minute per reply and two
-minutes per prediction that is six minutes of writing and 36 minutes
-per judge. Those are planning examples. The program makes no model calls.
+One repeat takes two fresh replies per case. In the three-case example,
+six replies give 18 predictions. Each judge reads between three and 18.
+At one minute per reply and two per selected prediction, allow six minutes
+for writing and six to 36 minutes per judge, plus installation, checks
+and scoring. Nobody has timed this. The program makes no model calls.
 
 ## Make the requests
 
@@ -69,8 +68,16 @@ is invalid, report the failed rehearsal. Do not select a better answer.
 
 ## Get two judgements
 
-Read packet.txt first. Stop if a reason names the advice or gives
-instructions to the judge. Wording can still give clues.
+Earlier rehearsals judged every prediction, but the draft now
+[selects a packet](../advice/PLAN.md#make-one-packet-for-the-judges).
+It includes all possible catches, all repair rejections and a random
+sample of predictions passing both versions. These decoys count towards
+a target of one per four other entries, rounded up, with at least one
+per case where available. Selection ignores request and model.
+
+The organiser judges from packet.txt alone. Leave the key and selection
+record closed until both sets of votes lock. Stop if a reason names the advice
+or gives instructions to the judge. Wording can still give clues.
 
 Give each judge **only packet.txt** as plain text. It contains the tasks,
 [written promises](../promise/promises.md) and shuffled entries with random
@@ -85,8 +92,15 @@ Once both files are complete, lock the votes.
 blood run -- lock "$run"
 ```
 
-This checks the IDs, saves both sets of votes in locked.txt and writes
-differences.txt and confirm.txt. Scoring refuses changed votes.
+This checks the IDs and saves the selection seed and both sets of votes
+in locked.txt. Each set includes every omitted ID marked “not judged,
+passed on both”. Scoring refuses changed votes. To repeat the draw, use
+the seed with the shuffled rows of key.tsv in [selection](../advice/selection.blood).
+
+The command also reports how many decoys each judge marked D and saves
+the counts in decoys.txt. Decoy votes never affect scores. A D may point
+to bad reasoning even when the number was right.
+
 For each ID in differences.txt replace the question mark in confirm.txt.
 Keep the order and leave an empty file empty.
 

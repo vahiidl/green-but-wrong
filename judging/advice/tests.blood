@@ -287,3 +287,133 @@ test "rejections in the same reply change only the secondary counts" {
         .replace("total plain 2 1 5 0 5 0 1 0","total plain 2 1 5 0 5 0 2 0")
     assert (try analyse("a P\nb Q\nc R",3,tables)).is_err()
 }
+
+test "every difference stays and decoys cover cases before filling the pooled quota" {
+    let hit = "x\ta\tplain\t1\tmiss\t0\tmatch\t1\t{}\n"
+    let wrong = hit.replace("miss\t0\tmatch", "match\t0\tmiss")
+    let ok = hit.replace("miss", "match")
+    let hits = "$hit$hit$hit$hit$hit$hit"
+    let misses = "$wrong$wrong$wrong$wrong$wrong$wrong"
+    let passes = "$ok$ok$ok$ok$ok$ok"
+    for group in [hits.clone(), misses.clone(), "$hit$hit$wrong$wrong$hit$ok"] {
+        for chosen in selection(group.lines(), 1)? { assert chosen }
+    }
+    // Twelve mandatory slots, three decoys all from the only eligible case.
+    let b = misses.replace("\ta\t","\tb\t")
+    let c = passes.replace("\ta\t","\tc\t")
+    let rows = "$hits$b$c".lines()
+    let chosen = selection(rows, 1)?
+    let again = selection(rows, 1)?
+    let other = selection(rows, 98123)?
+    let count: u64 = 0
+    let changed = false
+    for j in 0..18 {
+        assert chosen[j] == again[j]
+        if chosen[j] != other[j] { changed = true }
+        if j < 12 { assert chosen[j] }
+        if chosen[j] { count += 1 }
+    }
+    assert count == 15 && changed
+    for seed in [1u64, 900000] {
+        let more = passes.replace("\ta\t","\tb\t")
+        let some = selection("$passes$more".lines(), seed)?
+        for k in [0u64, 6] {
+            let n: u64 = 0
+            for j in k..k+6 { if some[j] { n += 1 } }
+            assert n == 1
+        }
+    }
+}
+
+test "all matching duplicates give one vote per judge and no differences" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let dir = temp.path()
+        std.sys.write_text("$dir/advice.txt", "Example")?
+        prepare(dir, ["quantile"])?
+        let row = r#"{"input":{"values":[0,1],"weights":[1,1],"q":1},"expected":1,"reason":"Maximum."}"#
+        for arm in ["plain","guide"] {
+            std.sys.write_text("$dir/quantile-$arm.json", "[$row,$row,$row]")?
+        }
+        blind(dir)?
+        let packet = std.sys.Fs.read_text("$dir/packet.txt")?
+        assert !packet.contains("seed") && !packet.contains("not judged")
+        let parts = packet.split("\nquantile-")
+        assert parts.len() == 2
+        let id = "quantile-${parts[1].split(" ")[0]}"
+        std.sys.write_text("$dir/judge1.txt", "$id D scripted")?
+        assert !std.sys.Fs.exists("$dir/decoys.txt")?
+        std.sys.write_text("$dir/judge2.txt", "$id F scripted\n$id F extra")?
+        assert try { lock(dir)?; false } catch { Invalid { .. } => true, _ => ? }
+        assert !std.sys.Fs.exists("$dir/locked.txt")?
+        std.sys.write_text("$dir/judge2.txt", "$id F scripted")?
+        lock(dir)?
+        let saved = std.sys.Fs.read_text("$dir/locked.txt")?
+        assert saved.lines().len() == 13 && saved.split(OMITTED).len() == 11
+        assert std.sys.Fs.read_text("$dir/decoys.txt")?.contains("out of 1 per judge: judge1 1, judge2 0")
+        assert std.sys.Fs.read_text("$dir/differences.txt")?.is_empty()
+        assert reveal(dir)?.contains("total plain 0 0 0 0 0 0 0 0\ntotal guide 0 0 0 0 0 0 0 0")
+        assert std.sys.Fs.read_text("$dir/key.tsv")?.lines().len() == 6
+    }
+}
+
+test "selected and complete votes give identical tables for all 125 ordered triples" {
+    // M matches both, H catches, U is open, W rejects wrongly, Q rejects in doubt.
+    let kinds = ["M","H","U","W","Q"]
+    let total = Count {}
+    for trial in 0..125 {
+        let key = ""
+        let full = ""
+        let checks = ""
+        for j in 0..6 {
+            let arm = if j < 3 { "plain" } else { "guide" }
+            let k = [trial%5, trial/5%5, trial/25][j%3]
+            let kind = kinds[k]
+            let old = if kind == "M" { "match" } else { "miss" }
+            let new = if k >= 3 { "miss" } else { "match" }
+            let mark = ["D","F","U","D","U"][k]
+            key.push("p$j\ta\t$arm\t${1+j%3}\t$old\t1\t$new\t2\t{}\n")
+            full.push("p$j $mark scripted\n")
+            if k > 0 { checks.push("p$j ${["","yes","yes","wrong","doubt"][k]}\n") }
+        }
+        let rows = key.lines()
+        let keep = selection(rows,trial+1)?
+        let chosen = ""
+        let lines = full.lines()
+        for i in 0..6 { if keep[i] { chosen.push("${lines[i]}\n") } }
+        let v = expand(rows,keep,chosen,"judge")?
+        let before = score("a",key,Votes { first: full.clone(), second: full, confirm: checks.clone() })?
+        let after = score("a",key,Votes { first: v.lines.clone(), second: v.lines, confirm: checks })?
+        assert before == after
+        let counts = after.lines()[1].split(" ")
+        assert after.lines()[1].replace("plain","guide") == after.lines()[2]
+        total.any_hit += number(counts[2])?
+        total.clear += number(counts[8])?
+        total.uncertain += number(counts[9])?
+    }
+    assert total.any_hit == 61 && total.clear == 19 && total.uncertain == 18
+}
+
+test "one packet across all requests and repeats needs 88 decoys for 351 differences" {
+    let rows: Vec<str> = []
+    for t in 0..24 {
+        for j in 0..54 {
+            let old = if j < 14 || (j == 14 && t < 6) { "miss" } else { "match" }
+            let new = if j == 15 && t < 9 { "miss" } else { "match" }
+            rows.push("$t-$j\tt$t\tarm\t1\t$old\t0\t$new\t1\t{}")
+        }
+    }
+    let keep = selection(rows, 127472)?
+    let n: u64 = 0
+    for t in 0..24 {
+        let decoys: u64 = 0
+        for j in t*54..t*54+54 {
+            if rows[j].contains("miss") { assert keep[j] }
+            else if keep[j] { decoys += 1 }
+        }
+        assert decoys > 0
+        n += decoys
+    }
+    assert n == 88
+}

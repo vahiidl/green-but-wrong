@@ -76,14 +76,17 @@ reopened decisions.
 
 ### What the two judges read
 
-For 24 cases with all replies runnable, each judge reads 432 replies
-of three predictions, or **1,296 predictions each**. Both the organiser
-and the AI already voted on every prediction before we counted false
-alarms separately. At the [rehearsal’s](../first-line/TRY.md) illustrative
-two minutes per vote that would be 43 hours 12 minutes each.
+Plan for **439 predictions per judge** if all 432 replies are runnable.
+In the [earlier runs](../quote/results.txt), 38 of 144 predictions were
+possible catches and one rejected the repair. At those rates, 1,296
+predictions give 342 possible catches and nine repair rejections.
+The [draft](../advice/PLAN.md#make-one-packet-for-the-judges) adds
+88 randomly chosen decoys that pass both versions (351 divided by four,
+rounded up). Each of the 24 cases gets at least one where available.
 
-After votes lock, the organiser also checks differences. The earlier
-144 predictions gave 38 possible catches and one repair rejection.
-At those rates the organiser would check 342 possible catches as before
-and nine repair rejections, or **351 differences** in total. The extra
-checks have no measured time. They require no new votes.
+For the organiser and the AI judge individually that means **14 hours
+38 minutes** at two minutes each or **21 hours 57 minutes** at three.
+The organiser also checks the causes of the 351 differences after votes
+lock. Nobody has timed either job. Expect the mix to vary. Judges may
+be milder on selected predictions, so compare their agreement only
+within this design. The earlier 144 were all judged.

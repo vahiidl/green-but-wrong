@@ -1,0 +1,77 @@
+namespace advice
+
+const OMITTED: str = "not judged, passed on both"
+
+// Park–Miller, as in the power calculation. Draw without replacement.
+fn pick(mut pool: Vec<u64>, mut seed: u64) -> u64 {
+    seed = seed * 16807 % 2147483647
+    let j = seed * pool.len() / 2147483647
+    let chosen = pool[j]
+    pool[j] = pool[pool.len()-1]
+    let _ = pool.pop() ?? 0
+    chosen
+}
+
+// Group the entire packet by case, with rows shuffled within each group.
+// The rehearsal has six rows per case. The study pools all requests and repeats.
+fn selection(rows: Vec<str>, initial: u64) -> Vec<bool> fails { Invalid } {
+    require(initial > 0 && initial < 2147483647 && !rows.is_empty(), "bad seed or empty packet")?
+    let seed = initial
+    let keep: Vec<bool> = []
+    let spare: Vec<u64> = []
+    let required: u64 = 0
+    let decoys: u64 = 0
+    let groups: Vec<Vec<u64>> = []
+    let name = ""
+    for j in 0..rows.len() {
+        let r = rows[j].split("\t")
+        require(r.len() == 9 && !r[1].is_empty() && (r[4] == "miss" || r[4] == "match") &&
+            (r[6] == "miss" || r[6] == "match"), "bad masked row")?
+        if r[1] != name {
+            name = r[1].clone()
+            groups.push([])
+        }
+        let needed = r[4] == "miss" || r[6] == "miss"
+        keep.push(needed)
+        if needed { required += 1 } else { groups[groups.len()-1].push(j) }
+    }
+    for group in groups {
+        if group.is_empty() { continue }
+        let pool = group.clone()
+        keep[pick(mut pool, mut seed)] = true
+        decoys += 1
+        for k in pool { spare.push(k) }
+    }
+    while decoys*4 < required && !spare.is_empty() {
+        keep[pick(mut spare, mut seed)] = true
+        decoys += 1
+    }
+    keep
+}
+
+struct Ballot { lines: str, decoys: u64 = 0, contradicted: u64 = 0 }
+
+// Join by packet ID before filling gaps. Never treat an absent vote as a pass.
+fn expand(rows: Vec<str>, keep: Vec<bool>, text: str, who: str) -> Ballot fails { Invalid } {
+    let votes = text.trim().lines()
+    let next: u64 = 0
+    let result = Ballot { lines: "" }
+    for j in 0..rows.len() {
+        let row = rows[j].split("\t")
+        let id = row[0]
+        if keep[j] {
+            require(next < votes.len(), "$who: missing vote in packet")?
+            let mark = vote(votes[next], id, who)?
+            result.lines.push("${votes[next]}\n")
+            if row[4] == "match" && row[6] == "match" {
+                result.decoys += 1
+                if mark == "D" { result.contradicted += 1 }
+            }
+            next += 1
+        } else {
+            result.lines.push("$id $OMITTED\n")
+        }
+    }
+    require(next == votes.len(), "$who: extra vote outside packet")?
+    result
+}

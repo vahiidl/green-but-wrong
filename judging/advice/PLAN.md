@@ -34,8 +34,7 @@ exploratory.
 4. Save the exact requests, guides and system messages for both models.
 5. Record the model snapshots, sampling settings, reasoning and output
    limits and timeout. Note any settings a model does not support.
-6. Fix how you will parse replies and handle failures. Specify how many
-   failed control checks count as persistent. This draft leaves that number open.
+6. Fix how you will parse replies and handle failures.
 7. Give examples of borderline votes so the judges apply the same rules.
 8. Publish the analysis and the algorithm for sampling agreements and
    ordering expert reviews. Commit to the seeds now so nobody can choose
@@ -58,8 +57,10 @@ exploratory.
 6. State the scientific conventions in the task so a writer can work
    out the answer without seeing the judges’ rules.
 7. Build an adapter for each new task. The rehearsal covers only old tasks.
-   Check two controls before scoring. The known error must fail on the
-   affected version and pass on the repair. A nearby input must pass on both.
+   Before collecting replies, check two controls. The known error must fail
+   on the affected version and pass on the repair. A nearby input must pass
+   on both. If a control fails, repair the case and check again or exclude
+   it and publish the exclusion.
 8. Give projects that share code or a repair history the same project ID.
 9. Before running either model, publish counts and hashes covering the
    ordered list of cases, tasks, input domains, tolerances, versions and
@@ -87,23 +88,52 @@ exploratory.
 6. If you need to score again, for example after repairing the scorer,
    use only the saved replies. Publish both scores.
 
-**When to stop.** Never replace a case. Stop drawing conclusions and
-publish partial results if records are missing, fewer than two cases
-remain, a version becomes unusable, control checks keep failing or a
-rule proves invalid. A recorded refusal counts as a zero. Keep its record.
+**When to stop.** Once replies have been collected, never replace a case.
+If a control fails, rebuild the environment once and repeat the check.
+If the same control fails again, stop drawing conclusions and publish
+partial results. Do the same if records are missing, fewer than two cases
+remain, a version becomes unusable or a rule proves invalid. Keep a
+recorded refusal in the comparison as a zero.
+
+### Make one packet for the judges
+
+1. Pool all models, requests and repeats by case. Run each prediction
+   on both versions.
+2. Have the program give each prediction a random ID and shuffle within
+   each case. Keep this shuffled order in the key to replay the draw.
+3. Include every possible catch (rejects the old result and accepts the
+   repair) and every prediction that rejects the repair, even if it
+   rejects both versions.
+4. Add decoys from predictions that pass on both versions. Aim for one
+   per four entries already included, rounding up across the whole packet.
+   Draw one at random per case where available, even if that exceeds the
+   target. Then draw from the remaining pool without replacement until
+   you reach the target or run out. Record the random seed. Ignore request
+   and model throughout the draw.
+5. Give both judges the same packet in shuffled order. It says which kinds
+   can appear and warns against guessing outcomes. It gives no labels or
+   counts.
+
+Judges might be milder if they think a selected prediction is likely to
+matter. The same selection rule applies to every hidden request, though
+writing style can give clues. Earlier judges saw all 144 predictions.
+Their agreement rate cannot be compared directly with agreement on this
+selection.
 
 ### Judge the predictions
 
 | Who | What they see and when |
 |---|---|
-| Program | Runs predictions against both versions and shuffles them under random IDs. |
+| Program | Keeps the full list and the reason each prediction was selected or omitted hidden until votes lock. |
 | Organiser and AI judge | Each sees the task, checked rules, input, prediction and reason. Each votes independently before seeing either version’s output. |
 | Field expert | Sees the evidence for the selected reasons after votes lock, without the votes, request, model or original position. |
 
-1. Keep the key closed until both sets of votes are locked. The program
-   hides the request, model and order, though writing style can give clues.
-2. Have both judges mark every prediction as supported, contradicted or
-   open. Lock both sets before looking at differences.
+1. As organiser, judge from the packet alone. Keep the selection record,
+   seed and key closed until both sets of votes are locked. Do not compare
+   entries with the original replies.
+2. Have both judges mark each entry as supported, contradicted or open.
+   Lock both sets before looking at differences. Record omitted predictions
+   as “not judged, passed on both” in both sets.
 3. Have the organiser check the cause of each difference. A possible
    catch must accept the repair and reject the old result because of
    the recorded error. Both judges must support the reason to give
@@ -181,7 +211,10 @@ interval width can change. Use exactly one conclusion.
 
 ### Publish the record
 
-1. Publish replies, keys, votes, decisions and failures.
+1. Publish replies, keys, selection seed, votes, decisions and failures.
+   For each judge, report how many decoys they marked as contradicted
+   out of all decoys. This checks the judging. A sound number can still
+   have a bad reason. Decoy votes never affect the score.
 2. Report the mean, interval, project test, case wins, ties and losses,
    open answers and the range of possible gains or losses.
 3. Show catches before judging reasons and catches by the first input
