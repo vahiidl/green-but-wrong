@@ -5,6 +5,7 @@ import runpy
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -17,6 +18,27 @@ ERROR = r"E   TypeError: invalid input\n1 failed in 0.1s"
 
 
 class Commands(unittest.TestCase):
+    def test_incomplete_installation_explains_exit_two(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copy(ROOT / "check-installed.py", root)
+            (root / "cases").mkdir()
+            (root / "cases.csv").write_text(
+                "language,project,function_name,test\nPython,samplelib,example,cases/example.py\n")
+            (root / "cases/example.py").write_text("import pytest\n")
+            # With -S there are no site packages. Try an absent library,
+            # then a present library whose example needs pytest.
+            for present in (False, True):
+                if present:
+                    (root / "samplelib.py").touch()
+                result = subprocess.run([sys.executable, "-B", "-S", "check-installed.py"],
+                                        env=dict(os.environ, PYTHONPATH="", PYTHONSAFEPATH=""),
+                                        cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result)
+                self.assertIn("Exit 2", result.stdout)
+                self.assertIn("cases/versions.md", result.stdout)
+                self.assertIn("pytest" if present else "Not installed: samplelib", result.stdout)
+
     def check_pair(self, old, new, status, first, second):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

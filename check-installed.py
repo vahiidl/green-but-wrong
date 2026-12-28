@@ -70,4 +70,11 @@ if __name__ == "__main__":
     print(f"Of {len(cases)} checks, {len(failed)} failed, {len(passed)} passed, "
           f"{len(absent)} not installed, {len(blocked)} could not check.")
     print("A pass covers only the tested inputs. A failure may differ from the published example.")
-    sys.exit(2 if blocked or len(absent) == len(cases) else int(bool(failed)))
+    if blocked or len(absent) == len(cases):
+        if blocked:
+            print("Exit 2: some checks could not run. Check the errors above and the dependencies in each test header.")
+        else:
+            print("Exit 2: none of the listed libraries are installed. Run again in the Python environment you use for research.")
+        print("See cases/versions.md for requirements and individual test commands.")
+        sys.exit(2)
+    sys.exit(int(bool(failed)))
