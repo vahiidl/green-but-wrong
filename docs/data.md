@@ -17,6 +17,11 @@ In Python use `list(csv.DictReader(open("cases.csv", encoding="utf-8", newline="
 after `import csv`. In R use
 `read.csv("cases.csv", fileEncoding="UTF-8", colClasses="character", na.strings="")`.
 
+For the [tests written by agents](../judging/run/README.md#load-the-results),
+use [runs.csv](../judging/run/runs.csv). It has one row per completed run.
+Join its `case` to `name` here. In that file `affected` and `repaired` are
+exit codes. In this one they are versions.
+
 **Counting repairs?** Count distinct `fix` links and you get 47. Count them
 within each kind of miss and you get 30, 11, 4 and 3 in the order below.
 That adds to 48 because [one Boost.Math repair](https://github.com/boostorg/math/pull/1607)

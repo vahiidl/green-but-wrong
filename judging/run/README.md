@@ -183,6 +183,17 @@ and `current` is the later set of [requests and replies](current/). `available` 
   that caught the error, demanded its wrong result, failed assertions on
   both, passed both or fell outside these categories (including xfail).
 
+**To repeat the counts**, keep rows even when `available=no`. That flag
+only tells you whether you can rerun the file.
+
+- For the early runs take `request=plain` or `guide`. Green means
+  `affected=0`. Among those, count `warning=no` for no warning.
+  Using `group=green-silent` misses two messages that endorsed the error.
+  Split rows with `caught=true` by `affected` to separate red and green catches.
+- For the paired comparison start again with `plain` and `current`.
+  Keep each `case` with both requests for both models. Count rows with
+  `caught=true` for each request. A file with several catches counts once.
+
 ## How we checked
 
 Each agent could inspect the installed library and run code in an

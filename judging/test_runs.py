@@ -130,6 +130,14 @@ class PublishedRuns(unittest.TestCase):
             self.assertIn(f"| {label} | {plain} | {current} | {100*mean:+.1f} | {limits} |", page)
         cases = len({r["case"] for r in earlier})
         total, green, _, quiet = expected[-1][:4]
+        # A message can mention the error and still endorse it.
+        silent = sum(r["group"] == "green-silent" for r in earlier)
+        self.assertEqual(quiet - silent, 2)
+        hidden = [r for r in earlier if r["affected"] == "0" and r["caught"] == "true"]
+        self.assertTrue(all(int(r["xfail"]) > 0 for r in hidden))
+        red, caught = expected[-1][5:7]
+        self.assertEqual(red + len(hidden), caught)
+        self.assertIn(f"adds {len(hidden)} catches", page)
         for file in ("README.md", "judging/README.md", "site/index.html"):
             text = (ROOT / file).read_text()
             if file.endswith("html"):
