@@ -24,14 +24,14 @@ uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-roll
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
 
-You can [check the versions used in your research](cases/versions.md)
-or adapt a test for software you maintain. If you teach testing,
-try the [exercise on writing an assertion](docs/exercise.md).
+Run `python -B check-installed.py` from the clone to try the 28 checks in
+[your own Python environment](cases/versions.md). It installs nothing.
+Teachers can try the [classroom exercise](docs/exercise.md).
 
 ## Find a case
 
 [Browse by calculation or search for a function](cases/README.md).
-The first column links to the runnable test. One Boost.Math fix covers three cases.
+The first column links to each test. One Boost.Math fix covers three cases.
 You can [load the CSV](docs/data.md)
 or [replay the collection](docs/checker.md) on Linux.
 

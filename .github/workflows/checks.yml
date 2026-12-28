@@ -90,3 +90,28 @@ jobs:
       - name: Check the worked interpolation example separately
         if: matrix.batch == 0
         run: ./check-case judging/worked/interpolation.py
+      - name: Check installed packages before and after the pandas fixes
+        if: matrix.batch == 1
+        shell: bash
+        run: |
+          for version in 2.3.3 3.0.0; do
+            status=0
+            uv run --isolated --no-project --python 3.12 --with pytest --with numpy==2.2.6 \
+              --with "pandas==$version" python -B check-installed.py > "$RUNNER_TEMP/results" || status=$?
+            cat "$RUNNER_TEMP/results"
+            if [[ "$version" = 2.3.3 ]]; then
+              test "$status" = 1
+              grep -F 'pandas Rolling.sem: failed on 2.3.3' "$RUNNER_TEMP/results"
+              grep -F '0.70710678' "$RUNNER_TEMP/results"
+              grep -F '0.707107 instead of 0.5' "$RUNNER_TEMP/results"
+              grep -F 'Of 28 checks, 4 failed, 2 passed, 22 not installed, 0 could not check.' "$RUNNER_TEMP/results"
+            else
+              test "$status" = 0
+              grep -F 'Of 28 checks, 0 failed, 6 passed, 22 not installed, 0 could not check.' "$RUNNER_TEMP/results"
+            fi
+          done
+          status=0
+          uv run --isolated --no-project --python 3.12 --with pytest --with numpy==1.26.4 \
+            python -B check-installed.py > "$RUNNER_TEMP/older" || status=$?
+          test "$status" = 2
+          grep -F 'numpy quantile: could not check (TypeError:' "$RUNNER_TEMP/older"

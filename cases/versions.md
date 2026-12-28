@@ -1,5 +1,14 @@
 # Is it in the version I have?
 
+From the clone's root, run `python -B check-installed.py` in your research
+environment. It installs nothing. **Not installed** means the library is
+absent. **Could not check** includes an incompatible call or a missing
+dependency such as pytest. The command lists the published values for
+failed checks. If pytest is present it repeats failures to show local
+values where possible. Exit 2 means a check could not run or no library
+was present. Otherwise 1 means a failure and 0 means the checks that ran
+passed. A pass covers only those inputs.
+
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
 
 Choose your library above and look for your **exact version**. **Wrong**
