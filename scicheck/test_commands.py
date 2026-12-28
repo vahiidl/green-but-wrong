@@ -59,7 +59,7 @@ class Commands(unittest.TestCase):
                 "# Fix: https://example.org/fix\n# package affected: 1 | repaired: 2\n"
                 "# Wrong values: 9\n"
                 f"# {tool} run {shlex.quote(old)} 1 yes\n"
-                f"# {tool} run {shlex.quote(new)} {int('failed' in new)} {'yes' if record else 'no'}\n")
+                f"# {tool} run {shlex.quote(new)} {int(' failed' in new)} {'yes' if record else 'no'}\n")
             summary = root / "summary"
             result = subprocess.run(["./check-case", name], cwd=root,
                                     env=dict(os.environ, PATH=tmp + ":" + os.environ["PATH"],
