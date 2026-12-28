@@ -1,22 +1,50 @@
 # Could this test pass with the wrong number?
 
-Take one function and its tests, and answer each question for them. Skip what
-does not fit. The answers below come from real cases, and **this checklist is
-[not shown to help](README.md#does-advice-help-to-find-such-errors)**.
-AI agents read the selected checks.
-
-**Using a coding agent?** Try the [short instructions](docs/test-instructions.md)
-on one task first. If you keep them, add them to existing instructions at the project root.
-Use [`AGENTS.md` for Codex](https://developers.openai.com/codex/guides/agents-md/)
-or [`CLAUDE.md` for Claude Code](https://code.claude.com/docs/en/memory).
-
-Project links open tests or worked examples. The groups follow
+Take one function and its tests. Skip what does not fit. This checklist is
+[not shown to help](README.md#does-advice-help-to-find-such-errors).
+AI agents read the selected checks. The groups follow
 [how often each kind of miss occurred](README.md#why-did-the-old-tests-let-it-through).
+
+1. State what must be true of the result and for which inputs.
 
 ## The test never tried an input that goes wrong
 
-**Which input would make this go wrong, and does any test use it?**
-Try zero, and values just before, on and just after the point where your function starts to do something else.
+2. Which input could make the function go wrong? Check what the tests already cover.
+   Try a different kind of input. Choose values that expose a mistake, such as a
+   setting different from the default. Try zero and values just below, on and
+   just above a boundary. Decide what should happen for empty or missing data.
+   If an error is right, check that the call raises that error.
+
+## The test accepted the wrong number
+
+3. Work out the expected number by hand. Try expressing the same input another way.
+   If two programs or versions agree, ask what they share. Check at least one
+   part of the result independently.
+
+4. **[How far off could the answer be and still pass?](docs/tolerance.md)** Start with noise-free data
+   where you know the exact answer. Allow for rounding in the calculation and
+   reference. For an expected zero, set the largest absolute error you would
+   ignore in your unit.
+
+5. Check the result in one direction. A round trip can hide two errors that cancel.
+
+## The test never looked at the number
+
+6. Compare the number you use, even if the labels look right.
+
+## Failure was expected or the check was switched off
+
+7. Run the test and look at the number. Did the comparison run? Would a failure
+   count? Check for skipped tests and expected failures.
+
+## What to do next
+
+8. Draw inputs from the full range the function should accept. A run can miss
+   the error. Keep a failing input as a fixed example alongside the random draws.
+
+<details>
+<summary>Examples from real tests and pytest commands</summary>
+
 The old [NumPy](cases/numpy-zero-weight.py) test for weighted quantiles never gave the smallest value a weight of zero.
 Read weights as counts. With values 0, 1, 2 and counts 0, 0, 1, only 2 remains. NumPy gave **0**. The [old coverage rule](docs/contracts.md) alone allows more than one answer at probability zero.
 Decide also what should happen for bad input, such as an empty list or a missing value. An error can be the right answer.
@@ -27,8 +55,6 @@ The old [mlpack](cases/mlpack-batch-norm.cpp) test saved a trained layer and loa
 In the test they still had those values, so all 2,008 comparisons passed. A saved shift of **3** came back as **0**.
 The old [Astropy](cases/astropy-linear-clip.py) test used pixels that stayed in range.
 Doubling 0.75 gave **1.5** instead of stopping at **1**.
-
-## The test accepted the wrong number
 
 **Can you get the expected number by hand?**
 There are 4 × 3 × 2 = 24 ways to pick three of four items in order.
@@ -47,30 +73,21 @@ For 40° N, 80° W at 19:00 US Eastern on
 in UTC, but the request was for the **local day**. [Check the date](cases/pvlib-sunrise.py)
 even if you cannot work out the time of sunrise.
 
-When two versions or programs agree, ask what they share. Check one
-part of the answer you can predict without either of them.
-
-**[How far off could the answer be and still pass?](docs/tolerance.md)**
 At 67.55 °F, [GeoCAT](cases/geocat-vapor-slope.py) gave a vapour pressure slope of **0.142723**
 against an [old reference](docs/candidates/new-cases.md#single-value) of
 **0.142793** kPa/°C. Its test allowed about seventy times that gap.
 Allow for rounding in the calculation and in the reference.
 For a purely relative limit use `pytest.approx(expected, rel=limit, abs=0)`.
-For an expected zero, give `abs` the largest error you would ignore, in your own unit. If your data are noisy,
-first test the function on data without noise, where you know the exact answer.
+For an expected zero, give `abs` the largest error you would ignore, in your own unit.
 
 **Is converting there and back your only check?** 1 Å/fs is **1000** Å/ps.
 The [MDAnalysis](cases/mdanalysis-speed.py) conversion gave **0.001** Å/ps.
 The old test expected the wrong speed. [Converting back](docs/candidates/new-cases.md#mdanalysis-speed)
 gave 1 Å/fs because the errors cancelled.
 
-## The test never looked at the number
-
 **Does it compare the number you use?**
 The old [pandas](cases/pandas-quantile-bins.py) test checked labels.
 The first bin included 1 on its label. The code put 1 in the [second bin](reasons/trials/python.txt#L79-L83).
-
-## Failure was expected or the check was switched off
 
 **Did the comparison run, and would a failure count?**
 In the old [matrixStats](cases/r-frequency-variance.R) test the weighted calculation gave **10.43398**.
@@ -85,9 +102,11 @@ Look for each of your tests in that list. By default pytest searches directories
 for `test_*.py` and `*_test.py` and collects functions starting with `test`.
 Passing a file by name bypasses the file pattern.
 
-## What to do next
+</details>
 
-Write down one thing that must always be true of your result, and for which inputs.
+<details>
+<summary>A worked example with Hypothesis</summary>
+
 For [rolling variance](docs/contracts.md), try one earlier value and allow for rounding.
 [Hypothesis](https://hypothesis.readthedocs.io/) draws inputs from the range you give.
 Its default limit of 100 passing examples can differ from the number of calls.
@@ -116,6 +135,18 @@ Add `from hypothesis import example` to the imports and put
 Hypothesis now tries that value even on a machine with no saved examples.
 With that input alone, pandas 2.3.3 gave 0.329427 instead of 1/3 and
 3.0.0 passed the assertion.
+
+</details>
+
+<details>
+<summary>Using a coding agent</summary>
+
+Try the [short instructions](docs/test-instructions.md)
+on one task first. If you keep them, add them to existing instructions at the project root.
+Use [`AGENTS.md` for Codex](https://developers.openai.com/codex/guides/agents-md/)
+or [`CLAUDE.md` for Claude Code](https://code.claude.com/docs/en/memory).
+
+</details>
 
 ## Further reading
 

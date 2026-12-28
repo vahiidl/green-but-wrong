@@ -1,9 +1,9 @@
 # Does our advice help models catch fresh errors?
 
-**Draft of 28 December 2026.** We compare a plain request to test a
-function with that request plus [our advice](../../CHECKLIST.md),
-such as working out a result by hand. We report an existing guide’s
-scores separately. Only our advice against plain decides the result.
+**Draft of 28 December 2026.** Only [our advice](../../CHECKLIST.md) against a plain
+request decides the result. We report existing guidance separately.
+The [three requests](requests.md) match in structure and nearly in length.
+Wording can still affect effort and whether replies follow the format.
 
 We aim for twelve recent errors in statistics and twelve in earth or
 physical science. Each needs a repair and a right answer an outside
