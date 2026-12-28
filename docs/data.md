@@ -53,6 +53,6 @@ after `import csv`. In R use
    notes from its [changed definition](candidates/new-cases.md#stan-math-189)
    to [2.10.0](https://github.com/stan-dev/stan/blob/v2.10.0/RELEASE-NOTES.txt#L9).
 
-[Cite the version or commit you used](../README.md#more). For the first export,
-cite Vahid Lenjanzadeh, *Green but Wrong*, [cases.csv, 28 December 2026](https://github.com/vahiidl/green-but-wrong/blob/15b48142ea006f1b32197ecd4c79fd3905b06663/cases.csv).
+Use the [project citation](../CITATION.cff) with the [version or commit](../README.md#more).
+The first export is *Green but Wrong*, [cases.csv, 28 December 2026](https://github.com/vahiidl/green-but-wrong/blob/15b48142ea006f1b32197ecd4c79fd3905b06663/cases.csv).
 [MIT licence](../LICENSE) for the software. No separate data licence is stated.
