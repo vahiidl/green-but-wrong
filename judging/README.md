@@ -12,6 +12,8 @@ request can give a [different result](first-line/repeat/).
 
 ## How should we judge an expected result?
 
+[Try your own advice](first-line/TRY.md) with six public tasks and two judges.
+
 These follow-ups tested the scoring method. An **open** prediction is
 one that at least one reader could not settle from the supplied text.
 

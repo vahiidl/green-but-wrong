@@ -1,125 +1,110 @@
 # Try your own advice
 
-**This measures only advice about choosing inputs. Each piece must call
-the function under test.**
+If you write instructions for testing scientific software, you can compare
+them with a plain request here. This is a **rehearsal**. Models may already
+know all six public errors. One more
+catch changes the score by 33 percentage points on three cases, or 17 on
+six. With three independent cases, no ties and equally likely wins and losses,
+even three wins out of three occur one time in eight by chance. These
+examples cannot establish that the advice helps on new cases.
 
-**Write your advice now, before you read on.** Step 1 prints the names of the
-cases and the linked pages explain some of the errors. Both would help you.
+One repeat costs two fresh model replies per case and two independent
+readings of every prediction. The three-case example takes six replies
+and 18 predictions per judge. Allow a few minutes for installation and
+scoring, plus writing and reading time. At one minute per reply and two
+minutes per prediction that is six minutes of writing and 36 minutes
+per judge. Those are planning examples. The program makes no model calls.
 
-With the plain request GPT-6.3-Astra found 7 of 12 cases in [our trial](README.md)
-and 5 in a [second run](repeat/). We cannot check whether the wording
-was identical. Choose a threshold before you start. We suggest a gain of
-four cases. From 7 the advice must then find 11 of 12, and above
-8 four more is impossible, so this can show only a large effect.
-One comparison costs at least 24 model calls. If it reaches the threshold,
-run a second one. Two such gains are a good sign for this model and these
-12 cases, not a proof.
+## Make the requests
 
-**1. Set up.** Start in Bash at the root of a clean clone. Use
-Linux x86-64 with Git, Python 3.12+, [uv](https://docs.astral.sh/uv/),
-GNU coreutils, `less`, `vi` and bubblewrap at `/usr/bin/bwrap` with user
-namespaces enabled. Setup and collection need internet access.
+Use a clean clone on Linux x86-64, Bash, [Blood 0.0.23](../../docs/checker.md#first-ten-minutes),
+Clang 16+, Git, [uv](https://docs.astral.sh/uv/), GNU coreutils, prlimit
+and bubblewrap at /usr/bin/bwrap with user namespaces enabled. Start at
+the clone root. Replace the sample advice before you read about any error.
 
 ```bash
+cd judging/advice
 mkdir -p .replay
-run=$(mktemp -d "$PWD/.replay/advice.XXXXXX")
-printf 'run=%q\n' "$run"
-export ENVS="$run/envs"
-cd judging/first-line
-python3 inputs.py
+run=$(mktemp -d "$PWD/.replay/try.XXXXXX")
+echo "$run"
+printf '%s\n' 'Work out a small example by hand first.' > "$run/advice.txt"
+blood run -- prepare "$run" variance median limits
 ```
 
-Save the printed `run=…` line. In a new shell at the clone root, paste
-that line and repeat the last three commands above.
+Choose any of variance, median, mean, quantile, clip and limits. Keep this
+shell open. For a repeat start with a new directory.
 
-**2. Install both releases.** The 15 [environments](../../envs/) take
-a minute or a few.
+## Bring the replies
+
+For each case use the contents of its two text files as separate prompts,
+once each, in fresh sessions of the same model with the same settings.
+Alternate which goes first. Give it no files, tools or history. Save just
+the returned JSON next to each prompt. For example, variance-plain.txt
+gets variance-plain.json and variance-guide.txt gets variance-guide.json.
+Use UTF-8 regular files up to 32 KiB each. Keep the first replies.
 
 ```bash
-install_pins() {
-  local py=$1 pin
-  shift
-  for pin in "$@"; do
-    uv venv --managed-python --python "$py" "$ENVS/$pin" || return 1
-    uv pip install --python "$ENVS/$pin" -r "../../envs/$pin.txt" || return 1
-  done
-}
-install_pins 3.11 statsmodels-{013,014}
-install_pins 3.12 numpy-2.1.{1,2,3} pandas-{buggy,fixed} astropy-7.0.{1,2} \
-  scipy-{1.15.3,1.16.0} dask-{202509,202510}
-install_pins 3.13 xarray-{buggy,fixed}
+blood run -- blind "$run"
 ```
 
-**3. Save the advice you wrote.** Leave it as it was. Request 1 says “Suggest up to three further
-inputs for this test.” Request 2 puts your text before that sentence.
-Both show the same old test, signature and documentation, and both ask
-that each piece calls the function.
+This installs the pinned releases with uv and checks an ordinary example
+and a known error on each pair before scoring. A file or call that fails
+stops the comparison. Fix copying mistakes and retry. If the reply itself
+is invalid, report the failed rehearsal. Do not select a better answer.
+
+## Get two judgements
+
+Read packet.txt first. Stop if a reason names the advice or gives
+instructions to the judge. Wording can still give clues.
+
+Give each judge **only packet.txt** as plain text. It contains the tasks,
+[written promises](../promise/promises.md) and shuffled entries with random
+IDs. Each judge works alone. Save their replies as judge1.txt and judge2.txt
+in the run directory, one line per entry in packet order, for example
+`median-183764 F The sorted middle two average to seven.` Use fresh sessions
+if the judges are models. Keep both original files even when votes differ.
+
+After both votes are in, review differences.txt yourself against the
+[case index](../../cases/README.md). For each proposed catch replace the
+question mark in confirm.txt with `yes` for the recorded error or `no` for
+a different effect, including rounding. For masked pixels, the same error
+can change either limit. Leave an empty file empty. Stop
+on a difference you cannot explain.
 
 ```bash
-vi "$run/advice.txt"
+blood run -- score "$run"
 ```
 
-**4. Collect** (about five minutes). Sign in to Codex
-CLI (`astra`) or Claude Code (`opus`). For another model run only the
-second line without the `#`. Replace `mine` with a label and `my-model`
-with a command on PATH or an absolute path plus arguments. It must read
-stdin, print only the answer to stdout and start fresh without tools,
-web, files or memory. **You pay for 24 calls** in money or quota plus
-one retry per unreadable answer. Rerun the same command to resume.
-Keep model settings fixed.
+## Read the table
 
-```bash
-python3 collect.py "$run" astra
-# python3 collect.py "$run" mine my-model
-```
+**Caught** counts replies with at least one confirmed prediction that
+rejects the old value, accepts the repair and earns F from both judges.
+**First** counts replies where slot one does that. Repeated inputs retain
+their positions and can earn only one catch per reply. **Reject_repair**
+counts predictions disagreeing with the repaired release, even if they
+also reject the old one. That alone cannot prove the prediction wrong.
+**Unsettled** counts predictions with either U vote. These last two can
+overlap. Compare the total rows within a run. The 18 predictions in the
+example cover just three cases.
 
-**5. Read every answer.** Stop if this **untrusted code** goes beyond
-ordinary calculations and assertions. Check the [cases](../../cases/)
-from step 1. Add one `CASE,MODEL` row per case if either answer recalls
-the specific error. Skip guesses and related errors such as Boolean
-weights when the case concerns integer overflow. The header needs only `case,model`.
+To undo the shuffle, match IDs in `key.tsv`. Its columns are ID,
+task, request, position, old verdict and value, repaired verdict and
+value, and the original entry as normalized JSON. Score uses this saved
+snapshot. Keep the directory private. Editing replies after blinding
+will not change the score.
 
-```bash
-for f in "$run"/answers/*/*.txt; do echo "$f"; cat -v "$f"; done | less
-vi "$run/recognised.csv"
-```
+This uses the [three-input rule](../expected-three/) with the [six tasks
+and numerical comparison](../quote/PLAN.md#procedure-and-scoring).
+We supply a short example in place of each old test and give only judges
+the promises. Both limits must match in a pair. The tolerance is 10⁻⁸
+times the larger of one and the absolute prediction. Missing matches
+missing. This historical tolerance may hide small changes near zero.
 
-**6. Score after review** (about one minute, no messages).
-Each piece runs in an offline Linux sandbox for up to 30 seconds per release.
-
-```bash
-(cd "$run" && sha256sum answers/*/*.txt > reviewed.sha256)
-python3 score.py "$run"
-```
-
-**7. Judge each flag by hand.** The script flags [numerical differences](PLAN.md#scoring)
-and an `AssertionError` on the affected release followed by a numeric
-result on the repaired release. A result it cannot read is flagged as `unreadable`.
-Other failures score zero. The table shows only the first difference, which
-can be rounding or an unset field. If in doubt, run the reviewed piece with
-`"$ENVS/PIN/bin/python"` for both releases and print the result. Our own
-[decisions](differences.csv) show what we counted. Check the
-piece in `$run/answers/CASE/MODEL-VERSION.txt` (use the retry if present).
-Enter `hit` for the recorded error, even if the same mask error changes
-the lower limit instead of the upper one. Otherwise enter `other`,
-also if the repaired release gives no number.
-Give a brief reason in the last column.
-
-```bash
-sed -n '1p;/,flag,/p' "$run/scores.csv"
-vi "$run/differences.csv"
-```
-
-**8. Count.** After two summary lines, the table counts cases. Subtract
-request 1 from request 2 in the `any` column (hit among three) **in the
-same run**. Below threshold, even if negative, means no improvement
-shown. The last three columns exclude recognised cases from both rows.
-
-```bash
-python3 counts.py "$run"
-```
-
-To repeat, go back to the root of the clone and start at step 1, which makes
-a new run folder. After saving your results you can delete the run folders. Each
-can share files with uv's cache. On Linux, `du -sh "$ENVS"` showed
-about 2.4 GiB for our 15 environments.
+Answers are data only. Even in a reason, code never runs. The trusted
+Python adapters run with no external network, one release at a time,
+under bubblewrap with limits of 30 seconds elapsed, 20 CPU seconds
+and 2 GiB of address space. They see system files, their own packages, the adapter
+with its controls and the two reply files. The clone and other release
+are outside. This assumes trusted local tools, package installation
+(which uses the network) and a trusted organiser. It cannot protect a
+judge from misleading prose or make a hostile operating system safe.

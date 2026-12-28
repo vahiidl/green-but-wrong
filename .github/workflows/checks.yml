@@ -51,6 +51,16 @@ jobs:
           fi
           "$RUNNER_TEMP/blood/blood" test 'scicheck.the rule reference runs both examples and checks the C++ rule before and after the fix' | tee "$RUNNER_TEMP/examples.log"
           grep -F 'executed=1 passed=1 failed=0' "$RUNNER_TEMP/examples.log"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          enable-cache: false
+      - name: Check blind scoring on both NumPy versions
+        working-directory: judging/advice
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/blood/blood" test | tee "$RUNNER_TEMP/advice.log"
+          grep -F 'passed=3 failed=0' "$RUNNER_TEMP/advice.log"
 
   cases:
     runs-on: ubuntu-24.04

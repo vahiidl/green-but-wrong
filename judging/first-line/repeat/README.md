@@ -1,6 +1,6 @@
 # A second run of the plain request
 
-An AI agent tested [the instructions](../TRY.md) on 26 December 2026
+An AI agent tested [the input-only instructions](https://github.com/vahiidl/green-but-wrong/blob/b725c25/judging/first-line/TRY.md) on 26 December 2026
 with GPT-6.3-Astra. The plain request found 5 of 12 cases here and
 7 of 12 in the [original trial](../README.md). We did not store
 the full request, so we cannot check that its wording was identical.

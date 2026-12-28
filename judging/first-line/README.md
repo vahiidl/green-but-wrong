@@ -33,7 +33,7 @@ We wrote the hint after seeing these cases, which may favour it here.
 Across requests, GPT said it might [recognise](recognised.csv) 5 of 12 errors
 and Claude 8. We included tentative recall, so the role of memory is uncertain.
 The [repeat](repeat/) found 5 cases with GPT instead of 7. We cannot
-verify identical wording. [Try your advice](TRY.md) on the same 12 cases.
+verify identical wording. [Try your own advice](TRY.md) with predictions and reasons on six of these cases.
 
 **An input is only half of a test.** We compared versions to find the
 recorded error. Someone testing a function before the fix still needs to

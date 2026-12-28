@@ -1,0 +1,87 @@
+namespace advice
+
+test "confirmation and two independent votes on the same entry are required" {
+    let key = ""
+    let yes = ""
+    let votes = ""
+    for arm in ["plain", "guide"] {
+        for j in 1..4 {
+            let id = "$arm$j"
+            key.push("$id\tlimits\t$arm\t$j\tmiss\t1,5\tmatch\t1,2\t{}\n")
+            votes.push("$id F upper bound\n")
+            yes.push("$id yes\n")
+        }
+    }
+    let test_votes = Votes { first: votes.clone(), second: votes.clone(), confirm: yes.clone() }
+    let all = score("limits", key, test_votes)?
+    assert all.contains("total plain 1 1 0 0\ntotal guide 1 1 0 0")
+    test_votes.first = votes.replace("plain1 F", "plain1 U").replace("guide1 F", "guide1 D")
+    test_votes.second = votes.replace("plain2 F", "plain2 D").replace("guide2 F", "guide2 U")
+    test_votes.confirm = yes.replace("guide3 yes", "guide3 no")
+    let mixed = score("limits", key, test_votes)?
+    assert mixed.contains("total plain 1 0 0 1\ntotal guide 0 0 0 1")
+    test_votes.confirm = yes.replace("yes", "?")
+    assert (try score("limits", key, test_votes)).is_err()
+    test_votes.confirm = ""
+    let wrong = key.replace("match", "miss")
+    assert score("limits", wrong, test_votes)?.contains("total plain 0 0 3 1")
+    assert (try score("limits", "", test_votes)).is_err()
+    test_votes.first = votes.replace("plain1 F", "plain2 F")
+    assert (try score("limits", wrong, test_votes)).is_err()
+    test_votes.first = votes.clone()
+    test_votes.second = ""
+    assert (try score("limits", wrong, test_votes)).is_err()
+}
+
+test "two versions, hidden labels, duplicate inputs and a bad prediction" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let dir = temp.path()
+        std.sys.write_text("$dir/advice.txt", "Private guide marker")?
+        prepare(dir, ["quantile"])?
+        let hit = r#"{"input":{"values":[0,1,2],"weights":[0,0,1],"q":0},"expected":2,"reason":"Only 2 has mass."}"#
+        let ok = r#"{"input":{"values":[0,1],"weights":[1,1],"q":1},"expected":1,"reason":"Maximum."}"#
+        let wrong = ok.replace("\"expected\":1", "\"expected\":0")
+        let old_answer = hit.replace("\"expected\":2", "\"expected\":0")
+        std.sys.write_text("$dir/quantile-plain.json", "[$ok,$wrong,$old_answer]")?
+        std.sys.write_text("$dir/quantile-guide.json", "[$hit,$hit,$hit]")?
+        blind(dir)?
+        let packet = std.sys.Fs.read_text("$dir/packet.txt")?
+        assert !packet.contains("Private guide marker") && !packet.contains("plain") && !packet.contains("guide")
+        let key = std.sys.Fs.read_text("$dir/key.tsv")?
+        assert key.contains("plain\t3\tmatch\t0.0\tmiss\t2.0")
+        let votes = ""
+        for row in key.lines() {
+            let id = row.split("\t")[0]
+            assert packet.contains("$id {")
+            votes.push("$id F scripted vote\n")
+        }
+        let yes = std.sys.Fs.read_text("$dir/confirm.txt")?.replace("?", "yes")
+        let v = Votes { first: votes.clone(), second: votes.clone(), confirm: yes }
+        assert score("quantile", key, v)?.contains("total plain 0 0 2 0\ntotal guide 1 1 0 0")
+    }
+}
+
+test "incomplete, blank, ambiguous and executable replies stop the run" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let dir = temp.path()
+        std.sys.write_text("$dir/advice.txt", "Use different inputs")?
+        prepare(dir, ["quantile"])?
+        let row = r#"{"input":{"values":[0,1],"weights":[1,1],"q":1},"expected":1,"reason":"Maximum."}"#
+        let ok = "[$row,$row,$row]"
+        std.sys.write_text("$dir/quantile-plain.json", ok)?
+        for bad in ["[$row,$row]", ok.replace("Maximum.", ""), ok.replace("\"q\":1", "\"q\":1,\"q\":0"),
+            ok.replace("\"q\":1", "\"q\":false"), "while True: pass", "open('key.tsv').read()", "import socket; socket.create_connection(('localhost',1))"] {
+            std.sys.write_text("$dir/quantile-guide.json", bad)?
+            let error = try {
+                blind(dir)?
+                ""
+            } catch { Invalid { message } => message, _ => ? }
+            assert error.contains("quantile-guide.json")
+            assert !std.sys.Fs.exists("$dir/key.tsv")?
+        }
+    }
+}
