@@ -33,6 +33,14 @@ jobs:
           (cd scicheck && "$RUNNER_TEMP/blood/blood" run scicheck.dataset.main) > "$RUNNER_TEMP/cases.csv"
           cmp cases.csv "$RUNNER_TEMP/cases.csv"
           python3 -m unittest -v scicheck/test_dataset.py
+      - name: Check index coverage and the Python version table
+        shell: bash
+        working-directory: scicheck
+        run: |
+          for group in dataset versions; do
+            "$RUNNER_TEMP/blood/blood" test "scicheck.$group." | tee "$RUNNER_TEMP/$group.log"
+            grep -E 'passed=[1-9][0-9]* failed=0' "$RUNNER_TEMP/$group.log"
+          done
       - name: Run both examples from the rule reference
         shell: bash
         working-directory: scicheck

@@ -1,96 +1,71 @@
 # Add a case
 
-A case is one wrong number and a small test that shows it.
-See a [worked example and review checklist](judging/worked/README.md#make-the-next-one).
-We need only the test.
-Know an error but have no time? [Send the link](../../issues/new?template=new-case.yml).
+**No Blood or fork needed.** [Open an issue](../../issues/new?template=new-case.yml)
+with a link to the public repair and a small test. That is enough to propose a case.
 
 ## When we accept a case
 
-1. **The number was wrong and nothing said so.** No error, and no warning about it. `NaN` or
-   infinity counts where a real number exists. A crash, a typo in a text or a
-   difference in the last digits does not.
-2. **The project has repaired it**, and the repair is public. Is the error still open or
-   unknown to the project? Tell them first, and do not describe it here.
-3. **There is a rule** that anyone in the field would accept without knowing the error.
-   Example: "the standard error in a complete window equals its sample standard
-   deviation divided by the square root of its size".
-4. **You can work out the right number without the library**, on paper or from a
-   formula with a source.
-5. **The test fails before the repair and passes after it**, on Linux, with public code
-   and data only.
-6. It is not in the [list](cases/README.md) yet.
+- A [new example](cases/README.md) gives a wrong number without an error or
+  warning about it. A wrong count such as the [length of a vector](cases/mdanalysis-frames.py)
+  qualifies, as do NaN and infinity where a finite answer exists. Crashes
+  and rounding in the last digits do not.
+- The affected manual or a definition lets you work out the answer without
+  the library. Check for another reading. We [withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction)
+  because the manual specified standardized predictions.
+- The test fails before the repair and passes afterwards on Linux using
+  public code and data. For an unrepaired error, tell the project first
+  and keep the details out of this repository.
 
 ## Your steps
 
-1. Find the last normal release with the error and the first one without it, leaving out
-   release candidates. The repair often names them, or look in the release notes.
-   If there is no release with the fix yet, use the repair commit and its parent.
-   What did the affected version’s manual promise, and could another reading explain the result?
-   We [withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction) because
-   the manual specified standardized predictions and we expected the original units.
-2. Copy [this test](cases/pandas-rolling-sem.py) to `cases/<project>-<topic>.py`. For
-   other languages start from this [C++](cases/stan-log-falling-factorial.cpp),
+If you prefer a pull request, send **one file**.
+
+1. Copy a test in `cases/` from the same project if possible. See [Python](cases/pandas-rolling-sem.py),
+   [C++ with several Boost libraries](cases/boost-histogram-unsigned.cpp),
    [Fortran](cases/fortran-logspace.f90), [Julia](cases/distributions-truncated-quantile.jl)
-   or [R](cases/performance-nagelkerke.R) test.
-3. Change the lines at the top: links to the repair and to the report if there is one, both versions,
-   the wrong number, and one command per version. Use the new filename in both
-   commands, without `cases/`. Each runs in a folder with only that file.
-   Julia and R tests run in a Docker image. Choose one that both versions support.
-4. Write the test. Say the rule in its name or first line. Put the arithmetic for the right number in a comment.
-   Near zero, the default `pytest.approx` accepts differences up to 10⁻¹² even if you set a tight relative limit.
-   For a purely relative check use `pytest.approx(expected, rel=limit, abs=0)`.
-5. Check it from the root of this repository. This needs Bash, `timeout` from GNU
-   coreutils and [the tools for your language](README.md#use-a-case-in-your-own-project):
-
-   ```bash
-   ./check-case cases/pandas-rolling-sem.py   # put your own file here
-   ```
-
-   It runs both commands and shows the failure next to the wrong value you wrote.
-   Check that the number and sign match, even if the script says “Good”.
-   The commands run with your own permissions, so read them first if the file is not yours.
-6. Open a pull request with this one file, from a branch in your fork. GitHub shows
-   you a [short form](.github/pull_request_template.md) to fill in. **That is all we need from you.**
-
-You keep the credit. The commit stays in your name, and if you want we list your
-name, with a link of your choice, in the README. If you used an AI tool, say so
-in the pull request and check the number yourself. Tools are not listed as authors.
-Your test falls under the [MIT licence](LICENSE), like the others.
+   or [R](cases/performance-nagelkerke.R). Julia and R need a Docker image that supports both versions.
+2. In the header give `Fix:`, `Report:` if available, the wrong value and both
+   commands using the new filename alone. Pin the last affected and first
+   repaired stable releases. Check the tags if necessary. If the repair
+   is unreleased, pin its parent and the repair commit.
+3. State the rule and show the arithmetic in a comment. A smaller input of
+   your own is fine. Say which part of the report it illustrates. Near zero,
+   use `pytest.approx(expected, rel=limit, abs=0)` for a purely relative check.
+4. Read both commands first. They run with your permissions. From the root
+   with Bash, GNU `timeout` and [your language tools](README.md#use-a-case-in-your-own-project),
+   run `./check-case cases/pandas-rolling-sem.py` with your own filename.
+   Even after “Good”, compare the wrong value and its sign with the header.
+5. Fill in the [pull request form](.github/pull_request_template.md).
+   Describe any AI assistance and check the number yourself. The commit
+   stays in your name. We can credit you in the README on request.
+   Tests use the [MIT licence](LICENSE).
 
 ## What we do then
 
-On pushes and pull requests, [GitHub Actions](.github/workflows/checks.yml)
-runs the scoring tests and `./check-case` on each Python test in `cases/`
-and separately on the [worked example](judging/worked/interpolation.py).
-The affected version must fail on an assertion and the repaired version
-must pass. We check the other languages by hand.
-CI also runs the [rule examples](docs/rules.md), rebuilds [cases.csv](docs/data.md)
-and checks the published counts.
+**The collection check stays red on a test alone.** Maintainers finish these
+steps before merging. See the [worked example](judging/worked/README.md#make-the-next-one).
 
-A separate [weekly check](.github/workflows/releases.yml) tries the latest
-Python package and Boost releases. Its summary flags changes for review.
-It never updates the tables. With write access, you can also start it
-from **Actions → Check current releases → Run workflow**.
-
-For every language we review the links, the arithmetic and whether the
-assertion failed for the stated reason, including the number and its sign.
-We try the rule on [random inputs](random/METHOD.md) with the repaired version. If it
-fails, we say more exactly where it holds, or leave the case out and tell you why. We also
-read the [old test](reasons/METHOD.md) and link the assertion and any fixture or marker
-that decides what it checks. We distinguish our examples from the reporter’s
-and [record](docs/contracts.md) conflicting examples or objections in the
-project discussion. Then we
-write the [`.case` file](docs/rules.md) that repeats the check on many inputs
-and add the case to the index. To [update the data](docs/rules.md#case-index)
-from the repository root, run `(cd scicheck && blood run scicheck.dataset.main) > cases.csv`.
+1. Verify both runs, links and arithmetic. [CI](.github/workflows/checks.yml)
+   runs the Python tests. Run other languages by hand. Record the affected
+   manual, other readings and objections in [contracts](docs/contracts.md).
+2. Link the [old assertion and fixture](reasons/METHOD.md) in the [index](cases/README.md).
+   Write the matching [rule with dates](docs/rules.md#case-index), pin Python packages
+   in [envs](envs/) where needed and [replay](docs/checker.md#replay-recorded-cases)
+   the case. Try [random inputs](random/METHOD.md) on the repair. Narrow the
+   scope or explain why we cannot take the case if the rule fails.
+3. For Python, add the example in [versions.blood](scicheck/versions.blood).
+   Replace the tables below the marker in [versions](cases/versions.md) with
+   the output of `(cd scicheck && blood run scicheck.versions.main)`.
+4. From the root with [Blood](docs/checker.md#1-build-once), run
+   `(cd scicheck && blood run scicheck.dataset.main) > cases.csv.new && mv cases.csv.new cases.csv`.
+   Update the counts in the README, index, [data guide](docs/data.md) and website.
+   Check with `python3 -m unittest scicheck/test_dataset.py`. The [weekly release check](.github/workflows/releases.yml) never updates these pages.
 
 ## Other help
 
-- **Is something here wrong?** [Tell us](../../issues/new?template=wrong-statement.yml).
-  A rule that fails for an input inside its scope is the most useful report we can get.
-- **Does a command not work?** [Tell us](../../issues/new?template=tool-problem.yml) what you ran and what came out.
-- **Do you want to change the program?** It is written in Blood. [How to build and test it](docs/checker.md)
+[Correct a statement](../../issues/new?template=wrong-statement.yml) ·
+[Report a command that fails](../../issues/new?template=tool-problem.yml) ·
+[Build the checker](docs/checker.md) · [Earlier reader feedback](docs/reader-rounds.md)
 
-Link to other people's code and issues, do not copy them. Describe the
-calculation, not the people. Report failures as plainly as successes.
+Link to other people's code and issues instead of copying them. Describe
+the calculation fairly and report failures as plainly as successes.

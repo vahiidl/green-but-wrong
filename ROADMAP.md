@@ -30,7 +30,7 @@ advice help people and models? How can we check for recognition?
 ## New cases
 
 We welcome cases from people who know a field. Each needs a public repair,
-a right number worked out by hand and [one test file](CONTRIBUTING.md).
+a right number worked out by hand and [a small test](CONTRIBUTING.md).
 We count later additions separately because the searches differed.
 If a test fails to run or a rule needs a narrower scope, [tell us](CONTRIBUTING.md#other-help).
 
