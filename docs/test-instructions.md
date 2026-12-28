@@ -30,6 +30,10 @@ Take one function and its existing tests. Skip what does not fit.
    (XFAIL) can leave the run green even with a wrong number. By default pytest
    looks in `test_*.py` and `*_test.py` for functions starting with
    `test`. Naming the file directly bypasses the file pattern.
+   For [these Python cases](https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#python-on-macos-and-windows)
+   on Linux, macOS or Windows (PowerShell 7), copy the file to an empty
+   folder and run its two `uv run` lines without the leading `#`.
+   The RDKit example has no Intel Mac wheels.
 
 6. A Hypothesis run can miss the error. Keep a failing input with
    `@example` alongside `@given` so it runs again on another machine.

@@ -18,8 +18,8 @@ commands at the top to try the affected and repaired versions.
 ## After the exercise · ten minutes with a projector
 
 The pandas bin labels pass the test. Where did the value go?
-Before class, open an empty folder in an editor and a terminal on
-Linux with [uv](https://docs.astral.sh/uv/). Prepare step 1 in advance
+Before class, open an empty folder in an editor and a terminal with
+[uv](https://docs.astral.sh/uv/) on Linux, macOS or Windows (PowerShell 7). Prepare step 1 in advance
 to download both versions. Keep the same folder for the lesson.
 
 ### 1. Check the labels · 3 minutes

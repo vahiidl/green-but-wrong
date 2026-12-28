@@ -235,20 +235,15 @@
     </ol>
     <details>
       <summary>See one test fail and pass</summary>
-      <p>On Linux with <a href="https://docs.astral.sh/uv/">uv</a>. In a clone or unpacked archive, skip <code>git clone</code> and <code>cd</code>. The first test fails and prints 0.7071. The second passes.</p>
-<pre tabindex="0" role="region" aria-label="Commands to run one case"><code>git clone \
-https://github.com/vahiidl/green-but-wrong
+      <p>Use <a href="https://docs.astral.sh/uv/">uv</a> on Linux, macOS or Windows (PowerShell 7). In a clone or unpacked archive, skip <code>git clone</code> and <code>cd</code>. The first test fails and prints 0.7071. The second passes.</p>
+<pre tabindex="0" role="region" aria-label="Commands to run one case"><code>git clone https://github.com/vahiidl/green-but-wrong
 cd green-but-wrong
 
 # before the fix
-uv run --python 3.12 --with pytest \
-  --with pandas==2.3.3 \
-  pytest cases/pandas-rolling-sem.py
+uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py
 
 # after the fix
-uv run --python 3.12 --with pytest \
-  --with pandas==3.0.0 \
-  pytest cases/pandas-rolling-sem.py</code></pre>
+uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py</code></pre>
     </details>
     <dl class="next">
       <div><dt><a class="button small" href="exercise.html">Try the exercise</a></dt><dd>Write six tests on paper in a 45-minute practice session.</dd></div>

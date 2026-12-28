@@ -46,7 +46,8 @@ run this with Bash, GNU `timeout` and [uv](https://docs.astral.sh/uv/).
 ./check-case judging/worked/interpolation.py
 ```
 
-The two commands in the file also work with just that file. We checked
+On [macOS or Windows (PowerShell 7)](../../cases/versions.md#python-on-macos-and-windows),
+copy just that file to an empty folder and run both `uv run` lines without the leading `#`. We checked
 the source was stored in seconds and varied only the target representation.
 
 | Target since midnight on 1 January 1970 | Expected | xarray 2026.9.0 | xarray 2026.12.0 |

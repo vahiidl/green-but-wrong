@@ -22,7 +22,8 @@ from 1.2.0 in December 2020.
 Its [old assertion](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
 expected 0.7071. **pandas 3.0.0 (January 2026) gives 0.5.**
 
-On Linux with [uv](https://docs.astral.sh/uv/), run each command separately.
+On Linux, macOS or Windows (PowerShell 7), run the two [uv](https://docs.astral.sh/uv/)
+commands separately.
 Inside a clone or unpacked archive, skip `git clone` and `cd`.
 
 ```bash
@@ -66,8 +67,10 @@ allows 1% after [random draws found errors up to 0.4%](random/RESULT.md?plain=1#
 [pandas warns about earlier values](docs/contracts.md). With several large ones
 [the error can persist](https://github.com/pandas-dev/pandas/issues/72910).
 
-Step 3 uses Bash on Linux. uv fetches Python, pytest and the library.
-xarray and GeoCAT also need git.
+For [Python on all three systems](cases/versions.md#python-on-macos-and-windows),
+uv fetches Python, pytest and the library. xarray and GeoCAT also need git.
+The pinned RDKit versions have no Intel Mac builds on PyPI.
+Use Linux for C++, Julia, R, Fortran and the full replay.
 C++ tests use `g++` with C++17 and git, except mlpack, which uses curl, GNU tar,
 xz and ar in place of git. Julia and R tests need Docker. All but Distributions.jl
 and performance also need git. The Julia integer mean test uses `sed` too.
