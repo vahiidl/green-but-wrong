@@ -85,7 +85,7 @@ The counts describe selected checks and can't tell us whether entire suites
 passed. The [Hypothesis comparison](bench/RESULT.md) covers the original Python cases.
 
 On repaired versions, [20 of our first 39 rules failed](random/RESULT.md)
-on random inputs. We narrowed those rules and five others.
+on random inputs. We revised those rules and five others.
 Our original standard error rule allowed earlier windows and large offsets.
 On pandas 3.0.0 it [failed on 3,681 of 10,000 random draws](random/RESULT.md?plain=1#L44).
 All 10,000 draws within the
