@@ -74,7 +74,7 @@ reached() {
 # The lines that say what went wrong, or else the last lines.
 show() {
   case $name in
-    *.py) lines=$(grep -E '^E  |^[Ee]rror|^ERROR|No solution' "$work/$1.txt" | head -n 8) ;;
+    *.py) lines=$(grep -E '^E  |^[Ee]rror|^ERROR|^  cause:|No solution' "$work/$1.txt" | head -n 8) ;;
     *.jl) lines=$(grep -E 'Evaluated:|Test Failed|ERROR' "$work/$1.txt" | head -n 8) ;;
     *.f90) lines=$(grep -E '^Expected |^ERROR STOP assertion failed: ' "$work/$1.txt" | head -n 8) ;;
     *) lines= ;;
@@ -113,6 +113,9 @@ if [ -n "${CASE_SUMMARY:-}" ]; then
   printf '| %s | %s | %s |\n' "$name" "$first" "$second" >> "$CASE_SUMMARY" || exit 2
 fi
 echo "Full output: $work"
+if [[ $name == *.py ]] && grep -Eqi '^  cause:.*(permission denied|read-only file system)' "$work/"{affected,repaired}.txt; then
+  echo "If uv cannot write its cache, set UV_CACHE_DIR to a writable directory and try again."
+fi
 if [ $problems -gt 0 ]; then echo "$problems to repair."; exit 1; fi
 echo "Good: the check fails on the first version and passes on the second."
 echo "Only you can check the rest: did it fail with the wrong value at the top, also its sign? Do the links open? Does a comment show how to work out the right number?"

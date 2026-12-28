@@ -42,8 +42,9 @@ If you prefer a pull request, send **one file**.
 
 ## What we do then
 
-**The collection check stays red on a test alone.** Maintainers finish these
-steps before merging. See the [worked example](judging/worked/README.md#make-the-next-one).
+An edit to an existing test can pass CI on its own. A new Python test
+leaves the index and installed checks red until maintainers add its records.
+See the [worked example](judging/worked/README.md#make-the-next-one).
 
 1. Verify both runs, links and arithmetic. [CI](.github/workflows/checks.yml)
    runs the Python tests. For C++, Julia, R and Fortran, review the header
@@ -58,6 +59,8 @@ steps before merging. See the [worked example](judging/worked/README.md#make-the
 3. For Python, add the example in [versions.blood](scicheck/versions.blood).
    Replace the tables below the marker in [versions](cases/versions.md) with
    the output of `(cd scicheck && blood run scicheck.versions.main)`.
+   Check the installed results and update the expected counts in
+   [CI](.github/workflows/checks.yml) and [desktop runs](.github/workflows/desktop.yml).
 4. From the root with [Blood](docs/checker.md#1-build-once), run
    `(cd scicheck && blood run scicheck.dataset.main) > cases.csv.new && mv cases.csv.new cases.csv`.
    Update the counts in the README, index, [data guide](docs/data.md) and website.
