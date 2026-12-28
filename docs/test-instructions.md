@@ -1,4 +1,4 @@
-Agents [caught more familiar errors](https://github.com/vahiidl/green-but-wrong/tree/main/judging/run) with these instructions. The rehearsal cannot tell us why.
+Agents [caught more errors](https://github.com/vahiidl/green-but-wrong/tree/main/judging/run) in the later runs with these instructions. We already knew many of the errors when we wrote the instructions, so the difference does not prove they helped.
 
 # Test a numerical result
 

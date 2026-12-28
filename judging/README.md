@@ -4,7 +4,9 @@
 - [Suggest inputs](first-line/). Asking which input could go wrong exposed two fewer errors with GPT and the same number with Claude.
 - [Judge warnings](RESULT.md). Adding a rule and a worked answer changed accuracy from 85.4% to 83.3%.
 
-The first was a rehearsal. Neither earlier trial showed a clear benefit
+The first was a rehearsal. We ran the plain requests first and knew many
+errors when writing the instructions, so the difference does not prove
+the instructions helped. Neither earlier trial showed a clear benefit
 from advice. See the [input](first-line/answers/) and [warning](raw/) replies.
 Some follow-ups publish only parsed or redacted answers.
 

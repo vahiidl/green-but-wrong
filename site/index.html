@@ -91,7 +91,7 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
   <h2><span>AI agents left</span> 56 of 63 <span>early test runs green</span></h2>
   <div>
     <p>Two models tested code with old, public errors. Green means the run reported success, even if a test caught the error but was marked as an expected failure.</p>
-    <p>We compared runs on the same 22 functions. Including expected failures, the models caught the error in 30 of 44 runs with our instructions and 15 of 44 earlier runs without them. We can’t tell why.</p>
+    <p>On the same 22 functions, counting expected failures, the models caught the error in 30 of 44 runs with our instructions and 15 of 44 without them. The runs with instructions came later, and we knew many of the errors when we wrote the instructions. So the difference doesn’t prove the instructions helped.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/run/README.md">See the test and results<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>

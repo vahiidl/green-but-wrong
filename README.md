@@ -38,7 +38,7 @@ The other fifteen stayed green because the failures were marked as expected.
 
 [Browse by calculation or search for a function](cases/README.md).
 One Boost.Math fix covers three cases.
-You can [load the CSV](docs/data.md)
+[Load the CSV](docs/data.md)
 or [replay the collection](docs/checker.md) on Linux.
 
 On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
@@ -76,16 +76,16 @@ because the search changed.
 
 ## Does advice help to find such errors?
 
-In [two earlier trials](judging/README.md) we asked models to
-[suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).
-Neither showed a clear gain. [Catches doubled](judging/run/) in rehearsal on familiar errors.
-Why remains unclear. [The planned trial](judging/advice/PLAN.md) uses fresh cases.
-The [checklist](CHECKLIST.md) remains untested with people.
+[Two trials](judging/README.md) asked models to [suggest inputs for 12 errors](judging/first-line/README.md)
+or [judge warnings](judging/RESULT.md). Neither showed clear gains.
+[Catches doubled](judging/run/) in rehearsal. Runs with instructions came later,
+and we knew many errors when writing the instructions. That doesn't prove they helped.
+We plan [fresh cases](judging/advice/PLAN.md). The [checklist](CHECKLIST.md) remains untested with people.
 
 ## What this does not show
 
-We chose known errors, so we can't estimate how often they occur.
-The counts describe selected checks and can't tell us whether entire suites
+Selecting known errors prevents estimating their frequency.
+The counts cover selected checks. We cannot say whether entire suites
 passed. The [Hypothesis comparison](bench/RESULT.md) covers the original Python cases.
 
 On repaired versions, [20 of our first 39 rules failed](random/RESULT.md)

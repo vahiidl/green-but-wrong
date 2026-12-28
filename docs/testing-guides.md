@@ -43,7 +43,8 @@ Our [range comparison](../bench/RESULT.md) found a rolling
 variance error in 19 of 20 runs with wide inputs and none with narrow
 ones. In a [later rehearsal](../judging/run/), agents caught more old
 errors with the current instructions than in earlier plain runs.
-We cannot tell how much the instructions contributed.
+We already knew many of the errors when we wrote the instructions,
+so this difference does not prove the instructions helped.
 Two earlier AI trials did not establish a
 benefit from adding [an input question and hints](../judging/first-line/README.md)
 or [a rule and worked answer](../judging/RESULT.md). Neither tested the

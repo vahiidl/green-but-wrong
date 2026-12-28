@@ -6,8 +6,9 @@ for the recorded error **3 times in 44** with a plain request and **30 in
 narrows the gap to **15 versus 30**. Requiring a red run for the error
 and a green run after repair gives **3 versus 17** out of 44.
 
-The errors were public and we knew many when writing the instructions.
-This rehearsal cannot tell us what caused the difference.
+We ran the plain requests first and already knew many of these public
+errors when we wrote the instructions. The difference does not prove
+the instructions helped.
 
 **Claude Opus 5.6 caught the error in 15 of its 25 completed plain runs,
 although only 3 turned red for it.** An expected failure can document
