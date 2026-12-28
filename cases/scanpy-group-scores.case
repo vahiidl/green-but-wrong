@@ -1,6 +1,6 @@
 name: scanpy-group-scores
 rule: With one constant unit feature, the difference between two multinomial scores equals the log ratio of their group counts
-scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all three in any order. Fit unpenalized multinomial logistic regression without an intercept by L-BFGS.
+scope: Three synthetic categories A, B, C with 2 to 12 rows each. Request all three in any order. Fit unpenalized multinomial logistic regression without an intercept by L-BFGS. Compare the gap between the fitted coefficients with its value at the optimum.
 units: Natural log odds, dimensionless.
 bug: https://github.com/scverse/scanpy/pull/2589
 fix: https://github.com/scverse/scanpy/pull/2589

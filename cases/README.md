@@ -38,8 +38,9 @@ or note may use a different input.
 
 In each `.case` file, `scope` says where the rule should hold and `sizes`
 lists the lengths tried in replay. The standalone test can use fewer examples.
-We assume squares, products, sums and quotients neither overflow nor
-underflow after repair.
+We assume intermediate calculations neither overflow nor underflow after
+repair. We chose the tolerances. For example, [pandas warns](https://github.com/pandas-dev/pandas/blob/v2.3.3/doc/source/user_guide/window.rst#L70-L76)
+that earlier large readings can still affect later windows.
 
 </details>
 
@@ -70,7 +71,7 @@ and [three since v1.0](../docs/candidates/after-v1.md#additions).
 
 | What must hold (links to the test) | Function · project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
-| [One earlier value that has left the window must not affect the rolling variance](2-pandas-rolling-variance.py) | `Rolling.var` · pandas, Python | 0.329427 | 0.333333 | [never tried it](https://github.com/pandas-dev/pandas/blob/446d8098f4f2dab87d043eea993a85cc2b95cd35/pandas/tests/window/test_rolling.py#L1088-L1109) · a different outlier passed | [fix](https://github.com/pandas-dev/pandas/pull/63048) · [case](2-pandas-rolling-variance.case) |
+| [After one large reading leaves the window, we allow 0.1% error in the sample variance here and 1% in replay](2-pandas-rolling-variance.py) | `Rolling.var` · pandas, Python | 0.329427 | 0.333333 | [never tried it](https://github.com/pandas-dev/pandas/blob/446d8098f4f2dab87d043eea993a85cc2b95cd35/pandas/tests/window/test_rolling.py#L1088-L1109) · a different outlier passed | [fix](https://github.com/pandas-dev/pandas/pull/63048) · [case](2-pandas-rolling-variance.case) |
 | [For n independent, identically distributed readings, estimate the standard error of the window mean as the sample standard deviation divided by √n](pandas-rolling-sem.py) | `Rolling.sem` · pandas, Python | 0.707107 | 0.5 | [accepted it](https://github.com/pandas-dev/pandas/blob/0894be8522eebf06c6bb08dca7ad7d3ab9f9749a/pandas/tests/window/test_rolling.py#L1075-L1082) | [fix](https://github.com/pandas-dev/pandas/pull/63181) · [case](pandas-rolling-sem.case) |
 | [Splitting the data in two and merging must give the same variance as using all of it at once](5-boost-histogram-merge.cpp) | `weighted_mean::variance` · Boost.Histogram, C++ | 1.66667 | 2 | [accepted it](https://github.com/boostorg/histogram/blob/18b544c6adc3f099c0e36afbf01a7add413da548/test/storage_adaptor_test.cpp#L229-L238) | [fix](https://github.com/boostorg/histogram/pull/311) · [case](5-boost-histogram-merge.case) |
 | [Specifying the same rows and their means must give the same variance for array and matrix storage](r-array-variance.R) | `rowVars` · matrixStats, R | 2.5 | 1.66667 | [never tried it](https://github.com/HenrikBengtsson/matrixStats/blob/1855ccdbcda625bdeaca1e6512fc3738941f67fc/tests/rowVars.R#L46-L74) | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/fdab1bc6d2957ddd30388a8818b89471bb316f1f) · [case](r-array-variance.case) |
@@ -91,7 +92,9 @@ Our [matrixStats test](r-frequency-variance.R) assumes counts. The maintainer
 [added the comparison as a comment](https://github.com/HenrikBengtsson/matrixStats/commit/4e764940175a1fa622b388de4503aa3bb61aa674)
 after the [report](https://github.com/HenrikBengtsson/matrixStats/issues/72#issuecomment-146642369)
 and enabled it with the fix.
-Its [old manual](../docs/contracts.md) left the meaning open.
+The [old manual](../docs/contracts.md) left the meaning open. The fix
+specified counts. [NIST Dataplot, equation 2-24](https://www.itl.nist.gov/div898/software/dataplot/refman2/ch2/weighvar.pdf)
+uses a different divisor and gives **2** here.
 You can check both calculations with [NumPy 2.1](https://numpy.org/doc/2.1/reference/generated/numpy.cov.html)
 using `np.cov([1, 3], fweights=[2, 2], ddof=1)` and then replacing
 `fweights` with `aweights`.
@@ -127,7 +130,7 @@ decimal bin width or a value on the last edge.
 | [A shape-one gamma and an exponential with the same mean must agree in density, including the right limit at zero](boost-math-gamma.cpp) | `pdf(gamma_distribution)` · Boost.Math, C++ | 0 | 2 | [never tried it](https://github.com/boostorg/math/blob/e52e4c485f32e0845e48c078f0efbfb49d5cee29/test/test_gamma_dist.cpp#L93-L99) | [fix](https://github.com/boostorg/math/pull/1607) · [not released yet](versions.md#boost-stan-math-and-mlpack) · [case](boost-math-gamma.case) |
 | [One draw without replacement must have the same excess kurtosis as a Bernoulli trial with the same success probability](boost-math-hypergeometric.cpp) | `kurtosis_excess(hypergeometric)` · Boost.Math, C++ | 1 | −2 | [accepted it](https://github.com/boostorg/math/blob/e52e4c485f32e0845e48c078f0efbfb49d5cee29/test/test_hypergeometric_dist.cpp#L474-L490) | [fix](https://github.com/boostorg/math/pull/1607) · [not released yet](versions.md#boost-stan-math-and-mlpack) · [case](boost-math-hypergeometric.case) |
 | [Kurtosis must equal excess kurtosis plus three](boost-math-inverse-gaussian.cpp) | `kurtosis(inverse_gaussian)` · Boost.Math, C++ | 12 | 18 | [accepted it](https://github.com/boostorg/math/blob/cd27c0bbb55d6d9be6b7746dac2a1ab28cb2e9f5/test/test_inverse_gaussian.cpp#L177-L181) | [fix](https://github.com/boostorg/math/commit/faab8e6ce7d7fd47e9321fb773cd554db3c4f09f) · [not released yet](versions.md#boost-stan-math-and-mlpack) · [case](boost-math-inverse-gaussian.case) |
-| [Evaluating the noncentral t cumulative probability at its quantile must recover the requested probability](scipy-noncentral-t.py) | `nctdtr` · scipy, Python | 5.46978e-06 | 5.4703e-06 | [accepted it](https://github.com/scipy/scipy/blob/26696e2e3c0017b311b8af5466859b81c6953520/scipy/special/tests/test_cdflib.py#L464-L496) | [fix](https://github.com/scipy/scipy/pull/21728) · [case](scipy-noncentral-t.case) |
+| [We check small noncentral t probabilities and quantile round trips to one part per million](scipy-noncentral-t.py) | `nctdtr` · scipy, Python | 5.46978e-06 | 5.4703e-06 | [accepted it](https://github.com/scipy/scipy/blob/26696e2e3c0017b311b8af5466859b81c6953520/scipy/special/tests/test_cdflib.py#L464-L496) | [fix](https://github.com/scipy/scipy/pull/21728) · [case](scipy-noncentral-t.case) |
 | [For positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one](scipy-tukey-support.py) | `tukeylambda.support` · scipy, Python | +∞ | 2 | [accepted it](https://github.com/scipy/scipy/blob/bd239392a3dfe2463db903fb69f4de67ef16ae89/scipy/stats/tests/common_tests.py#L136-L151) | [fix](https://github.com/scipy/scipy/pull/21371) · [case](scipy-tukey-support.case) |
 | [The quantile at probability one of a normal truncated to a closed interval equals its upper bound](distributions-truncated-quantile.jl) | `quantile(truncated(...))` · Distributions.jl \*, Julia | ∞ | 1 | [accepted it](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/test/truncate.jl#L94) | [fix](https://github.com/JuliaStats/Distributions.jl/pull/1727) · [case](distributions-truncated-quantile.case) |
 | [The log falling factorial equals the natural log of the product of the requested number of descending integers](stan-log-falling-factorial.cpp) | `log_falling_factorial` · Stan Math \*, C++ | ln 4 | ln 24 | [accepted it](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L5-L18) | [fix](https://github.com/stan-dev/math/pull/189) · [case](stan-log-falling-factorial.case) |

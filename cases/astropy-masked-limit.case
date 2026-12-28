@@ -1,6 +1,6 @@
 name: astropy-masked-limit
 rule: masking a pixel must give the same upper display limit as removing it
-scope: MinMaxInterval with a mask and at least one finite unmasked pixel. No upper limit exists if all pixels are masked. A visible outlier can change the maximum.
+scope: MinMaxInterval on a NumPy MaskedArray with at least one finite unmasked pixel. No upper limit exists if all pixels are masked. A visible outlier can change the maximum.
 units: pixel counts. The upper limit has the same unit as the readings.
 bug: https://github.com/astropy/astropy/pull/17927
 fix: https://github.com/astropy/astropy/pull/17927
