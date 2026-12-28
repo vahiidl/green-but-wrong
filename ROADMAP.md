@@ -15,6 +15,10 @@ and what the function promised without seeing which advice was given.
 The [worked example](judging/worked/) separates the task, judging rules
 and evidence.
 
+In a [simulation of a future trial](judging/power/), 24 cases usually
+detected a gain of 25 percentage points under the middle assumptions,
+but missed most gains of ten points. Twelve people could pilot the tasks.
+
 In a [comparison using the same predictions](judging/promise/), two AI
 readers given written promises left 17 of 144 open. Another pair without
 promises left 46 open. All extra catches came from masked pixels.
