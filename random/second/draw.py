@@ -118,7 +118,8 @@ def draw():
         n = integer(2, 90)
         a = rng.uniform(.9, 2, n)
         a[-1] = pick([2.5, 1e17, 1.9])
-        return da.cumprod(da.from_array(a, chunks=integer(1, n)), dtype=np.int64).compute(scheduler='synchronous')[-1], np.cumprod(a, dtype=np.int64)[-1]
+        got = da.cumprod(da.from_array(a, chunks=integer(1, n)), dtype=np.int64).compute(scheduler='synchronous')
+        return int(got.tolist() == np.cumprod(a, dtype=np.int64).tolist()), 1
     if name == 'dask-lookup-partitions':
         n = integer(2, 20)
         ids = rng.permutation(n)
@@ -226,7 +227,8 @@ def draw():
         return t.pvalue, larger(t)
     if name == 'statsmodels-fdr-order':
         p = rng.choice([0., .05, .01, 1., random.random()], integer(1, 100))
-        return adjusted(p)[0], adjusted(p[::-1])[-1]
+        got = adjusted(p)
+        return int(len(got) == len(p) and list(got) == list(adjusted(p[::-1])[::-1])), 1
 
 
 end = time.monotonic()+float(sys.argv[2])

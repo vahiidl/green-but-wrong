@@ -48,6 +48,8 @@ def pair(pixels, kind, slope, offset):
     pixels = np.array(pixels, dtype=kind)
     got = LinearStretch(slope=slope, intercept=offset)(pixels, clip=True)
     want = np.array([min(1, max(0, p * slope + offset)) for p in pixels])
+    if got.shape != want.shape:
+        raise ValueError("one result per pixel required")
     i = int(np.argmax(got != want))
     return float(got[i]), float(want[i])
 

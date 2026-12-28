@@ -46,14 +46,19 @@ lost precision when subtracting large terms. The repair builds the polynomial
 from its roots. We checked the answer by counting ways to pair neighbours
 instead. The number of ways to select k disjoint pairs is the number of
 matchings of size k. The [same formula in the new test](https://github.com/rdkit/rdkit/blob/Release_2026_09_2/rdkit/Chem/UnitTestGraphDescriptors_2.py#L547-L556)
-gives **3.75927 bits**, as did 2026.9.2. We kept the old test's absolute
-allowance of 0.001 bits.
+gives **3.75927 bits**, as did 2026.9.2.
+
+The old test's 0.001 bits caught 29 of 119 lengths on 2026.9.1. It missed a
+gap of 0.00000207 bits at 80 atoms. On 28 December 2026 we checked every
+length from 2 through 120 again. The largest gap on 2026.9.2 was below
+3e-13 bits. Allowing 1e-8 bits for rounding caught **47 of 119** on 2026.9.1.
+All lengths and 10,000 draws passed on 2026.9.2. This covers only unbranched
+chains of carbon atoms with single bonds.
 
 After `./replay rdkit-chain`, run
-`.replay/envs/rdkit-after/bin/python random/rdkit-chain.py 20261226 written`.
-All 119 lengths from 2 through 120 passed, as did 10,000 draws from that
-same range. With `rdkit-before`, 29 of the 119 lengths failed. This checks
-only unbranched chains of carbon atoms with single bonds.
+`.replay/envs/rdkit-after/bin/python random/rdkit-chain.py 20261226 corrected`.
+Use `rdkit-before` for the affected version (it stops after the exhaustive
+check). Use `written` for the old allowance.
 
 ## MDAnalysis · one row per frame
 

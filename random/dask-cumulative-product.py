@@ -7,7 +7,7 @@ warnings.simplefilter("ignore")
 np.seterr(all="ignore")
 seed = int(sys.argv[1])
 rng = np.random.default_rng(seed)
-COUNT, RTOL = 10000, 0
+COUNT = 10000
 
 
 def length(low, high):
@@ -39,8 +39,12 @@ def pair(factors, kind, chunks):
     x = np.array(factors, dtype=kind)
     got = da.cumprod(da.from_array(x, chunks=(chunks,)), dtype=np.int64).compute(scheduler="synchronous")
     want = np.cumprod(x, dtype=np.int64)
-    i = int(np.argmax(got != want)) if (got != want).any() else -1
-    return got[i].item(), want[i].item()
+    # NumPy can round int64 to float before a mixed comparison.
+    for a, b in zip(got.tolist(), want.tolist(), strict=True):
+        if a != b:
+            if isinstance(a, float) and a.is_integer(): a = int(a)
+            return a, b
+    return got[-1].item(), want[-1].item()
 
 
 drawn, failed, undefined, worst, failures = collections.Counter(), collections.Counter(), 0, 0.0, []
@@ -53,7 +57,7 @@ for _ in range(200 * COUNT):
         if (a != a and b != b) or (a == b and abs(a) == math.inf):
             undefined += 1
             continue
-        good = abs(a - b) <= RTOL * abs(b)
+        good = a == b
         gap = 0.0 if a == b else abs(a - b) / abs(b) if b and math.isfinite(a) and math.isfinite(b) else math.inf
     except Exception as error:
         a, b, good, gap = f"{type(error).__name__}: {error}"[:120], "no error", False, math.inf

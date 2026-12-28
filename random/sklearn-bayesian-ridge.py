@@ -1,6 +1,6 @@
 # Random inputs for cases/3-sklearn-bayesian-ridge.case. See METHOD.md. Arguments: seed, then written or corrected.
 # One nonconstant predictor, any finite response, positive integer weights, default priors and stopping.
-# Corrected: several stopping settings, and the second fit makes as many updates as the first.
+# Corrected: compare at the same update, even if the second fit converges first.
 import collections, math, sys, warnings
 import numpy as np
 from sklearn.linear_model import BayesianRidge
@@ -9,7 +9,7 @@ np.seterr(all="ignore")
 seed = int(sys.argv[1])
 corrected = sys.argv[2] == "corrected"
 rng = np.random.default_rng(seed)
-COUNT, RTOL = 10000, 1e-3
+COUNT, RTOL = 10000, 1e-9 if corrected else 1e-3
 
 def reals(n):
     """The family name and n finite float64 values."""
@@ -52,7 +52,12 @@ def pair(x, y, weights, settings):
     x = np.array(x).reshape(-1, 1)
     one = BayesianRidge(**settings).fit(x, y, sample_weight=np.array(weights))
     if corrected: settings = dict(max_iter=one.n_iter_, tol=5e-324)
-    return float(one.coef_[0]), float(BayesianRidge(**settings).fit(np.repeat(x, weights, axis=0), np.repeat(y, weights)).coef_[0])
+    two = BayesianRidge(**settings).fit(np.repeat(x, weights, axis=0), np.repeat(y, weights))
+    if corrected and two.n_iter_ < one.n_iter_:
+        one = BayesianRidge(max_iter=two.n_iter_, tol=5e-324).fit(x, y, sample_weight=np.array(weights))
+        if one.n_iter_ != two.n_iter_:
+            raise ValueError(f"unequal updates: {one.n_iter_} vs {two.n_iter_}")
+    return float(one.coef_[0]), float(two.coef_[0])
 
 
 drawn, failed, undefined, worst, failures = collections.Counter(), collections.Counter(), 0, 0.0, []
@@ -65,7 +70,7 @@ for _ in range(200 * COUNT):
         if (a != a and b != b) or (a == b and abs(a) == math.inf):
             undefined += 1
             continue
-        good = abs(a - b) <= RTOL * abs(b)
+        good = math.isfinite(a) and math.isfinite(b) and abs(a - b) <= RTOL * abs(b)
         gap = 0.0 if a == b else abs(a - b) / abs(b) if b and math.isfinite(a) and math.isfinite(b) else math.inf
     except Exception as error:
         a, b, good, gap = f"{type(error).__name__}: {error}"[:120], "no error", False, math.inf

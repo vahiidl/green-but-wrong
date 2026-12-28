@@ -9,7 +9,7 @@ np.seterr(all="ignore")
 seed = int(sys.argv[1])
 corrected = sys.argv[2] == "corrected"
 rng = np.random.default_rng(seed)
-COUNT, RTOL = 10000, 1e-9
+COUNT, RTOL = 10000, 0 if corrected else 1e-9
 
 def reals(n):
     """The family name and n finite float64 values."""

@@ -28,7 +28,12 @@ def draw():
 def pair(p):
     adjusted = lambda p: fdrcorrection_twostage(p, alpha=0.05, method="bky")[1]
     got, want = np.array(adjusted(p)), np.array(adjusted(p[::-1]))[::-1]
-    i = int(np.argmax(got != want))
+    if got.shape != (len(p),) or want.shape != got.shape:
+        raise ValueError("one adjusted p-value per hypothesis required")
+    # A jointly undefined position must not hide another position's error.
+    undefined = (np.isnan(got) & np.isnan(want)) | ((got == want) & np.isinf(got))
+    different = (got != want) & ~undefined
+    i = int(np.argmax(different if different.any() else undefined))
     return float(got[i]), float(want[i])
 
 

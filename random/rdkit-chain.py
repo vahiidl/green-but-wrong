@@ -7,6 +7,7 @@ from rdkit import Chem
 from rdkit.Chem.GraphDescriptors import AvgIpc
 
 rng = random.Random(int(sys.argv[1]))
+bits = 0.001 if sys.argv[2:] == ["written"] else 1e-8
 for family, lengths in [
     ("all", range(2, 121)),
     ("uniform", [rng.randint(2, 120) for _ in range(10000)]),
@@ -18,7 +19,8 @@ for family, lengths in [
         total = sum(counts)
         expected = -fsum((c / total) * log2(c / total) for c in counts)
         gap = abs(AvgIpc(Chem.MolFromSmiles("C" * n)) - expected)
-        bad += not isfinite(gap) or gap > 0.001
+        if family == "all" and n == 80: print("80 atoms, gap in bits", gap)
+        bad += not isfinite(gap) or gap > bits
         worst = max(worst, gap)
     print(family, len(lengths), bad, worst)
     if bad:

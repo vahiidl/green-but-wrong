@@ -61,6 +61,28 @@ Seed 20261226 for "as written", "corrected" and "affected version", seed 2026122
 
 The share of failures depends on how we mixed the draws. It is not a probability for real data.
 
+## Checking the comparisons again · 28 December 2026
+
+The table above keeps the [earlier programs and results](https://github.com/vahiidl/green-but-wrong/tree/f56133bde6e57e464258f1a69beb3259032183be/random)
+together. With the current programs, run each script with `20261226 corrected`
+on both versions and `20261227 corrected` on the repaired version. Each run
+below used 10,000 pairs.
+
+| What changed | Failures on the affected version, earlier → now |
+|---|---:|
+| Bayesian ridge · match update counts even when the second fit stops first, allow 1e-9 relative error | 7,658 → 9,435 |
+| Median error · require equal medians with equal whole weights | 3,320 → 3,533 |
+| Dask cumulative product · compare every prefix without rounding integers to floats | 3,822 → 3,970 |
+| Statsmodels FDR · check length and all positions, including after undefined pairs | 3,531 → 3,531 |
+| Astropy linear clip · require the same pixel shape | 8,398 → 8,398 |
+| R array variance · check both scalars and apply the spread limit to whole-valued doubles too | 10,000 → 10,000 |
+
+Neither seed gave a failure on the repaired versions. The largest relative
+gap for the repaired ridge slopes was below 5e-13. Both the stopping rule and
+the tolerance changed, so the count alone cannot separate their effects.
+The [chain length check](../docs/candidates/after-v1.md#rdkit--information-in-a-carbon-chain)
+covers a later case.
+
 ## Tolerances that changed
 
 - **pandas-rolling-variance, 0.1% to 1%.** This is an empirical margin. pandas recomputes a window when fewer than about three digits remain after one step, and rounding in the steps before can use up more than that. The largest error was 0.24% in our corrected runs and 0.40% in those of the second agent.

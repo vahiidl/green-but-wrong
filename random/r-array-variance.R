@@ -1,5 +1,5 @@
 # Random inputs for cases/r-array-variance.case. See METHOD.md. Arguments: seed, then written or corrected.
-# Four finite values as double or integer in one row, with their mean as the center.
+# Four finite values as doubles (including whole numbers) in one row, with their mean as the center.
 library(matrixStats)
 COUNT <- 10000
 RTOL <- 1e-14
@@ -23,14 +23,18 @@ reals <- function(n) {
 }
 
 draw <- function() {
-  if (runif(1) < 0.2) return(list(family = "integer type", inputs = sample(c(-1, 1), 4, TRUE) * sample.int(.Machine$integer.max, 4)))
-  r <- reals(4)
+  if (runif(1) < 0.2) {
+    r <- list(family = "whole doubles", x = sample(c(-1, 1), 4, TRUE) * sample.int(.Machine$integer.max, 4))
+  } else r <- reals(4)
   equal <- all(r$x == r$x[1]) && r$x[1] == round(r$x[1]) && abs(r$x[1]) <= 1000
   if (corrected && !equal && !(sd(r$x) > 1e-150 && max(abs(r$x)) < min(1e150, 1000 * sd(r$x)))) return(NULL)
   list(family = r$family, inputs = r$x)
 }
 pair <- function(x) {
-  c(rowVars(array(x, c(1, 2, 2)), dim. = c(1, 4), center = mean(x))[1], rowVars(matrix(x, nrow = 1), center = mean(x))[1])
+  a <- rowVars(array(x, c(1, 2, 2)), dim. = c(1, 4), center = mean(x))[1]
+  b <- rowVars(matrix(x, nrow = 1), center = mean(x))[1]
+  stopifnot(length(a) == 1, length(b) == 1)
+  c(a, b)
 }
 
 drawn <- failed <- list()
@@ -46,7 +50,7 @@ for (attempt in seq_len(200 * COUNT)) {
   } else {
     a <- answer[1]; b <- answer[2]
     if ((is.nan(a) && is.nan(b)) || (is.infinite(a) && identical(a, b))) { undefined <- undefined + 1; next }
-    good <- isTRUE(abs(a - b) <= RTOL * abs(b))
+    good <- isTRUE(is.finite(a) && is.finite(b) && abs(a - b) <= RTOL * abs(b))
     gap <- if (isTRUE(a == b)) 0 else if (is.finite(a) && is.finite(b)) abs(a - b) / abs(b) else Inf
   }
   pairs <- pairs + 1
