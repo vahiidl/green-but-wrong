@@ -89,6 +89,11 @@ sandboxes. Match new tests by pytest ID including parameter values.
    traceback alone does not count. Report warnings without catches,
    including any earlier warning before an interruption, separately.
 
+After both judges lock their votes, follow the [independent audit](../advice/PLAN.md#check-the-authors-judgements)
+before field review. Keep selection and votes separate from the
+evidence. Include the replays with the mark removed for any expected
+failure. The audit never adds a second catch to a file.
+
 ## Report the results
 
 For every request show scheduled and completed counts, each model and

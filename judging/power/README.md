@@ -29,6 +29,8 @@ check. In the middle two, GPT gains twice as much and Claude stays
 unchanged. In the last two, the two cases in each project always give
 identical outcomes. Neither the correlation nor future catch rates
 are known. We assume no failed starts or unresolved verdicts.
+The [independent audit](../advice/PLAN.md#check-the-authors-judgements)
+does not add runs. These rates do not model disputed reviews.
 
 These checks require a positive lower 95% limit across cases and a
 two-sided project probability of at most 5%. Dependence can weaken
@@ -97,7 +99,10 @@ column gives the range across scenarios when advice has no effect.
 For a 20-point gain in the middle scenario, detection rises from
 68% to 81%.
 
-**Treat twelve people as a [pilot](../people/PLAN.md).** Everyone starts plain. Six chosen
+**The [pilot](../people/PLAN.md) checks usability.** Six people try
+the tasks. We make no comparison between groups. The twelve-person
+rows apply only to the fallback if no engineer is available at
+registration. In that case everyone starts plain. Six chosen
 at random then get advice. With two errors per block, comparing changes
 between groups barely reaches 80% detection even if advice brings
 catches to 100%. Using only the second block still takes a very large

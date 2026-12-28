@@ -98,6 +98,9 @@ persistent misses or hits. We cannot identify the mix from the data.
 
 ## People
 
+The [six-person pilot](../people/PLAN.md) measures timing and understanding.
+Only the fallback without an independent engineer uses this simulation.
+
 Randomly split twelve people six per arm. Everyone gets the same two
 errors and one correct function before assignment and a different,
 matched block afterwards. Controls keep the plain request. Measure a

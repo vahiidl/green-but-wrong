@@ -1,10 +1,10 @@
 # Can people use these tasks and instructions?
 
-**Draft of 28 December 2026.** Twelve people who write research software
-try the tasks on paper. With six people per group, even [a large benefit
-could be hard to detect](../power/README.md#first-gain-detected-in-at-least-eight-trials-out-of-ten).
-We use this pilot to find out which tasks people misunderstand and how
-long they take. It cannot establish that the advice works for people.
+**Draft of 28 December 2026.** Six people who write research software
+try the tasks on paper. We ask what they misunderstand and how long
+they need. Everyone tries the advice. Practice and different functions
+can change scores, so we draw no conclusion about effectiveness.
+Separately, two research groups try the instructions on a real change each.
 
 ## Choose the text
 
@@ -21,23 +21,27 @@ unchanged and tell them to skip steps requiring tools.
 ## Run the session
 
 People work individually. Allow four hours including a break. Everyone
-tries the same three functions with the plain request. Then randomly
-assign six people to receive the chosen text and six to continue plain.
-Both groups try the same matched set of three other functions. Each
-block has two errors and one correct function. People may skip tasks
-or stop.
+tries three functions with the plain request and three others with
+the chosen text. Each block has two errors and one correct function.
+People may skip tasks or stop. Record incomplete recruitment.
 
-## Report combined results only
+## Fallback
 
-For each person, calculate the change in the share of errors caught
+If no [independent engineer](../advice/PLAN.md#check-the-authors-judgements)
+is available by registration, declare this before the runs and invite
+twelve people instead. Everyone starts plain. For the second block,
+randomly assign six the chosen text and six to continue plain.
+Only in this fallback, calculate each person’s change in catch share
 (second block minus first). Report the difference in mean changes
 (advice minus plain) with the [pooled 95% interval](../power/PLAN.md#people)
 as a rough estimate.
 The calculation assumes six complete pairs of blocks per group. If any
 are missing, report the counts and gaps and leave the comparison open.
 
+## Report combined results only
+
 Count catches and false alarms separately. Any wrong prediction on a
 correct function is a false alarm. Report minutes per task, counts of
 misunderstandings by topic, tasks skipped and how many people stopped.
-Publish only group totals, timings and the combined comparison. Never
+Publish only totals, timings and any fallback comparison. Never
 publish names, individual answers, results or quotations.

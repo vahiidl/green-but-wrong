@@ -30,13 +30,17 @@ words helped or separate content from length. Agents may remember fixes.
 1. Publish one final plan, including the search sources, cutoff, quotas,
    conflict rules and eligibility criteria. Log departures. Treat any
    later attempt as exploratory.
-2. Name the experts and run a timed practice on old cases. Fix the
-   case count and [review capacity](../review/#how-much-time-would-a-field-expert-need)
-   before selection. Reduce the count if needed.
+2. Name the experts and an independent research software engineer.
+   Time a practice review on old cases. Fix the case count and
+   [review capacity](../review/#how-much-time-would-a-field-expert-need)
+   before selection. Reduce the count if needed. If no engineer is
+   available by registration, declare that there will be no independent
+   audit and use the [larger pilot](../people/PLAN.md#fallback). Decide
+   this before seeing any new results.
 3. Save the exact requests, system messages, model snapshots, reasoning
    and sampling settings, tool versions, time and output limits, parser,
    review examples and analysis. Name any unsupported settings.
-4. Commit to separate seeds for request order, masking and expert review.
+4. Commit to separate seeds for request order, masking, audit and expert review.
    Give the review seed to the experts. Keep the keys from the judges.
 5. Freeze the [file scoring rules](../run/PLAN.md#score-the-saved-file)
    and the rules below before the first run. Publish the selection
@@ -79,7 +83,8 @@ deciding pair would add 96 files to review.
 |---|---|
 | Writer | Only the task, request, old test, offline tools and affected installation. |
 | Organiser and AI reader | Separately shuffled files and messages under random IDs, with the case rules. Hide model, request, order and each other’s votes. |
-| Field expert | After both votes lock, the selected evidence and rule, without either vote, request or model. |
+| Independent engineer | After both votes lock, one assertion per eligible file, the case rule, controls and results. Hide votes, selection category, model and request. |
+| Field expert | After the audit, the selected evidence and rule, without either vote, request or model. |
 
 1. Keep the organiser away from the raw sessions and the linking key until
    votes lock. Prefer an AI reader from another company where possible.
@@ -97,6 +102,32 @@ deciding pair would add 96 files to review.
    without a conclusion. Do the same for lost records, an unusable
    version, a broken rule or fewer than two cases. A recorded refusal
    or failed attempt remains in the denominator.
+
+## Check the author’s judgements
+
+The organiser helped write the instructions. Masking may still leave
+clues, so a research software engineer who did not write them checks
+the deciding comparison independently.
+
+1. After both votes lock, take every plain or full-instruction file with
+   a candidate catch. Draw one agreed catch per file if possible.
+   Otherwise draw one of its candidates, including rejected ones. Use
+   sorted IDs and the registered audit seed for both the draw and
+   the order of review. Files without candidates need no judgement
+   of cause.
+2. Give the engineer the evidence under fresh random IDs. Record yes,
+   no or open with a reason before comparison. Preserve both original
+   votes. An open candidate stays open regardless of this vote.
+3. If the engineer questions an agreed decision or leaves it open,
+   reopen it and similar judgements across requests before identifying
+   pivotal doubts. Use the same rule as for expert objections below.
+   If an audit was registered, leave any unread selection open, even
+   after a withdrawal.
+   Recompute file scores. Report gaps, decisions and changes.
+
+This checks one candidate in each initially credited deciding file.
+It can miss a mistaken rejection elsewhere in that file. Keep the
+field experts’ separate sample of acceptances and rejections.
 
 ## Use the expert’s time
 

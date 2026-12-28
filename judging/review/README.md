@@ -52,6 +52,22 @@ number of cases.
   upper bound. Disputes can cluster, and audits can reopen decisions.
   Report missed reviews. Unread doubts stay open.
 
+## What an independent engineer checks
+
+The [audit](../advice/PLAN.md#check-the-authors-judgements) covers at
+most 96 files, one candidate each. The engineer needs the rule, the
+assertion and inputs, both repeated results and the controls. Hide
+the request, model, votes and reason for selection. Ask for yes, no
+or open and one line explaining why. This is the same question a
+field expert answers on an individual disputed or sampled assertion.
+
+Six sessions allow 22 working hours after breaks. Allow two hours to
+practise and ten minutes per selection, including reading the file.
+Even 96 would take 16 hours, leaving four for queries. These are
+untimed estimates. At 15 minutes each, only 80 would fit after
+practice. Check capacity before registration. Reopened decisions
+may also increase the field experts’ workload.
+
 ## What the two judges read
 
 Both the organiser and an independent AI reader check all files and
