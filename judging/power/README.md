@@ -5,13 +5,10 @@ In the middle simulation the trial detected that gain 82% of the time.
 It detected a rise to 50 only 68% of the time and a rise to 40 only 27%.
 A negative result would leave room for useful improvements.
 
-Each reply proposes three inputs. One justified prediction that rejects
-the affected result and accepts the repair is enough. We compare our
-advice with a plain request. We average across two models and repeats
-within each case. The **24 cases** supply the paired differences for a
-95% interval. The 432 replies include a third request with existing
-guidance, outside this comparison. We call a gain if the interval lies
-above zero.
+We simulated the interval in the [original simulation plan](PLAN.md#what-counts).
+The [draft trial](../advice/PLAN.md) also groups cases by
+project and can withhold a conclusion for unresolved answers. The detection
+rates below do not include either rule.
 
 ## First gain detected in at least eight trials out of ten
 
@@ -31,7 +28,7 @@ column gives the range across scenarios when advice has no effect.
 | 12 people, change | 70 | 70 | 70 | 2.6–2.8% |
 | 12 people, second block only | 55 | 60 | 60 | 2.4–2.9% |
 
-**If cases are available, use 36 with two repeats.** That costs the same
+**Alternative design.** Using 36 cases with two repeats costs the same
 432 replies as 24 with three. It takes twelve more cases to prepare.
 For a 20-point gain in the middle scenario, detection rises from
 68% to 81%.

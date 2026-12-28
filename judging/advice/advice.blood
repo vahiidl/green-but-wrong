@@ -202,13 +202,15 @@ fn line(name: str, i: u64, n: Count) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
     let args = std.os.args()
     try {
-        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or score DIR")?
+        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or score DIR or analyse DIR N")?
         let dir = args[1]
         if args[0] == "prepare" {
             let names: Vec<str> = []
             for i in 2..args.len() { names.push(args[i].clone()) }
             prepare(dir, names)?
             std.sys.Stdio.write_out("Ready. Save each reply beside its prompt with .json in place of .txt.\n")?
+        } else if args[0] == "analyse" && args.len() == 3 {
+            std.sys.Stdio.write_out(report(dir, number(args[2])?)?)?
         } else if args[0] == "blind" && args.len() == 2 {
             blind(dir)?
             std.sys.Stdio.write_out("Send only packet.txt to each judge. Check differences.txt and fill in confirm.txt.\n")?

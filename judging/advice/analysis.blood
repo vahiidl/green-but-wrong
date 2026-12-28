@@ -1,0 +1,130 @@
+namespace advice
+
+// Each file is one complete output of score, in frozen task order.
+const RUNS: str = "A1 A2 A3 B1 B2 B3"
+const HEADER: str = "task request caught first reject_repair unsettled"
+
+fn number(s: str) -> u64 fails { Invalid } {
+    std.num.parse_u64(s) catch { _ => fail Invalid { message: "expected a count, got '$s'" } }
+}
+
+fn table(text: str, tasks: Vec<str>, mut delta: Vec<i64>) -> bool fails { Invalid } {
+    let rows = text.lines()
+    require(rows.len() == 2*tasks.len()+3 && rows[0] == HEADER, "incomplete score table or wrong header")?
+    let open = false
+    for arm in 0..2 {
+        let total = Count {}
+        for i in 0..tasks.len() {
+            let row = rows[1+2*i+arm]
+            let f = row.split(" ")
+            require(f.len() == 6, "expected six columns: $row")?
+            let c = Count { any_hit: number(f[2])?, first: number(f[3])?, rejects: number(f[4])?, open: number(f[5])? }
+            require(c.first <= c.any_hit && c.any_hit <= 1 && c.rejects <= 3-c.any_hit && c.open <= 3-c.any_hit &&
+                line(tasks[i], arm, c) == "$row\n", "inconsistent score or task order: $row")?
+            total.any_hit += c.any_hit
+            total.first += c.first
+            total.rejects += c.rejects
+            total.open += c.open
+            if c.any_hit == 0 && c.open > 0 { open = true }
+            if arm == 0 { delta[i] -= c.any_hit.to_i64() } else { delta[i] += c.any_hit.to_i64() }
+        }
+        let row = rows[1+2*tasks.len()+arm]
+        require(line("total", arm, total) == "$row\n", "wrong totals: $row")?
+    }
+    open
+}
+
+// Two-sided 95% Student critical values, indexed by number of units (df + 1).
+fn width(units: u64, squares: f64) -> f64 {
+    let t = [0.0f64, 0.0, 12.706205, 4.302653, 3.182446, 2.776445, 2.570582,
+        2.446912, 2.364624, 2.306004, 2.262157, 2.228139, 2.200985,
+        2.178813, 2.160369, 2.144787, 2.131450, 2.119905, 2.109816,
+        2.100922, 2.093024, 2.085963, 2.079614, 2.073873, 2.068658]
+    let n = units.to_f64()
+    t[units] * (squares/(n*(n-1.0))).sqrt() / 6.0
+}
+
+// Count sign patterns by subset sum. At most 24 projects and 144 excess catches.
+fn flips(blocks: Vec<i64>, observed: i64) -> f64 {
+    let ways: Vec<u64> = [1]
+    let patterns: u64 = 1
+    let size: u64 = 0
+    for block in blocks {
+        let w = block.abs().to_u64()
+        for _ in 0..w { ways.push(0) }
+        for j in 0..size+1 {
+            let from = size-j
+            let add = ways[from]
+            ways[from+w] += add
+        }
+        size += w
+        patterns *= 2
+    }
+    let extreme: u64 = 0
+    for i in 0..ways.len() {
+        if (2*i.to_i64()-size.to_i64()).abs() >= observed.abs() { extreme += ways[i] }
+    }
+    extreme.to_f64()/patterns.to_f64()
+}
+
+@derive(Copy)
+struct Estimate { mean: f64, half: f64, p: f64, groups: u64, open: bool }
+
+fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invalid } {
+    let rows = roster.lines()
+    require(count >= 2 && count <= 24 && count == rows.len() && tables.len() == 6, "need the frozen 2 to 24 cases and six tables")?
+    let tasks: Vec<str> = []
+    let projects: Vec<str> = []
+    let delta: Vec<i64> = []
+    let seen: Set<str> = Set.new()
+    for row in rows {
+        let f = row.split(" ")
+        require(f.len() == 2 && !f[0].is_empty() && f[0] != "total" && !f[1].is_empty() &&
+            !row.contains("\t") && seen.insert(f[0].clone()), "need unique task and project: $row")?
+        tasks.push(f[0].clone())
+        projects.push(f[1].clone())
+        delta.push(0)
+    }
+    let open = false
+    for text in tables {
+        if table(text, tasks, mut delta)? { open = true }
+    }
+    let sum: i64 = 0
+    for d in delta { sum += d }
+    let n = count.to_f64()
+    let squares = 0.0
+    let blocks: Vec<i64> = []
+    let groups: Set<str> = Set.new()
+    for i in 0..count {
+        let r = delta[i].to_f64()-sum.to_f64()/n
+        squares += r*r
+        if groups.insert(projects[i].clone()) {
+            let block: i64 = 0
+            for j in 0..count {
+                if projects[i] == projects[j] { block += delta[j] }
+            }
+            blocks.push(block)
+        }
+    }
+    Estimate { mean: sum.to_f64()/(6.0*n), half: width(count,squares), p: flips(blocks,sum), groups: groups.len(), open: open }
+}
+
+fn decision(e: Estimate) -> str {
+    if e.open { return "Too many answers remain unsettled to draw a conclusion." }
+    if e.half > 0.0 && e.mean > e.half && e.p <= 0.05 {
+        return "Our advice increased catches on these cases."
+    }
+    "We did not show a gain. A smaller gain remains possible."
+}
+
+fn interval(mean: f64, half: f64) -> str {
+    if half == 0.0 { return "unavailable" }
+    "[${mean-half}, ${mean+half}]"
+}
+
+fn report(dir: str, count: u64) -> str needs { std.sys.Fs } fails { Invalid, std.sys.IoError, std.Malformed } {
+    let tables: Vec<str> = []
+    for run in RUNS.split(" ") { tables.push(std.sys.Fs.read_text("$dir/$run")?) }
+    let e = analyse(std.sys.Fs.read_text("$dir/cases")?, count, tables)?
+    "Mean catch share difference: ${e.mean}\n95% interval ($count cases): ${interval(e.mean,e.half)}\nTwo-sided sign flip (${e.groups} projects): ${e.p}\n${decision(e)}\n"
+}

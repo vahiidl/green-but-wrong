@@ -24,7 +24,7 @@ calculation. A calculator is enough.
 ## After recording your votes
 
 Open the [key](key.md) to compare calculations and the
-[selection rule](selection.md) to see which answers get a second
-reading and when an open question could change a comparison.
+[selection rule](selection.md) used in this exercise. The [draft trial](../advice/PLAN.md)
+uses a different rule for unresolved answers.
 
 We also [tried five extra rules on twelve different predictions](second/).

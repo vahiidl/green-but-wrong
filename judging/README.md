@@ -24,16 +24,10 @@ open if either reader cannot settle it from the supplied text.
 
 ## What comes next
 
-A stronger comparison needs fresh errors kept out of the examples and the
-same task with and without advice. Ask for three different inputs, each
-with a prediction and reason.
-A catch must reject the old result and accept the repair. Outside reviewers
-should check the arithmetic and the [function's promise](worked/) without
-seeing which advice was given.
-
-In a [simulation](power/), 24 cases usually detected a gain of 25 percentage
-points under the middle assumptions but missed most gains of ten points.
-Twelve people could pilot the tasks.
+The [draft plan for fresh errors](advice/PLAN.md) explains how to select
+cases, judge disputed answers and calculate a gain. The [simulation](power/)
+estimates what the interval alone can detect. It did not include the
+draft’s additional check for cases from the same project.
 
 ## Check the warning scores
 

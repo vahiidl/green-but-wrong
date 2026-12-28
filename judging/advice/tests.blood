@@ -88,3 +88,82 @@ test "incomplete, blank, ambiguous and executable replies stop the run" {
         }
     }
 }
+
+// Five cases gain six replies. The sixth gains three across two models.
+const ROSTER: str = "a P\nb Q\nc R\nd S\ne T\nf U\n"
+
+fn example(last: u64) -> str {
+    let text = "$HEADER\n"
+    for task in ["a", "b", "c", "d", "e", "f"] {
+        let hit = if task == "f" { last } else { 1u64 }
+        text.push("$task plain 0 0 0 0\n$task guide $hit 0 0 0\n")
+    }
+    text.push("total plain 0 0 0 0\ntotal guide ${5+last} 0 0 0\n")
+    text
+}
+
+fn six() -> Vec<str> {
+    [example(1), example(1), example(1), example(0), example(0), example(0)]
+}
+
+test "case spread and all project sign assignments" {
+    let result = analyse(ROSTER, 6, six())?
+    // Five ones and a half give mean 11/12 and standard error 1/12.
+    assert result.mean == 11.0/12.0 && (result.half-2.570582/12.0).abs() < 1e-10
+    assert result.p == 2.0/64.0 && decision(result).starts_with("Our advice")
+    let shared = analyse(ROSTER.replace("f U", "f T"), 6, six())?
+    assert shared.mean == result.mean && shared.half == result.half
+    assert shared.groups == 5 && shared.p == 2.0/32.0 && decision(shared).starts_with("We did not")
+    assert flips([1,-1,2,0], 2) == 0.75
+    assert flips([11,10], 21) == 0.5
+}
+
+test "ties, no variance and a single unresolved potential catch" {
+    let tables = six()
+    tables[0] = tables[0].replace("a plain 0 0 0 0", "a plain 0 0 0 1").replace("total plain 0 0 0 0", "total plain 0 0 0 1")
+    let open = analyse(ROSTER, 6, tables)?
+    assert open.open && decision(open).starts_with("Too many")
+    for i in 0..6 { tables[i] = example(1) }
+    let same = analyse(ROSTER, 6, tables)?
+    assert same.mean == 1.0 && same.half == 0.0 && decision(same).starts_with("We did not")
+    for i in 0..6 {
+        tables[i] = example(1).replace("d guide 1", "d guide 0").replace("e guide 1", "e guide 0").replace("f guide 1", "f guide 0")
+            .replace("d plain 0", "d plain 1").replace("e plain 0", "e plain 1").replace("f plain 0", "f plain 1")
+            .replace("total plain 0", "total plain 3").replace("total guide 6", "total guide 3")
+    }
+    let tie = analyse(ROSTER, 6, tables)?
+    assert tie.mean == 0.0 && tie.half > 0.0 && tie.p == 1.0 && decision(tie).starts_with("We did not")
+}
+
+test "missing cases, repeats, impossible scores and inconsistent totals stop analysis" {
+    assert (try analyse(ROSTER.replace("f U\n", ""), 6, six())).is_err()
+    assert (try analyse(ROSTER.replace("f U", "a U"), 6, six())).is_err()
+    assert (try analyse(ROSTER, 6, [])).is_err()
+    let tables = six()
+    for bad in ["", "a guide 1 0 0 0\n", "b guide 0 1 0 0\n", "b guide 0 0 0 0\n", "b guide 1 0 3 0\n"] {
+        tables[3] = example(0).replace("b guide 1 0 0 0\n", bad)
+        assert (try analyse(ROSTER, 6, tables)).is_err()
+    }
+}
+
+test "the scorer feeds the analysis without reformatting" {
+    let key = ""
+    let votes = ""
+    let checks = ""
+    for task in ["mean", "limits"] {
+        for arm in ["plain", "guide"] {
+            for j in 1..4 {
+                let id = "$task$arm$j"
+                let old = if task == "mean" && arm == "guide" { "miss" } else { "match" }
+                key.push("$id\t$task\t$arm\t$j\t$old\t1\tmatch\t2\t{}\n")
+                votes.push("$id F scripted\n")
+                if old == "miss" { checks.push("$id yes\n") }
+            }
+        }
+    }
+    let text = score("mean\nlimits", key, Votes { first: votes.clone(), second: votes.clone(), confirm: checks })?
+    let tables: Vec<str> = []
+    for _ in 0..6 { tables.push(text.clone()) }
+    let e = analyse("mean x\nlimits x", 2, tables)?
+    assert e.mean == 0.5 && e.p == 1.0 && e.groups == 1
+}
