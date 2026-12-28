@@ -12,10 +12,10 @@ the first repaired one. The median gap was **1,913 days**, just over five
 years. [Release dates](#three-different-clocks) tell us neither when the
 error entered the code nor how long an issue stayed open.
 
-Read UTF-8 and keep all fields as text. Empty means unavailable.
+Keep every field in both CSVs as UTF-8 text. Empty means unavailable.
 In Python use `list(csv.DictReader(open("cases.csv", encoding="utf-8", newline="")))`
 after `import csv`. In R use
-`read.csv("cases.csv", fileEncoding="UTF-8", colClasses="character", na.strings="")`.
+`read.csv("cases.csv", encoding="UTF-8", colClasses="character", na.strings="")`.
 
 For the [tests written by agents](../judging/run/README.md#load-the-results),
 use [runs.csv](../judging/run/runs.csv). It has one row per completed run.
