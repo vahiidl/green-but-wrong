@@ -24,7 +24,7 @@ score > "$work/table" 2> "$work/summary"
 grep -F '0 of 1' "$work/summary"
 grep -q 'test_wrong' "$work/review.txt"
 if grep -q 'hidden request sentinel' "$work/review.txt"; then exit 1; fi
-for row in check-catch:catch check-wrong:wrong both:both inactive:expected_failure; do
+for row in check-catch:catch check-wrong:wrong both:both inactive:expected_failure error:exception; do
   grep -Fx "$(printf '%s\t"test_new.py::test_%s"' "${row%:*}" "${row#*:}")" "$work/table"
 done
 printf 'def test_one(): assert 1 + 1 == 2\n' > "$work/test_new.py"

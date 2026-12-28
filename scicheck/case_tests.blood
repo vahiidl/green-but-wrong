@@ -37,6 +37,11 @@ test "an unknown key is refused" {
 }
 
 test "comparison handles NaN, infinity and tolerance" {
+    // Both endpoints are included. The allowance is half of 4, not half of 7.
+    assert agree(2.0, 4.0, 0.5)
+    assert agree(6.0, 4.0, 0.5)
+    assert !agree(7.0, 4.0, 0.5)
+    assert agree(-0.25, 0.0, 0.0, 0.25)
     assert agree(read_float("nan")?, read_float("nan")?, 1e-9)
     assert !agree(read_float("nan")?, 1.0, 1e-9)
     assert !agree(read_float("inf")?, 1.0, 1e-9)

@@ -14,6 +14,8 @@ test "lost controls stop scoring and inconsistent tests earn nothing" {
     assert compare([p.clone(), f.clone(), f.clone(), f.clone()])?.starts_with("unstable")
     assert compare([p.clone(), p.clone(), f.clone(), CONTROL])?.starts_with("missing")
     assert compare([f.clone(), f.clone(), f.clone(), f])?.starts_with("both")
+    let marked = "$CONTROL\nxfail\t\"test_new.py::x\""
+    assert compare([marked.clone(), marked.clone(), marked.clone(), marked])?.starts_with("inactive")
     assert compare([p.clone(), p.clone(), p.clone(), p])?.starts_with("pass")
 }
 

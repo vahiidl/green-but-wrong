@@ -9,6 +9,10 @@ test "Python preserves units in integers, fractions and decimals" {
         let f = check_rule(rule, dir, Options {})?
         assert f.counts.broken == 3 && f.counts.both_finite == 3
         assert f.actual == "9007199254740993"
+        // The gap from -1 to 2^53 exceeds the allowance by one.
+        // Subtracting two floats would round the gap back to 2^53.
+        let edge = parse_rule("name: edge\nlanguage: python\nrtol: 1\nresult: 0\nreference: 0\nexample: unit | -1.0 | 9007199254740992.0")?
+        assert check_rule(edge, dir, Options {})?.worked_examples[0].contains("differs")
     }
 }
 

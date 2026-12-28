@@ -468,10 +468,10 @@ test "own test summary separates expected failures and skips" {
         let c = parse_case("name: t\nlanguage: x\nrun: fixed holds\nsizes: 1\nresult: 1\nreference: 1\nown tests: suite")?
         let l = parse_language("extension: x\ntrial: x\nprobe: y\nrun: x\nown tests: cp {program} {results}")?
         let j = Job { work: dir.clone(), isolated: false, grid: grid_of(c, "[", "]")?, c: c, l: l, program: "$dir/results" }
-        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped message="bug" type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase></testsuite>"#)?
+        std.sys.write_text(j.program, r#"<testsuite><testcase name="a"/><testcase name="b"><skipped message="bug" type="pytest.xfail"/></testcase><testcase name="c"><skipped/></testcase><testcase name="d"><skipped/></testcase></testsuite>"#)?
         let r = Report { root: dir.clone(), text: "", surprises: 0 }
         own_tests(mut r, j)?
-        assert r.text.contains("1 passed, 0 failed, 1 expected failure, 1 skipped")
+        assert r.text.contains("1 passed, 0 failed, 1 expected failure, 2 skipped")
         assert r.surprises == 0
     }
 }

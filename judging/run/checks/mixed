@@ -20,6 +20,10 @@ def test_both():
     assert result() == 1
 
 
+def test_exception():
+    raise ValueError("not a numerical assertion")
+
+
 @xfail
 def test_expected_failure():
     assert result() == 2
