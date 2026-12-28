@@ -1,0 +1,50 @@
+name: Exercise feedback
+description: Share group totals and confusing parts of the six tasks
+title: "Exercise feedback"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public and shows your GitHub account. Reporting is optional.
+        No names or institution required. Please leave them out, along with individual scores, answers and identifying details.
+  - type: input
+    id: people
+    attributes:
+      label: How many people attempted the exercise?
+      description: Count everyone who tried at least one task, including people who stopped early.
+      placeholder: "10"
+    validations:
+      required: true
+  - type: dropdown
+    id: caught
+    attributes:
+      label: How many different errors did the group catch?
+      description: Across all papers, count each of A, C, D and E once if anyone caught it with a sound test. B and F are correct.
+      options:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+    validations:
+      required: true
+  - type: dropdown
+    id: confusing
+    attributes:
+      label: Which parts were confusing?
+      multiple: true
+      description: Choose all that apply, or choose just the last option if nobody reported confusion.
+      options:
+        - Participant instructions
+        - A · Display
+        - B · Limit
+        - C · Counts
+        - D · Spacing
+        - E · Product
+        - F · Time
+        - Leader’s sheet · timing
+        - Leader’s sheet · scoring
+        - Leader’s sheet · worked answers
+        - None reported
+    validations:
+      required: true

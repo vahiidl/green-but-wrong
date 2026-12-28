@@ -8,12 +8,21 @@ Allow about 45 minutes for six short functions. Give each person a pen,
 paper and a calculator. Each function has a passing check. Write one
 more test with an input, an expected result and a reason.
 
-Print one copy per person, single-sided on A4. Hand out page one first.
-Keep the leader’s sheet on page two for marking and discussion. If you
-work alone, finish all six before opening the key.
+Print one copy per person, single-sided on A4. Hand out only page one.
+For ten people, prepare five pairs. Everyone marks a partner’s paper
+at the same time using page two. Working alone? Finish all six first.
 
 To run one of the six tests, follow a link in the key. Each file has
 commands at the top to try the affected and repaired versions.
+
+## Optional feedback
+
+Count people who tried at least one task. Across the whole group, count
+each of A, C, D and E once if anyone caught it with a sound test.
+B and F are correct. Note which sheet or task confused people.
+[Share those totals and problem spots](https://github.com/vahiidl/green-but-wrong/issues/new?template=exercise.yml)
+only if you like. GitHub shows your account publicly. Leave out names,
+institutions, individual scores and answers.
 
 ## After the exercise · ten minutes with a projector
 
