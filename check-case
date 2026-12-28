@@ -20,7 +20,7 @@ case $name in
   *) echo "PROBLEM: the file must end in .py, .cpp, .f90, .jl or .R"; exit 2 ;;
 esac
 # The header is the block of comments at the top.
-header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do printf '%s\n' "${line#"$mark"}"; done < "$file")
+header=$(while IFS= read -r line && [ "${line#"$mark"}" != "$line" ]; do line=${line%$'\r'}; printf '%s\n' "${line#"$mark"}"; done < "$file")
 grep -Eq '^(Report and f|F)ix: https://[a-z0-9.-]+\.[a-z]+/[^ ]+' <<< "$header" || problem "no line '${mark}Fix: https://…' with a link to the repair"
 grep -Eq '(affected|introduced):? *[^ |:].*\| repaired: *[^ ]' <<< "$header" || problem "no line '${mark}<project> affected: <version> | repaired: <version>'"
 wrong=$(grep -E '^Wrong values?: *[^[:space:]]' <<< "$header") || problem "no line '${mark}Wrong value: <number>'"
@@ -45,7 +45,8 @@ work=$(cd "$(dirname "$0")/.replay" && mktemp -d "$PWD/check-case.XXXXXX") || ex
 run() {
   mkdir "$work/$1" && cp -- "$file" "$work/$1/" || exit 2
   echo "Running the $1 version. The first time this can take some minutes."
-  (cd "$work/$1" && timeout 1800 bash -c "$2") > "$work/$1.txt" 2>&1
+  # A printed summary alone doesn't show that pytest collected a test.
+  (cd "$work/$1" && PYTEST_ADDOPTS=--junitxml=.check-case.xml timeout 1800 bash -c "$2") > "$work/$1.txt" 2>&1
   status=$?
 }
 # Did the check itself run, or did an installation or a compiler stop before it?
@@ -53,6 +54,11 @@ reached() {
   [ $status -ne 127 ] || return 1
   case $name in
     *.py)
+      if ! grep -qs '<testcase ' "$work/$1/.check-case.xml"; then
+        echo "No pytest test recorded. Run pytest on $name in both header commands."
+        return 1
+      fi
+      [ "$status" -le 1 ] || return 1
       summary=$(grep -E '[0-9]+ (passed|failed|skipped|error).* in [0-9.]+s' "$work/$1.txt" | tail -n 1)
       ! grep -Eq '[0-9]+ (error|skipped|deselected|xfailed|xpassed)' <<< "$summary" || return 1
       if [ $status -eq 0 ]; then grep -q ' passed\|^[0-9]* passed' <<< "$summary"
@@ -63,7 +69,8 @@ reached() {
     *.f90)
       if [ $status -eq 0 ]; then grep -qx 'PASS' "$work/$1.txt"
       else grep -q '^ERROR STOP assertion failed: ' "$work/$1.txt"; fi ;;
-    *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" ;;
+    *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" || return 1
+      [ "$status" -ne 0 ] || grep -Eq '^Test Summary:.*Pass' "$work/$1.txt" ;;
     *.R)
       [ "$status" -eq 0 ] && return 0
       if [ -n "${CASE_SUMMARY:-}" ]; then
