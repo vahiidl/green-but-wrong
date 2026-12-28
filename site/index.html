@@ -77,10 +77,11 @@
 
 <section class="finding">
   <h2>Why did the tests let it through?</h2>
+  <p class="label">The first 38 we kept, one square per case</p>
   <p class="big"><b>26</b> <span>of 38 old tests never tried an input that goes wrong.</span></p>
 
   <!-- One <i> is one case. The 26 are two rows of 13, and each other group has its own row. -->
-  <p class="label">One square per case in the first 38 we kept. Green means the check missed the error.</p>
+  <p class="label">Green means the check missed the error.</p>
   <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <ul class="wall-rest">
     <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6</b> accepted the wrong number</span></li>
@@ -182,7 +183,7 @@
     <h2>Does advice help to find such errors?</h2>
     <p class="answer">We could not show that it does.</p>
     <p>In the input trial, GPT said it might recognise 5 of 12 errors and Claude 8. The role of memory is uncertain.</p>
-    <p>Later we asked for <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/expected-three">expected results and reasons</a> and <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/power">simulated how large a gain we could detect</a>.</p>
+    <p>Later we asked for <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/expected-three">expected results and reasons</a>. See <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/worked">one worked example</a> and <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/power">how large a gain we could detect</a>.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/tree/main/judging">Trials and follow-ups<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
   <div>
@@ -256,7 +257,7 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 
 <footer>
   <p>The errors were found and fixed by the contributors of each project. AI agents wrote and reviewed most of this collection. <a href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#what-this-does-not-show">What this does not show</a></p>
-  <p>Code and its comments are under the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/LICENSE">MIT licence</a>, the .md files under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. To cite it, use <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+  <p>Code and comments use the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/LICENSE">MIT licence</a>, Markdown files <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV</a> has no separate data licence. Cite with <a href="https://github.com/vahiidl/green-but-wrong/blob/main/CITATION.cff">CITATION.cff</a>.</p>
 </footer>
 
 </body>

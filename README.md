@@ -129,6 +129,7 @@ We included tentative recall, so the role of memory is uncertain.
 We then asked for [predictions and reasons](judging/expected-three/),
 tried [manual quotes](judging/quote/) and [written rules](judging/promise/),
 and [simulated what gain a trial could detect](judging/power/).
+See [one worked example](judging/worked/) from the three-input trial.
 We haven't tested our [checklist](CHECKLIST.md) with people or shown it helps.
 [Find a guide for a gap in your tests](docs/testing-guides.md).
 
