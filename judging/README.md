@@ -1,6 +1,6 @@
 # What the trials showed
 
-- [Write and run tests](run/). On 26 faulty functions, 56 of 63 early runs ended green, 29 without a warning. On the paired cases, tests caught errors in 15 of 44 plain runs and 30 of 44 later runs with instructions, including expected failures. The order was fixed.
+- [Write and run tests](run/). On 26 faulty functions, 56 of 63 early runs ended green, 29 without a warning. An expected failure can expose an error and still leave a run green. Counting those too, the matched comparison gave 15 catches in 44 plain runs and 30 in 44 later runs with instructions.
 - [Suggest inputs](first-line/). Asking which input could go wrong exposed two fewer errors with GPT and the same number with Claude.
 - [Judge warnings](RESULT.md). Adding a rule and a worked answer changed accuracy from 85.4% to 83.3%.
 
@@ -19,9 +19,9 @@ open if either reader cannot settle it from the supplied text.
 | Change | Result |
 |---|---|
 | [Ask for one input and its result](expected/) | Too many unusable answers and reader disagreements. |
-| [Ask for three](expected-three/) | Met the limits on two new errors but missed them on two earlier ones. |
+| [Ask for three](expected-three/) | Readers disagreed too often on two of six cases. |
 | [Ask for a quote from the manual](quote/) | 36 of 72 predictions stayed open either way. |
-| [Give judges written rules](promise/) | 17 of 144 stayed open against 46 without. All extra catches came from masked pixels. |
+| [Give judges written rules](promise/) | Readers left 17 of 144 predictions open, down from 46. |
 | [Add five rules for judges](review/second/) | The same four questions stayed open for both readers. |
 
 ## What comes next

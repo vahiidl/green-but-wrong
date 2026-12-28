@@ -104,7 +104,7 @@ details p { margin-top: 1.25rem; }
 .bars { display: none; padding-top: 1.25rem; }
 .bars .label { max-width: none; margin-bottom: .4rem; text-align: center; }
 /* In one column the drawing moves below the button, so that the answer does not push the button away. */
-.try:has([open]) > .line { display: none; }
+.try:has(details:first-of-type[open]) > .line { display: none; }
 .under .bars { display: block; }
 .under { margin-top: 2rem; }
 .under .label { margin-top: 0; }
@@ -129,14 +129,15 @@ details p { margin-top: 1.25rem; }
 .big b { margin-left: -.034em; font-size: clamp(9rem, 6rem + 12vw, 17rem); line-height: .74; letter-spacing: -.06em; padding-top: .06em; }
 .big span { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem); font-weight: 700; line-height: 1.08; letter-spacing: -.03em; margin-top: 1rem; }
 .finding { --gap: 3px; }
-.wall { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); align-items: start; gap: var(--gap); }
+.wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); align-items: start; gap: var(--gap); }
 .wall i { aspect-ratio: 1; background: var(--green); }
 .wall .open { background: none; border: 2px solid var(--ink); }
 .wall-rest li { margin-top: 1rem; }
 .wall span { grid-column-end: -1; padding-left: .3rem; line-height: 1.3; }
-.wall i:nth-child(6) + span { grid-column-start: 7; }
+.wall i:nth-child(11) + span { grid-column-start: 1; padding-left: 0; margin-top: .5rem; }
 .wall i:nth-child(4) + span { grid-column-start: 5; }
 .wall i:nth-child(3) + span { grid-column-start: 4; }
+@media (min-width: 48rem) { .wall i:nth-child(11) + span { grid-column-start: 12; margin-top: 0; padding-left: 1rem; } }
 .notes { row-gap: 1.5rem; margin-top: 2.5rem; }
 
 /* Three cases */
@@ -191,8 +192,8 @@ ol > li + li { margin-top: .75rem; }
 .kinds b { margin-left: auto; }
 .kinds a:hover { box-shadow: 0 2px var(--ink); }
 .kinds li:last-child { border-bottom: 1px solid var(--line); }
-.use details { margin-top: 1rem; }
-.use details p { margin-bottom: 1.25rem; }
+.try > details:last-child { grid-column: 1 / -1; }
+.try details:last-child p { margin-bottom: 1.25rem; }
 pre { padding: 1.25rem 0; border: solid var(--line); border-width: 1px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: .8125rem/1.6 ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none; }
 code { font: inherit; }
 dd code { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-size: .9em; white-space: nowrap; }
@@ -217,7 +218,7 @@ footer { padding: 2.5rem 0; border-top: 1px solid var(--line); color: var(--quie
   .split, .big { grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--column), 66%)); }
   .big { grid-template-columns: minmax(min-content, 1fr) minmax(0, min(var(--column), 66%)); }
   .line, .cases .split > :nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
-  .try:has([open]) > .line, .try:has([open]) .bars { display: block; }
+  .try:has(details:first-of-type[open]) > .line, .try:has(details:first-of-type[open]) .bars { display: block; }
   .under { display: none; }
   .try, .cases .split { grid-template-rows: auto 1fr; }
   .cases .split { row-gap: 1rem; }

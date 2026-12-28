@@ -136,7 +136,7 @@ class PublishedRuns(unittest.TestCase):
                 text = text.split('class="agent-runs split"')[1].split("</section>")[0]
                 text = re.sub("<[^>]+>", "", text)
                 _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
-                numbers = [green, total, after, 2*n, before, 2*n]
+                numbers = [green, total, n, after, 2*n, before, 2*n]
             else:
                 text = next(p.splitlines()[0] if file == "judging/README.md" else p
                             for p in text.split("\n\n") if "](judging/run/README.md)" in p or "](run/)" in p)

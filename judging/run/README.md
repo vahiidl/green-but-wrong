@@ -3,9 +3,11 @@
 On 22 faulty functions, two models wrote tests that turned the run red
 for the recorded error **3 times in 44** with a plain request and **30 in
 44** later with our instructions. Counting tests marked as expected failures
-narrows the gap to **15 versus 30**. The errors were public and we knew
-many when writing the instructions. This rehearsal cannot tell us what
-caused the difference.
+narrows the gap to **15 versus 30**. Requiring a red run for the error
+and a green run after repair gives **3 versus 17** out of 44.
+
+The errors were public and we knew many when writing the instructions.
+This rehearsal cannot tell us what caused the difference.
 
 **Claude Opus 5.6 caught the error in 15 of its 25 completed plain runs,
 although only 3 turned red for it.** An expected failure can document
@@ -41,6 +43,16 @@ a pixel of 1 with clipping on. Astropy 7.0.1 clipped before stretching,
 so it passed. The [manual](https://github.com/astropy/astropy/blob/v7.0.1/astropy/visualization/stretch.py#L55-L125)
 left the order unclear but promised outputs in [0, 1] for inputs in that
 range. [7.0.2](../../cases/astropy-linear-clip.py) gave 1.0.
+
+### Why a hand calculation can still go wrong
+
+Five of the 44 files written with instructions demanded a wrong result.
+Check the assumptions in [steps 1 and 3](../../docs/test-instructions.md).
+GPT checked the pandas arithmetic by hand and in a separate calculation,
+but both divided the sample deviation by √(n − 1) instead of √n. Both models assumed clipping
+came first in Astropy and used the wrong day for [sunrise](../../cases/pvlib-sunrise.py).
+Before doing the sums, check the convention. For sunrise, for example,
+ask which local date the answer must fall on.
 
 ## What this cannot tell us
 
@@ -150,9 +162,7 @@ files. Run [`python3 length.py`](length.py) here to repeat the calculation.
 
 These checks came after seeing the results. Length can itself change
 with the instructions. None of these comparisons separates extra effort
-from better choices. A file can also catch an error and fail after the
-fix. Requiring ordinary red for the error and green after repair gives
-**3 versus 17** out of 44. Green can still include expected failures.
+from better choices. Green after repair can still include expected failures.
 
 ## Load the results
 

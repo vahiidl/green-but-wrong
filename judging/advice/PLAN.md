@@ -17,7 +17,7 @@ no conclusion.
 We chose this outcome after the [28 December rehearsal](../run/) and
 before trying any fresh case. We had practised judging files and had
 seen expected failures expose errors. Agents can see a wrong answer
-and adopt it, and all eight steps apply. [Predicting without running
+and adopt it. All [eight steps](../../docs/test-instructions.md) apply. [Predicting without running
 code](../first-line/TRY.md) remains a practice exercise.
 The [pilot with people](../people/PLAN.md) is separate.
 
@@ -108,7 +108,7 @@ deciding pair would add 96 files to review.
 2. Order these items by the committed seed. Within each field and request
    also draw one agreed acceptance and one agreed rejection of a candidate
    catch, where available. Use a seeded shuffle of sorted IDs without
-   replacement. Review this fixed sample of up to six after the doubts.
+   replacement. After the doubts, review up to six items per field.
 3. If an expert objects, reopen similar decisions across all requests and
    check again for pivotal doubts. Settle only by written agreement of
    the reviewers. Keep other doubts open, including any unread when time

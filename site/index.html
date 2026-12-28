@@ -69,41 +69,49 @@
       </div>
     </div>
     <p>The sample standard deviation is √0.5 and there are two values, so the answer is <span class="nowrap">√0.5 / √2 = <b>0.5</b>.</span></p>
-    <p>pandas divided by √1 and returned <b>0.7071</b> for five years, starting with 1.2.0 in December 2020. In January 2026 pandas 3.0.0 gave <b>0.5</b>.</p>
+    <p>In pandas, <code>rolling(2).sem()</code> divided by √1 and returned <b>0.7071</b> for five years, starting with 1.2.0 in December 2020. In January 2026 pandas 3.0.0 gave <b>0.5</b>.</p>
     <p><a href="https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175">Its own test</a> expected 0.7071 too, so it passed.</p>
     <a class="button small" href="https://github.com/pandas-dev/pandas/pull/63181"><svg viewBox="0 0 98 96" aria-hidden="true"><use href="#github"/></svg>The fix in pandas</a>
   </details>
+    <details>
+      <summary>See one test fail and pass</summary>
+      <p>Use <a href="https://docs.astral.sh/uv/">uv</a> on Linux, macOS or Windows (PowerShell 7). In a clone or unpacked archive, skip <code>git clone</code> and <code>cd</code>. The first test fails and prints 0.7071. The second passes.</p>
+<pre tabindex="0" role="region" aria-label="Commands to run one case"><code>git clone https://github.com/vahiidl/green-but-wrong
+cd green-but-wrong
+
+# before the fix
+uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py
+
+# after the fix
+uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py</code></pre>
+    </details>
 </section>
 
 <section class="agent-runs split">
   <h2><span>AI agents left</span> 56 of 63 <span>early test runs green</span></h2>
   <div>
-    <p>Two models tested functions with old, public errors. Counting expected failures, their tests caught the error in 30 of 44 runs with our instructions and 15 of 44 earlier runs without them.</p>
+    <p>Two models tested code with old, public errors. An expected failure can catch an error and leave the run green.</p>
+    <p>Counting these too, on 22 functions the models caught the error in 30 of 44 runs with our instructions and 15 of 44 earlier runs without them.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/run/README.md">See the test and results<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
 
 <section class="finding">
   <h2>Why did the tests let it through?</h2>
-  <p class="label">The first 38 we kept, one square per case</p>
-  <p class="big"><b>26</b> <span>of 38 old tests never tried an input that goes wrong.</span></p>
-
-  <!-- One <i> is one case. The 26 are two rows of 13, and each other group has its own row. -->
-  <p class="label">Green means the check missed the error.</p>
-  <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="big"><b>31</b> <span>of 49 old tests never tried an input that goes wrong.</span></p>
+  <p class="label">One square per case</p>
+  <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <ul class="wall-rest">
-    <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><span><b>6</b> accepted the wrong number</span></li>
-    <li class="wall"><i></i><i></i><i></i><span><b>3</b> ran the input but never looked at the number</span></li>
+    <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span><b>11</b> accepted the wrong number</span></li>
+    <li class="wall"><i></i><i></i><i></i><i></i><span><b>4</b> ran the input but never checked the number</span></li>
     <li class="wall"><i class="open"></i><i class="open"></i><i class="open"></i><span><b>3</b> failed as expected or did not run</span></li>
   </ul>
 
   <div class="split notes">
-    <p class="lead">In 37 of these 38 cases, one small change to an old test is enough to show the wrong number.</p>
+    <p class="lead">In 37 of the first 38 cases we kept, one small change to an old test exposed the error.</p>
     <div>
-      <p>We kept 38 of the first 39 cases after we <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#ridgecv-correction">withdrew RidgeCV</a>. Two AI agents read the tests separately. We chose known errors, so the counts cannot tell us how common errors are.</p>
-      <p>The other 8 cases in v1.0 came from a search that also looked for tests that accepted the error. Of these, 3 never tried it and 5 accepted it.</p>
-      <p>Of the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#additions">3 cases added since v1.0</a>, 2 never tried the input and 1 never checked the number. That brings the first group to <b>26 + 3 + 2 = 31 of 49</b>.</p>
-      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#why-did-the-old-tests-let-it-through">Counts for all 49 cases<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
+      <p>We <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md#how-the-cases-were-chosen">chose known errors</a>. These counts cannot tell us how common they are.</p>
+      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#why-did-the-old-tests-let-it-through">How we counted<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
     </div>
   </div>
 </section>
@@ -220,8 +228,8 @@
 <section class="split use" id="use">
   <div>
     <h2>How can I use it?</h2>
-    <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Check my versions</a></p>
-    <p>From the clone, run <code>python -B check-installed.py</code> to check your installed libraries. <a href="https://github.com/pandas-dev/pandas/issues/72910">Rolling variance can still fail after several large readings.</a></p>
+    <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Version tables</a></p>
+    <p>From the clone, run <code>python -B check-installed.py</code> to try 28 checks on your installed Python libraries. <a href="https://github.com/pandas-dev/pandas/issues/72910">Rolling variance can still fail after several large readings.</a></p>
     <p><a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV guide</a> · 47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One tests <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">shape</a> only.</p>
   </div>
   <div>
@@ -242,18 +250,6 @@
       <li>Copy the whole test with every input, call your own function and <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/tolerance.md">work out a tolerance</a>. Near zero, an absolute tolerance can hide the entire error.
       <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#use-a-case-in-your-own-project">All steps<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a></li>
     </ol>
-    <details>
-      <summary>See one test fail and pass</summary>
-      <p>Use <a href="https://docs.astral.sh/uv/">uv</a> on Linux, macOS or Windows (PowerShell 7). In a clone or unpacked archive, skip <code>git clone</code> and <code>cd</code>. The first test fails and prints 0.7071. The second passes.</p>
-<pre tabindex="0" role="region" aria-label="Commands to run one case"><code>git clone https://github.com/vahiidl/green-but-wrong
-cd green-but-wrong
-
-# before the fix
-uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-rolling-sem.py
-
-# after the fix
-uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py</code></pre>
-    </details>
     <dl class="next">
       <div><dt><a class="button small" href="exercise.html">Try the exercise</a></dt><dd>Write six tests on paper in a 45-minute practice session.</dd></div>
       <div><dt><a class="button small" href="https://github.com/vahiidl/green-but-wrong/blob/main/CONTRIBUTING.md">Add a case</a></dt><dd>Send a small test and a link to the fix.</dd></div>

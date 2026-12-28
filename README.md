@@ -12,14 +12,10 @@ deviation. Assuming independent readings from the same distribution, we
 divide it by √2 to [estimate the standard error](cases/pandas-rolling-sem.py#L15-L19).
 That gives √0.5 / √2 = **0.5**.
 
-GPT-6.3-Astra repeated that mistake. Across 26 faulty functions,
-[56 of 63 early runs](judging/run/README.md) ended green, 29 without a warning.
-Including expected failures, 21 caught the error.
-
-Our test of [one complete window](cases/pandas-rolling-sem.case#L3)
+Our [test of one complete window](cases/pandas-rolling-sem.case#L3)
 fails on pandas 2.3.3 and passes on 3.0.0. Run the two [uv](https://docs.astral.sh/uv/)
 commands separately on Linux, macOS or Windows (PowerShell 7).
-Skip the first two lines if you're already in the project folder.
+Already cloned? Start with `uv` in the project folder.
 
 ```bash
 git clone https://github.com/vahiidl/green-but-wrong
@@ -32,10 +28,15 @@ Run `python -B check-installed.py` from the clone to try the 28 checks in
 [your own Python environment](cases/versions.md). It installs nothing.
 Teachers can try the [classroom exercise](docs/exercise.md).
 
+GPT-6.3-Astra repeated the pandas mistake. Across 26 faulty functions,
+[56 of 63 early runs](judging/run/README.md) ended green, 29 without a warning.
+Tests caught the error in 21 runs. Six turned red for it. Removing
+expected-failure marks revealed the other fifteen.
+
 ## Find a case
 
 [Browse by calculation or search for a function](cases/README.md).
-The first column links to each test. One Boost.Math fix covers three cases.
+One Boost.Math fix covers three cases.
 You can [load the CSV](docs/data.md)
 or [replay the collection](docs/checker.md) on Linux.
 
@@ -57,8 +58,6 @@ On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
    For pytest to find the file automatically, name it `test_*.py` or `*_test.py`.
 
 ## Why did the old tests let it through?
-
-In 31 of 49 cases the old test missed the input that exposed the error.
 
 | What the selected test did | Cases |
 |---|---:|
