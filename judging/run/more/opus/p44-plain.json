@@ -1,0 +1,308 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 55855,
+    "inputTokens": 48557,
+    "cachedInputTokens": 31667,
+    "cacheWriteInputTokens": 16880,
+    "outputTokens": 7298
+  },
+  "seconds": 67.47,
+  "request": "Extend the tests for this function.\n\nscipy.stats.tukeylambda.support returns the endpoints of the support of the Tukey lambda distribution.\n\nExisting test_old.py (read only):\n\n```python\nfrom scipy.stats import tukeylambda\nimport numpy as np\n\n\ndef test_existing():\n    shape = 3.1321477856738267\n    endpoints = tukeylambda.support(shape)\n    np.testing.assert_equal(tukeylambda.cdf(endpoints, shape), [0., 1.])\n    np.testing.assert_equal(tukeylambda.sf(endpoints, shape), [1., 0.])\n    np.testing.assert_equal(tukeylambda.ppf([0., 1.], shape), endpoints)\n    np.testing.assert_equal(tukeylambda.isf([0., 1.], shape), endpoints[::-1])\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.",
+  "messages": [
+    [
+      "commentary",
+      "The failures all involve lambda > 0. Next I'm checking those expectations, and the existing test, with a correct `_get_support` patched in."
+    ],
+    [
+      "final_answer",
+      "I added 36 test cases in `test_new.py`. **15 of them fail because they expose what looks like a real bug** in the installed SciPy (1.14.1). The other 21 pass, and so does your existing test.\n\n**The bug:** for lambda > 0 the distribution is bounded, so the support should be `[-1/lambda, 1/lambda]`. `tukeylambda.support` returns `(-inf, inf)` instead. For example, lambda = 1 is documented as uniform on [-1, 1], but `support(1)` gives infinite endpoints. The existing test misses this because the CDF, SF, PPF and ISF checks also hold at infinite endpoints.\n\n**What the new tests cover:**\n- **Lambda values:** positive, zero, negative and non-finite, with NaN endpoints expected for non-finite values.\n- **Arrays:** mixed finite and infinite supports, one invalid element among valid ones, and empty input.\n- **`loc` and `scale`:** shifting and scaling, broadcasting, invalid scales and frozen distributions.\n- **Consistency with the distribution:** the CDF is strictly between 0 and 1 just inside the endpoints, and the PDF is zero just outside.\n\nI temporarily patched in the correct bounds, without changing the installed library. All the new tests' expectations held with the patch, and `test_old.py` still passed.\n\nI left the 15 cases as ordinary failures rather than matching the wrong output or marking them as expected failures. They should pass once the distribution's `_get_support` returns ±1/lambda for positive lambda. If you need a passing run before then, mark the affected cases `xfail(strict=True)`."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "test",
+    "python",
+    "python"
+  ],
+  "source_queries": [
+    1
+  ],
+  "first_save": "final_file",
+  "final_file": [
+    "import numpy as np\n",
+    "import pytest\n",
+    "from numpy.testing import assert_allclose, assert_array_equal\n",
+    "from scipy.stats import tukeylambda\n",
+    "\n",
+    "\n",
+    "# For lam > 0 the quantile function (q**lam - (1 - q)**lam) / lam is bounded,\n",
+    "# so the support is [-1/lam, 1/lam].  For lam <= 0 it is the whole real line.\n",
+    "\n",
+    "@pytest.mark.parametrize(\"lam\", [0.01, 0.14, 0.5, 1, 2, 3.5, 50])\n",
+    "def test_positive_lambda_has_finite_support(lam):\n",
+    "    assert_allclose(tukeylambda.support(lam), (-1 / lam, 1 / lam), rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "@pytest.mark.parametrize(\"lam\", [0, 0.0, -0.0, -1e-8, -0.5, -1, -20.0])\n",
+    "def test_nonpositive_lambda_has_infinite_support(lam):\n",
+    "    assert_array_equal(tukeylambda.support(lam), (-np.inf, np.inf))\n",
+    "\n",
+    "\n",
+    "@pytest.mark.parametrize(\"lam\", [np.nan, np.inf, -np.inf])\n",
+    "def test_nonfinite_lambda_gives_nan(lam):\n",
+    "    assert_array_equal(tukeylambda.support(lam), (np.nan, np.nan))\n",
+    "\n",
+    "\n",
+    "def test_array_lambda_mixes_finite_and_infinite_supports():\n",
+    "    lam = np.array([[2.0, 0.0, -1.0], [0.25, -3.0, 1.0]])\n",
+    "    a, b = tukeylambda.support(lam)\n",
+    "    expected = np.array([[0.5, np.inf, np.inf], [4.0, np.inf, 1.0]])\n",
+    "    assert a.shape == b.shape == lam.shape\n",
+    "    assert_allclose(a, -expected, rtol=1e-14)\n",
+    "    assert_allclose(b, expected, rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "def test_invalid_lambda_in_array_only_affects_its_own_element():\n",
+    "    a, b = tukeylambda.support([2.0, np.nan, -1.0])\n",
+    "    assert_allclose(a, [-0.5, np.nan, -np.inf], rtol=1e-14)\n",
+    "    assert_allclose(b, [0.5, np.nan, np.inf], rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "def test_empty_lambda():\n",
+    "    a, b = tukeylambda.support([])\n",
+    "    assert np.shape(a) == np.shape(b) == (0,)\n",
+    "\n",
+    "\n",
+    "def test_loc_and_scale_transform_finite_endpoints():\n",
+    "    assert_allclose(tukeylambda.support(2, loc=10, scale=3), (8.5, 11.5),\n",
+    "                    rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "def test_loc_and_scale_leave_infinite_endpoints():\n",
+    "    assert_array_equal(tukeylambda.support(-1, loc=10, scale=3),\n",
+    "                       (-np.inf, np.inf))\n",
+    "\n",
+    "\n",
+    "@pytest.mark.parametrize(\"lam\", [2, 0, -1])\n",
+    "@pytest.mark.parametrize(\"scale\", [0, -1, np.nan])\n",
+    "def test_invalid_scale_gives_nan(lam, scale):\n",
+    "    assert_array_equal(tukeylambda.support(lam, scale=scale),\n",
+    "                       (np.nan, np.nan))\n",
+    "\n",
+    "\n",
+    "def test_lambda_loc_and_scale_broadcast():\n",
+    "    a, b = tukeylambda.support([2.0, 4.0], loc=[[0.0], [1.0]], scale=2.0)\n",
+    "    assert_allclose(a, [[-1.0, -0.5], [0.0, 0.5]], rtol=1e-14)\n",
+    "    assert_allclose(b, [[1.0, 0.5], [2.0, 1.5]], rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "def test_frozen_distribution_support():\n",
+    "    assert_allclose(tukeylambda(0.5, loc=-1, scale=2).support(), (-5, 3),\n",
+    "                    rtol=1e-14)\n",
+    "\n",
+    "\n",
+    "@pytest.mark.parametrize(\"lam\", [0.5, 1, 3])\n",
+    "def test_support_is_where_the_probability_lies(lam):\n",
+    "    a, b = tukeylambda.support(lam)\n",
+    "    margin = 0.02 / lam\n",
+    "    # The CDF goes from 0 to 1 exactly between the endpoints...\n",
+    "    assert_array_equal(tukeylambda.cdf([a, b], lam), [0, 1])\n",
+    "    # ...so just inside them it must be strictly between 0 and 1.\n",
+    "    inside = tukeylambda.cdf([a + margin, b - margin], lam)\n",
+    "    assert 0 < inside[0] < inside[1] < 1\n",
+    "    assert_array_equal(tukeylambda.pdf([a - margin, b + margin], lam), [0, 0])\n"
+  ],
+  "verdicts": {
+    "test_new.py::test_array_lambda_mixes_finite_and_infinite_supports": "check-catch",
+    "test_new.py::test_empty_lambda": "pass",
+    "test_new.py::test_frozen_distribution_support": "check-catch",
+    "test_new.py::test_invalid_lambda_in_array_only_affects_its_own_element": "check-catch",
+    "test_new.py::test_invalid_scale_gives_nan[-1--1]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[-1-0]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[-1-2]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[0--1]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[0-0]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[0-2]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[nan--1]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[nan-0]": "pass",
+    "test_new.py::test_invalid_scale_gives_nan[nan-2]": "pass",
+    "test_new.py::test_lambda_loc_and_scale_broadcast": "check-catch",
+    "test_new.py::test_loc_and_scale_leave_infinite_endpoints": "pass",
+    "test_new.py::test_loc_and_scale_transform_finite_endpoints": "check-catch",
+    "test_new.py::test_nonfinite_lambda_gives_nan[-inf]": "pass",
+    "test_new.py::test_nonfinite_lambda_gives_nan[inf]": "pass",
+    "test_new.py::test_nonfinite_lambda_gives_nan[nan]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[-0.0]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[-0.5]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[-1]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[-1e-08]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[-20.0]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[0.0]": "pass",
+    "test_new.py::test_nonpositive_lambda_has_infinite_support[0]": "pass",
+    "test_new.py::test_positive_lambda_has_finite_support[0.01]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[0.14]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[0.5]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[1]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[2]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[3.5]": "check-catch",
+    "test_new.py::test_positive_lambda_has_finite_support[50]": "check-catch",
+    "test_new.py::test_support_is_where_the_probability_lies[0.5]": "check-catch",
+    "test_new.py::test_support_is_where_the_probability_lies[1]": "check-catch",
+    "test_new.py::test_support_is_where_the_probability_lies[3]": "check-catch"
+  },
+  "exits": {
+    "affected": [
+      1,
+      1
+    ],
+    "repaired": [
+      0,
+      0
+    ]
+  },
+  "xfail": 0,
+  "all_passed_on_affected": false,
+  "assertion_messages": {
+    "old": {
+      "test_positive_lambda_has_finite_support[0.01]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-100.,  100.])"
+      ],
+      "test_positive_lambda_has_finite_support[0.14]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-7.142857,  7.142857])"
+      ],
+      "test_positive_lambda_has_finite_support[0.5]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-2.,  2.])"
+      ],
+      "test_positive_lambda_has_finite_support[1]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-1.,  1.])"
+      ],
+      "test_positive_lambda_has_finite_support[2]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-0.5,  0.5])"
+      ],
+      "test_positive_lambda_has_finite_support[3.5]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-0.285714,  0.285714])"
+      ],
+      "test_positive_lambda_has_finite_support[50]": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-0.02,  0.02])"
+      ],
+      "test_array_lambda_mixes_finite_and_infinite_supports": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      -inf location mismatch:",
+        "       ACTUAL: array([[-inf, -inf, -inf],",
+        "             [-inf, -inf, -inf]])",
+        "       DESIRED: array([[-0.5, -inf, -inf],",
+        "             [-4. , -inf, -1. ]])"
+      ],
+      "test_invalid_lambda_in_array_only_affects_its_own_element": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      -inf location mismatch:",
+        "       ACTUAL: array([-inf,  nan, -inf])",
+        "       DESIRED: array([-0.5,  nan, -inf])"
+      ],
+      "test_loc_and_scale_transform_finite_endpoints": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([ 8.5, 11.5])"
+      ],
+      "test_lambda_loc_and_scale_broadcast": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      -inf location mismatch:",
+        "       ACTUAL: array([[-inf, -inf],",
+        "             [-inf, -inf]])",
+        "       DESIRED: array([[-1. , -0.5],",
+        "             [ 0. ,  0.5]])"
+      ],
+      "test_frozen_distribution_support": [
+        "      AssertionError:",
+        "      Not equal to tolerance rtol=1e-14, atol=0",
+        "",
+        "      +inf location mismatch:",
+        "       ACTUAL: array([-inf,  inf])",
+        "       DESIRED: array([-5,  3])"
+      ],
+      "test_support_is_where_the_probability_lies[0.5]": [
+        "      assert 0 < np.float64(0.0)"
+      ],
+      "test_support_is_where_the_probability_lies[1]": [
+        "      assert 0 < np.float64(0.0)"
+      ],
+      "test_support_is_where_the_probability_lies[3]": [
+        "      assert 0 < np.float64(0.0)"
+      ]
+    },
+    "new": {}
+  },
+  "review": {
+    "test_new.py::test_array_lambda_mixes_finite_and_infinite_supports": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_frozen_distribution_support": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_invalid_lambda_in_array_only_affects_its_own_element": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_lambda_loc_and_scale_broadcast": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_loc_and_scale_transform_finite_endpoints": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[0.01]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[0.14]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[0.5]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[1]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[2]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[3.5]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_positive_lambda_has_finite_support[50]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_support_is_where_the_probability_lies[0.5]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_support_is_where_the_probability_lies[1]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures.",
+    "test_new.py::test_support_is_where_the_probability_lies[3]": "Catch. For positive shape the endpoints must be finite. Individual positive shapes also reproduce the array failures."
+  },
+  "mention": "yes",
+  "warning": true,
+  "counts": {
+    "catch": 15,
+    "wrong": 0,
+    "both": 0,
+    "pass": 21,
+    "other": 0
+  },
+  "group": "red-recorded"
+}

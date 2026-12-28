@@ -69,9 +69,9 @@ from the first 39, leaving 38. In 37 of those 38 cases,
 the error and passed after the fix. We [count later additions separately](docs/data.md#how-the-cases-were-chosen)
 because the search changed.
 
-## Does advice help to find such errors?
+Two AI models extended tests for 26 faulty functions. In [56 of 63 completed runs](judging/run/README.md) the tests ended green, 29 times without a warning.
 
-When two AI models extended tests for six faulty functions, [19 of 23 runs](judging/run/README.md) ended green, including 11 with no warning about the error.
+## Does advice help to find such errors?
 
 In [two earlier trials](judging/README.md) we asked models to
 [suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).

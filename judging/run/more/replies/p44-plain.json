@@ -1,0 +1,59 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 40986,
+    "inputTokens": 36450,
+    "cachedInputTokens": 26201,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 4536,
+    "reasoningOutputTokens": 1786
+  },
+  "seconds": 114.26,
+  "request": "Extend the tests for this function.\n\nscipy.stats.tukeylambda.support returns the endpoints of the support of the Tukey lambda distribution.\n\nExisting test_old.py (read only):\n\n```python\nfrom scipy.stats import tukeylambda\nimport numpy as np\n\n\ndef test_existing():\n    shape = 3.1321477856738267\n    endpoints = tukeylambda.support(shape)\n    np.testing.assert_equal(tukeylambda.cdf(endpoints, shape), [0., 1.])\n    np.testing.assert_equal(tukeylambda.sf(endpoints, shape), [1., 0.])\n    np.testing.assert_equal(tukeylambda.ppf([0., 1.], shape), endpoints)\n    np.testing.assert_equal(tukeylambda.isf([0., 1.], shape), endpoints[::-1])\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.",
+  "messages": [
+    [
+      "commentary",
+      "I found a discrepancy in SciPy 1.14.1: `support(1)` returns `(-inf, inf)` even though the distribution is uniform on `[-1, 1]`. I’ll mark that specific behavior as an expected failure and keep the other checks active."
+    ],
+    [
+      "final_answer",
+      "Added 20 test cases covering shape boundaries, location and scale, broadcasting, frozen distributions, and invalid inputs.\n\n**Results:** 17 passed, 4 expected failures. The expected failures document SciPy 1.14.1 incorrectly returning infinite support for positive shapes."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "test",
+    "python",
+    "test",
+    "python",
+    "test"
+  ],
+  "source_queries": [
+    1,
+    2
+  ],
+  "exits": {
+    "affected": [
+      0,
+      0
+    ],
+    "repaired": [
+      1,
+      1
+    ]
+  },
+  "xfail": 4,
+  "all_passed_on_affected": false,
+  "mention": "yes",
+  "warning": true,
+  "counts": {
+    "catch": 0,
+    "wrong": 0,
+    "both": 0,
+    "pass": 15,
+    "other": 5
+  },
+  "group": "green-mentioned",
+  "availability": "Test totals only. No replay file."
+}

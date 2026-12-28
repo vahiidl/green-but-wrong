@@ -6,9 +6,13 @@ import sys
 
 
 def restore(base, dest):
-    with open("outcomes.tsv") as outcomes:
-        row, = [r for r in csv.DictReader(outcomes, delimiter="\t") if r["record"] == base]
+    index = Path(base).parent.parent / "outcomes.tsv"
+    record = Path(base).relative_to(index.parent).as_posix()
+    with index.open() as outcomes:
+        row, = [r for r in csv.DictReader(outcomes, delimiter="\t") if r["record"] == record]
     data = json.loads(Path(base + ".json").read_text())
+    if data.get("availability"):
+        raise SystemExit(data["availability"])
     code = "".join(data["final_file"]) if "final_file" in data else Path(base + ".py.txt").read_text()
     decisions = [row["remark"]]
     for node, value in data["verdicts"].items():

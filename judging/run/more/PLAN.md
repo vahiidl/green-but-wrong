@@ -1,7 +1,7 @@
 # What does a user see on the other Python cases?
 
 **28 December 2026, before collecting replies.** We already know the
-[first six results](../README.md). We will describe what happens when
+[first six results](../six.md). We will describe what happens when
 agents extend tests without advice. We will neither test nor tune advice
 here. Publish the outcome even if the earlier pattern disappears.
 
