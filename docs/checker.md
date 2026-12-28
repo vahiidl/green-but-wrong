@@ -1,18 +1,27 @@
 # Repeat the cases, or check a rule of your own
 
-You do not need this program to use the tests in `cases/`. It installs the
-versions before and after each fix, tries many small inputs on both and writes
-the [logs](../logs/). It can also check a rule you write for your own code.
+The tests in `cases/` run on their own. To [replay](#replay-recorded-cases)
+a case, `scicheck` installs both versions, tries small inputs and writes
+[logs](../logs/). It can also check a rule for your own code.
 
-**Status:** early. `scicheck check` supports Python and C++ on Linux x86-64. Fortran, R and Julia are replay only. It is written in [Blood](https://github.com/anomalyco/blood), which is itself pre-alpha, so use exactly version 0.0.23.
+`scicheck` is experimental. On Linux x86-64, write rules for Python or C++. Fortran, R and Julia can only replay supplied cases. We use [Blood](https://github.com/anomalyco/blood), a pre-alpha language. Use exactly version 0.0.23.
 
 ## First ten minutes
 
 ### 1. Build once
 
-Use Linux x86-64 with [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3. Install git to record checkout details. C++ checks need a C++17 compiler. Replay of JUnit results needs `xmllint` from libxml2. The Blood test suite needs both tools and NumPy.
+The ten minutes exclude setup. Missing tools? Try a standalone test in `cases/`.
 
-Run these commands from the repository root in one terminal. Keep the same terminal for the rest of the walkthrough.
+For this Python example you need Linux x86-64, [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), Clang 16 or newer, bubblewrap at `/usr/bin/bwrap` with user namespaces enabled, and Python 3.
+
+For other tasks
+
+- Git records checkout details.
+- C++ checks need a C++17 compiler.
+- To replay JUnit results, install `xmllint` from libxml2.
+- For Blood tests install the C++ compiler, `xmllint` and NumPy.
+
+Start at the repository root. Keep the same terminal throughout.
 
     blood --version
     cd scicheck
@@ -62,7 +71,7 @@ Expect exit 1. Two of six inputs break the rule. The first is `[1, 2]`, with 1 i
 
 ## Check the intended copy
 
-Run `"$SCICHECK" --version` or `"$SCICHECK" -V` to see the checker version. Reports include the same information. The build command above records the Git revision in a clone. A source archive or a plain `blood build` gives `Git unknown`.
+Run `"$SCICHECK" --version` or `"$SCICHECK" -V`. Reports also show the version. The build command above records the Git revision in a clone. A source archive or a plain `blood build` gives `Git unknown`.
 
 Run from the root of the project you want to test. Replace the setup and expressions with your calls. Add one `under test` key to identify the Python module or C++ header. For example, a rule using `setup: import mypackage.stats as stats` can include this line.
 

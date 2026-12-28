@@ -1,12 +1,11 @@
 # What should the test say?
 
 [Open the printable session](https://vahiidl.github.io/green-but-wrong/exercise.html)
-or open [site/exercise.html](../site/exercise.html) in a browser from a
-downloaded copy of the repository. The file works offline.
+or use [site/exercise.html](../site/exercise.html) offline in your browser.
 
-Allow about 45 minutes for six short functions. Give each person a pen,
-paper and a calculator. Each function has a passing check. Write one
-more test with an input, an expected result and a reason.
+Allow about 45 minutes for six functions. We haven’t timed people yet.
+Give everyone paper, a pen and a calculator. For each passing check,
+write one new test with an input, an expected result and a reason.
 
 **Working alone?** Stay on the participant sheet until you finish all six.
 The leader’s sheet and page two of the print preview show the answers.
@@ -15,9 +14,9 @@ Print one copy per person, single-sided on A4. Hand out only page one.
 For ten people, prepare five pairs. Everyone marks a partner’s paper
 at the same time using page two.
 
-After marking, follow a link in the key to see the original example.
-The paper tasks are adaptations. The commands at the top of each file
-run the original test before and after the fix.
+After marking, open the key in a browser. Its links lead to the
+originals we adapted for paper. The commands at the top of each file
+run the test before and after the fix.
 
 ## Optional feedback
 

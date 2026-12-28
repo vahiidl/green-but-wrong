@@ -12,7 +12,7 @@
 [Download CSV](../cases.csv?raw=1) · [Data guide](../docs/data.md)
 
 Copy the test from the first column into two separate empty folders.
-Run the first header command in one folder and the second in the other.
+Run the first command in one folder, the second in the other.
 For [Python on Linux, macOS or Windows (PowerShell 7)](versions.md#python-on-macos-and-windows),
 copy the `uv run` lines without the leading `#`. For other languages,
 use the header commands in Bash on Linux. The first prints
@@ -27,9 +27,9 @@ Swipe across the table on a phone.
 <details>
 <summary>Values, old checks and case files</summary>
 
-The test works out the right answer by hand. We round the Linux values to
-at most six digits. The old check may use a different input. Its label
-links to the check or to our note.
+We show the arithmetic for each example. Some tests also compare two
+calculations. Linux values show at most six digits. The linked old test
+or note may use a different input.
 
 - **never tried it:** the test ran no input that goes wrong.
 - **accepted it:** the test compared the wrong number and passed.
@@ -38,8 +38,8 @@ links to the check or to our note.
 
 In each `.case` file, `scope` says where the rule should hold and `sizes`
 lists the lengths tried in replay. The standalone test can use fewer examples.
-We assume squares, products, sums and quotients fit comfortably in the
-repaired version’s number types.
+We assume squares, products, sums and quotients neither overflow nor
+underflow after repair.
 
 </details>
 
@@ -59,11 +59,11 @@ and [three since v1.0](../docs/candidates/after-v1.md#additions).
 
 | What must hold (links to the test) | Function · project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
-| [Widening small integer counts must preserve the weighted mean](1-xarray-weighted-mean.py) | `weighted().mean()` · xarray, Python | 512 | 1.99222 | [never tried it](https://github.com/pydata/xarray/blob/6a18b1d02329f72a8c923f448860a6e183f35bd3/xarray/tests/test_weighted.py#L187-L197) | [fix](https://github.com/pydata/xarray/pull/11868) · [case](1-xarray-weighted-mean.case) |
+| [Storing the same small counts in a wider type must preserve the weighted mean](1-xarray-weighted-mean.py) | `weighted().mean()` · xarray, Python | 512 | 1.99222 | [never tried it](https://github.com/pydata/xarray/blob/6a18b1d02329f72a8c923f448860a6e183f35bd3/xarray/tests/test_weighted.py#L187-L197) | [fix](https://github.com/pydata/xarray/pull/11868) · [case](1-xarray-weighted-mean.case) |
 | [Converting exactly representable integers to double precision must preserve their mean](julia-integer-mean.jl) | `mean` · Statistics.jl, Julia | −4.61169e+18 | 4.61169e+18 | [never tried it](https://github.com/JuliaStats/Statistics.jl/blob/542f57eabb869099880fdb925c83617199d21bc7/test/runtests.jl#L72-L77) | [fix](https://github.com/JuliaStats/Statistics.jl/pull/25) · [case](julia-integer-mean.case) |
 | [Listing every element of a short range must preserve its mean even near the Int64 limits](julia-range-mean.jl) | `mean` · Statistics.jl, Julia | 2.30584e+18 | −6.91753e+18 | [never tried it](https://github.com/JuliaStats/Statistics.jl/blob/a88ae4f3bb1a2c9ae71d2dc79e8ff7548eb45cc9/test/runtests.jl#L190-L198) | [fix](https://github.com/JuliaStats/Statistics.jl/pull/150) · [case](julia-range-mean.case) |
 | [Reversing the operands must preserve the sum of a fractional matrix entry and an integer](r-mixed-addition.R) | `x_OP_y` · matrixStats, R | 2 | 2.5 | [never tried it](https://github.com/HenrikBengtsson/matrixStats/blob/e93156780b17468b6aa63b91cd61f7869984c830/tests/x_OP_y.R#L78-L98) | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d) · [case](r-mixed-addition.case) |
-| [A chunked sequential cumulative product with an integer accumulator must agree with NumPy using that accumulator](dask-cumulative-product.py) | `cumprod` · dask, Python | 3.75 | 2 | [never tried it](https://github.com/dask/dask/blob/860685b866baf8b09b686036081b99cbe6662394/dask/array/tests/test_reductions.py#L627-L648) | [fix](https://github.com/dask/dask/pull/12097) · [case](dask-cumulative-product.case) |
+| [Multiplying in chunks, in sequence, must match NumPy when both store running products as integers](dask-cumulative-product.py) | `cumprod` · dask, Python | 3.75 | 2 | [never tried it](https://github.com/dask/dask/blob/860685b866baf8b09b686036081b99cbe6662394/dask/array/tests/test_reductions.py#L627-L648) | [fix](https://github.com/dask/dask/pull/12097) · [case](dask-cumulative-product.case) |
 | [Three positive, logarithmically spaced points must have the geometric mean in the middle](fortran-logspace.f90) | `logspace` · stdlib †, Fortran | 1 | 2 | [never tried it](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L211-L240) | [fix](https://github.com/fortran-lang/stdlib/pull/1129) · [not released yet](versions.md#fortran) · [case](fortran-logspace.case) |
 
 ## Variance, standard error and spread
@@ -101,7 +101,7 @@ using `np.cov([1, 3], fweights=[2, 2], ddof=1)` and then replacing
 | What must hold (links to the test) | Function · project | Wrong | Right | The old test | |
 |---|---|---:|---:|---|---|
 | [Treating integer weights as counts, the zeroth quantile is the minimum after repetition](numpy-zero-weight.py) | `quantile` · numpy, Python | 0 | 2 | [never tried it](https://github.com/numpy/numpy/blob/83c34d57e26e25f8ec69995bc2228f07ff21efab/numpy/lib/tests/test_function_base.py#L3948-L3963) | [fix](https://github.com/numpy/numpy/pull/27549) · [case](numpy-zero-weight.case) |
-| [Giving every sample the same positive whole weight must give the same median error as giving no weights, with the midpoint of the two middle errors](4-sklearn-median-error.py) | `median_absolute_error` · scikit-learn, Python | 1 | 1.5 | [expected or off](https://github.com/scikit-learn/scikit-learn/blob/aa8b11324399a6c80324f46ce367a43b02471441/sklearn/metrics/tests/test_common.py#L1485-L1493) · [exclusion](https://github.com/scikit-learn/scikit-learn/blob/aa8b11324399a6c80324f46ce367a43b02471441/sklearn/metrics/tests/test_common.py#L556-L562) | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
+| [Using the midpoint median, equal positive whole weights must give the same median error as no weights](4-sklearn-median-error.py) | `median_absolute_error` · scikit-learn, Python | 1 | 1.5 | [expected or off](https://github.com/scikit-learn/scikit-learn/blob/aa8b11324399a6c80324f46ce367a43b02471441/sklearn/metrics/tests/test_common.py#L1485-L1493) · [exclusion](https://github.com/scikit-learn/scikit-learn/blob/aa8b11324399a6c80324f46ce367a43b02471441/sklearn/metrics/tests/test_common.py#L556-L562) | [fix](https://github.com/scikit-learn/scikit-learn/pull/30787) · [case](4-sklearn-median-error.case) |
 | [The group median skips missing durations when the observations and median are whole seconds](pandas-duration-median.py) | `GroupBy.median` · pandas, Python | 1 s | 5 s | [never tried it](https://github.com/pandas-dev/pandas/blob/e9381aedb7ea950b499ca37ef27c3c48fa3fac9d/pandas/tests/groupby/test_numeric_only.py#L52-L86) · [NaT with mean](https://github.com/pandas-dev/pandas/blob/e9381aedb7ea950b499ca37ef27c3c48fa3fac9d/pandas/tests/groupby/aggregate/test_aggregate.py#L1470-L1478) | [fix](https://github.com/pandas-dev/pandas/pull/57957) · [case](pandas-duration-median.case) |
 | [Reshaping a sample into one column must preserve its quantiles with the same interpolation settings](julia-quantile-shape.jl) | `quantile!` · Statistics.jl, Julia | 4 | 3 | [never tried it](https://github.com/JuliaStats/Statistics.jl/blob/ad4a0cd12d0abd0a8aed8469a2e71c63ace1773d/test/runtests.jl#L731-L734) | [fix](https://github.com/JuliaStats/Statistics.jl/pull/205) · [case](julia-quantile-shape.case) |
 | [Widening signed integers must preserve the sample quantile](julia-quantile-width.jl) | `quantile` · Statistics.jl, Julia | −32768 | 0 | [never tried it](https://github.com/JuliaStats/Statistics.jl/blob/bb7063d77a47e3fdc782d33b586d02c12908791e/test/runtests.jl#L595-L596) | [fix](https://github.com/JuliaStats/Statistics.jl/pull/145) · [case](julia-quantile-width.case) |
@@ -131,7 +131,7 @@ decimal bin width or a value on the last edge.
 | [For positive shape the upper Tukey lambda endpoint must equal the limit of its quantile function as probability approaches one](scipy-tukey-support.py) | `tukeylambda.support` · scipy, Python | +∞ | 2 | [accepted it](https://github.com/scipy/scipy/blob/bd239392a3dfe2463db903fb69f4de67ef16ae89/scipy/stats/tests/common_tests.py#L136-L151) | [fix](https://github.com/scipy/scipy/pull/21371) · [case](scipy-tukey-support.case) |
 | [The quantile at probability one of a normal truncated to a closed interval equals its upper bound](distributions-truncated-quantile.jl) | `quantile(truncated(...))` · Distributions.jl \*, Julia | ∞ | 1 | [accepted it](https://github.com/JuliaStats/Distributions.jl/blob/fd58ce19ba18e15cd0c766893c2928e91ad61ad6/test/truncate.jl#L94) | [fix](https://github.com/JuliaStats/Distributions.jl/pull/1727) · [case](distributions-truncated-quantile.case) |
 | [The log falling factorial equals the natural log of the product of the requested number of descending integers](stan-log-falling-factorial.cpp) | `log_falling_factorial` · Stan Math \*, C++ | ln 4 | ln 24 | [accepted it](https://github.com/stan-dev/math/blob/81dfdb6df64ebfeb730c9a057f567de33e32adf7/test/unit/math/prim/scal/fun/log_falling_factorial_test.cpp#L5-L18) | [fix](https://github.com/stan-dev/math/pull/189) · [case](stan-log-falling-factorial.case) |
-| [For an unbranched carbon chain, group matchings by size and take the entropy of their counts](rdkit-chain.py) | `AvgIpc` · RDKit †, Python | 1.40068 bits | 3.75927 bits | [never tried it](https://github.com/rdkit/rdkit/blob/Release_2026_09_1/rdkit/Chem/UnitTestGraphDescriptors_2.py#L108-L137) | [fix](https://github.com/rdkit/rdkit/pull/9657) · [case](rdkit-chain.case) |
+| [For an unbranched carbon chain, count ways to pair neighbours without overlap. Take the entropy of the proportions by pair count](rdkit-chain.py) | `AvgIpc` · RDKit †, Python | 1.40068 bits | 3.75927 bits | [never tried it](https://github.com/rdkit/rdkit/blob/Release_2026_09_1/rdkit/Chem/UnitTestGraphDescriptors_2.py#L108-L137) | [fix](https://github.com/rdkit/rdkit/pull/9657) · [case](rdkit-chain.case) |
 
 ## Tests, scores and fitted models
 
@@ -152,7 +152,7 @@ decimal bin width or a value on the last edge.
 | [A speed of 1 Å/fs is 1000 Å/ps](mdanalysis-speed.py) | `units.convert` · MDAnalysis \*, Python | 0.001 Å/ps | 1000 Å/ps | [accepted it](https://github.com/MDAnalysis/mdanalysis/blob/51b8271d254ec5ce43e0daf8c33952147f2b2d3c/testsuite/MDAnalysisTests/utils/test_units.py#L131-L144) | [fix](https://github.com/MDAnalysis/mdanalysis/pull/5053) · [case](mdanalysis-speed.case) |
 | [At a radius of 1 m and height of 10⁸ m, the polar angle must be about 10 nrad](astropy-polar-angle.py) | `CylindricalRepresentation.represent_as` · astropy, Python | 0 nrad | 10 nrad | [never tried it](https://github.com/astropy/astropy/blob/841824ce8f0f83ab24cb6cd801dc2689e65ae06d/astropy/coordinates/tests/test_representation.py#L1437-L1447) | [fix](https://github.com/astropy/astropy/pull/17693) · [case](astropy-polar-angle.case) |
 | [Changing the unit of polar motion must leave the atmospheric refraction coefficient unchanged](astropy-refraction-units.py) | `apio` · astropy, Python | 9.69627e-10 rad | 0.0002 rad | [never tried it](https://github.com/astropy/astropy/blob/93b1abc14bc851b478561c06447ab7c8a36243fb/astropy/units/tests/test_quantity_erfa_ufuncs.py#L492-L522) | [fix](https://github.com/astropy/astropy/pull/17742) · [case](astropy-refraction-units.case) |
-| [At 40° N, 80° W in UTC−05, sunrise must fall on the requested local date](pvlib-sunrise.py) | `sun_rise_set_transit_spa` · pvlib \*, Python | 2 January | 1 January | [accepted it](https://github.com/pvlib/pvlib-python/blob/8cc4e838298734b46067e40f00bc24ddb653e5ec/tests/test_solarposition.py#L895-L908) | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
+| [We use the requested local date for sunrise at 40° N, 80° W in UTC−05](pvlib-sunrise.py) | `sun_rise_set_transit_spa` · pvlib \*, Python | 2 January | 1 January | [accepted it](https://github.com/pvlib/pvlib-python/blob/8cc4e838298734b46067e40f00bc24ddb653e5ec/tests/test_solarposition.py#L895-L908) | [fix](https://github.com/pvlib/pvlib-python/pull/2820) · [case](pvlib-sunrise.case) |
 | [The saturation vapour pressure slope agrees with the derivative of FAO 56 equation 11 within the rounding in equation 13](geocat-vapor-slope.py) | `saturation_vapor_pressure_slope` · geocat-comp \*, Python | 0.144670 kPa/°C | 0.144746 kPa/°C, 0.144740 as rounded in FAO 56 | [accepted it](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/test_meteorology.py#L606-L623) · [scalar tolerance](https://github.com/NCAR/geocat-comp/blob/59122e919e1f02db0ee7be24e06f3e506cfe8624/test/test_meteorology.py#L625-L628) | [fix](https://github.com/NCAR/geocat-comp/pull/880) · [case](geocat-vapor-slope.case) |
 
 ## Tables, images and transforms

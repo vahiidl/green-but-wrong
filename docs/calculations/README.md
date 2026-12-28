@@ -38,9 +38,9 @@ timestamps but leaves that choice open. [Why we use the local day](../candidates
 
 ## What the tests expect
 
-A is the standalone example. B comes from its loop. Fortran (20) has no
-loop, so we used C from the replay grid. Its extra example B gives 9 but
-lies outside that grid. In 43 the loop asks for the median of a central
+A is the standalone example. B usually comes from its loop. Fortran (20)
+has no loop. Its B gives 9 but falls outside the replay grid, so we
+checked C from that grid instead. In 43 the loop asks for the median of a central
 t distribution, so the question uses its exact value zero as the input
 to the CDF.
 

@@ -36,7 +36,7 @@ that it works better.
 | [pandas contributor guide](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L284-L844) · people | Only implied [An issue can supply the failing input.](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L289-L294) | Unclear [Does building the expected Series separately check its values?](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L686-L692) | Says it [“Use `tm.assert_series_equal(result, expected)`”](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L542) | Says it · For tests “skipped unless you ask for them”, use [`--run-high-memory`](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/doc/source/development/contributing_codebase.rst?plain=1#L792-L797) | No |
 | [Our checklist](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md) · people | Says it [“Try zero”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L13) | Says it [“Can you get the expected number by hand?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L27) | Says it [“Does it compare the number you use?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L52) | Says it · In the pytest report, [“Look for each of your tests”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L65-L68) | [Range only](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L92) |
 
-The original pandas [AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md) pointed to the guide, and both readers marked all four actions **Not found** there, with no measured effect.
+The pandas [AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md) linked to the guide. Both readers marked all four actions **Not found** in AGENTS.md. It reported no comparison.
 
 For **measured effect**, a demonstration alone does not count.
 Our [range comparison](../bench/RESULT.md) found a rolling
@@ -109,8 +109,9 @@ I means only implied and N means not found.
 
 ## Try it on one test
 
-- **Input.** Follow rseng-testing and try an edge case. Give the
-  [smallest value](../cases/numpy-zero-weight.py) zero weight.
+- **Input.** Try an edge case as rseng-testing suggests. If you expect
+  an exception, check that the call raises it. For a numerical example,
+  give the [smallest value](../cases/numpy-zero-weight.py) zero weight.
 - **Expected.** Use a known solution as rseng-testing suggests. For
   [three ordered picks from four](../cases/stan-log-falling-factorial.cpp),
   count 4 × 3 × 2 before taking the logarithm.
@@ -118,5 +119,6 @@ I means only implied and N means not found.
   For [quantile bins](../cases/pandas-quantile-bins.py), check which bin
   gets the value 1 even if the labels look right.
 - **Inactive.** Use pytest’s `--runxfail` to see what an expected failure
-  would report. The [Bayesian ridge prediction check](https://github.com/scikit-learn/scikit-learn/blob/311bf6badd74bb69081eb90e2643f15706d3473c/sklearn/utils/estimator_checks.py#L1559-L1575)
+  would report. With `strict=True`, an unexpected pass fails the run.
+  The [Bayesian ridge prediction check](https://github.com/scikit-learn/scikit-learn/blob/311bf6badd74bb69081eb90e2643f15706d3473c/sklearn/utils/estimator_checks.py#L1559-L1575)
   failed [as expected](https://github.com/scikit-learn/scikit-learn/blob/311bf6badd74bb69081eb90e2643f15706d3473c/sklearn/utils/_test_common/instance_generator.py#L839-L846). Our [test](../cases/3-sklearn-bayesian-ridge.py) checks the slope.

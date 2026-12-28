@@ -29,9 +29,9 @@ The [original check](https://github.com/vahiidl/green-but-wrong/tree/d7deb90) co
 specified standardized predictions.
 
 On 28 December 2026 the agents checked the remaining cases in two groups
-of 12 and 37. No old test changed category. For the 37, two readers each
-took 21 cases. Neither knew which five they shared, one per language.
-They agreed on all five questions for three cases. For Boost gamma and
+of 12 and 37. No old test changed category. Two readers split the 37,
+taking 21 each. Their lists overlapped on five cases, one per language.
+Neither knew which cases overlapped. On three they agreed on all five questions. For Boost gamma and
 R frequency variance, they differed only on whether we fairly described
 the project's position. We added context. On all five cases they agreed
 on the rule, the independent calculation, the old test and whether the

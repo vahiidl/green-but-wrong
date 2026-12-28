@@ -14,8 +14,8 @@ as given. At T = (67.55 − 32) × 5 / 9 = 19.75 °C, put D = T + 237.3.
           ≈ 0.142792677692676 kPa/°C
 
 Rounding to six decimal places can cost **0.0000005 kPa/°C**.
-That dominates the arithmetic here. Allow one whole last place,
-**0.000001 kPa/°C**, with no relative tolerance.
+To cover rounding and the much smaller calculation error, allow one whole
+last place, **0.000001 kPa/°C**, with no relative tolerance.
 
 <details>
 <summary>Check the binary64 arithmetic for this input</summary>
@@ -76,5 +76,6 @@ or misordered results.
 
 1. Write down the reference in physical units. How many digits survived rounding?
 2. Bound the calculation error at your input, including conversions and library calls.
-3. Add both parts of the test tolerance in those same units. Would a
-   scientifically important error fit inside? Try one and check that it fails.
+3. Express the relative allowance in the same units. NumPy adds the absolute
+   allowance. `pytest.approx` takes the larger of the two when you set both.
+   Try a scientifically important error and check that it fails.

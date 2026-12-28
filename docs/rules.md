@@ -28,7 +28,7 @@ Write one `key: value` per line. Blank lines and lines beginning with `#` are ig
 | show result | Label for the observed number. |
 | show reference | Label for the comparison number. |
 
-Use different input names. The names `group`, `top` and `n` are reserved. Each list has the same length. Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. A grid with no comparable pair and no disagreement is incomplete.
+Use different input names. The names `group`, `top` and `n` are reserved. Each list has the same length. Two NaNs or two infinities of the same sign match. They count as comparable only if you list them in `nonfinite pairs`. Other nonfinite pairs break the rule. Without a comparable pair or a disagreement, the grid is incomplete.
 
 Python compares integers, including NumPy integers and booleans, `Fraction`, `Decimal` and NumPy `longdouble` without rounding them to `float`. C++ uses `long double` for standard integers and extended precision. Ordinary floating-point pairs use double precision. For a type the adapter cannot represent, return an exact type or request rounding explicitly with `float(expr)` or `static_cast<double>(expr)`. Worked answers can lose fractional digits when converted to the precision used for the comparison, especially at magnitudes of 2^52 or more.
 
@@ -39,7 +39,7 @@ A choice is inserted as text, so write `({x})**2` to square a negative value.
 ## Case index
 
 Replay ignores comments. The [CSV exporter](../scicheck/dataset.blood) reads
-two in the collection's rule files. Use the GitHub timestamps of `bug`
+two kinds of date comments in the collection’s rule files. Use the GitHub timestamps of `bug`
 (opened and last closed) and `fix` (merged or committed), in that order.
 Write `none` for missing timestamps. Include the second line only with
 [evidence for both release dates](data.md#three-different-clocks).

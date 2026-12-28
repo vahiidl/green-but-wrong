@@ -1,9 +1,9 @@
 # Load the cases
 
-[Download cases.csv](../cases.csv?raw=1). Each row is one independently
-testable claim. Use `name` for files and `rule_id` for joins to the
+[Download cases.csv](../cases.csv?raw=1). Each row gives one claim you can test.
+Use `name` to find files and `rule_id` to match rows in the
 [replay log](../logs/summary.txt) and [edit trials](../reasons/trials/).
-Five file names start with a number that the rule omits. Several claims
+Five filenames start with a number missing from `rule_id`. Several claims
 share a `fix`. We [chose known errors](../README.md#what-this-does-not-show),
 so counts here cannot tell you how common errors are.
 
@@ -19,8 +19,8 @@ after `import csv`. In R use
 
 For the [tests written by agents](../judging/run/README.md#load-the-results),
 use [runs.csv](../judging/run/runs.csv). It has one row per completed run.
-Join its `case` to `name` here. In that file `affected` and `repaired` are
-exit codes. In this one they are versions.
+Match `case` to `name`. The columns `affected` and `repaired` give
+exit codes in `runs.csv` and versions in `cases.csv`.
 
 **Counting repairs?** Count distinct `fix` links and you get 47. Count them
 within each kind of miss and you get 30, 11, 4 and 3 in the order below.
@@ -39,7 +39,7 @@ but accepted the wrong hypergeometric result.
 - `uses_weights=yes` means the rule mentions weights, including unit weights.
   Calling a weighted function without supplying weights does not qualify.
 - `test` is a path from the repository root. `affected` and `repaired` are
-  its pins. `awaiting_release=yes` means the repair was still unreleased
+  the exact versions it tests. `awaiting_release=yes` means the repair was still unreleased
   at the [27 December 2026 check](../cases/versions.md#release-checks-on-27-december-2026).
   `wrong` and `right` are display values, sometimes rounded.
   Read `rule` and `scope` before generalising. For example, the [NumPy FFT test](../cases/numpy-repeated-axis.py)

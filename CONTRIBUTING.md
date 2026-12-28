@@ -1,7 +1,7 @@
 # Add a case
 
-**No Blood or fork needed.** [Open an issue](../../issues/new?template=new-case.yml)
-with a link to the public repair and a small test. That is enough to propose a case.
+[Open an issue](../../issues/new?template=new-case.yml)
+with a link to the public repair and a small test. No compiler or fork needed.
 
 ## Add a check to an existing case
 
@@ -31,20 +31,19 @@ with a link to the public repair and a small test. That is enough to propose a c
 
 ## Your steps
 
-For a new case by pull request, send **one file**.
+Send **one file** for a new case.
 
 1. Copy a test in `cases/` from the same project if possible. See [Python](cases/pandas-rolling-sem.py),
    [C++ with several Boost libraries](cases/boost-histogram-unsigned.cpp),
    [Fortran](cases/fortran-logspace.f90), [Julia](cases/distributions-truncated-quantile.jl)
    or [R](cases/performance-nagelkerke.R). Julia and R need a Docker image that supports both versions.
 2. In the header give `Fix:`, `Report:` if available, the wrong value and both
-   commands using the new filename alone. Pin the last affected and first
-   repaired stable releases. Check the tags if necessary. If the repair
-   is unreleased, pin its parent and the repair commit.
+   commands using the new filename alone. Check release tags. Specify the last affected and first fixed stable
+   versions. For an unreleased fix, use its parent commit and the fix.
 3. State the rule and show the arithmetic in a comment. A smaller input of
    your own is fine. Say which part of the report it illustrates. Near zero,
    use `pytest.approx(expected, rel=limit, abs=0)` for a purely relative check.
-4. Read both commands first. They run with your permissions. From the root
+4. Read both commands. They run with your permissions. From the root
    with Bash, GNU `timeout` and [your language tools](cases/versions.md#tools-for-the-standalone-tests),
    run `./check-case cases/pandas-rolling-sem.py` with your own filename.
    Even after “Good”, compare the wrong value and its sign with the header.
@@ -55,11 +54,12 @@ For a new case by pull request, send **one file**.
 
 ## What we do then
 
-An edit to an existing test can pass CI on its own. A new Python test
-leaves the index and installed checks red until maintainers add its records.
+An edited test can pass automated checks (CI) alone.
+For a new Python test, leave CI failures about the case list and
+`check-installed.py` to us. We add those records.
 See the [worked example](judging/worked/README.md#make-the-next-one).
 
-1. Verify both runs, links and arithmetic. [CI](.github/workflows/checks.yml)
+1. Check both runs, links and arithmetic. [CI](.github/workflows/checks.yml)
    runs the Python tests. For C++, Julia, R and Fortran, review the header
    commands first, then choose [Run workflow](https://github.com/vahiidl/green-but-wrong/actions/workflows/native.yml)
    on the branch you reviewed. Record the affected
