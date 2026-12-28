@@ -65,7 +65,8 @@ runs the scoring tests and `./check-case` on each Python test in `cases/`
 and separately on the [worked example](judging/worked/interpolation.py).
 The affected version must fail on an assertion and the repaired version
 must pass. We check the other languages by hand.
-CI also rebuilds [cases.csv](docs/data.md) and checks the published counts.
+CI also runs the [rule examples](docs/rules.md), rebuilds [cases.csv](docs/data.md)
+and checks the published counts.
 
 A separate [weekly check](.github/workflows/releases.yml) tries the latest
 Python package and Boost releases. Its summary flags changes for review.

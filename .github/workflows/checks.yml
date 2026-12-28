@@ -29,6 +29,16 @@ jobs:
           (cd scicheck && "$RUNNER_TEMP/blood/blood" run scicheck.dataset.main) > "$RUNNER_TEMP/cases.csv"
           cmp cases.csv "$RUNNER_TEMP/cases.csv"
           python3 -m unittest -v scicheck/test_dataset.py
+      - name: Run both examples from the rule reference
+        shell: bash
+        working-directory: scicheck
+        run: |
+          if [ ! -x /usr/bin/bwrap ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          "$RUNNER_TEMP/blood/blood" test 'scicheck.the rule reference runs both examples and checks the C++ rule before and after the fix' | tee "$RUNNER_TEMP/examples.log"
+          grep -F 'executed=1 passed=1 failed=0' "$RUNNER_TEMP/examples.log"
 
   cases:
     runs-on: ubuntu-24.04
