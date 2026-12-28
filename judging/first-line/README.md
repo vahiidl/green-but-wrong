@@ -32,7 +32,7 @@ Twelve cases can show only a large effect. Models stand in for people.
 We wrote the hint after seeing these cases, which may favour it here.
 Across requests, GPT said it might [recognise](recognised.csv) 5 of 12 errors
 and Claude 8. We included tentative recall, so the role of memory is uncertain.
-The [repeat](repeat/) found 5 cases with GPT instead of 7. We cannot
+The [repeat](repeat/) on the same 12 cases found 5 with GPT instead of 7. We cannot
 verify identical wording. [Try your own advice](TRY.md) with predictions and reasons on six of these cases.
 
 **An input is only half of a test.** We compared versions to find the
