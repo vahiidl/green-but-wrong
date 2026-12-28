@@ -1,0 +1,130 @@
+"""Check the numbers a reader sees against the exported rows."""
+import csv
+from collections import Counter
+from datetime import date, datetime
+from pathlib import Path
+import re
+from statistics import median
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+COHORTS = ("original", "v1.0-extra", "after-v1.0")
+MISSES = {
+    "never tried it": "never tried an input that goes wrong",
+    "accepted it": "accepted the wrong number",
+    "never looked": "ran the input but never looked at the number",
+    "expected or off": "failed as expected or did not run",
+}
+WORDS = "zero one two three four five six seven eight nine ten".split()
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def prose(path):
+    text = re.sub(r"<[^>]*>", "", read(path))
+    return re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", text)
+
+
+with (ROOT / "cases.csv").open(newline="", encoding="utf-8") as source:
+    rows = list(csv.DictReader(source, strict=True))
+readme = prose("README.md")
+site = prose("site/index.html")
+index = prose("cases/README.md")
+size = len(rows)
+languages = Counter(r["language"] for r in rows)
+projects = len({r["project"] for r in rows})
+fixes = Counter(r["fix"] for r in rows)
+misses = Counter(r["miss"] for r in rows)
+counts = [Counter(r["miss"] for r in rows if r["cohort"] == c) for c in COHORTS]
+original, extra, later = (sum(c.values()) for c in counts)
+first = original + 1  # RidgeCV was withdrawn after v1.0.
+
+
+class Dataset(unittest.TestCase):
+    def test_sources(self):
+        names = {r["name"] for r in rows}
+        self.assertEqual(len(names), size)
+        self.assertEqual(names, {p.stem for p in (ROOT / "cases").glob("*.case")})
+        self.assertEqual(set(misses), set(MISSES))
+        self.assertEqual(original + extra + later, size)
+        for r in rows:
+            with self.subTest(case=r["name"]):
+                self.assertNotIn(None, r)
+                self.assertNotIn(None, r.values())
+                self.assertEqual(Path(r["test"]).stem, r["name"])
+                self.assertTrue((ROOT / r["test"]).is_file())
+                self.assertIn(r["uses_weights"], ("yes", "no"))
+                self.assertEqual(bool(r["opened_utc"]), r["report_type"] != "commit")
+                for key in ("opened_utc", "closed_utc", "fixed_utc"):
+                    if r[key] or key == "fixed_utc":
+                        datetime.strptime(r[key], "%Y-%m-%dT%H:%M:%SZ")
+
+    def test_release_intervals(self):
+        spans = []
+        for r in rows:
+            fields = [r[k] for k in ("first_affected", "first_affected_date",
+                                     "first_repaired", "first_repaired_date")]
+            if any(fields):
+                self.assertTrue(all(fields), r["name"])
+                spans.append((date.fromisoformat(fields[3]) - date.fromisoformat(fields[1])).days)
+        self.assertGreater(min(spans), 0)
+        guide = read("docs/data.md")
+        self.assertIn(f"For {WORDS[len(spans)]} cases", guide)
+        self.assertIn(f"**{median(spans):,g} days**", guide)
+
+    def test_totals(self):
+        trial = sum(r["input_trial"] == "yes" for r in rows)
+        pending = sum(r["awaiting_release"] == "yes" for r in rows)
+        for page in (readme, site):
+            self.assertIn(f"In {misses['never tried it']} of {size} cases", page)
+            self.assertIn(f"All {size} cases", page)
+            self.assertIn(f"{projects} projects", page)
+            self.assertIn(f"{WORDS[pending]} wrong answers", page)
+            self.assertEqual(set(re.findall(r"of (\d+) errors", page)), {str(trial)})
+        self.assertIn(f"cover {len(fixes)} fixes in {projects} projects", readme)
+        self.assertEqual([n for n in fixes.values() if n > 1], [3])
+        self.assertIn("One Boost.Math fix covers three cases", readme)
+        self.assertIn(f"{len(fixes)} fixes across {size} cases in {len(languages)} languages", site)
+        breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
+        self.assertEqual({lang: int(n) for n, lang in breakdown}, languages)
+        self.assertIn(f"of {trial} |", readme)
+        self.assertIn(f"same {trial} cases", readme)
+        self.assertIn(f"original {first + extra} cases", readme)
+        self.assertIn(f"first {original} retained cases", index)
+        self.assertIn(f"{WORDS[extra]} more in v1.0", index)
+        self.assertIn(f"the {WORDS[extra]} cases added after the first {first}", index)
+        self.assertIn(f"{WORDS[later]} since v1.0", index)
+
+    def test_old_checks(self):
+        self.assertIn(f"first {first}, leaving {original}", readme)
+        self.assertIn(f"| {original} of the first {first} | {extra} more in v1.0 | "
+                      f"{later} since v1.0 | All {size} |", readme)
+        for label, description in MISSES.items():
+            cells = [c[label] for c in counts] + [misses[label]]
+            self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", readme)
+        old, more, new = counts
+        self.assertIn(f"{old['never tried it']} of {original} old tests", site)
+        self.assertIn(f"first {original} we kept", site)
+        self.assertIn(f"We kept {original} of the first {first}", site)
+        for label in list(MISSES)[1:]:
+            self.assertIn(f"{old[label]} {MISSES[label]}", site)
+        walls = [line.count("<i>") + line.count('<i class="open">')
+                 for line in read("site/index.html").splitlines() if 'class="wall"' in line]
+        self.assertEqual(walls, [old[label] for label in MISSES])
+        self.assertIn(f"other {extra} cases in v1.0", site)
+        self.assertIn(f"{more['never tried it']} never tried it and {more['accepted it']} accepted it", site)
+        self.assertIn(f"{later} cases added since v1.0, {new['never tried it']} never tried "
+                      f"the input and {new['never looked']} never checked", site)
+        terms = " + ".join(str(c["never tried it"]) for c in counts)
+        self.assertIn(f"{terms} = {misses['never tried it']} of {size}", site)
+
+    def test_retained_edits(self):
+        # The trial record names the one case where both edits stopped early.
+        record = read("reasons/trials/README.md")
+        exception, = re.findall(r"Both edits for `([^`]+)`", record)
+        self.assertIn(exception, {r["name"] for r in rows if r["cohort"] == "original"})
+        self.assertIn(f"In {original - 1} of those {original} cases", readme)
+        self.assertIn(f"In {original - 1} of these {original} cases", site)
