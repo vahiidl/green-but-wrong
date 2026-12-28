@@ -35,7 +35,8 @@ ul { padding-left: 1.2em; }
 </style>
 </head>
 <body>
-<nav>Print single-sided on A4. Give out only page one. <a href="#key">Leader’s sheet</a></nav>
+<nav aria-label="Exercise">Print single-sided on A4. Give out only page one.
+Page two and the <a href="#key">leader’s sheet</a> show the answers.</nav>
 <main>
 <article id="tasks">
 <header>
@@ -114,7 +115,8 @@ Write alarms over attempts. Count only allowed inputs with a prediction as attem
 </ul>
 <h2>Worked answers and rules for other choices</h2>
 <p><strong>A · Display.</strong> 0.75 doubles to 1.5, capped at <strong>1</strong>.
-The function returns twice the input. Anything above 0.5 catches it.
+The function just doubles. Doubling 0.25 stays in range, so the check passes even without the cap.
+Anything above 0.5 catches it.
 <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/astropy-linear-clip.py">Astropy 7.0.1</a></p>
 <p><strong>B · Limit.</strong> (1, 2, 10) gives <strong>2</strong>. Compare only the visible 1 and 2.
 The function is correct throughout. Predicting 10 here is a false alarm.
@@ -140,7 +142,7 @@ B and F are correct. Note which sheet or task confused people.</p>
 <p><a href="https://github.com/vahiidl/green-but-wrong/issues/new?template=exercise.yml">Optional feedback</a>
 at github.com/vahiidl/green-but-wrong → Issues → New issue → Exercise feedback.
 GitHub shows your account publicly. Omit names, institutions, scores and answers.</p></footer>
-<nav><a href="#tasks">Hide the key and return to the tasks</a></nav>
+<nav aria-label="After marking"><a href="#tasks">Hide the key and return to the tasks</a></nav>
 </article>
 </main>
 </body>
