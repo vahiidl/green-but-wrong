@@ -20,7 +20,6 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
       PY_COLORS: "0"
-      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -30,6 +29,7 @@ jobs:
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $false
+          Remove-Item Env:PYTHONUTF8, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
           foreach ($version in '2.3.3','3.0.0') {
             $log = uv run --isolated --no-project --python 3.12 --with pytest --with numpy==2.2.6 --with "pandas==$version" python -B check-installed.py
             $status = $LASTEXITCODE
@@ -41,8 +41,30 @@ jobs:
               throw 'Check repaired results'
             }
           }
+      - name: Check Windows output on screen and redirected to a file
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          Remove-Item Env:PYTHONUTF8, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+          $argsList = 'run','--no-project','--python','3.12','--with','pvlib==0.15.2,pandas==2.3.3,pytest','python','-B'
+          uv @argsList -c "import sys; print(sys.stdout.encoding, sys.flags.utf8_mode)"
+          uv @argsList check-installed.py
+          if ($LASTEXITCODE -ne 1) { throw 'Expected affected versions' }
+          $file = Join-Path $env:RUNNER_TEMP results.txt
+          uv @argsList check-installed.py > $file
+          if ($LASTEXITCODE -ne 1) { throw 'Unexpected status after redirection' }
+          $log = Get-Content $file
+          $log
+          if (!($log -match 'got 19 x 2000-01-01, 5 x 2000-01-02') -or
+              !($log -match '^Of 28 checks, 5 failed, 6 passed, 17 not installed, 0 could not check\.')) {
+            throw 'Missing sunrise values or totals'
+          }
+          exit 0
       - name: Run the printed commands in fresh directories
         if: ${{ !inputs.installed_only }}
+        env:
+          PYTHONUTF8: "1"
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $false

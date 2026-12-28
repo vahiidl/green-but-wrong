@@ -116,3 +116,19 @@ jobs:
           grep -F 'numpy quantile: could not check (TypeError:' "$RUNNER_TEMP/older"
           grep -Fx 'Passed: none' "$RUNNER_TEMP/older"
           grep -c '^Not installed: ' "$RUNNER_TEMP/older" | grep -x 1
+      - name: Check plain output and refuse an early return
+        if: matrix.batch == 1
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/early"
+          cp -r cases cases.csv check-installed.py "$RUNNER_TEMP/early/"
+          cd "$RUNNER_TEMP/early"
+          sed -i '/^def test_/a\    return' cases/scipy-noncentral-t.py
+          status=0
+          PYTHONIOENCODING=ascii uv run --no-project --python 3.12 --with pytest --with numpy==2.2.0 \
+            --with scipy==1.14.1 python -B check-installed.py > result || status=$?
+          cat result
+          test "$status" = 2
+          grep -F 'scipy nctdtr: could not check (RuntimeError: not all assertions ran)' result
+          grep -F 'Published example: +inf instead of 2.' result
+          grep -F 'Of 28 checks,' result
