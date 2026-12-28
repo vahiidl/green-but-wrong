@@ -1,9 +1,9 @@
 # Green but Wrong
 
-If you use or maintain scientific software, try the pandas test below.
-[All 49 cases](cases.csv) show what an earlier test missed and give you
-a test to run before and after the fix. They cover 47 fixes in 22 projects
-using Python, C++, Julia, R and Fortran.
+Green but Wrong shows how tests missed 49 errors in scientific software.
+If you use or maintain these libraries, try the pandas test below. [All 49 cases](cases.csv)
+include tests to run before and after 47 fixes in 22 projects using
+Python, C++, Julia, R and Fortran.
 
 For a rolling window containing 0 and 1, pandas 2.3.3 reported **0.7071**
 as the standard error of the mean. Its [own test](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
