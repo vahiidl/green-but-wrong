@@ -111,8 +111,8 @@ See [what comes next](judging/README.md#what-comes-next).
 
 ## Licence and citation
 
-Our code and comments use the [MIT licence](LICENSE). Our Markdown and CSV
-files use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Our Markdown, CSV, website and exercise text use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+and our code and comments use [MIT](LICENSE).
 Material from other projects keeps its original licence.
 
 [Cite the release](CITATION.cff) you used, such as [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)

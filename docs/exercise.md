@@ -2,6 +2,8 @@
 
 [Open the printable session](https://vahiidl.github.io/green-but-wrong/exercise.html)
 or use [site/exercise.html](../site/exercise.html) offline in your browser.
+Our website and exercise text use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+and our code uses [MIT](../LICENSE).
 
 Allow about 45 minutes for six functions. We haven’t timed people yet.
 Give everyone paper, a pen and a calculator. For each passing check,
