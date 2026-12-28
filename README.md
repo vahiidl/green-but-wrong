@@ -1,8 +1,8 @@
 # Green but Wrong
 
-Green but Wrong collects 49 errors in scientific software. Each case shows
-how an earlier test missed the error and gives you a test you can run
-before and after the fix. [All 49 cases](cases.csv) cover 47 fixes in 22 projects
+If you use or maintain scientific software, try the pandas test below.
+[All 49 cases](cases.csv) show what an earlier test missed and give you
+a test to run before and after the fix. They cover 47 fixes in 22 projects
 using Python, C++, Julia, R and Fortran.
 
 For a rolling window containing 0 and 1, pandas 2.3.3 reported **0.7071**

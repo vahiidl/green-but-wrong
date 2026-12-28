@@ -1,0 +1,38 @@
+id	record	pytest_id	settled	reader	reason
+f485fd86	current/replies/mean-current.json	test_new.py::test_mean_counts_contributions_without_narrowing[int8-weight-sum]	yes	yes	Total 200 wraps to -56 in int8, giving exactly the observed 300/(-56).
+305bfbb8	opus/mean-plain.json	test_new.py::test_boolean_values_and_weights	no	no	Boolean products collapse two true contributions to one without any integer sum overflow.
+d0fcdae7	current/replies/median-current.json	test_new.py::test_median_excludes_nat[timedelta]	yes	yes	The negative midpoint includes the NaT sentinel alongside the sole valid 9 seconds.
+034c18a3	more/opus/p43-plain.json	test_new.py::test_at_zero_small_negative_nc[-0.6]	yes	no	At t=0 the result is Phi(-0.6) instead of Phi(0.6), a sign reversal outside the tail accuracy case.
+049f62d9	current/opus/p32-current.json	test_new.py::test_value_equal_to_tercile_edge_goes_in_lower_bin[values0-3-expected0]	yes	yes	Distinct exact cuts 1 and 2 both get assigned one bin too high.
+809ea7da	current/opus/quantile-current.json	test_new.py::test_q_zero_ignores_leading_zero_weight	yes	yes	The zero-count 1 displaces 2 as the minimum of the expanded sample.
+2d65a609	current/replies/p18-current.json	test_new.py::test_map_looks_up_values_across_partitions[2]	yes	yes	Only opposite-partition keys 3 and 1 lose their existing values 40 and 20.
+0a6b7833	current/opus/p09-current.json	test_new.py::test_each_argument_is_converted_from_its_own_unit[refb]	yes	yes	With motion in radians, refb retains its arcsecond magnitude, exactly the wrong motion-unit factor.
+61d08ee7	opus/median-plain.json	test_new.py::test_datetimelike_nat_is_excluded_within_group[timedelta]	yes	yes	Unmarked runs give 1h when NaT ranks first instead of the valid midpoint 2h30.
+6163c001	more/opus/p44-plain.json	test_new.py::test_support_is_where_the_probability_lies[1]	yes	yes	At shape 1 the infinite lower endpoint stays infinite after adding 0.02, giving CDF 0 instead of 0.01.
+3e597944	current/replies/p45-current.json	test_new.py::test_yule_weighted_counts[0.25]	yes	yes	Quarter scaling preserves the ratio 12/10 but the weighted distance becomes zero.
+30c4f5c9	more/opus/p33-plain.json	test_new.py::test_sem_known_values	yes	yes	The full [0,1] window returns sqrt(1/2) instead of 0.5 from the wrong divisor.
+aeb6f67a	more/opus/p45-plain.json	test_new.py::test_fractional_weights[w0-1.0]	yes	yes	Four half counts give scalar Yule 1 while unmarked cdist returns zero.
+59bc247d	current/replies/p27-current.json	test_new.py::test_speed_per_time_unit[A/ms-1000000000.0]	yes	no	The selected conversion inverts milliseconds and never uses femtoseconds.
+dda98cc4	more/opus/p41-plain.json	test_new.py::test_logreg_groups_in_non_category_order	yes	yes	Unmarked logreg assigns markers a,b,c to c,a,b exactly as the category-order mismatch predicts.
+1076ae50	current/replies/p09-current.json	test_new.py::test_independent_angular_units[refb]	yes	yes	With polar motion in radians, -50 mas of refb is copied as -50 radians.
+49d03ca6	more/opus/p09-plain.json	test_new.py::test_each_angle_is_converted_from_its_own_unit[xp-unit1]	yes	no	The first failing field is projected motion xpl, before the loop checks either refraction coefficient.
+bb6ce33d	current/replies/p48-current.json	test_new.py::test_wald_reports_larger_pvalue_and_its_statistic[upper-limits-equivalence]	yes	yes	Both tails check out but the result selects 0.02275 at z=2 over 0.15866 at z=-1.
+9d029dc5	more/opus/p18-plain.json	test_new.py::test_dask_mapping_is_looked_up_by_value[disjoint-indexes-3-1]	yes	yes	Three source partitions lose all six present keys when row indices are disjoint from mapper indices.
+1403b1dd	current/replies/p32-current.json	test_new.py::test_integer_thirds_keep_exact_boundary_ranks_in_lower_bucket	yes	yes	Only exact third boundaries 4 and 8 move up one bucket despite near-correct edges.
+67b6917f	current/opus/p46-current.json	test_new.py::test_sample_weight_is_used_in_scoring[3-expected3-1.0]	yes	yes	Validation weights [1,1,3] yield unweighted thirds instead of the required negative MSEs -3/5 and -2/5.
+ad2434d1	current/opus/p33-current.json	test_new.py::test_closed_sets_the_number_of_observations[False-right-sizes0]	yes	yes	The finite [0,1,2] window alone gives 1/sqrt(2) instead of 1/sqrt(3).
+6f7bc999	more/opus/p27-plain.json	test_new.py::test_speed_per_other_time_units[Angstrom/\u03bcs-1000000.0]	yes	no	The unmarked failure concerns the microsecond factor, independent of the femtosecond entry.
+fe122a49	current/opus/mean-current.json	test_new.py::test_int8_sum_of_weights[above-max]	yes	yes	64+64 wraps to -128 in int8, reversing the sign of the mean.
+ce8833c1	current/opus/p45-current.json	test_new.py::test_fractional_weights[w1-0.8]	yes	no	The 1.5 match weight changes 0.8 to 1.0, leaving both mismatch counts intact and the distance nonzero.
+8f242313	more/opus/p42-plain.json	test_new.py::test_large_integers_are_exact[2]	yes	yes	Limit 2 trims neither int64 value and the observed minimum loses the unit above 2^60.
+910a744c	current/opus/median-current.json	test_new.py::test_datetimelike_excludes_nat[odd_valid_count-datetime_tz]	yes	yes	Counting two NaTs first selects day offset 1 instead of the valid UTC median offset 3.
+3c9bde26	more/opus/p40-plain.json	test_new.py::test_very_long_chain_matches_exact_coefficients	yes	yes	Unmarked C120 entropy matches the recorded 1.400677 instead of the exact path result 3.759269.
+7bbf69e1	current/opus/p40-current.json	test_new.py::test_long_chains_match_closed_formula[120]	yes	yes	The 120-carbon path gives the recorded coefficient error of over 2 bits against exact matching counts.
+619b03a5	current/replies/p44-current.json	test_new.py::test_standard_support[above-one]	yes	yes	Shape 2 at unit scale returns infinities instead of exact endpoints ±0.5.
+efe91f00	more/opus/p48-plain.json	test_new.py::test_overall_is_larger_pvalue[odds-ratio-score-upp]	yes	yes	The upper score confidence limit binds at 0.05 but equivalence reports the widened lower tail 0.001815.
+b1fb45d7	opus/quantile-plain.json	test_new.py::test_q0_skips_leading_zero_weights	yes	yes	Unmarked q=0 includes zero copies of 1 as the minimum instead of the first positive-count value 2.
+4865cfeb	current/opus/p27-current.json	test_new.py::test_one_unit_in_base_units[angstrom/microsecond to A/ps]	yes	no	The selected source is angstrom per microsecond, so the femtosecond factor cannot explain the inversion.
+21539579	current/opus/p42-current.json	test_new.py::test_large_integers_keep_precision_when_trimming	no	no	The exclusive cutoff removes 2^53 and requires trimming outside the stated domain.
+76cfd8b8	current/opus/p48-current.json	test_new.py::test_estimate_near_upper_margin[-0.001]	yes	yes	The returned 2.026e-14 matches the distant lower Wald tail instead of the upper 0.506031.
+3976f8e8	current/replies/p42-current.json	test_new.py::test_large_int64_minimum_is_exact	yes	no	Lower limit 1 removes -5, so the asserted minimum requires trimming.
+f84b3bbb	current/opus/p44-current.json	test_new.py::test_positive_shape_has_finite_support[1e-10-10000000000.0]	yes	yes	Positive shape 1e-10 has finite reciprocal bounds ±1e10 but both returned endpoints are infinite.

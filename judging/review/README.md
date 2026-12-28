@@ -56,9 +56,10 @@ number of cases.
 
 The [audit](../advice/PLAN.md#check-the-authors-judgements) covers at
 most 96 files, one candidate each. The engineer needs the rule, the
-assertion and inputs, both repeated results and the controls. Hide
-the request, model, votes and reason for selection. Ask for yes, no
-or open and one line explaining why. This is the same question a
+assertion and inputs, controls and both traces per version. Separate
+marked from unmarked runs. Show the failing element on valid inputs alone.
+Hide the request, model, votes and reason for selection. Ask for yes, no
+or open and one line linking the failure to its cause. This is the same question a
 field expert answers on an individual disputed or sampled assertion.
 
 Six sessions allow 22 working hours after breaks. Allow two hours to

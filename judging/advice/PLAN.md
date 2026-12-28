@@ -112,12 +112,15 @@ the deciding comparison independently.
 1. After both votes lock, take every plain or full-instruction file with
    a candidate catch. Draw one agreed catch per file if possible.
    Otherwise draw one of its candidates, including rejected ones. Use
-   sorted IDs and the registered audit seed for both the draw and
-   the order of review. Files without candidates need no judgement
+   sorted IDs and the registered audit seed for both the [draw](audit.blood)
+   and the order of review. Files without candidates need no judgement
    of cause.
-2. Give the engineer the evidence under fresh random IDs. Record yes,
-   no or open with a reason before comparison. Preserve both original
-   votes. An open candidate stays open regardless of this vote.
+2. Give the engineer the rule, controls, test and both traces per version
+   under fresh random IDs. Separate ordinary and unmarked results.
+   Identify the failing element or iteration and show it on valid inputs
+   alone. Record yes, no or open and the evidence linking the failure to
+   the cause before comparison. Preserve both original votes. An open
+   candidate stays open regardless of this vote.
 3. If the engineer questions an agreed decision or leaves it open,
    reopen it and similar judgements across requests before identifying
    pivotal doubts. Use the same rule as for expert objections below.
@@ -125,9 +128,11 @@ the deciding comparison independently.
    after a withdrawal.
    Recompute file scores. Report gaps, decisions and changes.
 
-This checks one candidate in each initially credited deciding file.
-It can miss a mistaken rejection elsewhere in that file. Keep the
-field experts’ separate sample of acceptances and rejections.
+In [practice](../run/audit.md#what-the-reader-found), the same fix
+could affect several units or fields. Specify which count before collection.
+Reopen decisions that depend on the disputed condition, including rejections.
+The draw can miss another error in the same file. Keep the field experts’
+separate sample of acceptances and rejections.
 
 ## Use the expert’s time
 

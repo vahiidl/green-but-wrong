@@ -194,6 +194,12 @@ model or request labels. Style could give clues. They agreed initially on
 107 of 112 messages and 387 of 406 test decisions. We resolved the rest
 against the recorded domains before opening the key. None remained open.
 
+A later [independent AI check](audit.md#what-the-reader-found) challenged
+seven of 37 sampled decisions. One credited test removed a value despite
+the rule against trimming. Reopening this and similar decisions leaves
+**29 to 31** catches with instructions versus **15** plain. The tables
+above preserve the original scores.
+
 For expected failures we ran pytest twice more per version with
 `--runxfail`. [The extra decisions](xfail.json) concern only items
 originally marked as expected failures that then failed by assertion on
