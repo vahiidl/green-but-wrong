@@ -1,0 +1,138 @@
+"""Each reduced slice uses its own sum of weights over the contributing values."""
+
+import numpy as np
+import pytest
+import xarray as xr
+
+
+def test_named_reduction_aligns_labels_and_broadcasts_weights():
+    values = xr.DataArray(
+        [[2, 6, 10], [4, 8, -2]],
+        dims=("site", "time"),
+        coords={"site": ["north", "south"], "time": [1, 2, 3]},
+        name="temperature",
+        attrs={"units": "degC"},
+    )
+    # In time order the weights are [0.5, 0, 1.5] at both sites.
+    weights = xr.DataArray([1.5, 0.5, 0.0], dims="time", coords={"time": [3, 1, 2]})
+    weighted = values.weighted(weights)
+    xr.testing.assert_identical(
+        weighted.mean(dim="time", keep_attrs=True),
+        xr.DataArray(
+            [8.0, -0.5],
+            coords={"site": ["north", "south"]},
+            name="temperature",
+            attrs={"units": "degC"},
+        ),
+    )
+    # Reducing the other axis leaves a zero-weight slice at time 2.
+    xr.testing.assert_identical(
+        weighted.mean(dim="site", keep_attrs=False),
+        xr.DataArray([3.0, np.nan, 4.0], coords={"time": [1, 2, 3]}, name="temperature"),
+    )
+
+
+def test_default_reduces_all_dims_with_one_denominator():
+    values = xr.DataArray([[2.0, np.nan], [3.0, 5.0]], dims=("x", "y"))
+    weights = xr.DataArray([[1, 9], [1, 2]], dims=("x", "y"))
+    # Drop the weight 9, then divide (2 + 3 + 10) by (1 + 1 + 2).
+    xr.testing.assert_equal(values.weighted(weights).mean(), xr.DataArray(3.75))
+
+
+def test_signed_weight_sums_either_side_of_zero():
+    values = xr.DataArray([3.0, 1.0], dims="sample")
+    delta = 2.0**-40
+    weights = xr.DataArray(
+        [[1, -1 - delta], [1, -1], [1, -1 + delta], [0, 0], [1, -3]],
+        dims=("case", "sample"),
+    )
+    # For weights [1, -1 + d] the mean is 1 + 2/d. All numbers are exact
+    # in binary. The last case has a zero numerator, not a zero denominator.
+    expected = xr.DataArray([1 - 2**41, np.nan, 1 + 2**41, np.nan, 0.0], dims="case")
+    xr.testing.assert_equal(values.weighted(weights).mean(dim="sample"), expected)
+
+
+@pytest.mark.parametrize(
+    "weights, expected",
+    [
+        pytest.param([1, -1, 2], np.nan, id="only-valid-weights-cancel"),
+        pytest.param([1, 3, -4], 5.0, id="only-unmasked-raw-total-is-zero"),
+    ],
+)
+def test_check_for_zero_weight_after_skipping_missing_values(weights, expected):
+    values = xr.DataArray([2.0, 6.0, np.nan])
+    actual = values.weighted(xr.DataArray(weights)).mean()
+    xr.testing.assert_equal(actual, xr.DataArray(expected))
+
+
+@pytest.mark.parametrize(
+    "options, expected",
+    [
+        pytest.param({}, [8, np.nan, 2.25, np.nan, 2.25], id="default"),
+        pytest.param({"skipna": True}, [8, np.nan, 2.25, np.nan, 2.25], id="skip"),
+        pytest.param(
+            {"skipna": False}, [np.nan, np.nan, 2.25, np.nan, np.nan], id="propagate"
+        ),
+    ],
+)
+def test_missing_values_per_slice(options, expected):
+    values = xr.DataArray(
+        [
+            [2, np.nan, 10, 99],
+            [np.nan, np.nan, np.nan, np.nan],
+            [1, 2, 3, 4],
+            [np.nan, np.nan, np.nan, 42],
+            [1, 2, 3, np.nan],
+        ],
+        dims=("site", "time"),
+    )
+    weights = xr.DataArray([1, 4, 3, 0], dims="time")
+    actual = values.weighted(weights).mean(dim="time", **options)
+    xr.testing.assert_equal(actual, xr.DataArray(expected, dims="site"))
+
+
+def test_boolean_weights_count_every_selected_value():
+    values = xr.DataArray([2, 100, -5, 12])
+    weights = xr.DataArray([True, False, True, True])
+    xr.testing.assert_equal(values.weighted(weights).mean(), xr.DataArray(3.0))
+
+
+def test_empty_reduction_has_no_weight():
+    values = xr.DataArray(np.empty((2, 0)), dims=("site", "time"))
+    weights = xr.DataArray([], dims="time")
+    actual = values.weighted(weights).mean(dim="time")
+    xr.testing.assert_equal(actual, xr.DataArray([np.nan, np.nan], dims="site"))
+
+
+def test_multiple_dims_against_individual_numpy_averages():
+    rng = np.random.default_rng(42)
+    # Small binary fractions make products and partial sums exact in float64.
+    data = rng.integers(-80, 81, size=(5, 8, 4)) / 8
+    data[rng.random(data.shape) < 0.25] = np.nan
+    w = rng.integers(-4, 5, size=(4, 5)) / 4
+    values = xr.DataArray(data, dims=("time", "site", "depth"))
+    weights = xr.DataArray(w, dims=("depth", "time"))
+    actual = values.weighted(weights).mean(dim=["depth", "time"])
+
+    expected = []
+    for site in range(data.shape[1]):
+        plane = data[:, site, :].T
+        valid = ~np.isnan(plane)
+        selected = w[valid]
+        expected.append(
+            np.average(plane[valid], weights=selected) if selected.sum() != 0 else np.nan
+        )
+    xr.testing.assert_equal(actual, xr.DataArray(expected, dims="site"))
+
+
+def test_missing_weights_are_rejected():
+    values = xr.DataArray([1.0, 2.0])
+    with pytest.raises(ValueError, match="weights.*missing"):
+        values.weighted(xr.DataArray([1, np.nan])).mean()
+
+
+def test_unknown_reduction_dimension_is_rejected():
+    values = xr.DataArray([1, 2], dims="time")
+    weights = xr.DataArray([2, 1], dims="time")
+    with pytest.raises(ValueError, match="site"):
+        values.weighted(weights).mean(dim="site")

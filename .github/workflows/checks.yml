@@ -47,10 +47,10 @@ jobs:
           python3 -m unittest -v scicheck/test_commands.py
           (cd scicheck && "$RUNNER_TEMP/blood/blood" test) | tee "$RUNNER_TEMP/checker.log"
           grep -F 'passed=81 failed=0' "$RUNNER_TEMP/checker.log"
-      - name: Test the prediction scorers
+      - name: Test the prediction and test-file scorers
         shell: bash
         run: |
-          for trial in expected expected-three quote promise power; do
+          for trial in expected expected-three quote promise power run; do
             (cd "judging/$trial" && "$RUNNER_TEMP/blood/blood" test)
           done
           (cd judging/expected-three && uv run --python 3.12 --with-requirements pins/xarray-interp-new.txt python -m unittest -v)

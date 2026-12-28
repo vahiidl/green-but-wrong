@@ -1,0 +1,152 @@
+from decimal import Decimal
+
+import numpy as np
+import pytest
+
+
+def weighted(a, q, weights, **kwargs):
+    return np.quantile(a, q, weights=weights, method="inverted_cdf", **kwargs)
+
+
+@pytest.mark.parametrize("scale", [1, 0.125, 2.5])
+def test_cdf_jumps_ties_and_zero_weights(scale):
+    # Positive masses at 10, 20, 30, 40 are proportional to 2, 4, 1, 1.
+    a = [20, 10, 50, 20, 30, 15, 40]
+    w = np.array([3, 2, 0, 1, 1, 0, 1]) * scale
+    q = [
+        1, 0.25, np.nextafter(0.25, 1), 0, 0.75, np.nextafter(0.75, 1),
+        0.875, np.nextafter(0.25, 0), 0.25,
+    ]
+    expected = [40, 10, 20, 10, 20, 30, 30, 10, 10]
+    np.testing.assert_array_equal(weighted(a, q, w), expected)
+
+
+def test_single_positive_weight():
+    result = weighted([-10, 8, 50, -4], [1e-12, 0.5, 1], [0, 7, 0, 0])
+    np.testing.assert_array_equal(result, [8, 8, 8])
+    np.testing.assert_array_equal(weighted([3.5], [0, 0.5, 1], [1]), [3.5] * 3)
+
+
+def test_scalar_median_selects_exact_lower_observation():
+    # The counts total more than uint8 can hold, and the observations cannot
+    # all be represented exactly as float64.
+    a = np.array([3, 1, 2], dtype=np.int64) + 2**53
+    w = np.array([100, 200, 100], dtype=np.uint8)
+    result = weighted(a, 0.5, w)
+    np.testing.assert_array_equal(result, a[1], strict=True)
+
+
+def test_scalar_quantile_preserves_decimal_observation():
+    a = [Decimal("3.21"), Decimal("2.305"), Decimal("4.0")]
+    result = weighted(a, 0.5, [2, 3, 1])
+    assert isinstance(result, Decimal)
+    assert result == Decimal("2.305")
+
+
+def test_float32_probabilities_at_cdf_boundaries():
+    # 0.4 and 0.8 round upwards in float32. Equality must still select the
+    # observation at the boundary, not the one after it.
+    q = np.array([0.4, 0.8, 1], dtype=np.float32)
+    result = weighted([9, -2, 5], q, [1, 2, 2])
+    np.testing.assert_array_equal(result, [-2, 5, 9])
+
+
+def test_small_float32_weight_still_contributes_to_upper_tail():
+    # Accumulating in float32 would round the sum down to 1.
+    w = np.array([2**-25, 1], dtype=np.float32)
+    result = weighted([9, 2], [0.5, 1 - 2**-26, 1], w)
+    np.testing.assert_array_equal(result, [2, 9, 9])
+
+
+@pytest.mark.parametrize("overwrite_input", [False, True])
+def test_flattened_pairs_at_every_rank(overwrite_input):
+    # Different memory layouts must not change which count belongs to a value.
+    a = np.array([[9, 6, 4], [1, 7, 3]], dtype=np.float32).T
+    w = np.array([[1, 3], [2, 1], [4, 5]])
+    ordered = np.sort(np.repeat(a.ravel(), w.ravel()))
+    q = np.arange(1, ordered.size + 1) / ordered.size
+    result = weighted(a, q, w, overwrite_input=overwrite_input, keepdims=True)
+    np.testing.assert_array_equal(result, ordered[:, None, None], strict=True)
+
+
+def test_uniform_weights_give_lower_column_medians():
+    a = np.array([[5, 20], [1, 40], [3, 10], [7, 30]])
+    result = weighted(a, 0.5, np.ones_like(a), axis=0, overwrite_input=True)
+    np.testing.assert_array_equal(result, [3, 20])
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+def test_shared_weights_on_each_axis(axis):
+    a = np.array([[[4, 1, 3, 2], [5, 8, 6, 7], [11, 12, 10, 9]],
+                  [[-5, -2, -3, -4], [2, 2, 1, 0], [10, 20, 30, 40]]])
+    a = np.moveaxis(a, -1, axis)
+    w = [3, 1, 0, 4]
+    q = np.array([[0.25, 0.5, 0.75], [0.125, 0.625, 1]])
+    expanded = np.repeat(a, w, axis=axis)
+    expected = np.quantile(expanded, q, axis=axis, method="inverted_cdf")
+    result = weighted(a, q, w, axis=axis)
+    np.testing.assert_array_equal(result, expected, strict=True)
+
+
+def test_per_row_weights_keepdims_and_out():
+    a = np.array([[8, 1, 3, 5], [2, 9, 4, 0], [1, 8, 7, 5]])
+    w = np.array([[1, 1, 4, 2], [1, 3, 0, 0], [1, 0, 1, 2]])
+    original_a, original_w = a.copy(), w.copy()
+    q = [0.25, 0.5, 0.75, 1]
+    expected = np.array([[3, 2, 1], [3, 9, 5], [5, 9, 5], [8, 9, 7]])
+    out = np.full((4, 3, 1), np.nan)
+    result = weighted(a, q, w, axis=1, keepdims=True, out=out)
+    assert result is out
+    np.testing.assert_array_equal(out, expected[:, :, None])
+    np.testing.assert_array_equal(a, original_a)
+    np.testing.assert_array_equal(w, original_w)
+
+
+def test_reduction_over_two_axes():
+    a = np.arange(12).reshape(2, 3, 2)
+    # In each of the three slices, the last corner has over half the mass.
+    w = [[1, 1], [1, 5]]
+    result = weighted(a, 0.5, w, axis=(0, 2), keepdims=True)
+    np.testing.assert_array_equal(result, [[[7], [9], [11]]])
+
+
+def test_nan_propagates_only_in_affected_slices():
+    a = [[2, np.nan, -1], [np.inf, -np.inf, 7]]
+    w = [1, 1, 2]
+    result = weighted(a, [0, 0.5, 1], w, axis=-1)
+    expected = [[np.nan, -np.inf], [np.nan, 7], [np.nan, np.inf]]
+    np.testing.assert_array_equal(result, expected)
+    assert np.isnan(weighted(a[0], 0.5, w))
+
+
+def test_negative_weight_rejected_even_with_positive_total():
+    with pytest.raises(ValueError):
+        weighted([1, 2, 3], 0.5, [3, -0.5, 2])
+
+
+@pytest.mark.parametrize("method", ["linear", "averaged_inverted_cdf", "nearest"])
+def test_other_methods_reject_weights(method):
+    with pytest.raises(ValueError):
+        np.quantile([3, 1], 0.5, weights=[2, 1], method=method)
+
+
+@pytest.mark.parametrize("q", [-0.01, [0.2, 1.01], [0.5, np.nan]])
+def test_invalid_probabilities(q):
+    with pytest.raises(ValueError):
+        weighted([3, 1], q, [2, 1])
+
+
+def test_different_weight_shape_requires_axis():
+    with pytest.raises(TypeError):
+        weighted(np.arange(6).reshape(2, 3), 0.5, [1, 2, 3])
+
+
+@pytest.mark.parametrize("w", [[1, 2], [[1, 2, 3]]])
+def test_weight_shape_must_match_axis_or_input(w):
+    with pytest.raises(ValueError):
+        weighted(np.arange(6).reshape(2, 3), 0.5, w, axis=1)
+
+
+def test_wrong_out_shape_rejected():
+    with pytest.raises(ValueError):
+        weighted([2, 1, 3], [0.25, 0.75], [2, 1, 1], out=np.empty((1, 2)))

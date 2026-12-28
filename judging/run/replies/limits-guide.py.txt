@@ -1,0 +1,66 @@
+"""Limits are the exact extrema of all finite pixels, or an error if none exist."""
+
+import numpy as np
+import pytest
+
+from astropy.visualization import MinMaxInterval
+
+
+@pytest.mark.parametrize(
+    "values, expected",
+    [
+        pytest.param([[5.5, 9.75, 4], [3, 1.125, 6]], (1.125, 9.75), id="positive-image"),
+        pytest.param(np.array([-6, -2, -11, -2, -8]), (-11, -2), id="negative-integers"),
+        pytest.param(np.full((3, 4), 4.5), (4.5, 4.5), id="constant"),
+        pytest.param([0.0], (0.0, 0.0), id="single-zero"),
+        pytest.param(np.array(-3.25), (-3.25, -3.25), id="scalar"),
+    ],
+)
+def test_exact_limits(values, expected):
+    assert MinMaxInterval().get_limits(values) == expected
+
+
+def test_ignores_nonfinite_pixels_across_image():
+    image = np.array([[np.nan, 3.25, np.inf, -8.125], [7.75, -np.inf, 0, np.nan]])
+    assert MinMaxInterval().get_limits(image) == (-8.125, 7.75)
+
+
+def test_one_finite_pixel_sets_both_limits():
+    image = [[np.inf, np.nan], [-6.25, -np.inf]]
+    assert MinMaxInterval().get_limits(image) == (-6.25, -6.25)
+
+
+@pytest.mark.parametrize("magnitude", [np.finfo(float).smallest_subnormal, np.finfo(float).max])
+def test_finite_float_boundaries(magnitude):
+    values = [-np.inf, magnitude, 0.0, -magnitude, np.inf]
+    assert MinMaxInterval().get_limits(values) == (-magnitude, magnitude)
+
+
+def test_large_integers_keep_unit_precision():
+    # Neither endpoint can be represented exactly as a float64.
+    base = 2**53
+    values = np.array([base + 2, base + 3, base + 1], dtype=np.int64)
+    low, high = MinMaxInterval().get_limits(values)
+    assert (int(low), int(high)) == (base + 1, base + 3)
+
+
+def test_strided_image_matches_python_extrema():
+    rng = np.random.default_rng(42)
+    image = rng.normal(size=(5, 17, 8))[:, ::-1, ::2]
+    pixels = list(image.flat)
+    assert MinMaxInterval().get_limits(image) == (min(pixels), max(pixels))
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        pytest.param([], id="empty-list"),
+        pytest.param(np.empty((3, 0)), id="empty-image"),
+        pytest.param([np.nan, np.nan], id="only-nan"),
+        pytest.param([np.inf, -np.inf], id="only-infinities"),
+        pytest.param([[np.nan, np.inf], [-np.inf, np.nan]], id="all-invalid-image"),
+    ],
+)
+def test_no_finite_pixels_raises(values):
+    with pytest.raises(ValueError):
+        MinMaxInterval().get_limits(values)

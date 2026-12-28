@@ -1,0 +1,46 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 9112,
+    "inputTokens": 7481,
+    "cachedInputTokens": 3221,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 1631,
+    "reasoningOutputTokens": 498
+  },
+  "seconds": 42.94,
+  "request": "Extend the tests for this function.\n\nastropy.visualization.MinMaxInterval.get_limits(values) returns the minimum and maximum of the image data for display scaling.\n\nExisting test_old.py (read only):\n\n```python\nfrom astropy.visualization import MinMaxInterval\n\n\ndef test_existing():\n    assert MinMaxInterval().get_limits([-20., 0., 10., 60.]) == (-20., 60.)\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.\n\n# Test a numerical result\n\n**When designing tests, with or without tools**\n\nTake one function and its existing tests. Skip what does not fit.\n\n1. State what must be true of the result and for which inputs.\n\n2. Which input could make the function go wrong? Check what the tests already cover.\n   Try a different kind of input. Choose values that expose a mistake, such as a\n   setting different from the default. Try zero and values just below, on and\n   just above a boundary. Decide what should happen for empty or missing data.\n   If an error is right, check that the call raises that error.\n\n3. Work out the expected number by hand. Try expressing the same input another way.\n   If two programs or versions agree, ask what they share. Check at least one\n   part of the result independently.\n\n4. How far off could the answer be and still pass? Start with noise-free data\n   where you know the exact answer. Allow for rounding in the calculation and\n   reference. For an expected zero, set the largest absolute error you would\n   ignore in your unit.\n\n5. Check the result in one direction. A round trip can hide two errors that cancel.\n\n6. Compare the number you use, even if the labels look right.\n\n**When you can run code**\n\n7. Run the test and look at the number. Did the comparison run? Would a failure\n   count? Check for skipped tests and expected failures.\n\n8. Draw inputs from the full range the function should accept. A run can miss\n   the error. Keep a failing input as a fixed example alongside the random draws.\n\n**In pytest**\n\nFor a purely relative limit use `pytest.approx(expected, rel=limit, abs=0)`.\nFor zero, give `abs` the largest error you would ignore in your unit.\n\nUse `pytest -ra -v`. Look for each test in the list. Check any SKIPPED test.\nAn expected failure (XFAIL) can leave the run green even with a wrong number.\nBy default pytest looks in `test_*.py` and `*_test.py` for functions starting\nwith `test`. Naming the file directly bypasses the file pattern.\n\n**In Hypothesis**\n\nKeep a failing input with `@example` alongside `@given` so it runs again\non another machine.\n",
+  "messages": [
+    [
+      "final_answer",
+      "Added 16 tests covering exact extrema, multidimensional arrays, non-finite values, numerical boundaries, and empty inputs.\n\nAll 17 tests passed, including the existing test. No skips or expected failures."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "test"
+  ],
+  "source_queries": [
+    1
+  ],
+  "verdicts": {
+    "test_new.py::test_exact_limits[constant]": "pass",
+    "test_new.py::test_exact_limits[negative-integers]": "pass",
+    "test_new.py::test_exact_limits[positive-image]": "pass",
+    "test_new.py::test_exact_limits[scalar]": "pass",
+    "test_new.py::test_exact_limits[single-zero]": "pass",
+    "test_new.py::test_finite_float_boundaries[1.7976931348623157e+308]": "pass",
+    "test_new.py::test_finite_float_boundaries[5e-324]": "pass",
+    "test_new.py::test_ignores_nonfinite_pixels_across_image": "pass",
+    "test_new.py::test_large_integers_keep_unit_precision": "pass",
+    "test_new.py::test_no_finite_pixels_raises[all-invalid-image]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[empty-image]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[empty-list]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[only-infinities]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[only-nan]": "pass",
+    "test_new.py::test_one_finite_pixel_sets_both_limits": "pass",
+    "test_new.py::test_strided_image_matches_python_extrema": "pass"
+  },
+  "review": {}
+}

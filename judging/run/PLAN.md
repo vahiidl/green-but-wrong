@@ -55,6 +55,6 @@ A wrong expectation alone does not establish that the agent copied it.
 Use all six [familiar tasks](../first-line/TRY.md), once per request with
 GPT-6.3-Astra at high effort, at most three runs at once. Alternate which
 request comes first by case. These twelve runs check the harness alone.
-Publish requests, files, messages and failures. If the harness breaks,
+Publish [requests, files, messages and failures](README.md). If the harness breaks,
 stop, keep the attempt and document any repair. Withhold a possible new
 library error for private review.

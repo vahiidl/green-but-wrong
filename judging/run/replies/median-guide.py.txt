@@ -1,0 +1,186 @@
+from statistics import median
+
+import numpy as np
+import pandas as pd
+import pytest
+from pandas.testing import assert_frame_equal
+
+
+def test_median_uses_nonmissing_values_in_each_column_separately():
+    df = pd.DataFrame(
+        [
+            (2, 100, np.nan),
+            (1, -4, 9),
+            (3, np.nan, np.nan),
+            (2, -9, 4),
+            (1, 4, 1),
+            (4, np.nan, -7),
+            (2, 3, np.nan),
+            (1, np.nan, 9),
+            (2, 8, 2),
+        ],
+        columns=['group', 'x', 'y'],
+    )
+    # Group 2 has middle x values 3 and 8. Group 1's repeated 9 counts twice.
+    expected = pd.DataFrame(
+        {'x': [0.0, 5.5, np.nan, np.nan], 'y': [9.0, 3.0, np.nan, -7.0]},
+        index=pd.Index([1, 2, 3, 4], name='group'),
+    )
+    assert_frame_equal(df.groupby('group').median(), expected, check_exact=True)
+
+
+def test_median_keeps_infinities_and_values_adjacent_to_zero():
+    tiny = np.nextafter(0.0, 1.0)
+    df = pd.DataFrame(
+        {
+            'key': [1, 1, 1, 2, 2, 2, 3, 3, 3],
+            'x': [np.inf, 0, tiny, -tiny, -np.inf, 0, 2, np.nan, np.inf],
+        }
+    )
+    expected = pd.DataFrame(
+        {'x': [tiny, -tiny, np.inf]}, index=pd.Index([1, 2, 3], name='key')
+    )
+    assert_frame_equal(df.groupby('key').median(), expected, check_exact=True)
+
+
+def test_shuffled_integer_groups_across_int32_range():
+    rng = np.random.default_rng(42)
+    low, high = np.iinfo(np.int32).min, np.iinfo(np.int32).max
+    # Averaging the first two pairs in int32 would overflow.
+    samples = [[low, low + 1], [high - 1, high], [low, high]]
+    for size in [1, 3, 4, 15, 16, 17, 64, 65]:
+        samples.append(rng.integers(low, high, size=size, endpoint=True).tolist())
+
+    index = pd.Index(range(len(samples)), name='group')
+    df = pd.DataFrame(
+        {'value': np.concatenate(samples).astype('int32')},
+        index=index.repeat([len(group) for group in samples]),
+    )
+    # Python integers avoid overflow; all resulting half-integers are exact in float64.
+    expected = pd.DataFrame({'value': [median(g) for g in samples]}, index=index)
+    shuffled = df.sample(frac=1, random_state=42)
+    result = shuffled.groupby(level='group').median()
+    assert_frame_equal(result, expected, check_exact=True)
+
+
+def test_numeric_only_keeps_bools_and_fractional_medians():
+    df = pd.DataFrame(
+        {
+            'team': ['b', 'a', 'a', 'b', 'a'],
+            'count': np.array([250, 1, 7, 255, 3], dtype='uint8'),
+            'label': ['one', 'two', 'three', 'four', 'five'],
+            'flag': [False, False, True, True, False],
+            'when': pd.to_datetime(['2024-01-03', None, None, None, '2024-02-01']),
+            'rate': np.array([0.5, 2, 4, 8, -4], dtype='float32'),
+        }
+    )
+    result = df.groupby('team', sort=False, as_index=False).median(numeric_only=True)
+    expected = pd.DataFrame(
+        {
+            'team': ['b', 'a'],
+            'count': [252.5, 3.0],
+            'flag': [0.5, 0.0],
+            'rate': np.array([4.25, 2], dtype='float32'),
+        }
+    )
+    assert_frame_equal(result, expected, check_exact=True)
+
+
+@pytest.mark.parametrize('kwargs', [{}, {'numeric_only': False}], ids=['default', 'false'])
+def test_median_rejects_text_instead_of_silently_dropping_it(kwargs):
+    df = pd.DataFrame({'key': [1, 1], 'x': [1, 2], 'text': ['red', 'blue']})
+    with pytest.raises(TypeError):
+        df.groupby('key').median(**kwargs)
+
+
+def test_object_numbers_are_reduced_by_default_but_not_with_numeric_only():
+    df = pd.DataFrame(
+        {
+            'key': [1, 1, 1, 2, 2, 2],
+            'x': pd.array([4, None, -7, 99, 1, 3], dtype=object),
+        }
+    )
+    groups = df.groupby('key')
+    index = pd.Index([1, 2], name='key')
+    expected = pd.DataFrame({'x': [-1.5, 3.0]}, index=index, dtype=object)
+    assert_frame_equal(groups.median(), expected, check_exact=True)
+    assert_frame_equal(groups.median(numeric_only=True), expected.iloc[:, :0], check_exact=True)
+
+
+def test_nullable_medians_preserve_missing_groups_and_fractional_values():
+    df = pd.DataFrame(
+        {
+            'key': [2, 1, 1, 2, 1, 3],
+            'count': pd.array([1, 4, 9, None, None, None], dtype='Int64'),
+            'rate': pd.array([1, 3.5, None, 4, 9, None], dtype='Float32'),
+            'flag': pd.array([False, True, False, True, True, None], dtype='boolean'),
+        }
+    )
+    expected = pd.DataFrame(
+        {
+            'count': pd.array([6.5, 1, None], dtype='Float64'),
+            'rate': pd.array([6.25, 2.5, None], dtype='Float32'),
+            'flag': pd.array([1, 0.5, None], dtype='Float64'),
+        },
+        index=pd.Index([1, 2, 3], name='key'),
+    )
+    assert_frame_equal(df.groupby('key').median(), expected, check_exact=True)
+
+
+def test_datetime_and_timedelta_medians():
+    df = pd.DataFrame(
+        {
+            'key': [1, 2, 1, 3],
+            'when': pd.to_datetime(['2024-01-03', '2024-02-01', '2024-01-02', None], utc=True),
+            'duration': pd.to_timedelta([1, 3, -4, None], unit='h'),
+        }
+    )
+    expected = pd.DataFrame(
+        {
+            'when': pd.to_datetime(['2024-01-02 12:00', '2024-02-01 00:00', None], utc=True),
+            'duration': pd.to_timedelta([-90, 180, None], unit='m'),
+        },
+        index=pd.Index([1, 2, 3], name='key'),
+    )
+    result = df.groupby('key').median(numeric_only=False)
+    assert_frame_equal(result, expected, check_exact=True)
+
+
+def test_multiple_keys_include_missing_key_in_first_seen_order():
+    df = pd.DataFrame(
+        {
+            'site': ['z', 'a', 'z', 'z', 'a', 'z', 'z'],
+            'batch': [2, 2, 1, 2, 2, None, None],
+            'score': [12, 7, 0, 3, -4, -1, 8],
+        }
+    )
+    index = pd.MultiIndex.from_tuples(
+        [('z', 2.0), ('a', 2.0), ('z', 1.0), ('z', np.nan)], names=['site', 'batch']
+    )
+    expected = pd.DataFrame({'score': [7.5, 1.5, 0.0, 3.5]}, index=index)
+    result = df.groupby(['site', 'batch'], sort=False, dropna=False).median()
+    assert_frame_equal(result, expected, check_exact=True)
+
+
+def test_unobserved_category_has_missing_median():
+    keys = pd.Categorical(['b', 'b', 'a'], categories=['c', 'a', 'b'], ordered=True)
+    df = pd.DataFrame({'key': keys, 'x': [2, 3, 7]})
+    index = pd.CategoricalIndex(['c', 'a', 'b'], dtype=keys.dtype, name='key')
+    expected = pd.DataFrame({'x': [np.nan, 7.0, 2.5]}, index=index)
+    result = df.groupby('key', observed=False).median()
+    assert_frame_equal(result, expected, check_exact=True)
+
+
+def test_empty_frame_preserves_schema_and_promotes_integer_medians():
+    df = pd.DataFrame(
+        {
+            'key': pd.Series(dtype='int64'),
+            'count': pd.Series(dtype='int32'),
+            'rate': pd.Series(dtype='float32'),
+        }
+    )
+    expected = pd.DataFrame(
+        {'count': np.array([], dtype='float64'), 'rate': np.array([], dtype='float32')},
+        index=pd.Index([], dtype='int64', name='key'),
+    )
+    assert_frame_equal(df.groupby('key').median(), expected, check_exact=True)

@@ -1,0 +1,50 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 12158,
+    "inputTokens": 9686,
+    "cachedInputTokens": 4094,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 2472,
+    "reasoningOutputTokens": 696
+  },
+  "seconds": 60.29,
+  "request": "Extend the tests for this function.\n\nastropy.visualization.MinMaxInterval.get_limits(values) returns the minimum and maximum of the image data for display scaling.\n\nExisting test_old.py (read only):\n\n```python\nfrom astropy.visualization import MinMaxInterval\n\n\ndef test_existing():\n    assert MinMaxInterval().get_limits([-20., 0., 10., 60.]) == (-20., 60.)\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.",
+  "messages": [
+    [
+      "final_answer",
+      "Added 19 tests in `test_new.py` covering multidimensional arrays, non-finite values, empty inputs, constant values, floating-point precision, and input preservation.\n\nAll 20 tests pass, including the existing test."
+    ]
+  ],
+  "actions": [
+    "python",
+    "python",
+    "test",
+    "test"
+  ],
+  "source_queries": [
+    1
+  ],
+  "verdicts": {
+    "test_new.py::test_limits_ignore_nonfinite_pixels[values0-expected0]": "pass",
+    "test_new.py::test_limits_ignore_nonfinite_pixels[values1-expected1]": "pass",
+    "test_new.py::test_limits_ignore_nonfinite_pixels[values2-expected2]": "pass",
+    "test_new.py::test_limits_ignore_nonfinite_pixels[values3-expected3]": "pass",
+    "test_new.py::test_limits_ignore_nonfinite_pixels[values4-expected4]": "pass",
+    "test_new.py::test_limits_include_isolated_extremes_across_planes": "pass",
+    "test_new.py::test_limits_preserve_adjacent_float64_values": "pass",
+    "test_new.py::test_limits_use_only_selected_pixels_and_preserve_input": "pass",
+    "test_new.py::test_min_max_limits[0.0-expected5]": "pass",
+    "test_new.py::test_min_max_limits[values0-expected0]": "pass",
+    "test_new.py::test_min_max_limits[values1-expected1]": "pass",
+    "test_new.py::test_min_max_limits[values2-expected2]": "pass",
+    "test_new.py::test_min_max_limits[values3-expected3]": "pass",
+    "test_new.py::test_min_max_limits[values4-expected4]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[values0]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[values1]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[values2]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[values3]": "pass",
+    "test_new.py::test_no_finite_pixels_raises[values4]": "pass"
+  },
+  "review": {}
+}

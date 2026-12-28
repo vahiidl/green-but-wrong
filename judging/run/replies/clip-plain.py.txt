@@ -1,0 +1,82 @@
+import numpy as np
+import pytest
+from astropy.visualization import LinearStretch
+
+
+def test_default_clips_input_before_applying_stretch():
+    stretch = LinearStretch(slope=2.5, intercept=-0.5)
+    values = [[-np.inf, -1.0, 0.0], [0.5, 1.0, 1.5], [np.inf, 0.25, np.nan]]
+    # The transformed endpoints are outside [0, 1] and must not be clipped.
+    expected = [[-0.5, -0.5, -0.5], [0.75, 2.0, 2.0], [2.0, 0.125, np.nan]]
+    np.testing.assert_allclose(stretch(values), expected)
+
+
+@pytest.mark.parametrize(
+    'kwargs, expected',
+    [
+        ({}, [-2.0, 0.25, 1.5]),
+        ({'slope': 0.5}, [-1.0, 0.125, 0.75]),
+        ({'intercept': -0.25}, [-2.25, 0.0, 1.25]),
+        ({'slope': 0, 'intercept': 0.75}, [0.75, 0.75, 0.75]),
+        ({'slope': 2, 'intercept': 1}, [-3.0, 1.5, 4.0]),
+    ],
+)
+def test_unclipped_stretch_returns_independent_array(kwargs, expected):
+    values = np.array([-2.0, 0.25, 1.5])
+    original = values.copy()
+    result = LinearStretch(**kwargs)(values, clip=False)
+    np.testing.assert_allclose(result, expected)
+    np.testing.assert_array_equal(values, original)
+    assert not np.shares_memory(result, values)
+
+
+@pytest.mark.parametrize('clip', [True, False])
+@pytest.mark.parametrize('inplace', [True, False])
+def test_image_stretch(clip, inplace):
+    image = np.array([[-1.0, 0.0, 0.25], [0.5, 1.0, 2.0]], dtype=np.float32)
+    original = image.copy()
+    expected = -2.5 * (np.clip(image, 0, 1) if clip else image) + 1.25
+    result = LinearStretch(-2.5, 1.25)(image, clip=clip, out=image if inplace else None)
+    np.testing.assert_allclose(result, expected)
+    if inplace:
+        assert result is image
+    else:
+        np.testing.assert_array_equal(image, original)
+        assert not np.shares_memory(result, image)
+
+
+@pytest.mark.parametrize('clip', [True, False])
+@pytest.mark.parametrize('slope, intercept', [(1, 0), (-2.5, 1.25)])
+def test_noncontiguous_output(clip, slope, intercept):
+    image = np.array([[-0.5, 0.25, 0.75], [0.0, 1.0, 2.0]])
+    original = image.copy()
+    buffer = np.full((2, 6), np.nan)
+    out = buffer[:, ::2]
+    result = LinearStretch(slope, intercept)(image, clip=clip, out=out)
+    assert result is out
+    inputs = np.clip(original, 0, 1) if clip else original
+    np.testing.assert_allclose(out, slope * inputs + intercept)
+    np.testing.assert_array_equal(image, original)
+    assert np.isnan(buffer[:, 1::2]).all()
+
+
+@pytest.mark.parametrize('clip', [True, False])
+def test_fractional_stretch_integer_input_float_output(clip):
+    values = np.array([-2, 0, 1, 3], dtype=np.int16)
+    out = np.full(values.shape, np.nan, dtype=np.float32)
+    result = LinearStretch(0.5, 0.25)(values, clip=clip, out=out)
+    assert result is out
+    expected = [0.25, 0.25, 0.75, 0.75] if clip else [-0.75, 0.25, 0.75, 1.75]
+    np.testing.assert_allclose(out, expected)
+    np.testing.assert_array_equal(values, [-2, 0, 1, 3])
+
+
+def test_inverse_round_trip():
+    stretch = LinearStretch(slope=-2.0, intercept=0.75)
+    inverse = stretch.inverse
+    assert isinstance(inverse, LinearStretch)
+    assert inverse.slope == -0.5
+    assert inverse.intercept == 0.375
+    values = np.array([-1.0, 0.0, 0.25, 1.0, 2.0])
+    transformed = stretch(values, clip=False)
+    np.testing.assert_allclose(inverse(transformed, clip=False), values)

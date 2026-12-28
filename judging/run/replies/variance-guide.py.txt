@@ -1,0 +1,142 @@
+"""For n observed values, divide squared deviations by n - ddof.
+Empty windows, insufficient observations and nonpositive divisors give NaN.
+"""
+
+from itertools import combinations
+from math import nan
+from random import Random
+
+import pandas as pd
+import pytest
+
+
+@pytest.mark.parametrize(
+    "ddof, expected",
+    [
+        (-1, [nan, 0, 2 / 3, 26 / 4, 12.5 / 3, 6, 0, 0, nan, 0, 0, 0]),
+        (0, [nan, 0, 1, 26 / 3, 6.25, 9, 0, 0, nan, 0, 0, 0]),
+        (1, [nan, nan, 2, 13, 12.5, 18, nan, nan, nan, nan, 0, 0]),
+        (2, [nan, nan, nan, 26, nan, nan, nan, nan, nan, nan, nan, 0]),
+        (3, [nan] * 12),
+        (4, [nan] * 12),
+    ],
+)
+def test_ddof_uses_observed_count(ddof, expected):
+    # [2, 4, 9] has mean 5 and squared deviations summing to 9 + 1 + 16.
+    # After 2 leaves, [4, 9, NaN] has only two observations and sum 12.5.
+    s = pd.Series([nan, 2, 4, 9, nan, 3, nan, nan, nan, 7, 7, 7])
+    result = s.rolling(3, min_periods=0).var(ddof=ddof)
+    assert result.tolist() == pytest.approx(expected, rel=1e-14, abs=0, nan_ok=True)
+
+
+@pytest.mark.parametrize(
+    "minimum, expected",
+    [(None, [nan] * 5 + [14]), (2, [nan, 1, 1, 6.25, 9, 14])],
+)
+def test_min_periods_with_nullable_integers(minimum, expected):
+    s = pd.Series(
+        [1, 3, pd.NA, -2, 4, 7], dtype="Int64",
+        index=[5, 2, 2, 9, 1, 0], name="reading",
+    )
+    result = s.rolling(3, min_periods=minimum).var(ddof=0)
+    expected = pd.Series(expected, index=s.index, name=s.name)
+    pd.testing.assert_series_equal(result, expected, check_exact=True)
+
+
+@pytest.mark.parametrize(
+    "window, ddof, expected",
+    [(0, 0, [nan] * 3), (1, 0, [0.0] * 3), (1, 1, [nan] * 3), (4, 0, [nan] * 3)],
+)
+def test_window_boundaries(window, ddof, expected):
+    result = pd.Series([-1.5, 0, 3.5]).rolling(window).var(ddof=ddof)
+    pd.testing.assert_series_equal(result, pd.Series(expected), check_exact=True)
+
+
+def test_empty_series():
+    s = pd.Series([], dtype="int64", name="empty")
+    pd.testing.assert_series_equal(s.rolling(2).var(), s.astype(float))
+
+
+def test_negative_window_rejected():
+    with pytest.raises(ValueError, match="window"):
+        pd.Series([1, 2]).rolling(-1).var()
+
+
+@pytest.mark.parametrize("scale", [1e-100, 1.0, 1e100])
+def test_variance_scales_quadratically(scale):
+    s = pd.Series([-2, 0, 2, 2, 2, -4]) * scale
+    expected = [v * scale**2 for v in [nan, nan, 4, 4 / 3, 0, 12]]
+    # Absolute slack would let zero pass for the smallest nonzero variances.
+    assert s.rolling(3).var().tolist() == pytest.approx(
+        expected, rel=1e-14, abs=0, nan_ok=True
+    )
+
+
+@pytest.mark.parametrize("offset", [0, 2**48, -(2**48)])
+def test_small_spread_at_large_offset(offset):
+    s = pd.Series([offset + i / 4 for i in range(8)])
+    # Every window has deviations (-3, -1, 1, 3) / 8.
+    expected = [nan] * 3 + [5 / 48] * 5
+    assert s.rolling(4).var().tolist() == pytest.approx(
+        expected, rel=1e-14, abs=0, nan_ok=True
+    )
+
+
+def test_centered_window_returns_to_zero_after_spike():
+    s = pd.Series([0.1] * 5 + [0.3] + [0.1] * 5)
+    # The four windows containing the spike have mean 0.15 and variance 0.01.
+    expected = [nan, nan, 0, 0] + [0.01] * 4 + [0, 0, nan]
+    result = s.rolling(4, center=True).var()
+    assert result.tolist() == pytest.approx(expected, rel=1e-14, abs=0, nan_ok=True)
+
+
+def test_constant_observations_after_outlier_with_missing_value():
+    s = pd.Series([1e16, 0.1, 0.1, nan, 0.1, 0.1, 0.1])
+    result = s.rolling(3, min_periods=2).var()
+    expected = [nan, 5e31, 1e32 / 3, 0, 0, 0, 0]
+    assert result.tolist() == pytest.approx(expected, rel=1e-14, abs=0, nan_ok=True)
+
+
+def test_large_negative_outlier_leaves_nonconstant_window():
+    outlier = -3 * 2**40
+    s = pd.Series([outlier, 0, 0, 3, -3, 6, 6, 6])
+    expected = pd.Series([nan, nan, outlier**2 / 3, 3, 9, 21, 27, 0])
+    pd.testing.assert_series_equal(s.rolling(3).var(), expected, check_exact=True)
+
+
+def test_disjoint_windows_reset_after_outlier():
+    s = pd.Series([1e16, 1, 2, 4, 6, 8, 10])
+    # With overlapping windows pandas 2.3.3 gives a negative value for
+    # s.rolling(3).var().iloc[3]. Here the disjoint window must start fresh.
+    result = s.rolling(3, step=3, min_periods=1).var()
+    expected = pd.Series([nan, 7 / 3, 4], index=s.index[::3])
+    pd.testing.assert_series_equal(result, expected, rtol=1e-14, atol=0)
+
+
+def test_time_window_excludes_left_boundary_and_resets_after_gap():
+    times = pd.to_datetime([0, 1, 2, 4, 8, 8, 9], unit="D")
+    s = pd.Series([1, 3, 5, 9, -4, -4, 2], index=times)
+    # At day 4 the window is (1, 4], so just 5 and 9 contribute.
+    expected = pd.Series([nan, 2, 4, 8, nan, 0, 12], index=times)
+    pd.testing.assert_series_equal(s.rolling("3D").var(), expected, check_exact=True)
+
+
+@pytest.mark.parametrize("width, minimum, ddof", [(2, 1, 0), (5, 3, 1), (9, 2, 3)])
+def test_random_windows_against_pairwise_distances(width, minimum, ddof):
+    rng = Random(137)
+    values = [None if rng.random() < 0.2 else rng.randrange(-100, 101) for _ in range(80)]
+    expected = []
+    for stop in range(1, len(values) + 1):
+        window = values[max(0, stop - width):stop]
+        observed = [x for x in window if x is not None]
+        n = len(observed)
+        if n < minimum or n <= ddof:
+            expected.append(nan)
+            continue
+        # Sum of squared pairwise differences is n times the centered sum
+        # of squares. All arithmetic before the final division is exact.
+        total = sum((x - y) ** 2 for x, y in combinations(observed, 2))
+        expected.append(total / (n * (n - ddof)))
+
+    result = pd.Series(values).rolling(width, min_periods=minimum).var(ddof=ddof)
+    assert result.tolist() == pytest.approx(expected, rel=1e-12, abs=0, nan_ok=True)

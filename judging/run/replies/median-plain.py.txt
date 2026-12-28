@@ -1,0 +1,191 @@
+import numpy as np
+import pandas as pd
+import pytest
+from pandas.testing import assert_frame_equal
+
+
+def test_median_uses_nonmissing_values_per_group_and_column():
+    df = pd.DataFrame({
+        'key': ['b', 'a', 'b', 'c', 'a', 'b', 'a', 'd', 'a', 'b', 'a'],
+        'x': [90, 8, -4, -7, np.nan, -4, 101, np.nan, -6, np.nan, 3],
+        'y': [1, np.nan, 6, np.nan, 9, 100, np.nan, np.nan, 0, 7, 2],
+        'empty': np.nan,
+    })
+    original = df.copy()
+    expected = pd.DataFrame({
+        'x': [5.5, -4.0, -7.0, np.nan],
+        'y': [2.0, 6.5, np.nan, np.nan],
+        'empty': np.nan,
+    }, index=pd.Index(['a', 'b', 'c', 'd'], name='key'))
+    assert_frame_equal(df.groupby('key').median(), expected)
+    assert_frame_equal(df, original)
+
+
+def test_numeric_only_keeps_boolean_and_numeric_dtypes():
+    df = pd.DataFrame({
+        'key': [2, 1, 1, 2, 1],
+        'flag': [True, False, True, False, False],
+        'label': list('abcde'),
+        'count': np.array([254, 1, 9, 255, 7], dtype='uint8'),
+        'date': pd.date_range('2024-01-01', periods=5),
+        'value': np.array([-3.5, 1, np.nan, 2, 4], dtype='float32'),
+    })
+    expected = pd.DataFrame({
+        'flag': [0.0, 0.5],
+        'count': [7.0, 254.5],
+        'value': np.array([2.5, -0.75], dtype='float32'),
+    }, index=pd.Index([1, 2], name='key'))
+    assert_frame_equal(df.groupby('key').median(numeric_only=True), expected)
+    numeric = df.drop(columns=['label', 'date'])
+    assert_frame_equal(numeric.groupby('key').median(), expected)
+
+
+@pytest.mark.parametrize('dtype', ['object', 'string', 'category'])
+def test_unsupported_columns_are_not_silently_discarded(dtype):
+    df = pd.DataFrame({
+        'key': ['b', 'a', 'a'],
+        'text': pd.array(['red', 'green', 'blue'], dtype=dtype),
+        'n': [1, 3, 5],
+    })
+    with pytest.raises(TypeError, match='median'):
+        df.groupby('key').median()
+    with pytest.raises(TypeError, match='median'):
+        df.groupby('key').median(numeric_only=False)
+
+    result = df.groupby('key')[['text']].median(numeric_only=True)
+    expected = pd.DataFrame(index=pd.Index(['a', 'b'], name='key'), columns=[])
+    assert_frame_equal(result, expected)
+
+
+def test_object_numbers_with_missing_values():
+    df = pd.DataFrame({
+        'key': [1, 1, 1, 2, 2, 2],
+        'value': pd.array([5, 2, None, 11, 0, 1], dtype=object),
+    })
+    expected = pd.DataFrame(
+        {'value': pd.array([3.5, 1.0], dtype=object)},
+        index=pd.Index([1, 2], name='key'),
+    )
+    assert_frame_equal(df.groupby('key').median(), expected)
+
+
+@pytest.mark.parametrize('numeric_only', [False, True])
+def test_nullable_values_and_all_missing_group(numeric_only):
+    df = pd.DataFrame({
+        'g': [2, 1, 2, 1, 1, 2, 3, 3],
+        'i': pd.array([1, 4, 4, 40, 9, None, None, None], dtype='Int64'),
+        'f': pd.array([None, 1.25, 8, None, 2.25, 4, None, None], dtype='Float32'),
+        'b': pd.array([False, True, None, True, False, True, None, None], dtype='boolean'),
+    })
+    expected = pd.DataFrame({
+        'i': pd.array([9.0, 2.5, pd.NA], dtype='Float64'),
+        'f': pd.array([1.75, 6.0, pd.NA], dtype='Float32'),
+        'b': pd.array([1.0, 0.5, pd.NA], dtype='Float64'),
+    }, index=pd.Index([1, 2, 3], name='g'))
+    assert_frame_equal(df.groupby('g').median(numeric_only=numeric_only), expected)
+
+
+def test_datetime_and_timedelta_medians_preserve_types():
+    df = pd.DataFrame({
+        'key': [1, 1, 1, 2, 2, 3, 3],
+        'when': pd.to_datetime(['2024-01-15', '2024-01-04', '2024-01-02',
+                                '2024-02-02', '2024-02-05', None, None], utc=True),
+        'elapsed': pd.to_timedelta([9, -2, 0, -6, 9, None, None], unit='h'),
+    })
+    expected = pd.DataFrame({
+        'when': [pd.Timestamp('2024-01-04', tz='UTC'),
+                 pd.Timestamp('2024-02-03 12:00', tz='UTC'), pd.NaT],
+        'elapsed': [pd.Timedelta(0), pd.Timedelta(minutes=90), pd.NaT],
+    }, index=pd.Index([1, 2, 3], name='key'))
+    assert_frame_equal(df.groupby('key').median(), expected)
+
+
+@pytest.mark.parametrize('as_index', [True, False])
+def test_multiple_keys_and_selected_column_order(as_index):
+    df = pd.DataFrame({
+        'a': ['b', 'a', 'a', 'b', 'b', 'b', 'a'],
+        'b': [2, 1, 2, 2, 1, 2, 2],
+        'x': [4, 2, 3, 88, 0, -1, 6],
+        'y': [1, 1, 1, 4, 6, 9, 10],
+        'ignored': 'text',
+    })
+    grouped = df.groupby(['a', 'b'], sort=False, as_index=as_index)
+    expected = pd.DataFrame({
+        'a': ['b', 'a', 'a', 'b'], 'b': [2, 1, 2, 1],
+        'y': [4.0, 1.0, 5.5, 6.0], 'x': [4.0, 2.0, 4.5, 0.0],
+    })
+    if as_index:
+        expected = expected.set_index(['a', 'b'])
+    assert_frame_equal(grouped[['y', 'x']].median(), expected)
+
+
+def test_missing_group_keys_are_distinct_from_missing_values():
+    df = pd.DataFrame({
+        'key': [np.nan, 2, 1, np.nan, 2, np.nan],
+        'value': [8, np.nan, 5, np.nan, 3, -1],
+    })
+    expected = pd.DataFrame(
+        {'value': [5.0, 3.0, 3.5]}, index=pd.Index([1.0, 2.0, np.nan], name='key')
+    )
+    assert_frame_equal(df.groupby('key').median(), expected.iloc[:2])
+    assert_frame_equal(df.groupby('key', dropna=False).median(), expected)
+
+
+@pytest.mark.parametrize('observed', [False, True])
+def test_ordered_categorical_with_unused_group(observed):
+    dtype = pd.CategoricalDtype(['unused', 'b', 'a'], ordered=True)
+    df = pd.DataFrame({
+        'key': pd.Categorical(['a', 'b', 'a', 'b'], dtype=dtype),
+        'value': [3, 6, 8, 2],
+    })
+    index = pd.CategoricalIndex(dtype.categories, dtype=dtype, name='key')
+    expected = pd.DataFrame({'value': [np.nan, 4.0, 5.5]}, index=index)
+    if observed:
+        expected = expected.iloc[1:]
+    assert_frame_equal(df.groupby('key', observed=observed).median(), expected)
+
+
+def test_empty_input_preserves_schema_and_promotes_integers():
+    df = pd.DataFrame({
+        'key': pd.Series(dtype='int64'),
+        'i': pd.Series(dtype='int64'),
+        'f': pd.Series(dtype='float32'),
+    })
+    expected = df.set_index('key').astype({'i': 'float64'})
+    assert_frame_equal(df.groupby('key').median(), expected)
+
+
+def test_duplicate_column_names_grouped_by_index_level():
+    index = pd.MultiIndex.from_tuples(
+        [('a', 1), ('b', 1), ('a', 2)], names=['group', 'row']
+    )
+    columns = pd.Index(['x', 'x'], name='measurement')
+    df = pd.DataFrame([[2, 8], [5, 9], [3, 0]], index=index, columns=columns)
+    expected = pd.DataFrame(
+        [[2.5, 4.0], [5.0, 9.0]], columns=columns,
+        index=pd.Index(['a', 'b'], name='group'),
+    )
+    assert_frame_equal(df.groupby(level='group').median(), expected)
+
+
+def test_external_series_aligns_by_index_and_preserves_attrs():
+    df = pd.DataFrame({'x': [1, 21, 4, 9, 3]}, index=list('abcde'))
+    df.attrs['units'] = {'x': 'kg'}
+    keys = pd.Series(['z', 'b', 'b', 'z'], index=list('ceda'), name='partition')
+    expected = pd.DataFrame(
+        {'x': [6.0, 2.5]}, index=pd.Index(['b', 'z'], name='partition')
+    )
+    result = df.groupby(keys).median()
+    assert_frame_equal(result, expected)
+    assert result.attrs == {'units': {'x': 'kg'}}
+
+
+def test_infinities_are_not_missing():
+    df = pd.DataFrame({
+        'key': [1, 1, 1, 2, 2, 3, 3],
+        'x': [np.inf, 1, 9, -np.inf, 3, 4, np.inf],
+    })
+    expected = pd.DataFrame(
+        {'x': [9.0, -np.inf, np.inf]}, index=pd.Index([1, 2, 3], name='key')
+    )
+    assert_frame_equal(df.groupby('key').median(), expected)
