@@ -4,6 +4,11 @@ Take one function and its tests, and answer each question for them. Skip what
 does not fit. The answers below come from real cases, and **this checklist is
 [not shown to help](README.md#does-advice-help-to-find-such-errors)**.
 
+**Using a coding agent?** Copy the [short instructions](docs/test-instructions.md)
+into the appropriate file at the project root. Keep existing instructions.
+Use [`AGENTS.md` for Codex](https://developers.openai.com/codex/guides/agents-md/)
+or [`CLAUDE.md` for Claude Code](https://code.claude.com/docs/en/memory).
+
 Each project name opens a small test of that case. You do not have to run it.
 The groups say [what happened to the wrong number](reasons/RESULT.md), most frequent first.
 
