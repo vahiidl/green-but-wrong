@@ -16,8 +16,8 @@ sizes: 1 2 3 4
 each errors: 1.0 | 2.0 | 3.0
 result: error([0.0] * {n}, {errors}, sample_weight=[1.0] * {n})
 reference: error([0.0] * {n}, {errors})
-rtol: 1e-9
-tolerance reason: Small integers and their midpoints are exact in binary. The one part per billion allowance for weight normalization is far smaller than a half-step.
+rtol: 0
+tolerance reason: Equal whole weights select the same middle values. The midpoints here are exact in binary. A relative allowance of 1e-9 could accept the lower of two errors one unit apart near a billion.
 example: Two equally weighted errors | error([0.0, 0.0], [1.0, 2.0], sample_weight=[1.0, 1.0]) | 1.5
 example source: The sorted absolute errors are 1 and 2. Their median is (1 + 2)/2 = 1.5.
 show: errors {errors}

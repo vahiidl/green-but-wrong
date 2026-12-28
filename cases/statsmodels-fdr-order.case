@@ -16,10 +16,10 @@ example source: Neither sorted p-value (0.1, 0.5) passes the first-stage thresho
 sizes: 2 3 4
 each p: 0.001 | 0.1 | 0.5
 distinct p: 2
-result: adjusted({p})[0]
-reference: adjusted({p}[::-1])[-1]
+result: int(len(values := adjusted({p})) == {n} and list(values) == list(adjusted({p}[::-1])[::-1]))
+reference: 1
 tolerance reason: Sorting gives the same arithmetic in both orders. No relative allowance is needed.
 rtol: 0
-show: raw p-values {p}, tracking the first hypothesis
-show result: adjusted p-value in original order
-show reference: adjusted p-value in reverse order
+show: raw p-values {p}
+show result: every adjusted p-value follows its hypothesis (1 for yes)
+show reference: required agreement

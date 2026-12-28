@@ -18,10 +18,10 @@ example source: Truncating 1.5 and 2.5 gives 1 and 2. Their product is 2.
 sizes: 2 3
 each factors: 1.0 | 1.5 | 2.5
 one chunk: 1 | 2
-result: da.cumprod(da.from_array(np.array({factors}), chunks={chunk}), dtype=np.int64).compute()[-1]
-reference: np.cumprod({factors}, dtype=np.int64)[-1]
+result: int(da.cumprod(da.from_array(np.array({factors}), chunks={chunk}), dtype=np.int64).compute().tolist() == np.cumprod({factors}, dtype=np.int64).tolist())
+reference: 1
 tolerance reason: All factors are exactly representable and the integer products fit in int64. No relative error is needed.
 rtol: 0
 show: factors {factors}, chunk size {chunk}
-show result: last cumulative product from Dask
-show reference: last cumulative product from NumPy
+show result: all cumulative products agree with NumPy in order (1 for yes)
+show reference: required agreement

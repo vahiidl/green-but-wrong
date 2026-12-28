@@ -21,8 +21,8 @@ one length: 5 | 20 | 60 | 80 | 90 | 100 | 110 | 119 | 120
 result: AvgIpc(Chem.MolFromSmiles("C" * {length}))
 reference: entropy(counts({length}))
 rtol: 0
-atol: 0.001
-tolerance reason: RDKit's testIpc already allows an absolute difference of 0.001 bits on the average. Keep that allowance and change the chain length.
+atol: 1e-8
+tolerance reason: Empirical allowance in bits. Across all 119 lengths the repaired values differed by less than 3e-13 bits here. Leave room for rounding on other machines. The old 0.001 bits missed a gap above 2e-6 at length 80.
 show: {length} carbon atoms
 show result: AvgIpc
 show reference: entropy from disjoint pairs
