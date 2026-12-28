@@ -1,17 +1,11 @@
 # Would you trust the expected result?
 
-Two AI readers tried the draft on twelve predictions from earlier trials.
-**Both left the same six predictions open.** We deliberately included
-six predictions on which the original judges disagreed. Four of those
-remained open. The [key](key.md#what-the-text-can-settle) shows both
-readings. Save it for last if you want to try the exercise.
-
-The tests cover statistics, image coordinates and climate science. Each
+Judge twelve predictions from earlier trials in statistics, image coordinates and climate science. Each
 has a short manual, input, prediction and the writer’s reason for the
 calculation. A calculator is enough.
 
 1. Download [packet.html](packet.html) using **Download raw file** on
-   GitHub. Open the saved file in a browser. It works offline.
+   GitHub. Open it offline. Cover each prediction while doing your sums.
 2. Print all six pages on A4 at 100% with browser headers and footers off,
    or read on screen and fill in [form.csv](form.csv). The instructions
    and three examples are on page one. The paper form is on page six.
@@ -23,6 +17,10 @@ calculation. A calculator is enough.
 **Practice only.** As of 27 December 2026 no person had tried this packet.
 
 ## After recording your votes
+
+Two AI readers tried the draft. **Both left the same six predictions open.**
+We included six on which the original judges disagreed. Four remained open.
+The [key](key.md#what-the-text-can-settle) shows both readings.
 
 Open the [key](key.md) to compare calculations and the
 [selection rule](selection.md) used in this exercise. The [draft trial](../advice/PLAN.md)

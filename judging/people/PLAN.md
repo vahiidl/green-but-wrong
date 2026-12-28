@@ -11,7 +11,7 @@ Separately, two research groups try the instructions on a real change each.
 Compare the two [advice texts](../run/PLAN.md) by confirmed catches
 across all scheduled test files, including verified expected failures. Use the one with more catches.
 If tied, use the one with fewer confirmed wrong rejections. If still
-tied, use ours. Plain stays the comparison even if it did best.
+tied, use ours. Keep the plain request as the comparison even if it did best.
 If the [model comparison](../advice/PLAN.md) showed no gain or left
 the verdict open, say so and run the pilot with the same choice.
 Count one wrong rejection per file with a confirmed false alarm.
@@ -30,7 +30,7 @@ People may skip tasks or stop. Record incomplete recruitment.
 If no [independent engineer](../advice/PLAN.md#check-the-authors-judgements)
 is available by registration, declare this before the runs and invite
 twelve people instead. Everyone starts plain. For the second block,
-randomly assign six the chosen text and six to continue plain.
+randomly choose six to use the advice. The other six continue without it.
 Only in this fallback, calculate each person’s change in catch share
 (second block minus first). Report the difference in mean changes
 (advice minus plain) with the [pooled 95% interval](../power/PLAN.md#people)

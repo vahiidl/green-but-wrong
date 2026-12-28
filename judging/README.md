@@ -1,13 +1,12 @@
 # What the trials showed
 
-- [Write and run tests](run/). On 26 faulty functions, 56 of 63 early runs ended green, 29 without a warning. An expected failure can expose an error and still leave a run green. Counting those too, the matched comparison gave 15 catches in 44 plain runs and 30 in 44 later runs with instructions.
+- [Write and run tests](run/). Across 26 faulty functions, 56 of 63 early runs passed, 29 without a warning in the reply. Where both models finished both requests, tests caught errors in 15 of 44 plain runs and 30 of 44 later runs with instructions. This includes verified expected failures.
 - [Suggest inputs](first-line/). Asking which input could go wrong exposed two fewer errors with GPT and the same number with Claude.
-- [Judge warnings](RESULT.md). Adding a rule and a worked answer changed accuracy from 85.4% to 83.3%.
+- [Judge warnings](RESULT.md). With a rule and a worked answer, agreement with our labels fell from 85.4% to 83.3%.
 
-The first was a rehearsal. We ran the plain requests first and knew many
-errors when writing the instructions, so the difference does not prove
-the instructions helped. Neither earlier trial showed a clear benefit
-from advice. See the [input](first-line/answers/) and [warning](raw/) replies.
+We wrote the instructions knowing many of the errors. We tried them
+after the plain requests, so we can’t tell whether they helped.
+Neither earlier trial showed a clear benefit from advice. See the [input](first-line/answers/) and [warning](raw/) replies.
 Some follow-ups publish only parsed or redacted answers.
 
 [Try your own advice](first-line/TRY.md) on six familiar cases, or
@@ -43,8 +42,8 @@ It checks the archived requests and replies offline. For the tests run
 Two AI agents [selected the warnings](warnings/README.md). The original
 text commit in the manifest is unavailable in a public clone. Without
 their final paragraphs, [the public copies](https://github.com/vahiidl/green-but-wrong/tree/2cb394e4764a4215a677ff36227462762b2abd73/judging/texts)
-reproduce all 96 request hashes. They appeared **after** the answers.
-The hashes verify content but cannot establish timing or blinding.
+match all 96 request hashes. We published those copies **after** the answers.
+The hashes verify the text. They cannot establish timing or blinding.
 
 <details>
 <summary>How the warning sessions ran</summary>

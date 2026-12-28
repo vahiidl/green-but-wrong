@@ -8,10 +8,10 @@ failed our [limits](PLAN.md). Three xclim answers could not run, and
 the readers disagreed too often on xclim and xarray. They ended up
 judging input format as well as mathematics.
 
-Read the **Both** column for catches. **AB** means the expectation rejected the
+**Both** counts catches meeting AB and C. **AB** means the expectation rejected the
 affected result and accepted the repair for that error. **C** means both
 independent AI readers accepted the reasoning and input without seeing
-the model, prompt or runs. Agreement includes two no votes.
+the model, prompt or runs. **Agreed** includes two no votes.
 The last two columns overlap the first four.
 
 | Repair | AB only | C only | Both | Neither | Agreed | Could not run |

@@ -1,13 +1,13 @@
 # Do agents write tests that catch more errors with our instructions?
 
-**Draft of 28 December 2026.** On up to 24 fresh errors, two models
-[write and run tests](../run/PLAN.md). Only our complete instructions
-against a plain request decide the result. A third request includes
+**Draft of 28 December 2026.** Two models will [write and run tests](../run/PLAN.md)
+for up to 24 fresh errors. Only the comparison between our complete
+instructions and a plain request decides the result. A third request includes
 existing guidance from rseng-testing. We report it separately.
 
-A file catches once if a new assertion fails because of the recorded
-error and passes after the fix. We include verified expected failures.
-Those can leave a test run green. A warning alone earns no catch.
+We count a file once if a new assertion fails for the recorded error
+and passes after the fix. For expected failures we check again without
+the mark. The original run can stay green. A warning alone earns no catch.
 
 We compare the two catch rates within each case. A gain needs both
 a 95% interval above zero and a check that groups cases by project.
@@ -34,9 +34,9 @@ words helped or separate content from length. Agents may remember fixes.
    Time a practice review on old cases. Fix the case count and
    [review capacity](../review/#how-much-time-would-a-field-expert-need)
    before selection. Reduce the count if needed. If no engineer is
-   available by registration, declare that there will be no independent
+   available at registration, announce that we’ll skip the independent
    audit and use the [larger pilot](../people/PLAN.md#fallback). Decide
-   this before seeing any new results.
+   before seeing results.
 3. Save the exact requests, system messages, model snapshots, reasoning
    and sampling settings, tool versions, time and output limits, parser,
    review examples and analysis. Name any unsupported settings.
@@ -65,8 +65,8 @@ words helped or separate content from length. Agents may remember fixes.
    overlap and earliest public evidence before seeing results. Publish
    counts and hashes covering the ordered cases, projects, tasks, input
    domains, pins, controls and adapters. Check [detection rates](../power/)
-   with the actual group sizes. Fewer than six independent groups
-   preclude a positive verdict.
+   with the actual group sizes. We need at least six independent groups
+   to show a gain.
 5. Check the original test and a nearby ordinary input pass on both
    versions. The known error must fail before repair and pass after it.
    Before collection repair a failed control and retest, or exclude
@@ -97,7 +97,7 @@ deciding pair would add 96 files to review.
    no votes reject it. A split or open vote leaves it open. Keep original
    votes and reasons. Score a file with any confirmed catch as one,
    otherwise as open if any candidate remains open, otherwise zero.
-4. After collection starts never replace a case. If a control fails,
+4. Never replace a case once collection starts. If a control fails,
    rebuild once and repeat. If it fails again, publish partial results
    without a conclusion. Do the same for lost records, an unusable
    version, a broken rule or fewer than two cases. A recorded refusal
@@ -128,17 +128,17 @@ the deciding comparison independently.
    after a withdrawal.
    Recompute file scores. Report gaps, decisions and changes.
 
-In [practice](../run/audit.md#what-the-reader-found), the same fix
-could affect several units or fields. Specify which count before collection.
+In [practice](../run/audit.md#what-the-reader-found), a fix could
+affect several units or fields. Define which ones count before collection.
 Reopen decisions that depend on the disputed condition, including rejections.
 The draw can miss another error in the same file. Keep the field experts’
 separate sample of acceptances and rejections.
 
 ## Use the expert’s time
 
-1. Send every pivotal doubtful catch first. A doubt qualifies if changing
-   just that decision can switch the verdict for some fixed settlement of
-   all other doubts. Test paired settlements, including intermediate totals.
+1. First send every doubtful catch that could change the verdict.
+   Compare verdicts with and without that catch for every way of
+   settling the other doubts. Include intermediate totals.
    An already credited file cannot gain another catch. The existing guide
    cannot change the verdict.
 2. Order these items by the committed seed. Within each field and request
@@ -164,7 +164,7 @@ equally across cases. Require both conditions.
   totals independently. At most 5% of all assignments may have an absolute
   total at least as large as observed. This requires at least six nonzero
   groups and assumes independent, symmetric project effects under no gain.
-  It cannot restore interval coverage under dependence.
+  If cases depend on each other, the interval can still be misleading.
 
 Use Blood 0.0.23 in `judging/advice`. Write the frozen roster as one
 `case project` pair per line in `DIR/cases`. In `DIR/files` use the

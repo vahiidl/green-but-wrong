@@ -1,9 +1,8 @@
 # How agents write and run tests on fresh errors
 
-**Draft of 28 December 2026.** This is the execution protocol for the
-[trial and its decision rule](../advice/PLAN.md). One new test that
-exposes the recorded error earns a file one catch, even if marked
-as an expected failure. A green run and a catch can coexist.
+**Draft of 28 December 2026.** Here is how we run the [trial and score it](../advice/PLAN.md).
+One new test that exposes the recorded error earns the file one catch.
+A verified expected failure counts even if the run stays green.
 
 We chose this rule after the [rehearsal](README.md) and before using any
 fresh case. Running code lets a writer try all eight steps and also see

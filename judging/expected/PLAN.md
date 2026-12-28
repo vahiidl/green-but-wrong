@@ -1,7 +1,7 @@
 # Can we score an expected answer? · 27 December 2026
 
-This rehearses scoring, not the effect of advice. These four errors are spent.
-They will not enter any later fresh set or change the 49 cases.
+We use these four errors to practise scoring. We exclude them from future
+comparisons on fresh cases. The 49 cases stay unchanged.
 
 ## What each session sees
 

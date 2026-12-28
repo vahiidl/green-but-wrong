@@ -1,6 +1,6 @@
 # Does the first question help?
 
-**No difference shown for either change.** Asking which input would make
+**Neither change met our target.** Asking which input would make
 the function go wrong found two fewer cases with GPT-6.3-Astra and the
 same number with Claude Opus 5.6. The [plan](PLAN.md) required two more
 with each. Adding the hint took the sum across models from 13 to 14,

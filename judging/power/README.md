@@ -3,15 +3,15 @@
 ## When agents run code
 
 In the [draft comparison](../advice/PLAN.md), each model writes one
-test file per case and request. Under the middle assumptions, a
-20-point increase in catches cleared both checks in **13,509 of 20,000**
-simulations. A ten-point gain cleared them in **3,685**. These are
-chances of detecting assumed gains, not estimates of what the advice does.
+test file per case and request. In the first row below, a
+20-point gain passed both the interval and project checks in **13,509 of 20,000**
+simulations. A ten-point gain passed in **3,685**. We assumed these gains
+to see how often we could detect them.
 
 We started the models at their own [plain rehearsal rates](../run/runs.csv),
 1 of 26 for GPT-6.3-Astra and 15 of 25 for Claude Opus 5.6, including
 verified expected failures. For a 20-point gain we add 20 percentage
-points to each model’s rate. Only the comparison with plain decides.
+points to each model’s rate. Only the comparison with a plain request decides.
 We sent no requests.
 
 | Cases and assumptions | No gain | +10 points | +20 points | +30 points |
@@ -33,8 +33,8 @@ The [independent audit](../advice/PLAN.md#check-the-authors-judgements)
 does not add runs. These rates do not model disputed reviews.
 
 These checks require a positive lower 95% limit across cases and a
-two-sided project probability of at most 5%. Dependence can weaken
-detection sharply. The second repeat would take [more review time](../review/#what-the-two-judges-read)
+two-sided project probability of at most 5%. Related cases can make a gain
+harder to detect. A second run would take [more review time](../review/#what-the-two-judges-read)
 than we can allow. The third text helps compare requests of different
 lengths, but cannot tell us why they differ in effect.
 

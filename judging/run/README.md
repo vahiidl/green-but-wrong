@@ -1,14 +1,15 @@
 # What did the user see on the faulty version?
 
-On 22 faulty functions, two models wrote tests that turned the run red
-for the recorded error **3 times in 44** with a plain request and **30 in
-44** later with our instructions. Counting tests marked as expected failures
-narrows the gap to **15 versus 30**. Requiring a red run for the error
-and a green run after repair gives **3 versus 17** out of 44.
+Both models finished both requests on 22 faulty functions.
+The recorded error made **3 of 44** plain runs fail
+and **30 of 44** later runs with our instructions.
+Including verified expected failures gives **15 versus 30** catches.
+We removed the mark and checked that the test failed for this error and passed after repair.
+Other tests can still fail. Requiring the whole run to turn red for the error
+and green after repair gives **3 versus 17** out of 44.
 
-We ran the plain requests first and already knew many of these public
-errors when we wrote the instructions. The difference does not prove
-the instructions helped.
+We already knew many of these public errors when we wrote the instructions.
+We also ran the plain requests first. We can’t tell whether the instructions helped.
 
 **Claude Opus 5.6 caught the error in 15 of its 25 completed plain runs,
 although only 3 turned red for it.** An expected failure can document
@@ -52,8 +53,7 @@ Check the assumptions in [steps 1 and 3](../../docs/test-instructions.md).
 GPT checked the pandas arithmetic by hand and in a separate calculation,
 but both divided the sample deviation by √(n − 1) instead of √n. Both models assumed clipping
 came first in Astropy and used the wrong day for [sunrise](../../cases/pvlib-sunrise.py).
-Before doing the sums, check the convention. For sunrise, for example,
-ask which local date the answer must fall on.
+For sunrise, ask which local date to use before doing the sums.
 
 ## What this cannot tell us
 
@@ -63,16 +63,15 @@ tried only the plain request. In those first 63 completed runs, 56 ended
 green, 29 without a warning. In nine of those 29, a test demanded the wrong
 result. Claude warned in 22 of its 25 green runs and GPT in 5 of 31.
 
-Only then did we try the [complete instructions](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026)
-on all 26. The order was fixed. Each model had one attempt per request
-and could have known these errors. We cannot tell whether an agent copied
-a result. After this rehearsal we chose [test files on fresh errors](../advice/PLAN.md)
+We then tried the [complete instructions](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026)
+on all 26. Each model had one attempt per request. Models may have
+known the errors. We can’t tell whether they copied a result. After this rehearsal we chose [test files on fresh errors](../advice/PLAN.md)
 for the deciding comparison. None of these runs counts towards it.
 
 ## Same functions, both models
 
-Each column counts runs out of 44. Each of 22 functions contributes one
-run per model. The outcomes overlap.
+Each request has 44 runs, one per model on each of 22 functions.
+Outcomes overlap.
 
 | Outcome | Plain | Current | Change (points) | Descriptive 95% interval |
 |---|---:|---:|---:|---:|
@@ -88,13 +87,12 @@ from **14 to 16**, each out of 22. Among runs that stayed green, **21 of
 Run `python3 paired.py` here for the [paired calculation](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#compare-the-two-requests),
 each function’s outcomes and counts of changes between groups. The intervals
 allow for cases in the same project moving together. With only 12 projects,
-they are approximate. Restricting the comparison to the 13 functions with
-all four files available for replay gives 7 versus 17 catches in 26 runs per
-request, counting expected failures.
+they are approximate. For the 13 functions with all four files public,
+we counted 7 versus 17 catches in 26 runs per request, including expected failures.
 
-Four functions lack a complete set. One plain session for [rolling variance](six.md)
-stopped before answering. The later launcher stopped with three sessions
-in progress after tool use. GPT had saved no file for Bayesian ridge or
+Four sets are incomplete. One plain [rolling variance](six.md)
+session ended without an answer. Later, the program stopped during three
+sessions that had used tools. GPT had saved no file for Bayesian ridge or
 polar angle. Claude had saved a median error file with 29 passes and nine
 failures on both versions but no final answer. We kept [all three attempts](current/interrupted/),
 with no retries. The table below includes every completed run.
@@ -131,7 +129,7 @@ with no retries. The table below includes every completed run.
   reason. Overall, 25 of 47 plain green runs and 9 of 10 current green
   runs carried no warning.
 
-The earlier other red run concerned a [weighted mean](six.md#claude-opus-56).
+One early run failed for a different error in a [weighted mean](six.md#claude-opus-56).
 The six later ones concerned a covariance or score, a casting error,
 an accumulator outside the specified domain, a trimmed minimum and two
 files with failures on both versions.
@@ -178,14 +176,12 @@ and `current` is the later set of [requests and replies](current/). `available` 
 - `group` splits red runs into recorded or other errors, and green runs
   into mentioned or silent. `remark` is yes, no or related only.
   `warning` excludes endorsements. `wrong` flags any wrong demand.
-- `caught` includes verified expected failures. Use this column for the
-  inclusive count of runs. A mark alone never earns credit.
+- `caught` includes verified expected failures. A mark alone earns no credit.
 - `catches`, `demands`, `both`, `pass` and `other` count new pytest items
   that caught the error, demanded its wrong result, failed assertions on
   both, passed both or fell outside these categories (including xfail).
 
-**To repeat the counts**, keep rows even when `available=no`. That flag
-only tells you whether you can rerun the file.
+**To repeat the counts**, keep rows with `available=no` too.
 
 - For the early runs take `request=plain` or `guide`. Green means
   `affected=0`. Among those, count `warning=no` for no warning.
@@ -197,10 +193,9 @@ only tells you whether you can rerun the file.
 
 ## How we checked
 
-Each agent could inspect the installed library and run code in an
-[offline sandbox](six.md#what-the-agent-could-see). We ran its final
-file twice per version. Readers checked what caused each difference
-and what the message said. For the rescore, OpenAI and Anthropic readers
+Agents could inspect the installed library and run code in an
+[offline sandbox](six.md#what-the-agent-could-see). We ran each final
+file twice per version. Readers checked causes and messages. For the rescore, OpenAI and Anthropic readers
 independently reviewed messages and tests under separate random IDs without
 model or request labels. Style could give clues. We published settled decisions
 but no vote pairs. The readers agreed initially on
