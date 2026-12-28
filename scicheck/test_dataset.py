@@ -88,6 +88,13 @@ class Dataset(unittest.TestCase):
         shared, = [url for url, n in fixes.items() if n > 1]
         self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
         self.assertIn(f"One Boost.Math fix covers {WORDS[fixes[shared]]} cases", readme)
+        guide = read("docs/data.md")
+        by_miss = [len({r["fix"] for r in rows if r["miss"] == m}) for m in MISSES]
+        a, b, c, d = by_miss
+        self.assertIn(f"links and you get {len(fixes)}.", guide)
+        self.assertIn(f"you get {a}, {b}, {c} and {d}", guide)
+        self.assertIn(f"adds to {sum(by_miss)}", guide)
+        self.assertIn(f"[one Boost.Math repair]({shared})", guide)
         self.assertIn(f"{len(fixes)} fixes across {size} cases in {len(languages)} languages", site)
         breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
         self.assertEqual({lang: int(n) for n, lang in breakdown}, languages)

@@ -10,6 +10,12 @@ In Python use `list(csv.DictReader(open("cases.csv", encoding="utf-8", newline="
 after `import csv`. In R use
 `read.csv("cases.csv", fileEncoding="UTF-8", colClasses="character", na.strings="")`.
 
+**Counting repairs?** Count distinct `fix` links and you get 47. Count them
+within each kind of miss and you get 30, 11, 4 and 3 in the order below.
+That adds to 48 because [one Boost.Math repair](https://github.com/boostorg/math/pull/1607)
+spans two kinds. The old checks never tried the binomial and gamma inputs
+but accepted the wrong hypergeometric result.
+
 - Group by `miss` and `language`. The selected old check missed the input
   (**never tried it**), compared and passed the wrong number (**accepted it**),
   ran the input without comparing that number (**never looked**) or expected
