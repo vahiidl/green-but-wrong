@@ -1,0 +1,101 @@
+id	file	before_line	after_line	old	new	check	before	after
+1	check-case	28	28	${#commands[@]} -ne 2	${#commands[@]} -lt 2	test_commands + NumPy pair	missed	caught
+2	check-case	58	64	status -eq 0 ]; then grep -q 	status -ne 0 ]; then grep -q 	test_commands + NumPy pair	caught	caught
+3	check-case	57	63	|xfailed|xpassed	|xpassed	test_commands + NumPy pair	missed	caught
+4	check-case	57	63	|skipped|deselected	|deselected	test_commands + NumPy pair	caught	caught
+5	check-case	106	113	elif ! reached repaired	elif false	test_commands + NumPy pair	caught	caught
+6	check-case	91	98	elif ! reached affected	elif false	test_commands + NumPy pair	caught	caught
+7	check-case	92	99	\n  show affected\nelse	\n  echo\nelse	test_commands + NumPy pair	missed	caught
+8	check-case	66	72	[ $status -eq 0 ] || grep -q 'Test Failed'	[ $status -ne 0 ] || grep -q 'Test Failed'	test_commands + NumPy pair	missed	caught
+9	check-installed.py	11	11	"""scikit-learn"": ""sklearn"""	"""scikit-learn"": ""scikit-learn"""	test_commands + installed CI	caught	caught
+10	check-installed.py	38	38	if not assertions or pending:	if not assertions:	test_commands + installed CI	caught	caught
+11	check-installed.py	38	38	if not assertions or pending:	if pending:	test_commands + installed CI	missed	caught
+12	check-installed.py	45	45	value = error.args[0]	"value = row[""wrong""]"	test_commands + installed CI	caught	caught
+13	check-installed.py	44	44	{row['wrong']} instead of {row['right']}	{row['right']} instead of {row['wrong']}	test_commands + installed CI	caught	caught
+14	check-installed.py	73	73	len(absent) == len(cases)	len(absent) > len(cases)	test_commands + installed CI	caught	caught
+15	check-installed.py	80	80	sys.exit(int(bool(failed)))	sys.exit(int(not failed))	test_commands + installed CI	caught	caught
+16	check-installed.py	61	61	"or sorted(Path(r[""test""])"	"and sorted(Path(r[""test""])"	test_commands + installed CI	missed	caught
+17	scicheck/case.blood	203	203	gap <= atol	gap < atol	blood test	missed	caught
+18	scicheck/case.blood	203	203	rtol * std.f64.abs(b)	rtol * std.f64.abs(a)	blood test	missed	caught
+19	scicheck/case.blood	200	200	is_nan(a) && std.f64.is_nan(b)	is_nan(a) || std.f64.is_nan(b)	blood test	caught	caught
+20	scicheck/counts.blood	50	50	"verdict == ""differ"" || verdict == ""nonfinite"""	"verdict == ""differ"""	blood test	caught	caught
+21	scicheck/counts.blood	49	49	n.ran += 1	n.ran += 2	blood test	caught	caught
+22	scicheck/grid.blood	30	30	used.len() < c.inputs[k].distinct	used.len() <= c.inputs[k].distinct	blood test	caught	caught
+23	scicheck/numbers.blood	58	58	gap <= _sc_atol	gap < _sc_atol	blood test	caught	caught
+24	scicheck/numbers.blood	104	104	gap <= sc_atol	gap < sc_atol	blood test	caught	caught
+25	scicheck/numbers.blood	47	47	abs(exact) < 2**53	abs(exact) <= 2**53	blood test	missed	caught
+26	scicheck/junit.blood	11	11	"kind == ""pytest.xfail"""	"kind == ""pytest.fail"""	blood test	caught	caught
+27	scicheck/junit.blood	14	14	return .Skipped	return .Expected	blood test	caught	caught
+28	scicheck/report.blood	22	22	"""incomplete"" { return 2 }"	"""incomplete"" { return 1 }"	blood test	caught	caught
+29	scicheck/main.blood	24	24	if !ok { r.surprises += 1 }	if ok { r.surprises += 1 }	blood test	caught	caught
+30	scicheck/main.blood	195	195	counts.broken == 0 && counts.comparable > 0	counts.broken == 0 || counts.comparable > 0	blood test	caught	caught
+31	scicheck/main.blood	237	237	let expected = found.count(.Expected)	let expected = found.count(.Skipped)	blood test	missed	caught
+32	scicheck/local.blood	184	184	f.counts.comparable == 0 &&	f.counts.comparable == 1 &&	blood test	caught	caught
+33	scicheck/dataset.blood	84	84	versions[0].clone(), versions[1].clone()	versions[1].clone(), versions[0].clone()	cases.csv	caught	caught
+34	scicheck/dataset.blood	88	88	input_trial, quote_trial, awaiting	quote_trial, input_trial, awaiting	cases.csv	caught	caught
+35	scicheck/versions.blood	14	14	fixed = label(versions[1]	fixed = label(versions[0]	blood test	caught	caught
+36	judging/advice/files.blood	25	25	j == 3 || j == 6	j == 3 || j == 5	blood test	missed	caught
+37	judging/advice/files.blood	26	26	j == 1 || j == 4	j == 1 || j == 5	blood test	caught	caught
+38	judging/advice/files.blood	34	34	cases,2.0	cases,1.0	blood test	caught	caught
+39	judging/advice/audit.blood	17	17	if yes > 0	if yes > 1	blood test	caught	caught
+40	judging/advice/audit.blood	20	20	1 + seed * size	seed * size	blood test	caught	caught
+41	judging/advice/analysis.blood	152	152	e.p <= 0.05	e.p < 0.05	blood test	no effect	no effect
+42	judging/advice/analysis.blood	68	68	>= observed.abs()	> observed.abs()	blood test	caught	caught
+43	judging/advice/analysis.blood	47	47	n*(n-1.0)	n*n	blood test	caught	caught
+44	judging/advice/analysis.blood	143	143	if projects[i] == projects[j]	if i == j	blood test	caught	caught
+45	judging/advice/analysis.blood	29	29	c.any_hit == 0 && c.open > 0	c.any_hit == 0 && c.open > 1	blood test	caught	caught
+46	judging/advice/selection.blood	34	34	"r[4] == ""miss"" || r[6] == ""miss"""	"r[4] == ""miss"" && r[6] == ""miss"""	blood test	caught	caught
+47	judging/advice/selection.blood	45	45	while decoys*4 < required	while decoys*4 <= required	blood test	caught	caught
+48	judging/advice/advice.blood	272	272	"if row[3] == ""1"""	"if row[3] == ""2"""	blood test	caught	caught
+49	judging/advice/advice.blood	262	262	"u == ""D"" && v == ""D"""	"u == ""D"" || v == ""D"""	blood test	caught	caught
+50	judging/run/writing.blood	113	113	let b = state[2]	let b = state[1]	blood test	caught	caught
+51	judging/run/writing.blood	115	115	a != state[1] || b != state[3]	a != state[1] && b != state[3]	blood test	caught	caught
+52	judging/run/writing.blood	116	116	"state.contains(""inactive"") || state.contains(""xfail"")"	"state.contains(""inactive"")"	blood test	missed	caught
+53	judging/run/writing.blood	137	137	count > 0	count > 1	blood test	caught	caught
+54	judging/run/writing.blood	164	164	"if caught { ""red-recorded"" }"	"if wrong { ""red-recorded"" }"	blood test	caught	caught
+55	judging/run/writing.blood	165	165	"remark == ""yes"" { ""green-mentioned"""	"remark != ""no"" { ""green-mentioned"""	blood test	caught	caught
+56	judging/run/writing.blood	188	188	for line in rows[0].lines()	for line in rows[2].lines()	checks/verify	caught	caught
+57	judging/expected/score.blood	28	28	"runs.old == ""miss"" && runs.new == ""match"""	"runs.old == ""miss"" || runs.new == ""match"""	blood test	caught	caught
+58	judging/expected/score.blood	29	29	"votes.a == ""yes"" && votes.b == ""yes"""	"votes.a == ""yes"" || votes.b == ""yes"""	blood test	caught	caught
+59	judging/expected-three/score.blood	67	67	if j == 1	if j == 0	blood test	caught	caught
+60	judging/expected-three/score.blood	75	75	n.split_answers <= 2	n.split_answers < 2	results.txt	caught	caught
+61	judging/quote/score.blood	76	76	if u || w	if u && w	blood test	caught	caught
+62	judging/quote/score.blood	105	105	t.kept_hits += n.kept_hits	t.kept_hits += n.kept	blood test	caught	caught
+63	judging/promise/score.blood	78	78	if !caught[p]	if caught[p]	blood test	caught	caught
+64	judging/promise/score.blood	73	73	if !repaired {	if repaired {	blood test	caught	caught
+65	judging/promise/workload.blood	53	53	(k*predictions*factor+23)/24	(k*predictions*factor)/24	blood test	caught	caught
+66	judging/promise/workload.blood	24	24	"if row[4] == ""U"" || row[4] != row[5]"	if row[4] != row[5]	blood test	caught	caught
+67	judging/power/power.blood	36	36	if a <= b	if a < b	blood test	no effect	no effect
+68	judging/power/power.blood	144	144	40*tail <= patterns	20*tail <= patterns	blood test	caught	caught
+69	judging/power/files.blood	6	6	base+13*points	base+12*points	results.txt	caught	caught
+70	judging/power/files.blood	43	43	twins || j < 3	twins || j <= 3	results.txt	caught	caught
+71	judging/score.py	40	40	abs(flipped) >= abs(total)	abs(flipped) > abs(total)	judging unittest	caught	caught
+72	judging/score.py	67	67	dismissed += sides[label] == REAL	dismissed += sides[label] == FALSE	judging unittest	missed	caught
+73	judging/score.py	43	43	low > 0 and p < 0.05	low >= 0 and p < 0.05	judging unittest	missed	caught
+74	judging/score.py	63	63	hits[label] += right	hits[label] += not right	judging unittest	caught	caught
+75	judging/run.py	159	159	50 <= confidence <= 100	50 < confidence <= 100	judging unittest	missed	caught
+76	judging/run.py	140	140	"2 if version == ""facts-only"" else 4"	"2 if version == ""facts-only"" else 3"	judging unittest	caught	caught
+77	judging/select_warnings.py	49	49	per_project[issue[0]] < 4	per_project[issue[0]] <= 4	judging unittest	missed	caught
+78	judging/texts/check.py	23	23	149597870700	149597870000	w02 conversion in CI	missed	caught
+79	judging/first-line/score.py	91	91	if differs(a, b):	if not differs(a, b):	judging unittest	missed	caught
+80	judging/first-line/counts.py	39	39	i <= limit	i < limit	judging unittest	missed	caught
+81	judging/first-line/collect.py	17	17	re.S)[:3]	re.S)[:2]	judging unittest	missed	caught
+82	judging/expected/checks.py	100	100	equal_nan=True	equal_nan=False	expected-three/test_format	missed	caught
+83	judging/expected-three/checks.py	75	75	len(np.unique(x)) != len(x)	len(np.unique(x)) > len(x)	expected-three/test_format	missed	caught
+84	judging/quote/checks.py	98	98	"""match"" if all(ok)"	"""match"" if any(ok)"	quote/test_format	caught	caught
+85	judging/advice/release.py	21	21	len(rows) != 3	len(rows) < 3	quote/test_format	missed	caught
+86	judging/run/paired.py	18	18	"row[""warning""] == ""no"""	"row[""group""] == ""green-silent"""	judging unittest	caught	caught
+87	judging/run/paired.py	38	38	counts[1] - counts[0]	counts[0] - counts[1]	judging unittest	caught	caught
+88	judging/run/paired.py	42	42	sums[project] += change - mean	sums[project] = change - mean	judging unittest	caught	caught
+89	judging/run/report.py	19	19	"rows[key] = ""xfail"""	"rows[key] = ""inactive"""	checks/verify	caught	caught
+90	judging/run/report.py	24	24	"assertion and call.when == ""call"""	"assertion or call.when == ""call"""	checks/verify	missed	caught
+91	judging/run/length.py	53	53	min(10, *map	min(9, *map	judging unittest	caught	caught
+92	judging/run/replay.py	50	50	or run.stdout != items	and run.stdout != items	judging unittest	missed	caught
+93	judging/run/replay.py	67	67	changed & expected_failures	changed | expected_failures	judging unittest	missed	caught
+94	judging/run/control.py	8	8	"side == ""old"" and args == error[0]"	"side == ""old"" or args == error[0]"	quote/test_format	missed	caught
+95	bench/compare.py	7	7	rtol * abs(b)	rtol * abs(a)	test_samplers	missed	caught
+96	bench/run.py	122	122	code == 1 and (arm	code == 0 and (arm	test_samplers	missed	caught
+97	bench/grid.py	9	9	close(a, b, rtol)	close(a, b, 0)	test_samplers	missed	caught
+98	bench/bounds.py	22	11	1e-3)	1e-2)	test_samplers	missed	caught
+99	random/pandas-rolling-sem.py	56	56	abs(a - b) <= RTOL * abs(b)	abs(a - b) < RTOL * abs(b)	test_samplers	missed	caught
+100	random/second/draw.py	262	262	bad += gap > tol*abs(b)	bad += gap >= tol*abs(b)	test_samplers	missed	caught

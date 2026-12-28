@@ -213,3 +213,13 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"{hits} of {original}", record)
         self.assertIn(f"In {hits} of those {original} cases", readme)
         self.assertIn(f"In {hits} of the first {original} cases we kept", site)
+
+    def test_verdict_faults(self):
+        with (ROOT / "docs/verdict-faults.tsv").open(newline="", encoding="utf-8") as source:
+            changes = list(csv.DictReader(source, delimiter="\t", strict=True))
+        self.assertEqual([int(r["id"]) for r in changes], list(range(1, 101)))
+        self.assertEqual([r["id"] for r in changes if r["after"] == "no effect"], ["41", "67"])
+        totals = Counter((r["before"], r["after"]) for r in changes)
+        self.assertEqual(totals, {("caught", "caught"): 65, ("missed", "caught"): 33,
+                                  ("no effect", "no effect"): 2})
+        self.assertIn("65 before and 98 after", read("docs/checker.md"))

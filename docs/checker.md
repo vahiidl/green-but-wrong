@@ -164,3 +164,29 @@ and run the relevant steps from that revision’s `.github/workflows/checks.yml`
 The last two columns locate the tests in each version. A dash means no
 test caught it. For row 20 use the workflow's guide-first order, since
 a random shuffle can leave both groups in place.
+
+### A second check across the programs
+
+We chose [100 single changes](verdict-faults.tsv) before trying any of
+them, from dropping a row to reversing a comparison. We ran the
+relevant tests, including local checks, on a clean copy for each change.
+They caught **65 before and 98 after** we added tests. These counts apply
+only to the changes we chose.
+
+For example, our sample report had one expected failure and one skipped
+test. Reading the wrong column still gave one. We now use one expected
+failure and two skips. We also missed cases where a command printed
+success without running a test and where a value lay exactly on a limit.
+
+Two changes cannot alter a valid verdict. In row 41 the fraction of sign
+patterns has a power of two as its denominator, so it cannot equal 1/20.
+In row 67 a tie still gives zero gain whichever branch handles it.
+
+To repeat a row, use `f46e7cf` for **before** or `8eeed78` for **after**.
+Read the table with a tab delimiter and CSV quoting. Replace `old` with
+`new` once (read `\n` as a line break). Follow the named check in that
+revision’s workflow, including the fixed order for advice. For `results.txt`
+compare the output of `blood run` with that file. For `checks/verify`, run
+the [offline checks](../judging/run/checks/verify) from `judging/run` with
+the built binary, a directory prepared by `./setup` and an empty directory,
+all given as absolute paths. No model calls are needed.
