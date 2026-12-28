@@ -1,9 +1,10 @@
 # Would you trust the expected result?
 
-Two AI readers tried the draft and **both left the same six of twelve
-predictions open**. We deliberately included disagreements from earlier
-trials. The [key](key.md#what-the-text-can-settle) separates this result
-from the original votes. Save it for last if you want to try the exercise.
+Two AI readers tried the draft on twelve predictions from earlier trials.
+**Both left the same six predictions open.** We deliberately included
+six predictions on which the original judges disagreed. Four of those
+remained open. The [key](key.md#what-the-text-can-settle) shows both
+readings. Save it for last if you want to try the exercise.
 
 The tests cover statistics, image coordinates and climate science. Each
 has a short manual, input, prediction and the writer’s reason for the

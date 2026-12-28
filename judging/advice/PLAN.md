@@ -13,9 +13,11 @@ across cases. A gain needs both a 95% interval above zero and a passing
 test that groups cases by project. If settling open answers differently
 could change the verdict, we draw no conclusion.
 
-A gain would mean this text helped here. The [requests](requests.md)
-differ in length and structure as well as content. Models may remember
-repairs. The [pilot with people](../people/PLAN.md) is separate.
+Models predict results without running code. A gain would tell us
+this text helped at that stage. We cannot tell whether it helps agents
+revise tests after a run. The [requests](requests.md) differ in length and
+structure as well as content. Models may remember repairs.
+The [pilot with people](../people/PLAN.md) is separate.
 
 ## Before collecting replies
 

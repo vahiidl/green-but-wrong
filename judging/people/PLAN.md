@@ -1,7 +1,10 @@
 # Can people use these tasks and instructions?
 
-**Draft of 28 December 2026.** This pilot tests the materials. It cannot
-establish that the advice works for people.
+**Draft of 28 December 2026.** Twelve people who write research software
+try the tasks on paper. With six people per group, even [a large benefit
+could be hard to detect](../power/README.md#first-gain-detected-in-at-least-eight-trials-out-of-ten).
+We use this pilot to find out which tasks people misunderstand and how
+long they take. It cannot establish that the advice works for people.
 
 ## Choose the text
 
@@ -17,12 +20,12 @@ They need no expert review and never break a tie.
 
 ## Run the session
 
-Twelve people who write research software work individually on paper.
-Allow four hours including a break. Everyone tries the same three
-functions with the plain request. Then randomly assign six people to
-receive the chosen text and six to continue plain. Both groups try the
-same matched set of three other functions. Each block has two errors
-and one correct function. People may skip tasks or stop.
+People work individually. Allow four hours including a break. Everyone
+tries the same three functions with the plain request. Then randomly
+assign six people to receive the chosen text and six to continue plain.
+Both groups try the same matched set of three other functions. Each
+block has two errors and one correct function. People may skip tasks
+or stop.
 
 ## Report combined results only
 

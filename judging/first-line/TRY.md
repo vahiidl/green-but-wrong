@@ -1,8 +1,12 @@
 # Try your own advice
 
-If you write instructions for testing scientific software, you can compare
-them with a plain request here. This is a **rehearsal**. Models may already
-know all six public errors. One more
+If you write testing advice for scientific software, compare it with a
+plain request on [six public cases](../quote/PLAN.md#messages-in-order).
+The program prepares the requests and [scores the replies](#read-the-table)
+you supply. The example uses three cases. For all six, append
+`mean quantile clip` to the `prepare` command below.
+
+This is a **rehearsal**. Models may already know the errors. One more
 catch changes the score by 33 percentage points on three cases, or 17 on
 six. With three independent cases, no ties and equally likely wins and losses,
 even three wins out of three occur one time in eight by chance. These
