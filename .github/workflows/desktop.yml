@@ -1,5 +1,11 @@
 name: Check Python examples on macOS and Windows
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      installed_only:
+        description: Run just the installed-package comparison
+        type: boolean
+        default: false
 permissions: {contents: read}
 
 jobs:
@@ -20,7 +26,23 @@ jobs:
         with: {persist-credentials: false}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "0.13.12", enable-cache: false}
+      - name: Check installed packages before and after the pandas fixes
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          foreach ($version in '2.3.3','3.0.0') {
+            $log = uv run --isolated --no-project --python 3.12 --with pytest --with numpy==2.2.6 --with "pandas==$version" python -B check-installed.py
+            $status = $LASTEXITCODE
+            $log
+            if ($version -eq '2.3.3') {
+              if ($status -ne 1 -or $log -notcontains 'Of 28 checks, 4 failed, 2 passed, 22 not installed, 0 could not check.' -or
+                  !($log -match '^pandas Rolling.sem: got 0\.70710678.* on 2\.3\.3 .*Passed on 3\.0\.0\.')) { throw 'Check affected results' }
+            } elseif ($status -ne 0 -or $log -notcontains 'Of 28 checks, 0 failed, 6 passed, 22 not installed, 0 could not check.') {
+              throw 'Check repaired results'
+            }
+          }
       - name: Run the printed commands in fresh directories
+        if: ${{ !inputs.installed_only }}
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $false

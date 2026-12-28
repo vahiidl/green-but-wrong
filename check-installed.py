@@ -1,36 +1,43 @@
-"""Run the standalone checks in this interpreter, without installing packages."""
-import csv
-import os
-import runpy
-import subprocess
-import sys
-import traceback
-from collections import defaultdict
+import ast, csv, sys, traceback
+from collections import Counter
 from importlib.util import find_spec
 from pathlib import Path
 
 
 def check(row):
-    project = row["project"]
-    module = {"scikit-learn": "sklearn", "geocat-comp": "geocat.comp",
-              "RDKit": "rdkit"}.get(project, project)
-    path = Path(row["test"])
+    project, path = row["project"], Path(row["test"])
+    module = {"scikit-learn": "sklearn", "geocat-comp": "geocat.comp", "RDKit": "rdkit"}.get(project, project)
+    name = f"{project} {row['function_name']}"
     try:
         if find_spec(module.split(".")[0]) is None or find_spec(module) is None:
-            return "not installed", ""
-        names = runpy.run_path(str(path))
-        test, = [value for name, value in names.items() if name.startswith("test_")]
+            return "absent", project
+        # Capture the left operand once, just as in assert (got := value) == expected, got.
+        tree = ast.parse(path.read_bytes(), str(path))
+        for node in (n for n in ast.walk(tree) if isinstance(n, ast.Assert)):
+            capture = ast.NamedExpr(ast.Name("_got", ast.Store()), node.test)
+            if isinstance(node.test, ast.Compare):
+                capture.value, node.test.left = node.test.left, capture
+            elif isinstance(node.test, ast.Call) and getattr(node.test.func, "id", "") == "isclose":
+                capture.value, node.test.args[0] = node.test.args[0], capture
+            else:
+                node.test = capture
+            node.msg = ast.Name("_got", ast.Load())
+        scope = {"__file__": str(path), "__name__": path.stem}
+        exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), scope)
+        test, = [value for key, value in scope.items() if key.startswith("test_")]
         test()
     except Exception as error:
         last = traceback.extract_tb(error.__traceback__)[-1]
-        if (isinstance(error, AssertionError) and last.name.startswith("test_")
-                and Path(last.filename).resolve() == path.resolve()):
+        if isinstance(error, AssertionError) and error.args and last.filename == str(path) and last.name != "<module>":
             version = getattr(sys.modules.get(module), "__version__", "unknown")
-            return "failed", (f" on {version} at {path}:{last.lineno}\n"
-                              f"  Published example: {row['wrong']} instead of {row['right']}. "
+            value = error.args[0]
+            if isinstance(value, list) and len(value) > 8:
+                value = ", ".join(f"{n} × {v}" for v, n in Counter(map(str, value)).items())
+            return "failed", (f"{name}: got {value} on {version} ({path}:{last.lineno}). "
+                              f"Published example: {row['wrong']} instead of {row['right']}. "
                               f"Passed on {row['repaired']}. See cases/versions.md#{project.lower()}")
-        return "could not check", f" ({type(error).__name__}: {error})"
-    return "passed", ""
+        return "blocked", f"{name}: could not check ({type(error).__name__}: {error})"
+    return "passed", name
 
 
 if __name__ == "__main__":
@@ -40,21 +47,14 @@ if __name__ == "__main__":
         cases = [row for row in csv.DictReader(source) if row["language"] == "Python"]
     if not cases or sorted(Path(r["test"]) for r in cases) != sorted(Path("cases").glob("*.py")):
         raise SystemExit("Python cases and cases.csv disagree. Check your copy.")
-    results, lines = defaultdict(list), []
+    results = {key: [] for key in ("failed", "blocked", "passed", "absent")}
     for row in cases:
         status, detail = check(row)
-        results[status].append(row["test"])
-        lines.append(f"{row['project']} {row['function_name']}: {status}{detail}")
-    failed = results["failed"]
-    if failed and find_spec("pytest"):
-        print("Repeating failures for local values where pytest can show them.", flush=True)
-        subprocess.run([sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider",
-                        "-q", "--tb=short", "-rN", *failed],
-                       env=dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS=""))
-    print("\n".join(lines))
-    print(f"Of {len(cases)} checks, {len(failed)} failed, {len(results['passed'])} passed, "
-          f"{len(results['not installed'])} not installed, {len(results['could not check'])} could not check.")
+        results[status].append(detail)
+    failed, blocked, passed, absent = results.values()
+    print(*failed, *blocked, "Passed: " + (", ".join(passed) or "none"),
+          "Not installed: " + (", ".join(sorted(set(absent))) or "none"), sep="\n")
+    print(f"Of {len(cases)} checks, {len(failed)} failed, {len(passed)} passed, "
+          f"{len(absent)} not installed, {len(blocked)} could not check.")
     print("A pass covers only the tested inputs. A failure may differ from the published example.")
-    if results["could not check"] or len(results["not installed"]) == len(cases):
-        sys.exit(2)
-    sys.exit(int(bool(failed)))
+    sys.exit(2 if blocked or len(absent) == len(cases) else int(bool(failed)))
