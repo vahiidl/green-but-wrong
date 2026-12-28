@@ -24,14 +24,15 @@ uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-roll
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
 
-Run `python -B check-installed.py` from the clone to try the 28 checks in
-[your own Python environment](cases/versions.md). It installs nothing.
+From the clone, `python -B check-installed.py` tries 28 checks in
+[your Python environment](cases/versions.md). It installs nothing.
+The `uv` commands above use separate environments.
 Teachers can try the [classroom exercise](docs/exercise.md).
 
 GPT-6.3-Astra repeated the pandas mistake. Across 26 faulty functions,
-[56 of 63 early runs](judging/run/README.md) ended green, 29 without a warning.
-Tests caught the error in 21 runs. Six turned red for it. Removing
-expected-failure marks revealed the other fifteen.
+[56 of 63 early runs](judging/run/README.md) reported success (green), 29 without a warning.
+Tests caught the error in 21 runs. Six runs failed because of it.
+The other fifteen stayed green because the failures were marked as expected.
 
 ## Find a case
 
@@ -45,16 +46,15 @@ On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
 
 ## Use a case in your own project
 
-1. Follow the **case** link in the last column and read
-   [`scope`](cases/pandas-rolling-sem.case#L3). Check that your function uses
-   the same definition. For 1 and 2, the lower median is 1 and the midpoint
-   median is 1.5.
+1. In the [case index](cases/README.md), open **case** in the last column.
+   Read [`scope`](cases/pandas-rolling-sem.case#L3). Does your definition match?
+   For 1 and 2, the lower median is 1 and the midpoint median is 1.5.
 2. Check the [requirements](cases/versions.md#tools-for-the-standalone-tests).
-   Run each header command without its comment mark in an empty folder
-   containing only the test.
-   The first should fail and the second should pass.
-3. Replace the library call with yours. Keep all the inputs, including those
-   in loops. Write out how you got the expected answer beside the assertion.
+   Copy the first column’s test into two separate empty folders.
+   Run one header command in each, omitting the comment mark.
+   Expect failure first, then success.
+3. Replace each call under test with yours, including loops. Keep all inputs.
+   Explain your calculation beside the assertion.
    For pytest to find the file automatically, name it `test_*.py` or `*_test.py`.
 
 ## Why did the old tests let it through?

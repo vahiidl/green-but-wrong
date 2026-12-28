@@ -117,6 +117,14 @@ class Dataset(unittest.TestCase):
         commands = [line[2:].replace(test, "cases/" + test)
                     for line in header if line.startswith("# uv run ")]
         self.assertEqual(len(commands), 2)
+        instructions = read("README.md").split("## Use a case in your own project")[1].split("##")[0]
+        self.assertIn("](cases/README.md)", instructions)
+        self.assertIn("two separate empty folders", instructions)
+        self.assertIn("two separate empty folders", index)
+        entry = next(line for line in read("cases/README.md").splitlines() if f"]({test})" in line)
+        columns = entry.strip("|").split("|")
+        self.assertIn(f"]({test})", columns[0])
+        self.assertIn("[case](pandas-rolling-sem.case)", columns[-1])
         example = next(r for r in rows if r["test"] == "cases/" + test)
         deviation = stdev([0, 1])
         wrong, right = f"{deviation:.4f}", str(deviation / 2**0.5)

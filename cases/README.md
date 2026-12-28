@@ -11,9 +11,10 @@
 
 [Download CSV](../cases.csv?raw=1) · [Data guide](../docs/data.md)
 
-Copy the test from the first column
-to an empty folder. For [Python on Linux, macOS or Windows (PowerShell 7)](versions.md#python-on-macos-and-windows),
-run both `uv run` lines without the leading `#`. For other languages,
+Copy the test from the first column into two separate empty folders.
+Run the first header command in one folder and the second in the other.
+For [Python on Linux, macOS or Windows (PowerShell 7)](versions.md#python-on-macos-and-windows),
+copy the `uv run` lines without the leading `#`. For other languages,
 use the header commands in Bash on Linux. The first prints
 the wrong result and fails. The second passes.
 On Intel Macs the RDKit versions cannot be installed with these commands.
