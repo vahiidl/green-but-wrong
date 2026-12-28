@@ -1,0 +1,55 @@
+# Load the cases
+
+[Download cases.csv](../cases.csv?raw=1). Each row is one independently
+testable claim. Use `name` (the file stem) as the key. Several claims can
+share a `fix`. We [chose known errors](../README.md#what-this-does-not-show),
+so counts here cannot tell you how common errors are.
+
+Read UTF-8 and keep all fields as text. Empty means unavailable.
+In Python use `list(csv.DictReader(open("cases.csv", encoding="utf-8", newline="")))`
+after `import csv`. In R use
+`read.csv("cases.csv", fileEncoding="UTF-8", colClasses="character", na.strings="")`.
+
+- Group by `miss` and `language`. The selected old check missed the input
+  (**never tried it**), compared and passed the wrong number (**accepted it**),
+  ran the input without comparing that number (**never looked**) or expected
+  failure or skipped the check (**expected or off**).
+- The [index](../cases/README.md) supplies `topic` and
+  `cohort` (original, extra in v1.0, or later). `input_trial` and `quote_trial`
+  mark inclusion in the [input](../judging/first-line/README.md) and
+  [quote](../judging/quote/README.md) trials.
+- `uses_weights=yes` means the rule mentions weights, including unit weights.
+  Calling a weighted function without supplying weights does not qualify.
+- `test` is a path from the repository root. `affected` and `repaired` are
+  its pins. `awaiting_release` records the [27 December 2026 check](../cases/versions.md#release-checks-on-27-december-2026).
+  `wrong` and `right` are display values, sometimes rounded.
+  Read `rule` and `scope` before generalising. The [project checks](contracts.md)
+  supply `manual` and `manual_note` (Markdown). See especially Boost gamma at
+  zero, the meaning of matrixStats weights and the local day in pvlib.
+
+## Three different clocks
+
+1. **Report age.** From GitHub's `created_at` to `closed_at` on the linked
+   `report` (issue or pull request). For “over a year” subtract `opened_utc`
+   from `closed_utc` and test for more than 365 days. If only the close is
+   missing use the snapshot, 2026-12-28T00:00:00Z. Exclude direct commits.
+   This includes time closed before a reopening.
+2. **Repair.** `fixed_utc` is the merge time of `fix` or the commit's committer
+   time. A wider issue can stay open after the fix.
+3. **Releases.** For six cases we traced both ends. The median difference
+   between `first_affected_date` and `first_repaired_date` is **1,913 days**.
+   These are calendar days between stable releases under our rule. They
+   cannot date the original code change or establish every intervening version.
+   We used first PyPI uploads for [pandas](candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error),
+   [MDAnalysis](candidates/new-cases.md#mdanalysis-speed),
+   [Scanpy](candidates/new-cases.md#scanpy-2589) and
+   [pvlib](candidates/new-cases.md#pvlib-sunrise)
+   ([start](https://pypi.org/project/pvlib/0.11.1/), [end](https://pypi.org/project/pvlib/0.16.0/)),
+   [CRAN dates](https://cran.r-project.org/src/contrib/Archive/performance/) for
+   [performance](candidates/new-cases.md#performance-804) and Stan's release
+   notes from its [changed definition](candidates/new-cases.md#stan-math-189)
+   to [2.10.0](https://github.com/stan-dev/stan/blob/v2.10.0/RELEASE-NOTES.txt#L9).
+
+[Cite the version or commit you used](../README.md#more). For the first export,
+cite Vahid Lenjanzadeh, *Green but Wrong*, [cases.csv, 28 December 2026](https://github.com/vahiidl/green-but-wrong/blob/15b48142ea006f1b32197ecd4c79fd3905b06663/cases.csv).
+[MIT licence](../LICENSE) for the software. No separate data licence is stated.

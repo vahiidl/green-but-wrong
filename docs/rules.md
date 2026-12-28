@@ -36,6 +36,22 @@ Write worked answers without underscores. The magnitude must round below 2^53 in
 
 A choice is inserted as text, so write `({x})**2` to square a negative value.
 
+## Case index
+
+Replay ignores comments. The [CSV exporter](../scicheck/dataset.blood) reads
+two in the collection's rule files. Use the GitHub timestamps of `bug`
+(opened and last closed) and `fix` (merged or committed), in that order.
+Write `none` for missing timestamps. Include the second line only with
+[evidence for both release dates](data.md#three-different-clocks).
+
+```text
+# GitHub UTC: opened | closed | fixed
+# Release span: first affected version | YYYY-MM-DD | first repaired version | YYYY-MM-DD
+```
+
+See [pandas rolling SEM](../cases/pandas-rolling-sem.case). Name weights in
+the rule if the calculation uses them, including unit weights.
+
 ## Python
 
 Save as `dot.case` and run `"$SCICHECK" check dot.case`. The two groups give 64 combinations, 32 selected, zero broken.

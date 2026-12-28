@@ -65,6 +65,7 @@ runs the scoring tests and `./check-case` on each Python test in `cases/`
 and separately on the [worked example](judging/worked/interpolation.py).
 The affected version must fail on an assertion and the repaired version
 must pass. We check the other languages by hand.
+CI also rebuilds [cases.csv](docs/data.md) and checks the published counts.
 
 A separate [weekly check](.github/workflows/releases.yml) tries the latest
 Python package and Boost releases. Its summary flags changes for review.
@@ -79,7 +80,9 @@ read the [old test](reasons/METHOD.md) and link the assertion and any fixture or
 that decides what it checks. We distinguish our examples from the reporter’s
 and [record](docs/contracts.md) conflicting examples or objections in the
 project discussion. Then we
-write the [`.case` file](docs/rules.md) that repeats the check on many inputs, and add the case to the list.
+write the [`.case` file](docs/rules.md) that repeats the check on many inputs
+and add the case to the index. To [update the data](docs/rules.md#case-index)
+from the repository root, run `(cd scicheck && blood run scicheck.dataset.main) > cases.csv`.
 
 ## Other help
 
