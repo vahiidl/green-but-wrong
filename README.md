@@ -176,5 +176,6 @@ two in 18 and 19 of 20 runs. The agent recognised eight cases.
   `gzip -dc file.tar.gz | git get-tar-commit-id` for GitHub archives.
 
 Project contributors found and fixed the errors. Each case links to their work.
-Code and comments are under the [MIT licence](LICENSE),
-the `.md` files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Our code and comments use the [MIT licence](LICENSE). Our Markdown and CSV files
+use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Text, code and data from other projects keep their own licences.

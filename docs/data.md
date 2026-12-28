@@ -64,4 +64,6 @@ but accepted the wrong hypergeometric result.
 
 Use the [project citation](../CITATION.cff) with the [version or commit](../README.md#more).
 The first export is *Green but Wrong*, [cases.csv, 28 December 2026](https://github.com/vahiidl/green-but-wrong/blob/15b48142ea006f1b32197ecd4c79fd3905b06663/cases.csv).
-[MIT licence](../LICENSE) for the software. No separate data licence is stated.
+Our software uses the [MIT licence](../LICENSE). Our CSV and Markdown files use
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Text, code and data from other projects keep their own licences.
