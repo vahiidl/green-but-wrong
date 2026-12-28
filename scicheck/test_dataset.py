@@ -81,9 +81,11 @@ class Dataset(unittest.TestCase):
         for page in (readme, site):
             self.assertIn(f"In {misses['never tried it']} of {size} cases", page)
             self.assertIn(f"All {size} cases", page)
-            self.assertIn(f"{projects} projects", page)
+            self.assertEqual(re.findall(r"(\d+) projects", page), [str(projects)])
             self.assertIn(f"{WORDS[pending]} wrong answers", page)
-            self.assertEqual(set(re.findall(r"of (\d+) errors", page)), {str(trial)})
+            self.assertEqual(re.findall(r"of (\d+) errors", page),
+                             [str(trial)] * (2 if page == site else 1))
+        self.assertIn(f"We counted each of {trial} errors", site)
         self.assertIn(f"cover {len(fixes)} fixes in {projects} projects", readme)
         shared, = [url for url, n in fixes.items() if n > 1]
         self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
@@ -97,7 +99,7 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"[one Boost.Math repair]({shared})", guide)
         self.assertIn(f"{len(fixes)} fixes across {size} cases in {len(languages)} languages", site)
         breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
-        self.assertEqual({lang: int(n) for n, lang in breakdown}, languages)
+        self.assertCountEqual([(lang, int(n)) for n, lang in breakdown], languages.items())
         self.assertEqual(re.findall(r"of (\d+) \|", readme), [str(trial)] * 2)
         self.assertIn(f"same {trial} cases", readme)
         self.assertIn(f"original {first + extra} cases", readme)
@@ -116,11 +118,11 @@ class Dataset(unittest.TestCase):
             cells = [c[label] for c in counts] + [misses[label]]
             self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", readme)
         old, more, new = counts
-        self.assertIn(f"{old['never tried it']} of {original} old tests", site)
+        self.assertRegex(site, rf"\b{old['never tried it']} of {original} old tests")
         self.assertIn(f"first {original} we kept", site)
         self.assertIn(f"We kept {original} of the first {first}", site)
         for label in list(MISSES)[1:]:
-            self.assertIn(f"{old[label]} {MISSES[label]}", site)
+            self.assertRegex(site, rf"\b{old[label]} {re.escape(MISSES[label])}")
         walls = [line.count("<i>") + line.count('<i class="open">')
                  for line in read("site/index.html").splitlines() if 'class="wall"' in line]
         self.assertEqual(walls, [old[label] for label in MISSES])

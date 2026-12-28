@@ -8,6 +8,9 @@ test "trials cover the grid, smallest first, without repeated choices" {
     let t = grid_of(parse_case(sample())?, "[", "]")?.trials
     // bool: (2 + 4) * 2, uint8: (3 + 9) * 2
     assert t.len() == 36
+    for i in 0..t.len() {
+        for j in 0..i { assert t[i].result != t[j].result }
+    }
     assert t[0].result == "f([0], 5, bool, 1)"
     assert t[1].result == "f([0], 6, bool, 1)"
     assert t[35].result == "f([255, 255], 6, uint8, 2)"
@@ -17,6 +20,12 @@ test "trials cover the grid, smallest first, without repeated choices" {
 test "distinct drops constant lists" {
     let t = grid_of(parse_case(sample().replace("one v", "distinct w: 2\none v"))?, "[", "]")?.trials
     assert t[0].result == "f([0, 1], 5, bool, 2)"
+    assert t.len() == 16
+    for row in t {
+        assert !row.result.contains("[0, 0]")
+        assert !row.result.contains("[1, 1]")
+        assert !row.result.contains("[255, 255]")
+    }
 }
 
 test "an unknown key is refused" {
@@ -33,7 +42,10 @@ test "comparison handles NaN, infinity and tolerance" {
     assert !agree(read_float("inf")?, 1.0, 1e-9)
     assert agree(1.0005, 1.0, 1e-3)
     assert !agree(1.002, 1.0, 1e-3)
-    assert read_float("9.313225746154785e-10")? > 0.0
+    assert !agree(1e-14, 0.0, 1e-3)
+    assert !agree(0.0101, 0.01, 1e-3)
+    assert agree(-100.05, -100.0, 1e-3)
+    assert read_float("9.313225746154785e-10")? == 1.0 / 1073741824.0
 }
 
 test "excessive grids are errors" {

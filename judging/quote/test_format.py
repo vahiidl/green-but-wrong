@@ -17,6 +17,9 @@ class Format(unittest.TestCase):
         self.assertEqual(check(float("nan"), "nan")[0], "match")
         self.assertEqual(check(2, "nan")[0], "miss")
         self.assertEqual(check((1, 2), [1, 2.01])[0], "miss")
+        self.assertEqual(check((9, 2), [1, 2])[0], "miss")
+        self.assertEqual(check(2e-8, 0)[0], "miss")
+        self.assertEqual(check(100000000.5, 100000000)[0], "match")
         self.assertEqual(check((1, 2), [1, 2.00000001])[0], "match")
         self.assertRaises(AssertionError, check, 1, [1])
 

@@ -162,9 +162,9 @@ test "paired arms, repeated hits, restricted counts, recognition and open votes"
     let v = votes.replace("72 FY FY", "72 - -").replace("32 FY FY", "32 FN FY")
         .replace("51 FY FY", "51 UN UN").replace("53 FY FY", "53 FY UN")
     let result = score("test", r, v)?
-    assert result.contains("plain replies=4 slots=11 unusable=1 open=0 first=1 any=1 covered=11 kept_replies=4 kept_hits=1")
-    assert result.contains("quote replies=4 slots=12 unusable=0 open=2 first=0 any=1 covered=9 kept_replies=4 kept_hits=0 NONE=12 NONE_UU=1")
-    assert result.contains("quote-unrecognised replies=3 slots=9 unusable=0 open=2 first=0 any=0")
+    assert result.contains("test plain replies=4 slots=11 unusable=1 open=0 first=1 any=1 covered=11 kept_replies=4 kept_hits=1 NONE=0 NONE_UU=0\n")
+    assert result.contains("test quote replies=4 slots=12 unusable=0 open=2 first=0 any=1 covered=9 kept_replies=4 kept_hits=0 NONE=12 NONE_UU=1\n")
+    assert result.contains("test quote-unrecognised replies=3 slots=9 unusable=0 open=2 first=0 any=0 ")
     assert (try score("test", r, votes)).is_err()
     assert (try score("test", r, v.replace("51 UN", "52 UN"))).is_err()
     assert (try score("test", r, v.replace("NONE", "unknown"))).is_err()

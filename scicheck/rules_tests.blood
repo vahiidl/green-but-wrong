@@ -32,6 +32,7 @@ test "the rule reference runs both examples and checks the C++ rule before and a
         let good = example_run(py, scratch.path(), Options {})?
         assert good.outcome == "holds" && good.counts.grid == 64 && good.counts.selected == 32
         assert good.worked_examples.len() == 2
+        assert good.counts.ran == 32 && good.counts.both_finite == 32
         std.sys.Fs.make_dir_all("$dir/include")?
         let path = "$dir/include/reading.hpp"
         std.sys.write_text(path, header)?
@@ -41,7 +42,10 @@ test "the rule reference runs both examples and checks the C++ rule before and a
         let bad = example_run(cpp, scratch.path(), opts)?
         assert bad.outcome == "broken" && bad.origin.path == path
         assert bad.counts.broken == 2 && bad.counts.ran == 4
+        assert bad.counts.both_finite == 4 && bad.worked_examples[0].contains("differs")
         std.sys.write_text(path, header.replace("/ 2;", "/ 2.0;"))?
-        assert example_run(cpp, scratch.path(), opts)?.outcome == "holds"
+        let fixed = example_run(cpp, scratch.path(), opts)?
+        assert fixed.outcome == "holds" && fixed.counts.both_finite == 4
+        assert fixed.worked_examples[0].contains("matches")
     }
 }

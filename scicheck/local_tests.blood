@@ -123,8 +123,10 @@ test "the introductory mean rule finds both truncations" {
         let opts = Options {}
         let good = check_rule(parse_rule(rule)?, dir, opts)?
         assert good.counts.comparable == 6 && good.counts.broken == 0
+        assert good.outcome == "holds" && good.worked_examples[0].contains("matches")
         let bad = check_rule(parse_rule(rule.replace("result: mean({x})", "result: int(mean({x}))"))?, dir, opts)?
         assert bad.counts.broken == 2 && bad.actual == "1" && bad.reference == "1.5"
+        assert bad.counts.both_finite == 6 && bad.worked_examples[0].contains("matches")
     }
 }
 
@@ -149,6 +151,7 @@ test "absolute tolerance applies to examples and trials and appears in reports" 
             let c = parse_rule("$rule\natol: 2e-13")?
             let f = check_rule(c, dir, Options {})?
             assert f.counts.broken == 1 && f.worked_examples[0].contains("matches")
+            assert f.counts.both_finite == 2 && read_float(f.actual)? == 1e-11
             assert f.facts.contains("2e-13")
             assert check_rule(parse_rule("$rule\natol: 0")?, dir, Options {})?.counts.broken == 2
             for bad in ["-1", "inf", "nan"] { assert (try parse_rule("$rule\natol: $bad")).is_err() }
