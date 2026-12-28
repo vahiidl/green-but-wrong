@@ -1,12 +1,15 @@
 # Is it in the version I have?
 
 From the clone's root, run `python -B check-installed.py` in your research
-environment. It installs nothing. **Not installed** means the library is
-absent. **Could not check** includes an incompatible call or a missing
-dependency such as pytest. The command lists the published values for
-failed checks. If pytest is present it repeats failures to show local
-values where possible. Exit 2 means a check could not run or no library
-was present. Otherwise 1 means a failure and 0 means the checks that ran
+environment. It installs nothing. Failures come first. **Got** is the
+value in your failed assertion. The published example and the version
+that passed come from our tests. A patched build can behave differently
+under the same version number.
+
+**Could not check** means a call or import failed, for example because
+pytest is missing. **Not installed** lists absent libraries once, but the
+counts are per test. Exit 2 means a check was blocked or all libraries
+were absent. Otherwise 1 means a failure and 0 means all checks that ran
 passed. A pass covers only those inputs.
 
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
@@ -139,7 +142,14 @@ significant digits. Open a job and expand the test name to see the numbers.
 
 ## Python on macOS and Windows
 
-On 28 December 2026 we ran both `uv run` commands from each Python test,
+On 28 December 2026 we ran [the installed checks](https://github.com/vahiidl/green-but-wrong/actions/runs/52218396426)
+at [`9524a6d`](https://github.com/vahiidl/green-but-wrong/commit/9524a6d0353eadc143c610c804630672144b554a)
+on macOS 15 (Apple silicon and Intel) and Windows Server 2025 x64.
+With Python 3.12 and NumPy 2.2.6, all four pandas checks failed on 2.3.3
+and passed on 3.0.0. Both NumPy checks passed each time. The libraries
+for the other 22 checks were absent.
+
+In a separate run that day we tried both `uv run` commands from each Python test,
 each in a fresh folder with only the test file. The
 [three desktop jobs](https://github.com/vahiidl/green-but-wrong/actions/runs/52209924025)
 used uv 0.13.12 and PowerShell 7. We compared them with
