@@ -61,12 +61,18 @@ Its [author](https://github.com/pvlib/pvlib-python/issues/2238#issuecomment-2397
 explained that two sunrises can share a local date. A [maintainer](https://github.com/pvlib/pvlib-python/issues/2238#issuecomment-2393873974)
 called the change unintended. The repair restored the local date used in 0.11.0.
 
-The adjacent stable releases around the fix are
-0.15.2 and 0.16.0. The rule checks only the local day. At 40° N, 80° W
-there is a sunrise every day. At 19:00 UTC−05, adding five hours advances
-the UTC date. It cannot change which local sunrise was requested.
-The [fix](https://github.com/pvlib/pvlib-python/blob/cba326c859b1448731d520da999123769fc5ed78/pvlib/solarposition.py#L451-L464)
-takes the local date first.
+Consider a station that keeps one daily record for each local date.
+At 40° N, 80° W with a fixed offset of UTC−05, the station sees one
+sunrise each day. Its 18:00 and 19:00 readings on 1 January belong to
+the same record. But in UTC they fall at 23:00 on 1 January and 00:00
+on 2 January. A table indexed by UTC date would therefore switch days
+for the last five readings. That is a defensible choice for a different
+table. The requirement for localized inputs alone cannot decide between them.
+
+We test the station's local day because that was the earlier behaviour
+and the [repair](https://github.com/pvlib/pvlib-python/blob/cba326c859b1448731d520da999123769fc5ed78/pvlib/solarposition.py#L451-L464)
+explicitly selects it. The rule says nothing about dates with two sunrises
+or none. We compared adjacent stable releases 0.15.2 and 0.16.0.
 
 For 1 January 2000, 18:00 and 19:00 local, the report's rounded readings
 reproduced. Version 0.15.2 gave 1 January 07:41:51 and 2 January 07:41:58.

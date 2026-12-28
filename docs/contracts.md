@@ -18,6 +18,11 @@ The last column shows our corrections. “None” means we made no change.
 
 ## How we checked
 
+Two other AI readers [worked out the answers](calculations/README.md)
+from the inputs and definitions without seeing our values. That checks
+the arithmetic under the stated assumptions. A manual can still leave
+the assumptions open.
+
 The [original check](https://github.com/vahiidl/green-but-wrong/tree/d7deb90) covered 50 examples. We
 [withdrew RidgeCV](candidates/after-v1.md#ridgecv-correction) because its
 [manual](https://github.com/scikit-learn/scikit-learn/blob/1.5.2/sklearn/linear_model/_ridge.py#L2577-L2602)
