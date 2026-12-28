@@ -116,4 +116,4 @@ and our code and comments use [MIT](LICENSE).
 Material from other projects keeps its original licence.
 
 [Cite the release](CITATION.cff) you used, such as [v1.0](https://github.com/vahiidl/green-but-wrong/tree/v1.0)
-for the original 47 cases. Between releases, link the exact commit.
+for the original 47 cases or v1.1 for 49. Between releases, link the exact commit.
