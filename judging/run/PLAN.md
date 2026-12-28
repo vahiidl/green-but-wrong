@@ -58,3 +58,16 @@ does not establish copying.
 The [twelve rehearsal runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
 Publish requests, files, messages and failures. If the harness breaks, stop,
 keep the attempt and document any repair. Withhold a possible new library error for private review.
+
+## Second half of the rehearsal, 28 December 2026
+
+We already know the GPT-6.3-Astra results. Claude Opus 5.6 at high effort
+will try the same six tasks once per request. We keep the exact two
+requests, tasks, scorer and scoring rules. Allow ten minutes per run and
+at most three runs at once. Alternate which request comes first as before.
+Check that only the same two offline tools are available before starting.
+Stop if isolation fails. Only a technical failure before any answer permits
+one retry. Report both attempts. Two readers will review each difference
+independently with the request and model hidden. Whatever the outcome,
+publish the records subject to the same disclosure rule and show each
+model’s numbers separately. This still tests the method alone.
