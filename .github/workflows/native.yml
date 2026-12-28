@@ -1,0 +1,46 @@
+name: Check C++, Julia, R and Fortran examples on Linux
+on: workflow_dispatch
+permissions: {contents: read}
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {language: C++, extension: cpp}
+          - {language: Julia, extension: jl}
+          - {language: R, extension: R}
+          - {language: Fortran, extension: f90}
+    name: ${{ matrix.language }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: matrix.extension == 'f90'
+        with: {version: "0.13.12", enable-cache: false}
+      - name: Run both header commands in separate fresh folders
+        shell: bash
+        env:
+          EXT: ${{ matrix.extension }}
+          LANGUAGE_NAME: ${{ matrix.language }}
+        run: |
+          shopt -s failglob
+          git --version
+          export CASE_SUMMARY="$GITHUB_STEP_SUMMARY"
+          printf '### %s\n\n| Test | Affected | Repaired |\n|---|---|---|\n' "$LANGUAGE_NAME" >> "$CASE_SUMMARY"
+          status=0
+          for file in cases/*."$EXT"; do
+            echo "::group::$file"
+            rows=$(wc -l < "$CASE_SUMMARY")
+            ./check-case "$file" || status=1
+            if [[ $(wc -l < "$CASE_SUMMARY") == "$rows" ]]; then
+              echo "| ${file##*/} | Setup problem | Not run |" >> "$CASE_SUMMARY"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"

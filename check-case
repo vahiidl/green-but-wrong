@@ -57,12 +57,18 @@ reached() {
       ! grep -Eq '[0-9]+ (error|skipped|deselected|xfailed|xpassed)' <<< "$summary" || return 1
       if [ $status -eq 0 ]; then grep -q ' passed\|^[0-9]* passed' <<< "$summary"
       else grep -q '[0-9] failed' <<< "$summary" && grep -Eq '^E  +(assert |.*AssertionError)' "$work/$1.txt"; fi ;;
-    *.cpp) find "$work/$1" -maxdepth 1 -type f -perm -u+x | grep -q . ;;
+    *.cpp)
+      find "$work/$1" -maxdepth 1 -type f -perm -u+x | grep -q . || return 1
+      [ -z "${CASE_SUMMARY:-}" ] || [ "$status" -eq 0 ] || { [ "$status" -eq 1 ] && grep -q ', expected ' "$work/$1.txt"; } ;;
     *.f90)
       if [ $status -eq 0 ]; then grep -qx 'PASS' "$work/$1.txt"
       else grep -q '^ERROR STOP assertion failed: ' "$work/$1.txt"; fi ;;
     *.jl) [ $status -eq 0 ] || grep -q 'Test Failed' "$work/$1.txt" ;;
-    *.R) [ $status -eq 0 ] || grep -Eq 'not (all )?TRUE|Expected' "$work/$1.txt" ;;
+    *.R)
+      [ "$status" -eq 0 ] && return 0
+      if [ -n "${CASE_SUMMARY:-}" ]; then
+        grep -Eq '^Error: Expected |^Error: .*observed.*not (all )?TRUE' "$work/$1.txt"
+      else grep -Eq 'not (all )?TRUE|Expected' "$work/$1.txt"; fi ;;
   esac
 }
 # The lines that say what went wrong, or else the last lines.
@@ -76,7 +82,9 @@ show() {
   printf '%s\n' "${lines:-$(tail -n 8 "$work/$1.txt")}" | cut -c1-200 | sed 's/^/    /'
 }
 run affected "${commands[0]}"
+first="Setup or execution problem"
 if [ $status -eq 0 ]; then
+  first="Unexpected pass"
   problem "the first command passed. It must fail on the affected version"
 elif [ $status -eq 124 ]; then
   problem "the first command did not finish within 30 minutes"
@@ -84,17 +92,25 @@ elif ! reached affected; then
   problem "the first command stopped before the check could run, or not every check ran:"
   show affected
 else
+  first="Assertion failed"
   echo "The affected version failed with:"
   show affected
   echo "The top of the test says: $wrong"
 fi
 run repaired "${commands[1]}"
+second="Setup or execution problem"
 if [ $status -ne 0 ]; then
+  if reached repaired; then second="Assertion failed"; fi
   problem "the second command failed (exit $status). It must pass on the repaired version:"
   show repaired
 elif ! reached repaired; then
   problem "on the repaired version not every check ran and passed:"
   show repaired
+else
+  second="Pass"
+fi
+if [ -n "${CASE_SUMMARY:-}" ]; then
+  printf '| %s | %s | %s |\n' "$name" "$first" "$second" >> "$CASE_SUMMARY" || exit 2
 fi
 echo "Full output: $work"
 if [ $problems -gt 0 ]; then echo "$problems to repair."; exit 1; fi
