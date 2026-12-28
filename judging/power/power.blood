@@ -40,25 +40,30 @@ fn gain(a: u64, b: u64, n: u64, q: u64, critical: u64) -> u64 {
 // Cumulative percentages for the three shared-draw types.
 struct Mix { label: str, same: u64, model: u64, request: u64, skill: u64 }
 
+fn difference(mut seed: u64, mix: Mix, r: u64, g: u64) -> u64 {
+    let kind = draw(mut seed)*100
+    let score = 2*r // offset keeps the difference unsigned
+    if kind < mix.model*M {
+        let groups: u64 = if kind < mix.same*M { 1 } else { 2 }
+        for _ in 0..groups {
+            let u = draw(mut seed)
+            score += (hit(u, 30+g) - hit(u, 30)) * (2*r/groups)
+        }
+    } else {
+        let groups: u64 = if kind < mix.request*M { 1 } else { 2*r }
+        for _ in 0..groups {
+            let a = hit(draw(mut seed), 30+g)
+            let b = hit(draw(mut seed), 30)
+            score = score + a*(2*r/groups) - b*(2*r/groups)
+        }
+    }
+    score
+}
+
 fn paired(mut seed: u64, mix: Mix, n: u64, r: u64, g: u64, critical: u64) -> u64 {
     let sample = Sample {}
     for _ in 0..n {
-        let kind = draw(mut seed)*100
-        let score = 2*r // offset keeps the difference unsigned
-        if kind < mix.model*M {
-            let groups: u64 = if kind < mix.same*M { 1 } else { 2 }
-            for _ in 0..groups {
-                let u = draw(mut seed)
-                score += (hit(u, 30+g) - hit(u, 30)) * (2*r/groups)
-            }
-        } else {
-            let groups: u64 = if kind < mix.request*M { 1 } else { 2*r }
-            for _ in 0..groups {
-                let a = hit(draw(mut seed), 30+g)
-                let b = hit(draw(mut seed), 30)
-                score = score + a*(2*r/groups) - b*(2*r/groups)
-            }
-        }
+        let score = difference(mut seed, mix, r, g)
         add(mut sample, score)
     }
     gain(sample.sum, n*2*r, n, spread(sample,n), critical)
@@ -109,13 +114,93 @@ fn line(mut seed: u64, mix: Mix, n: u64, r: u64, critical: u64) -> str {
     "$text |$unavailable\n"
 }
 
+// With positive observed sum, the upper tail counts subsets of absolute
+// project totals with sum at most the total magnitude of negative blocks.
+// The lower tail is equally large. Zero blocks cancel from both counts.
+fn project_pass(blocks: Vec<i64>) -> bool {
+    let loss: u64 = 0
+    let sum: i64 = 0
+    for b in blocks {
+        sum += b
+        if b < 0 { loss += b.abs().to_u64() }
+    }
+    if sum <= 0 { return false }
+    let ways: Vec<u64> = [1]
+    for _ in 0..loss { ways.push(0) }
+    let patterns: u64 = 1
+    for b in blocks {
+        let w = b.abs().to_u64()
+        if w == 0 { continue }
+        patterns *= 2
+        if w <= loss {
+            for j in 0..loss-w+1 {
+                let add = ways[loss-j-w]
+                ways[loss-j] += add
+            }
+        }
+    }
+    let tail: u64 = 0
+    for x in ways { tail += x }
+    40*tail <= patterns
+}
+
+// Replay exactly the middle 24/3 draws, pairing the first 6 or all 24 cases.
+fn joint(mut seed: u64, mix: Mix) -> str {
+    let a = "middle 21-projects"
+    let b = "middle 12-projects"
+    for i in 0..11 {
+        let x: u64 = 0
+        let y: u64 = 0
+        for _ in 0..20000 {
+            let sample = Sample {}
+            let sparse: Vec<i64> = []
+            let pairs: Vec<i64> = []
+            for j in 0..12 {
+                let left = difference(mut seed, mix, 3, 5*i)
+                let right = difference(mut seed, mix, 3, 5*i)
+                add(mut sample, left)
+                add(mut sample, right)
+                let pair = (left+right).to_i64()-12
+                pairs.push(pair)
+                if j < 3 { sparse.push(pair) } else {
+                    sparse.push(left.to_i64()-6)
+                    sparse.push(right.to_i64()-6)
+                }
+            }
+            let q = spread(sample,24)
+            if sample.sum > 144 && q > 0 {
+                let d = (sample.sum-144).to_f64()
+                if 23.0*d*d > 2.068658*2.068658*q.to_f64() {
+                    if project_pass(sparse) { x += 1 }
+                    if project_pass(pairs) { y += 1 }
+                }
+            }
+        }
+        a = "$a $x"
+        b = "$b $y"
+    }
+    "$a\n$b\n"
+}
+
+test "two sign tails include ties, and project size matters" {
+    assert project_pass([1,1,1,1,1,1,0])
+    assert !project_pass([2,1,1,1,1,0])
+    assert !project_pass([1,1,1,1,1,1,1,-1])
+    assert project_pass([2,2,2,2,2,2,2,-1])
+}
+
 pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     let seed: u64 = 20261228
+    let extra = ""
     for mix in [Mix { label: "low", same: 10, model: 10, request: 20, skill: 0 },
                 Mix { label: "middle", same: 30, model: 50, request: 65, skill: 10 },
                 Mix { label: "high", same: 55, model: 65, request: 95, skill: 20 }] {
         for r in [1u64, 3] {
             std.sys.Stdio.write_out(line(mut seed, mix, 12, r, 2201))?
+            if mix.label == "middle" && r == 3 {
+                let copy = seed
+                extra = joint(mut copy, mix)
+            }
             std.sys.Stdio.write_out(line(mut seed, mix, 24, r, 2069))?
             std.sys.Stdio.write_out(line(mut seed, mix, 36, r, 2030))?
             std.sys.Stdio.write_out(line(mut seed, mix, 48, r, 2012))?
@@ -123,6 +208,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         }
         std.sys.Stdio.write_out(line(mut seed, mix, 36, 2, 2030))?
     }
+    std.sys.Stdio.write_out(extra)?
 }
 
 test "direction, zero spread and a hand-calculated t statistic" {

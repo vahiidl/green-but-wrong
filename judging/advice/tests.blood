@@ -19,12 +19,12 @@ test "confirmation and two independent votes on the same entry are required" {
     test_votes.second = votes.replace("plain2 F", "plain2 D").replace("guide2 F", "guide2 U")
     test_votes.confirm = yes.replace("guide3 yes", "guide3 no")
     let mixed = score("limits", key, test_votes)?
-    assert mixed.contains("total plain 1 0 0 1\ntotal guide 0 0 0 1")
+    assert mixed.contains("total plain 1 0 0 2\ntotal guide 0 0 0 2")
     test_votes.confirm = yes.replace("yes", "?")
     assert (try score("limits", key, test_votes)).is_err()
     test_votes.confirm = ""
     let wrong = key.replace("match", "miss")
-    assert score("limits", wrong, test_votes)?.contains("total plain 0 0 3 1")
+    assert score("limits", wrong, test_votes)?.contains("total plain 0 0 3 0")
     assert (try score("limits", "", test_votes)).is_err()
     test_votes.first = votes.replace("plain1 F", "plain2 F")
     assert (try score("limits", wrong, test_votes)).is_err()
@@ -52,17 +52,29 @@ test "two versions, hidden labels, duplicate inputs and a bad prediction" {
         blind(dir)?
         let packet = std.sys.Fs.read_text("$dir/packet.txt")?
         assert !packet.contains("Private guide marker") && !packet.contains("plain") && !packet.contains("guide")
-        let key = std.sys.Fs.read_text("$dir/key.tsv")?
-        assert key.contains("plain\t3\tmatch\t0.0\tmiss\t2.0")
         let votes = ""
-        for row in key.lines() {
-            let id = row.split("\t")[0]
-            assert packet.contains("$id {")
-            votes.push("$id F scripted vote\n")
+        for row in packet.lines() {
+            if row.starts_with("quantile-") {
+                let id = row.split(" ")[0]
+                votes.push("$id F scripted vote\n")
+            }
         }
+        std.sys.write_text("$dir/judge1.txt", votes)?
+        std.sys.write_text("$dir/judge2.txt", "")?
+        assert try { lock(dir)?; false } catch { Invalid { .. } => true, _ => ? }
+        assert try { reveal(dir)?; false } catch { Invalid { .. } => true, _ => ? }
+        assert !std.sys.Fs.exists("$dir/differences.txt")? && !std.sys.Fs.exists("$dir/key.tsv")?
+        std.sys.write_text("$dir/judge2.txt", votes)?
+        lock(dir)?
+        assert try { lock(dir)?; false } catch { Invalid { .. } => true, _ => ? }
         let yes = std.sys.Fs.read_text("$dir/confirm.txt")?.replace("?", "yes")
-        let v = Votes { first: votes.clone(), second: votes.clone(), confirm: yes }
-        assert score("quantile", key, v)?.contains("total plain 0 0 2 0\ntotal guide 1 1 0 0")
+        std.sys.write_text("$dir/confirm.txt", yes)?
+        std.sys.write_text("$dir/judge1.txt", votes.replace(" F ", " D "))?
+        assert try { reveal(dir)?; false } catch { Invalid { .. } => true, _ => ? }
+        assert !std.sys.Fs.exists("$dir/key.tsv")?
+        std.sys.write_text("$dir/judge1.txt", votes)?
+        assert reveal(dir)?.contains("total plain 0 0 2 0\ntotal guide 1 1 0 0")
+        assert std.sys.Fs.read_text("$dir/key.tsv")?.contains("plain\t3\tmatch\t0.0\tmiss\t2.0")
     }
 }
 
@@ -122,7 +134,19 @@ test "ties, no variance and a single unresolved potential catch" {
     let tables = six()
     tables[0] = tables[0].replace("a plain 0 0 0 0", "a plain 0 0 0 1").replace("total plain 0 0 0 0", "total plain 0 0 0 1")
     let open = analyse(ROSTER, 6, tables)?
-    assert open.open && decision(open).starts_with("Too many")
+    assert open.plain == 1 && !open.open && gained(open)
+    // The last case has three excess catches. Two possible plain catches
+    // leave all six projects positive. Three can reduce that number to five.
+    for i in 0..3 {
+        tables[i] = example(1).replace("f plain 0 0 0 0", "f plain 0 0 0 3").replace("total plain 0 0 0 0", "total plain 0 0 0 3")
+        let e = analyse(ROSTER, 6, tables)?
+        assert e.pending == 3*(i+1) && e.plain == i.to_i64()+1 && e.open == (i == 2)
+    }
+    assert decision(analyse(ROSTER, 6, tables)?).starts_with("Too many")
+    let caught = six()
+    caught[0] = example(1).replace("f guide 1 0 0 0","f guide 1 0 0 2").replace("total guide 6 0 0 0","total guide 6 0 0 2")
+    let credited = analyse(ROSTER,6,caught)?
+    assert credited.pending == 2 && credited.ours == 0 && !credited.open && gained(credited)
     for i in 0..6 { tables[i] = example(1) }
     let same = analyse(ROSTER, 6, tables)?
     assert same.mean == 1.0 && same.half == 0.0 && decision(same).starts_with("We did not")
@@ -140,6 +164,9 @@ test "missing cases, repeats, impossible scores and inconsistent totals stop ana
     assert (try analyse(ROSTER.replace("f U", "a U"), 6, six())).is_err()
     assert (try analyse(ROSTER, 6, [])).is_err()
     let tables = six()
+    let invalid = six()
+    invalid[0] = example(1).replace("a guide 1 0 0 0","a guide 1 0 2 1").replace("total guide 6 0 0 0","total guide 6 0 2 1")
+    assert (try analyse(ROSTER,6,invalid)).is_err()
     for bad in ["", "a guide 1 0 0 0\n", "b guide 0 1 0 0\n", "b guide 0 0 0 0\n", "b guide 1 0 3 0\n"] {
         tables[3] = example(0).replace("b guide 1 0 0 0\n", bad)
         assert (try analyse(ROSTER, 6, tables)).is_err()
@@ -166,4 +193,18 @@ test "the scorer feeds the analysis without reformatting" {
     for _ in 0..6 { tables.push(text.clone()) }
     let e = analyse("mean x\nlimits x", 2, tables)?
     assert e.mean == 0.5 && e.p == 1.0 && e.groups == 1
+}
+
+test "interior settlements matter even if both endpoints agree" {
+    let labels: Vec<str> = ["a","b","c","d","e","f"]
+    // Five excess catches of one, then 0..5. At 0 only five projects
+    // contribute. At 5 t=2.5 misses the cutoff. At 2 t=7 and p=2/64.
+    let low: Vec<i64> = [1i64,1,1,1,1,0]
+    let high: Vec<i64> = [1i64,1,1,1,1,5]
+    assert !gained(estimate(labels,low)) && !gained(estimate(labels,high))
+    assert gained(estimate(labels,[1,1,1,1,1,2]))
+    assert changes(labels,low,high,false)
+    // Conversely, both endpoints pass but all twos have no spread.
+    assert changes(labels,[2,2,2,2,2,1],[2,2,2,2,2,3],true)
+    assert !changes(labels,[-1,-1,0,0,0,0],[0,0,1,1,1,1],false)
 }

@@ -85,14 +85,12 @@ fn release(dir: str, name: str, i: u64, side: str) -> Vec<str> needs { std.sys.F
 }
 
 fn blind(dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, Invalid } {
-    require(!std.sys.Fs.exists("$dir/key.tsv")?, "already blinded, use a fresh directory")?
+    require(!std.sys.Fs.exists("$dir/key.tsv")? && !std.sys.Fs.exists("$dir/.masked")?, "already blinded, use a fresh directory")?
     let names = std.sys.Fs.read_text("$dir/tasks")?.lines()
     let promises = std.sys.Fs.read_text("../promise/promises.md")?.split("\n## ")
     require(!names.is_empty() && promises.len() == 7, "missing tasks or promises")?
     let packet = JUDGE.clone()
     let key = ""
-    let review = ""
-    let decisions = ""
     let seen: Set<str> = Set.new()
     for name in names {
         let i = index(name)?
@@ -118,16 +116,57 @@ fn blind(dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError
             let id = "$name-${ids[j]}"
             packet.push("$id ${a[2]}\n")
             key.push("$id\t$name\t$arm\t${1+k%3}\t${a[0]}\t${a[1]}\t${b[0]}\t${b[1]}\t${a[2]}\n")
-            if a[0] == "miss" && b[0] == "match" {
-                review.push("$id old ${a[1]} repaired ${b[1]} ${a[2]}\n")
-                decisions.push("$id ?\n")
-            }
         }
     }
+    std.sys.write_text("$dir/.masked", key)?
+    run(["chmod", "000", "--", "$dir/.masked"], "hide key", 5)?
     std.sys.write_text("$dir/packet.txt", packet)?
+}
+
+// A guard against accidental disclosure on a trusted local machine.
+// The owner can change file permissions, so publish the locked votes too.
+fn snapshot(dir: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, Invalid } {
+    run(["chmod", "400", "--", "$dir/.masked"], "read key", 5)?
+    defer run(["chmod", "000", "--", "$dir/.masked"], "hide key", 5)?
+    std.sys.Fs.read_text("$dir/.masked")?
+}
+
+fn lock(dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, Invalid } {
+    require(!std.sys.Fs.exists("$dir/locked.txt")?, "votes already locked")?
+    let a = std.sys.Fs.read_text("$dir/judge1.txt")?.trim().lines()
+    let b = std.sys.Fs.read_text("$dir/judge2.txt")?.trim().lines()
+    let rows = snapshot(dir)?.lines()
+    require(a.len() == rows.len() && b.len() == rows.len(), "both judges must finish before review")?
+    let review = ""
+    let decisions = ""
+    for i in 0..rows.len() {
+        let row = rows[i].split("\t")
+        require(row.len() == 9, "bad masked row")?
+        let id = row[0]
+        vote(a[i], id, "judge1")?
+        vote(b[i], id, "judge2")?
+        if row[4] == "miss" && row[6] == "match" {
+            review.push("$id old ${row[5]} repaired ${row[7]} ${row[8]}\n")
+            decisions.push("$id ?\n")
+        }
+    }
+    let first = std.text.join(a, "\n")
+    let second = std.text.join(b, "\n")
+    std.sys.write_text("$dir/locked.txt", "$first\n$second")?
     std.sys.write_text("$dir/differences.txt", review)?
     std.sys.write_text("$dir/confirm.txt", decisions)?
+}
+
+fn reveal(dir: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, Invalid } {
+    require(std.sys.Fs.exists("$dir/locked.txt")?, "lock both votes before scoring")?
+    let a = std.sys.Fs.read_text("$dir/judge1.txt")?
+    let b = std.sys.Fs.read_text("$dir/judge2.txt")?
+    require("${a.trim()}\n${b.trim()}" == std.sys.Fs.read_text("$dir/locked.txt")?, "votes changed after locking")?
+    let key = snapshot(dir)?
+    let result = score(std.sys.Fs.read_text("$dir/tasks")?, key,
+        Votes { first: a, second: b, confirm: std.sys.Fs.read_text("$dir/confirm.txt")? })?
     std.sys.write_text("$dir/key.tsv", key)?
+    result
 }
 
 @derive(Copy)
@@ -168,11 +207,11 @@ fn score(tasks: str, key: str, votes: Votes) -> str fails { Invalid } {
             let arm = if row[2] == "plain" { 0u64 } else { 1u64 }
             let u = vote(a[j], id, "judge1")?
             let v = vote(b[j], id, "judge2")?
-            if u == "U" || v == "U" { counts[arm].open += 1 }
             if row[6] == "miss" { counts[arm].rejects += 1 }
             if row[4] == "miss" && row[6] == "match" {
                 require(next < checks.len() && (checks[next] == "$id yes" || checks[next] == "$id no"),
                     "confirm.txt: mark $id yes or no after checking the difference")?
+                if checks[next] == "$id yes" && (u == "U" || v == "U" || u != v) { counts[arm].open += 1 }
                 if checks[next] == "$id yes" && u == "F" && v == "F" {
                     counts[arm].any_hit = 1
                     if row[3] == "1" { counts[arm].first = 1 }
@@ -202,7 +241,7 @@ fn line(name: str, i: u64, n: Count) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
     let args = std.os.args()
     try {
-        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or score DIR or analyse DIR N")?
+        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or lock DIR or score DIR or analyse DIR N")?
         let dir = args[1]
         if args[0] == "prepare" {
             let names: Vec<str> = []
@@ -213,11 +252,13 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             std.sys.Stdio.write_out(report(dir, number(args[2])?)?)?
         } else if args[0] == "blind" && args.len() == 2 {
             blind(dir)?
-            std.sys.Stdio.write_out("Send only packet.txt to each judge. Check differences.txt and fill in confirm.txt.\n")?
+            std.sys.Stdio.write_out("Send only packet.txt to each judge. Save both sets of votes, then run lock.\n")?
+        } else if args[0] == "lock" && args.len() == 2 {
+            lock(dir)?
+            std.sys.Stdio.write_out("Votes locked. Check differences.txt and fill in confirm.txt.\n")?
         } else {
-            require(args[0] == "score" && args.len() == 2, "use prepare, blind or score")?
-            std.sys.Stdio.write_out(score(std.sys.Fs.read_text("$dir/tasks")?, std.sys.Fs.read_text("$dir/key.tsv")?,
-                Votes { first: std.sys.Fs.read_text("$dir/judge1.txt")?, second: std.sys.Fs.read_text("$dir/judge2.txt")?, confirm: std.sys.Fs.read_text("$dir/confirm.txt")? })?)?
+            require(args[0] == "score" && args.len() == 2, "use prepare, blind, lock or score")?
+            std.sys.Stdio.write_out(reveal(dir)?)?
         }
         0
     } catch {

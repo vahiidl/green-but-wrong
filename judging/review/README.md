@@ -28,3 +28,25 @@ Open the [key](key.md) to compare calculations and the
 uses a different rule for unresolved answers.
 
 We also [tried five extra rules on twelve different predictions](second/).
+
+## How much time would a field expert need?
+
+In the [earlier predictions](../quote/results.txt), 38 of 144 rejected
+the affected result and accepted the repair. With the [written
+rules](../promise/votes.txt), both judges left three of those 38 open
+and agreed on the other 35. There were no split votes on those 38.
+Without the rules, both left 20 of the same 38 open.
+
+At twelve cases per expert, three requests, two models, three repeats
+and three inputs give 648 predictions. At the earlier rate that means
+648 × 3/144 = 13.5 reasons to check for doubts or splits, on average.
+The original sample of up to twelve agreed decisions would bring that
+to 25.5, or 4¼ hours at ten minutes each.
+
+The [draft](../advice/PLAN.md) halves the sample to at most six, one
+acceptance and one rejection per request where possible. That leaves
+fewer chances to spot mistakes both judges made. With six sampled,
+allow 3¼ hours at ten minutes each, or nearly five hours at fifteen.
+These are assumptions from six familiar cases. No expert has timed
+the work. Time practice before setting quotas. Allow for breaks and
+reopened decisions. If any doubts go unread, keep them open.

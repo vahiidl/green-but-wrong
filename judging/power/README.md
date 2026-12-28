@@ -1,16 +1,42 @@
 # How large a gain could a future trial detect?
 
-**At 24 cases, think of a rise from 30 to 55 catches per 100 replies.**
-In the middle simulation the trial detected that gain 82% of the time.
-It detected a rise to 50 only 68% of the time and a rise to 40 only 27%.
-A negative result would leave room for useful improvements.
+With 24 cases in 21 projects, the [draft trial](../advice/PLAN.md)
+detected a rise from 30 to 55 catches per 100 replies in **15,657 of
+20,000 simulations**. A rise to 40 showed up only about one time in five.
+These are planning examples. We did not test any advice here.
 
-We simulated the interval in the [original simulation plan](PLAN.md#what-counts).
-The [draft trial](../advice/PLAN.md) also groups cases by
-project and can withhold a conclusion for unresolved answers. The detection
-rates below do not include either rule.
+## When both checks must pass
+
+We replayed the same 20,000 middle scenarios per gain, with three repeats
+and two models. Each cell gives the percentage of trials declaring a gain.
+The first row shows how often a gain was declared when there was none.
+
+| Gain in percentage points | Interval alone | Both, 21 projects | Both, 12 projects |
+|---|---:|---:|---:|
+| 0 | 1.630% | 1.140% | 0.815% |
+| 10 | 26.810% | 22.370% | 18.880% |
+| 20 | 68.125% | 63.075% | 57.910% |
+| 25 | 82.230% | 78.285% | 73.915% |
+| 30 | 91.970% | 89.575% | 86.665% |
+
+For both checks we require a positive lower 95% limit and a two-sided
+project sign flip probability at most .05. We paired the first six cases
+and left 18 alone, or paired all 24. We kept independent draws **between**
+cases as in the [original plan](PLAN.md#model-scenarios). Grouping affects
+how we judge those draws. This cannot tell us what happens if errors in
+one project actually behave alike, or disputes remain open. The project
+check does not restore interval coverage under dependence.
+
+The [counts](results.txt) preserve the original interval runs and append
+both project rows. The new calculation uses 2.068658 for the Student
+cutoff in place of 2.069. That rounding changed no decision on these draws.
+The decimals give the exact fractions observed. Simulation error near
+80% is about 0.28 percentage points (one standard error).
 
 ## First gain detected in at least eight trials out of ten
+
+**The rest of this page uses the interval alone.** These are the original
+simulations, before we added the project check.
 
 Gains are percentage points above 30, tested in steps of five. Each
 pair shows **one / three** sessions per model and request. Low to high
@@ -46,11 +72,12 @@ setting, the standard error near 80% is 0.28 points. With high spread,
 24 cases and three repeats, detection reached 79.7% at a 30-point gain.
 That threshold could move a step. An independent Python check of the
 middle 24 / 3 row found the same threshold. All eleven rates agreed
-within 1.3 combined standard errors. We did not test any advice here.
+within 1.3 combined standard errors.
 
-In the [counts](results.txt) each row starts with a scenario and design
+In the [counts](results.txt) each original row starts with a scenario and design
 (cases/repeats, change or post), then positive calls from zero gain in
 five-point steps. After the bar are counts in the same order for trials
 with zero spread. These had no usable interval and count as no call.
+The two project rows give positive calls only, in the same five-point steps.
 To reproduce them with [Blood 0.0.23](../../docs/checker.md), run
 `blood run` here. [Source](power.blood)

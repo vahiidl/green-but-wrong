@@ -8,10 +8,9 @@ fn number(s: str) -> u64 fails { Invalid } {
     std.num.parse_u64(s) catch { _ => fail Invalid { message: "expected a count, got '$s'" } }
 }
 
-fn table(text: str, tasks: Vec<str>, mut delta: Vec<i64>) -> bool fails { Invalid } {
+fn table(text: str, tasks: Vec<str>, mut cases: Vec<Range>) fails { Invalid } {
     let rows = text.lines()
     require(rows.len() == 2*tasks.len()+3 && rows[0] == HEADER, "incomplete score table or wrong header")?
-    let open = false
     for arm in 0..2 {
         let total = Count {}
         for i in 0..tasks.len() {
@@ -19,19 +18,23 @@ fn table(text: str, tasks: Vec<str>, mut delta: Vec<i64>) -> bool fails { Invali
             let f = row.split(" ")
             require(f.len() == 6, "expected six columns: $row")?
             let c = Count { any_hit: number(f[2])?, first: number(f[3])?, rejects: number(f[4])?, open: number(f[5])? }
-            require(c.first <= c.any_hit && c.any_hit <= 1 && c.rejects <= 3-c.any_hit && c.open <= 3-c.any_hit &&
+            require(c.first <= c.any_hit && c.any_hit <= 1 && c.rejects <= 3-c.any_hit && c.open <= 3-c.any_hit-c.rejects &&
                 line(tasks[i], arm, c) == "$row\n", "inconsistent score or task order: $row")?
             total.any_hit += c.any_hit
             total.first += c.first
             total.rejects += c.rejects
             total.open += c.open
-            if c.any_hit == 0 && c.open > 0 { open = true }
-            if arm == 0 { delta[i] -= c.any_hit.to_i64() } else { delta[i] += c.any_hit.to_i64() }
+            cases[i].pending += c.open
+            let sign = if arm == 0 { -1i64 } else { 1i64 }
+            cases[i].delta += sign*c.any_hit.to_i64()
+            if c.any_hit == 0 && c.open > 0 {
+                // Three open predictions in one reply still allow only one catch.
+                if arm == 0 { cases[i].plain += 1 } else { cases[i].ours += 1 }
+            }
         }
         let row = rows[1+2*tasks.len()+arm]
         require(line("total", arm, total) == "$row\n", "wrong totals: $row")?
     }
-    open
 }
 
 // Two-sided 95% Student critical values, indexed by number of units (df + 1).
@@ -68,14 +71,20 @@ fn flips(blocks: Vec<i64>, observed: i64) -> f64 {
 }
 
 @derive(Copy)
-struct Estimate { mean: f64, half: f64, p: f64, groups: u64, open: bool }
+struct Range { pending: u64 = 0, delta: i64 = 0, plain: i64 = 0, ours: i64 = 0 }
+
+@derive(Copy)
+struct Estimate {
+    mean: f64, half: f64, p: f64, groups: u64
+    pending: u64 = 0, open: bool = false, plain: i64 = 0, ours: i64 = 0
+}
 
 fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invalid } {
     let rows = roster.lines()
     require(count >= 2 && count <= 24 && count == rows.len() && tables.len() == 6, "need the frozen 2 to 24 cases and six tables")?
     let tasks: Vec<str> = []
     let projects: Vec<str> = []
-    let delta: Vec<i64> = []
+    let cases: Vec<Range> = []
     let seen: Set<str> = Set.new()
     for row in rows {
         let f = row.split(" ")
@@ -83,12 +92,31 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
             !row.contains("\t") && seen.insert(f[0].clone()), "need unique task and project: $row")?
         tasks.push(f[0].clone())
         projects.push(f[1].clone())
-        delta.push(0)
+        cases.push(Range {})
     }
-    let open = false
-    for text in tables {
-        if table(text, tasks, mut delta)? { open = true }
+    for text in tables { table(text, tasks, mut cases)? }
+    let delta: Vec<i64> = []
+    let low: Vec<i64> = []
+    let high: Vec<i64> = []
+    for c in cases {
+        delta.push(c.delta)
+        low.push(c.delta-c.plain)
+        high.push(c.delta+c.ours)
     }
+    let e = estimate(projects, delta)
+    for c in cases {
+        e.pending += c.pending
+        e.plain += c.plain
+        e.ours += c.ours
+    }
+    if e.plain+e.ours > 0 {
+        e.open = changes(projects, low, high, gained(e))
+    }
+    e
+}
+
+fn estimate(projects: Vec<str>, delta: Vec<i64>) -> Estimate {
+    let count = delta.len()
     let sum: i64 = 0
     for d in delta { sum += d }
     let n = count.to_f64()
@@ -106,15 +134,57 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
             blocks.push(block)
         }
     }
-    Estimate { mean: sum.to_f64()/(6.0*n), half: width(count,squares), p: flips(blocks,sum), groups: groups.len(), open: open }
+    Estimate { mean: sum.to_f64()/(6.0*n), half: width(count,squares), p: flips(blocks,sum), groups: groups.len() }
+}
+
+fn gained(e: Estimate) -> bool {
+    e.half > 0.0 && e.mean > e.half && e.p <= 0.05
+}
+
+// Each integer between low and high is attainable by settling missed replies.
+// Search until two verdicts differ. Skip a whole box only with a proof.
+// For positive totals p is twice the fraction of project subsets whose sum
+// is <= 0, so increasing any difference cannot increase p. The interval
+// is not monotone: bound N times the residual sum of squares by summing
+// the smallest and largest squared distance for each pair of case ranges.
+fn changes(projects: Vec<str>, low: Vec<i64>, high: Vec<i64>, gain: bool) -> bool {
+    let a = estimate(projects, low)
+    let b = estimate(projects, high)
+    if gained(a) != gain || gained(b) != gain { return true }
+    if !gain && (b.mean <= 0.0 || b.p > 0.05) { return false }
+    let count = low.len()
+    let min: i64 = 0
+    let max: i64 = 0
+    let split: u64 = 0
+    for i in 0..count {
+        if high[i]-low[i] > high[split]-low[split] { split = i }
+        for j in 0..i {
+            let left = low[i]-high[j]
+            let right = high[i]-low[j]
+            let nearest = if left > 0 { left } else if right < 0 { right } else { 0i64 }
+            let far = if left.abs() > right.abs() { left } else { right }
+            min += nearest*nearest
+            max += far*far
+        }
+    }
+    if low[split] == high[split] { return false }
+    if gain && min == 0 { return true } // all ranges intersect: zero variance
+    if gain && a.mean > width(count,max.to_f64()/count.to_f64()) { return false }
+    if !gain && b.mean <= width(count,min.to_f64()/count.to_f64()) { return false }
+    let mid = low[split]+(high[split]-low[split])/2
+    let upper = high.clone()
+    upper[split] = mid
+    let lower = low.clone()
+    lower[split] = mid+1
+    changes(projects, low, upper, gain) || changes(projects, lower, high, gain)
 }
 
 fn decision(e: Estimate) -> str {
     if e.open { return "Too many answers remain unsettled to draw a conclusion." }
-    if e.half > 0.0 && e.mean > e.half && e.p <= 0.05 {
+    if gained(e) {
         return "Our advice increased catches on these cases."
     }
-    "We did not show a gain. A smaller gain remains possible."
+    "We did not show a gain on these cases."
 }
 
 fn interval(mean: f64, half: f64) -> str {
@@ -122,9 +192,15 @@ fn interval(mean: f64, half: f64) -> str {
     "[${mean-half}, ${mean+half}]"
 }
 
+fn interval_range(e: Estimate, n: f64) -> str {
+    "[${e.mean-e.plain.to_f64()/n}, ${e.mean+e.ours.to_f64()/n}]"
+}
+
 fn report(dir: str, count: u64) -> str needs { std.sys.Fs } fails { Invalid, std.sys.IoError, std.Malformed } {
     let tables: Vec<str> = []
     for run in RUNS.split(" ") { tables.push(std.sys.Fs.read_text("$dir/$run")?) }
     let e = analyse(std.sys.Fs.read_text("$dir/cases")?, count, tables)?
-    "Mean catch share difference: ${e.mean}\n95% interval ($count cases): ${interval(e.mean,e.half)}\nTwo-sided sign flip (${e.groups} projects): ${e.p}\n${decision(e)}\n"
+    let n = 6.0*count.to_f64()
+    let possible = interval_range(e, n)
+    "Unsettled predictions: ${e.pending}. Replies that could gain a catch: plain ${e.plain}, ours ${e.ours}. Possible means: $possible\nCounting confirmed catches only:\nMean catch share difference: ${e.mean}\nApproximate 95% interval (assuming $count independent cases): ${interval(e.mean,e.half)}\nTwo-sided sign flip (${e.groups} projects): ${e.p}\n${decision(e)}\n"
 }

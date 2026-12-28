@@ -1,106 +1,116 @@
 # Does our advice help models catch fresh errors?
 
-**Draft of 28 December 2026.** Compare our advice with a plain request on the
-share of replies that catch a recorded error. Existing guidance is descriptive
-only.
+**Draft of 28 December 2026.** We compare a plain request to test a
+function with that request plus [our advice](../../CHECKLIST.md),
+such as working out a result by hand. We report an existing guide’s
+scores separately. Only our advice against plain decides the result.
+
+We aim for twelve recent errors in statistics and twelve in earth or
+physical science. Each needs a repair and a right answer an outside
+expert can derive independently. Models may remember recent repairs.
+
+Two models get the function description and an old test. Each answers
+each request in three separate sessions, making 432 replies if
+all 24 cases qualify. We ask for three different new inputs per reply,
+each with a prediction and a reason.
+
+A reply catches the error once if any prediction rejects the affected
+result, accepts the repair and has a sound reason. The difference must
+come from the recorded error.
+
+| Who | What they see and do |
+|---|---|
+| Program | It tests predictions on both versions and shuffles possible catches under random IDs. |
+| Organiser and AI judge | Each sees the task, checked rules, input, prediction and reason. They vote independently before seeing outputs, then check what caused the difference. |
+| Outside expert | The expert checks every doubt and split plus a sample of agreements without seeing initial votes. |
+
+The program hides request, model and order. The organiser leaves the key
+closed until all votes lock. Style can give clues. We prefer an AI judge
+from a company whose models are outside the comparison. Otherwise we use
+a fresh session.
+
+For each case we subtract the plain catch rate from ours across six replies
+per request. We average those differences, including zeros. To show a gain
+the approximate 95% interval must lie above zero. It assumes independent
+cases. We also [reverse differences by project](../power/) to see how
+often an equally large difference appears.
+
+Each open reply can add at most one catch. We check all
+settlements, treating replies independently. If verdicts differ, we say
+“Too many answers remain unsettled to draw a conclusion.” Otherwise we say
+“Our advice increased catches on these cases”
+or “We did not show a gain on these cases.” We report open answers
+and the range of possible gains or losses.
+
+<details>
+<summary>How to run the comparison</summary>
 
 ## Before collecting replies
 
-Practise on [old cases](../first-line/TRY.md). Everything can change
-during practice. Before case preparation, register one comparison
-publicly here. Fix roles, search sources, cutoff, quotas, eligibility and
-conflict rules, both advice texts, prompts, parser, failure rules, judging
-rules with borderline examples, sampling algorithm, analysis code and seed
-commitments. Fix two model snapshots, system messages, temperature, sampling
-parameters, reasoning and output limits, timeout and unsupported settings. Log
-deviations. Further attempts are exploratory.
+Everything can change during [practice](../first-line/TRY.md). Before
+preparing cases we register one comparison here. We specify who reviews
+each field and their [capacity](../review/#how-much-time-would-a-field-expert-need).
+We publish search sources, cutoff, eligibility and conflict rules.
+We freeze prompts, guides, parser,
+failure rules, borderline judging examples, sampling algorithm, seed
+commitments and analysis. We record both model snapshots, system messages,
+sampling settings, reasoning and output limits, timeout and unsupported
+settings. We log deviations. Further attempts are exploratory.
 
-Aim for twelve statistics errors and twelve in earth or physical science. Set
-quotas by expert capacity. Omit fields without experts.
+We exclude examples, practice and advice development cases. We prefer
+repairs after both training cutoffs, then newest merges first, breaking
+ties by URL. With unknown cutoffs we use merge order alone. We publish
+earliest evidence and exclusions with reasons.
 
-Take one error per merged repair. Exclude cases previously used for practice,
-examples or advice development. Prefer repairs after both training cutoffs,
-then newest merge first, breaking ties by URL. With either cutoff unknown use
-merge order alone. Record earliest public evidence. Publish the screening list
-with exclusions and reasons. Models might remember even recent repairs.
-
-Follow the [worked example](../worked/#make-the-next-one). An outside field
-expert calculates the answer independently. Require agreement with the
-organiser on the answer and each sourced promise. Resolve manual and
-definition conflicts in writing or exclude. Verify both versions on a known
-error and a passing neighbour. Take the first eligible cases up to quota.
-Before model runs publish the count and hashes of the ordered roster, tasks,
-domains, tolerances, versions and scoring adapters. Group projects sharing
-implementation or repair lineage under one ID. Never replace or drop cases.
-Stop with fewer than two cases. If a pinned run becomes impossible, a control
-keeps failing or a promise proves invalid, publish partial results without a
-conclusion.
+Following the [worked example](../worked/#make-the-next-one), expert and
+organiser must agree on each sourced rule and answer. We explain which
+source prevails or exclude the case. We verify the error and a passing
+neighbour on both versions. Tasks specify necessary conventions. We fill
+quotas in order, one case per repair, omitting fields without experts.
+Projects sharing code
+or repair lineage share one ID. Before runs we publish counts and hashes
+of the ordered roster, tasks, domains, tolerances, versions and adapters.
 
 ## Run and score
 
-Give the same function description, old check and response format alone, with
-existing guidance or with ours. Ask for three different further inputs in
-order, each with a prediction and reason. Randomise request order within case,
-model and repeat. Three repeats in fresh sessions without tools, files or
-history give 432 replies at 24 cases. Then ask each session about recognition.
-Report cases with any positive, ambiguous or missing recognition reply
-separately and retain them.
+We randomise request order within case, model and repeat. Writers get no
+judging rules, files, tools or history. Afterwards we ask about recognition.
+We retain and flag cases with positive, ambiguous or missing responses.
 
-Save raw attempts under assigned IDs. Retry once only for a transport failure
-returning no content. Another failure, refusal, partial reply, extra prose or
-invalid triple earns zero with no runnable slots. Duplicates stay valid in
-position. Retry scoring on identical replies only. Missing records block a
-verdict.
+We save attempts by ID. Only empty transport failures get one retry.
+Failures, refusals, partial replies, extra prose and invalid triples score
+zero without runnable slots. Duplicates keep their positions. We rescore
+only identical replies. Nobody replaces cases. Missing records, fewer
+than two cases, unusable versions, persistent control failures or invalid
+rules stop inference. We publish partial results.
 
-Compare predictions with both versions by script. Report the count of replies with a
-prediction rejecting the affected result and accepting the repair. A separate
-operator shuffles these candidates under random IDs, hiding request, model,
-order and outputs. Give judges the checked promise. Withhold it from writers.
-The organiser and a second judge independently mark each prediction and reason
-supported, contradicted or unsettled. Style may reveal advice. Lock votes.
-Both check outputs for the recorded error, still blind to request.
+Judges mark supported, contradicted or open. After votes lock, we sample
+one agreed acceptance and one agreed rejection per request per field where
+available, using ID order and an expert-held seed. Objections reopen
+similar decisions across requests. Disputes need unanimous written agreement.
 
-The field expert independently checks all doubts and splits, still blind. Sort
-remaining candidates by assigned ID. Draw two initial organiser acceptances
-and two rejections per field and request for expert review, all if fewer. Use
-an expert-held seed revealed after votes lock. Resolve disputes only by
-agreement on written evidence. Otherwise mark unsettled.
-
-A reply catches once if all reviewers support the same prediction and reason
-and confirm the recorded error. Also score slot one alone. Report failures and
-minutes by case, model and request. Give the share of runnable predictions
-wrongly rejecting the repair. Verify disagreements against the promise and
-report doubtful rejections separately. Recalculate the mean treating every
-failed plain reply as a catch. Publish prompts, replies, keys, votes,
-decisions and scores.
+We publish replies, keys, votes, decisions, failures, minutes, mechanical
+catches, first-input catches and the share of runnable predictions wrongly
+rejecting repairs, separating doubtful rejections. We report case wins,
+ties and losses and recalculate the mean counting failed plain replies
+as catches.
 
 ## Decide once
 
-For each case subtract plain catches from ours and divide by six. Count wins,
-ties and losses by sign. Keep cases nobody caught. Report the mean and
-approximate two-sided 95% Student interval across cases, mean ± t (N−1 degrees
-of freedom) times sample SD divided by √N. This interval assumes independent
-cases. Sum differences within projects. Flip each project total’s sign in
-every combination. Count the fraction with absolute sum at least as large as
-observed. This assumes independent, symmetric project effects under the null.
-Fewer than six nonzero projects cannot show a gain.
-
-- If any uncaught reply in either main request has an unsettled candidate,
-  “Too many answers remain unsettled to draw a conclusion.” This applies
-  even when settlement cannot reverse the verdict.
-- Otherwise, if the lower limit exceeds zero and the fraction is at most
-  0.05, “Our advice increased catches on these cases.”
-- Otherwise, including zero variance (interval unavailable), “We did not
-  show a gain. A smaller gain remains possible.”
+We use a two-sided Student interval (N−1 degrees of freedom). Zero
+variance cannot show a gain. We sum differences within projects and flip
+whole project signs independently. At most 5% of assignments may give
+an absolute total as large or larger. This assumes independent symmetric
+project effects under no gain and needs at least six nonzero projects.
 
 ## Run the analysis
 
-In `judging/advice` with Blood 0.0.23 run `blood run -- analyse DIR N` with
-frozen count N (2–24). Put one `task project` pair per line in `DIR/cases`.
-Separate fields by single spaces. Save six
-[score tables](../first-line/TRY.md#read-the-table) as `A1 A2 A3 B1 B2 B3` in DIR for
-models A and B in repeat order. Use roster order, plain then guide (ours),
-including totals. Fresh tasks need new adapters. Enter final counts after
-arbitration, including zero rows for failed replies. Count unresolved
-candidates in unsettled, even in caught replies. For [examples](tests.blood)
-run `blood test -k "case spread"`.
+In `judging/advice` run `blood run -- analyse DIR N` (Blood 0.0.23).
+Put N (2–24) ordered `task project` pairs in `DIR/cases`, one per line.
+Save six final [tables](../first-line/TRY.md#read-the-table) as
+`A1 A2 A3 B1 B2 B3` for two models and three repeats. Include totals
+and zero rows for failures. Use roster order, plain then guide (ours) only.
+Count only unresolved possible catches as unsettled. Fresh tasks need
+new adapters.
+
+</details>

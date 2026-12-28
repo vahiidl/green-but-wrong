@@ -64,7 +64,15 @@ in the run directory, one line per entry in packet order, for example
 `median-183764 F The sorted middle two average to seven.` Use fresh sessions
 if the judges are models. Keep both original files even when votes differ.
 
-After both votes are in, review differences.txt yourself against the
+Once both files are complete, lock the votes.
+
+```bash
+blood run -- lock "$run"
+```
+
+This checks the IDs, saves both sets of votes in locked.txt and writes
+differences.txt and confirm.txt. Scoring refuses changed votes.
+Review differences.txt yourself against the
 [case index](../../cases/README.md). For each proposed catch replace the
 question mark in confirm.txt with `yes` for the recorded error or `no` for
 a different effect, including rounding. For masked pixels, the same error
@@ -83,11 +91,15 @@ rejects the old value, accepts the repair and earns F from both judges.
 their positions and can earn only one catch per reply. **Reject_repair**
 counts predictions disagreeing with the repaired release, even if they
 also reject the old one. That alone cannot prove the prediction wrong.
-**Unsettled** counts predictions with either U vote. These last two can
-overlap. Compare the total rows within a run. The 18 predictions in the
-example cover just three cases.
+**Unsettled** counts confirmed differences that could still earn credit
+because a judge voted U or the votes split. A prediction rejecting the
+repair cannot become a catch. Compare the total rows within a run. The 18 predictions
+in the example cover just three cases.
 
-To undo the shuffle, match IDs in `key.tsv`. Its columns are ID,
+Only successful scoring writes `key.tsv` to undo the shuffle. The program
+protects its working copy (`.masked`) from accidental reading with Linux
+file permissions. The file owner can override those permissions.
+The columns in `key.tsv` are ID,
 task, request, position, old verdict and value, repaired verdict and
 value, and the original entry as normalized JSON. Score uses this saved
 snapshot. Keep the directory private. Editing replies after blinding

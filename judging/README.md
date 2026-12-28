@@ -26,8 +26,8 @@ open if either reader cannot settle it from the supplied text.
 
 The [draft plan for fresh errors](advice/PLAN.md) explains how to select
 cases, judge disputed answers and calculate a gain. The [simulation](power/)
-estimates what the interval alone can detect. It did not include the
-draft’s additional check for cases from the same project.
+compares the interval alone with requiring both the interval and a
+check that groups related cases.
 
 ## Check the warning scores
 
