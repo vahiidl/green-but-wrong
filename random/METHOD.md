@@ -16,3 +16,9 @@ The aim is to find inputs inside the stated scope where a rule fails on the repa
 **Correction.** Draws outside the corrected scope are skipped and replaced, so the same generator serves both scopes. The affected version must still break the corrected rule.
 
 **Running.** After `./replay CASE`, run `random/CASE.*` with the environment it installed, the seed and `written` or `corrected`. The commands are those in `languages/`, with the generator as the program. Each generator uses the project under test and nothing of ours.
+
+Read the summary as well as the exit status. A clean run returns 0. Failed
+comparisons give a nonzero status, including on the affected version, where
+we expect to see the rule break. Check the printed counterexample before
+counting a failure. A setup error can also exit nonzero. The samplers with
+a limit on attempts return 2 if they run out before reaching their count.

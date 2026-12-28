@@ -74,4 +74,5 @@ int main(int argc, char** argv) {
         }
     }
     std::cout << RULE << " " << n << " " << bad << " " << errors << " " << worst << '\n';
+    return bad != 0 || errors != 0;
 }

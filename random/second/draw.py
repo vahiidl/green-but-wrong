@@ -261,3 +261,4 @@ while count < int(sys.argv[3]) or time.monotonic() < end:
         worst, seen = score, (a, b)
     bad += gap > tol*abs(b)
 print(name, count, bad, errors, both, extra, worst, seen, flush=True)
+sys.exit(int(bad + errors + extra != 0))

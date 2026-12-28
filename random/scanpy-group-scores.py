@@ -10,6 +10,7 @@ import scanpy as sc
 
 rng = random.Random(int(sys.argv[1]))
 orders = list(permutations("ABC"))
+total = 0
 for family in ("uniform", "edges", "ties", "near ties"):
     failures = 0
     worst = 0.0
@@ -41,3 +42,5 @@ for family in ("uniform", "edges", "ties", "near ties"):
             failures += 1
         worst = max(worst, abs(got - expected))
     print(f"{family}: {failures} failures in 2500, largest gap {worst}", flush=True)
+    total += failures
+sys.exit(int(total != 0))

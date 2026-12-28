@@ -32,7 +32,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood"
           (cd scicheck && "$RUNNER_TEMP/blood/blood" run scicheck.dataset.main) > "$RUNNER_TEMP/cases.csv"
           cmp cases.csv "$RUNNER_TEMP/cases.csv"
-          python3 -m unittest -v scicheck/test_dataset.py
+          python3 -m unittest -v scicheck/test_dataset.py scicheck/test_samplers.py
       - name: Check index coverage and the Python version table
         shell: bash
         working-directory: scicheck

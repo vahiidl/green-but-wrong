@@ -3,6 +3,7 @@ push!(DEPOT_PATH, joinpath(pwd(), "depot"))
 using Distributions, Random
 rng = MersenneTwister(parse(Int, ARGS[1]))
 corrected = ARGS[2] == "corrected"
+total = 0
 for family in ("edges", "decimals", "uniform", "log scale")
     failures = 0
     count = 0
@@ -23,4 +24,6 @@ for family in ("edges", "decimals", "uniform", "log scale")
         end
     end
     println("$family: $failures failures in 2500")
+    global total += failures
 end
+total == 0 || exit(1)

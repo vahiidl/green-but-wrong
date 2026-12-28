@@ -35,5 +35,6 @@ function run_trials(rule,seconds)
         worst = max(worst, tol==0 || b==0 ? abs(a-b) : abs((a-b)/b))
     end
     println((rule,count,bad,worst))
+    bad == 0 || exit(1)
 end
 run_trials(ARGS[1],parse(Int,ARGS[2]))

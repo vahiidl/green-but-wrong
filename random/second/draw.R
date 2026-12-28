@@ -43,3 +43,4 @@ while (count < as.numeric(args[3]) || proc.time()[3]<deadline) {
   worst <- max(worst,if(tol>0) gap/abs(z[2]) else gap)
 }
 cat(rule,count,bad,errors,worst,"\n")
+if (bad || errors) quit(status = 1L)

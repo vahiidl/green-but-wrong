@@ -31,7 +31,7 @@ for (attempt in seq_len(200 * COUNT)) {
   } else {
     a <- answer[1]; b <- answer[2]
     if ((is.nan(a) && is.nan(b)) || (is.infinite(a) && identical(a, b))) { undefined <- undefined + 1; next }
-    good <- isTRUE(abs(a - b) <= RTOL * abs(b))
+    good <- isTRUE(is.finite(a) && is.finite(b) && abs(a - b) <= RTOL * abs(b))
     gap <- if (isTRUE(a == b)) 0 else if (is.finite(a) && is.finite(b)) abs(a - b) / abs(b) else Inf
   }
   pairs <- pairs + 1
@@ -45,3 +45,6 @@ cat(sprintf("r-mixed-addition: seed %s, %d pairs, %d failures, largest relative 
 for (family in sort(names(drawn))) cat(sprintf("  %s: %d of %d failed\n", family, as.integer(sum(failed[[family]])), as.integer(drawn[[family]])))
 for (line in head(failures, 3)) cat("  failure:", substr(line, 1, 300), "\n")
 if (length(failures)) cat("  shortest failure:", failures[which.min(nchar(failures))], "\n")
+
+if (pairs != COUNT) quit(status = 2L)
+if (length(failures)) quit(status = 1L)

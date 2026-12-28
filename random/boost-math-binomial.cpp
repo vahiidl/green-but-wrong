@@ -59,7 +59,7 @@ int main(int, char** arguments) {
     try { if (!draw(family, inputs, a, b)) continue; } catch (const std::exception& e) { error = e.what(); }
     if (error.empty() && ((a != a && b != b) || (a == b && std::isinf(a)))) { undefined++; continue; }
     double gap = !error.empty() || !std::isfinite(a) || !std::isfinite(b) ? INFINITY : a == b ? 0 : std::abs(a - b) / std::abs(b);
-    bool good = error.empty() && std::abs(a - b) <= RTOL * std::abs(b);
+    bool good = error.empty() && std::isfinite(a) && std::isfinite(b) && std::abs(a - b) <= RTOL * std::abs(b);
     pairs++;
     families[family].first++;
     if (gap > worst) worst = gap;
@@ -77,4 +77,6 @@ int main(int, char** arguments) {
   for (auto& f : families) std::cout << "  " << f.first << ": " << f.second.second << " of " << f.second.first << " failed\n";
   for (auto& line : first) std::cout << "  failure: " << line << "\n";
   if (!shortest.empty()) std::cout << "  shortest failure: " << shortest.substr(0, 600) << "\n";
+  if (pairs != COUNT) return 2;
+  return failures != 0;
 }

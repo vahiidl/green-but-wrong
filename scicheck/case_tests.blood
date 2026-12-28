@@ -40,6 +40,8 @@ test "comparison handles NaN, infinity and tolerance" {
     assert agree(read_float("nan")?, read_float("nan")?, 1e-9)
     assert !agree(read_float("nan")?, 1.0, 1e-9)
     assert !agree(read_float("inf")?, 1.0, 1e-9)
+    assert !agree(1.0, read_float("inf")?, 1e-9)
+    assert !agree(1.0, read_float("-inf")?, 1e-9)
     assert agree(1.0005, 1.0, 1e-3)
     assert !agree(1.002, 1.0, 1e-3)
     assert !agree(1e-14, 0.0, 1e-3)

@@ -58,7 +58,7 @@ for _ in range(200 * COUNT):
         if (a != a and b != b) or (a == b and abs(a) == math.inf):
             undefined += 1
             continue
-        good = abs(a - b) <= RTOL * abs(b)
+        good = math.isfinite(a) and math.isfinite(b) and abs(a - b) <= RTOL * abs(b)
         gap = 0.0 if a == b else abs(a - b) / abs(b) if b and math.isfinite(a) and math.isfinite(b) else math.inf
     except Exception as error:
         a, b, good, gap = f"{type(error).__name__}: {error}"[:120], "no error", False, math.inf
@@ -71,3 +71,7 @@ print(f"pandas-rolling-variance: seed {seed}, {drawn.total()} pairs, {failed.tot
 for family in sorted(drawn): print(f"  {family}: {failed[family]} of {drawn[family]} failed")
 for line in failures[:3]: print("  failure:", line[:300])
 if failures: print("  shortest failure:", min(failures, key=len)[:600])
+
+if drawn.total() != COUNT:
+    sys.exit(2)
+sys.exit(int(bool(failures)))

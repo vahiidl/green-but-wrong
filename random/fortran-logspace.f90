@@ -3,7 +3,7 @@ program sample_logspace
   use stdlib_math, only: logspace
   implicit none
   character(32) :: arg
-  integer :: a, b, i, failures, n, seed
+  integer :: a, b, i, failures, grid_failures, n, seed
   integer, allocatable :: state(:)
   double precision :: u(2)
 
@@ -23,6 +23,7 @@ program sample_logspace
     end do
   end do
   print '(i0,a)', failures, ' failures in 289 pairs'
+  grid_failures = failures
 
   failures = 0
   do i = 1, 10000
@@ -32,6 +33,7 @@ program sample_logspace
     if (wrong(a,b)) failures = failures + 1
   end do
   print '(i0,a)', failures, ' failures in 10000 draws'
+  if (grid_failures + failures > 0) stop 1
 contains
   logical function wrong(lo,hi)
     integer, intent(in) :: lo, hi

@@ -2,6 +2,7 @@
 library(performance)
 args <- commandArgs(trailingOnly=TRUE)
 set.seed(as.integer(args[1]))
+total <- 0L
 for (family in c("uniform", "adjacent", "edges", "equal sizes")) {
   failures <- 0L
   worst <- 0
@@ -31,4 +32,6 @@ for (family in c("uniform", "adjacent", "edges", "equal sizes")) {
     worst <- max(worst, abs(value))
   }
   cat(family, failures, "failures in 250, largest gap", worst, "\n")
+  total <- total + failures
 }
+if (total) quit(status = 1L)

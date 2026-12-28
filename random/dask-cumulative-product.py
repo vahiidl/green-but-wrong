@@ -70,3 +70,7 @@ print(f"dask-cumulative-product: seed {seed}, {drawn.total()} pairs, {failed.tot
 for family in sorted(drawn): print(f"  {family}: {failed[family]} of {drawn[family]} failed")
 for line in failures[:3]: print("  failure:", line[:300])
 if failures: print("  shortest failure:", min(failures, key=len)[:600])
+
+if drawn.total() != COUNT:
+    sys.exit(2)
+sys.exit(int(bool(failures)))

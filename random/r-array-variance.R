@@ -64,3 +64,6 @@ cat(sprintf("r-array-variance: seed %s, %d pairs, %d failures, largest relative 
 for (family in sort(names(drawn))) cat(sprintf("  %s: %d of %d failed\n", family, as.integer(sum(failed[[family]])), as.integer(drawn[[family]])))
 for (line in head(failures, 3)) cat("  failure:", substr(line, 1, 300), "\n")
 if (length(failures)) cat("  shortest failure:", failures[which.min(nchar(failures))], "\n")
+
+if (pairs != COUNT) quit(status = 2L)
+if (length(failures)) quit(status = 1L)

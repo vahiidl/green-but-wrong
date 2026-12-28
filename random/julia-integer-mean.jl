@@ -20,7 +20,7 @@ function main()
                 undefined += 1
                 continue
             end
-            good = abs(a - b) <= RTOL * abs(b)
+            good = isfinite(a) && isfinite(b) && abs(a - b) <= RTOL * abs(b)
             gap = a == b ? 0.0 : isfinite(a) && isfinite(b) ? Float64(abs(a - b) / abs(b)) : Inf
         catch error
             a, b = first_line(error), "no error"
@@ -38,6 +38,8 @@ function main()
     end
     foreach(line -> println("  failure: ", line[1:min(end, 300)]), failures[1:min(end, 3)])
     isempty(failures) || println("  shortest failure: ", failures[argmin(length.(failures))])
+    pairs == COUNT || exit(2)
+    isempty(failures) || exit(1)
 end
 first_line(error) = String(split(sprint(showerror, error), "\n")[1])
 main()
