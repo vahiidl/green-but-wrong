@@ -6,6 +6,10 @@ tested whether an explanation helped a model tell errors from false alarms.
 Two AI agents selected and checked the [warnings](warnings/README.md).
 See [reader 1](reader-1.md), [reader 2](reader-2.md) and the [explanations and sources](texts/sources.md).
 
+We kept the [input](first-line/answers/) and [warning](raw/) replies.
+Some follow-ups publish only parsed or redacted answers. Repeating a
+request can give a [different result](first-line/repeat/).
+
 ## How should we judge an expected result?
 
 These follow-ups tested the scoring method. An **open** prediction is

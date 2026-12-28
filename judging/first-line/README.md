@@ -30,7 +30,10 @@ p-values at one (1).
 
 Twelve cases can show only a large effect. Models stand in for people.
 We wrote the hint after seeing these cases, which may favour it here.
-The models may have seen the fixes in training.
+Across requests, GPT said it might [recognise](recognised.csv) 5 of 12 errors
+and Claude 8. We included tentative recall, so the role of memory is uncertain.
+The [repeat](repeat/) found 5 cases with GPT instead of 7. We cannot
+verify identical wording. [Try your advice](TRY.md) on the same 12 cases.
 
 **An input is only half of a test.** We compared versions to find the
 recorded error. Someone testing a function before the fix still needs to
@@ -53,4 +56,4 @@ is **3**. NumPy 2.1.2 gives **1** and 2.1.3 gives 3. The numbers differ and
 this is the [recorded error](../../cases/numpy-zero-weight.py), so the case
 counts as found. The model did not say which number is right.
 
-[Inputs and reproduction](sources.md) · [Recognition decisions](recognised.csv)
+[Inputs and reproduction](sources.md)

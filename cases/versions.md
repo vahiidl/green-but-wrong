@@ -18,10 +18,26 @@ A commit alone tells us nothing about a release number.
 
 For example, pandas 3.0.0 passed the rolling variance test after one large
 reading left the window but [can still fail after several](https://github.com/pandas-dev/pandas/issues/72910).
+The [test](2-pandas-rolling-variance.py#L12-L26) allows 0.1% for four windows.
+The [wider rule](2-pandas-rolling-variance.case#L19-L20) allows 1% because
+[random inputs](../random/RESULT.md#tolerances-that-changed) gave errors up to 0.4%.
 
 We cover [a small set of examples](README.md). An unlisted package may
 still have errors. A match tells you which test to try on your machine.
 Check your own inputs before drawing conclusions about your data.
+
+## Tools for the standalone tests
+
+The two commands in each test header use the versions we checked. Run
+them in separate empty folders with a copy of the test in each.
+Where a command uses `git clone --revision`, use git 2.49 or newer.
+
+| Test | What you need |
+|---|---|
+| Python | [uv](https://docs.astral.sh/uv/) on Linux, macOS or Windows (PowerShell 7). It fetches Python, pytest and the library. xarray and GeoCAT also need git. The pinned RDKit versions lack [Intel Mac builds](#python-on-macos-and-windows). |
+| C++ | Linux with `g++` (C++17) and git. mlpack uses curl, GNU tar, xz and ar in place of git. |
+| Julia and R | Linux with Docker and, except for Distributions.jl and performance, git. The Julia integer mean test also uses `sed`. |
+| Fortran | Linux with gfortran, gcc, CMake, Make, uv, curl and GNU tar. |
 
 ## Try it in your Python environment
 

@@ -116,3 +116,16 @@ Add `from hypothesis import example` to the imports and put
 Hypothesis now tries that value even on a machine with no saved examples.
 With that input alone, pandas 2.3.3 gave 0.329427 instead of 1/3 and
 3.0.0 passed the assertion.
+
+## Further reading
+
+The [guide comparison](docs/testing-guides.md) links advice to each kind
+of miss. We took the idea of keeping arithmetic beside the test from
+[rseng-testing](https://github.com/fdiblen/rseng-agent-skills/blob/7bb48e306911d8ff3daf19802e4d0d7dd30eba98/skills/rseng-testing/SKILL.md).
+[CodeRefinery](https://coderefinery.github.io/testing/test-design/) discusses
+integer overflow and [Software Carpentry](https://swcarpentry.github.io/python-novice-inflammation/10-defensive.html)
+asks which side of a boundary includes the endpoint.
+Our [comparison](bench/RESULT.md) uses [Hypothesis](https://hypothesis.readthedocs.io/)
+and [GeMTest](https://github.com/tum-i4/gemtest) to test relationships
+between results. The [classification method](reasons/METHOD.md#second-pass)
+links to studies of similar testing problems.

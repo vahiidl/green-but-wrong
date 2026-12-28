@@ -36,6 +36,20 @@ but accepted the wrong hypergeometric result.
   supply `manual` and `manual_note` (Markdown). See especially Boost gamma at
   zero, the meaning of matrixStats weights and the local day in pvlib.
 
+## How the cases were chosen
+
+We [withdrew RidgeCV](candidates/after-v1.md#ridgecv-correction) from the
+first 39, leaving 38. The later eight come from a search in other fields
+that also looked for tests that might have accepted a wrong result.
+Read the groups separately when comparing [old checks](../reasons/RESULT.md).
+
+| The old test | 38 of the first 39 | 8 more in v1.0 | [3 since v1.0](candidates/after-v1.md#additions) | All 49 |
+|---|---:|---:|---:|---:|
+| never tried an input that goes wrong | 26 | 3 | 2 | 31 |
+| accepted the wrong number | 6 | 5 | 0 | 11 |
+| ran the input but never looked at the number | 3 | 0 | 1 | 4 |
+| failed as expected or did not run | 3 | 0 | 0 | 3 |
+
 ## Three different clocks
 
 1. **Report age.** From GitHub's `created_at` to `closed_at` on the linked
@@ -62,7 +76,11 @@ but accepted the wrong hypergeometric result.
    notes from its [changed definition](candidates/new-cases.md#stan-math-189)
    to [2.10.0](https://github.com/stan-dev/stan/blob/v2.10.0/RELEASE-NOTES.txt#L9).
 
-Use the [project citation](../CITATION.cff) with the [version or commit](../README.md#more).
+## Cite the data
+
+Use the [project citation](../CITATION.cff) with the [version or commit](../README.md#licence-and-citation).
+Find the commit with `git rev-parse HEAD` in a clone, `unzip -z file.zip`
+or `gzip -dc file.tar.gz | git get-tar-commit-id` for GitHub archives.
 The first export is *Green but Wrong*, [cases.csv, 28 December 2026](https://github.com/vahiidl/green-but-wrong/blob/15b48142ea006f1b32197ecd4c79fd3905b06663/cases.csv).
 Our software uses the [MIT licence](../LICENSE). Our CSV and Markdown files use
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

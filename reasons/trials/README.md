@@ -5,6 +5,11 @@ the wrong number in **38 of the original 39**. After we
 [withdrew RidgeCV](../../docs/candidates/after-v1.md#ridgecv-correction)
 that became **37 of 38**. The table keeps the original counts.
 
+In 35 of the first 39 cases, at least one selected check passed normally
+before the fix. This includes RidgeCV and the seven passes in the mixed
+Dask result. We counted neither expected failures nor unexpected passes
+as ordinary passes. We cannot say whether the full suites passed.
+
 The [method](../METHOD.md#second-pass) asks whether each edit exposes a
 wrong number. A **shown** edit fails on that number before the fix and
 passes after. **Not shown** means the test ran but did not meet both

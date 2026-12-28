@@ -11,7 +11,7 @@
 
 [Download CSV](../cases.csv?raw=1) · [Data guide](../docs/data.md)
 
-Find a function by name or topic. Copy its test from the first column
+Copy the test from the first column
 to an empty folder. For [Python on Linux, macOS or Windows (PowerShell 7)](versions.md#python-on-macos-and-windows),
 run both `uv run` lines without the leading `#`. For other languages,
 use the header commands in Bash on Linux. The first prints
@@ -19,7 +19,7 @@ the wrong result and fails. The second passes.
 On Intel Macs the RDKit versions cannot be installed with these commands.
 On Apple silicon [two wrong values differ from Linux](versions.md#why-two-numbers-changed-on-apple-silicon).
 
-Results apply only to the project shown. [Check your release](versions.md).
+[Check your release](versions.md).
 The last column flags **unreleased fixes** as of 27 December 2026.
 Swipe across the table on a phone.
 
@@ -45,7 +45,7 @@ repaired version’s number types.
 <details>
 <summary>When we added each case (* and †)</summary>
 
-A star marks the eight cases [added after the first 39](../README.md#what-this-does-not-show)
+A star marks the eight cases [added after the first 39](../docs/data.md#how-the-cases-were-chosen)
 in v1.0. A dagger (†) marks later additions.
 
 See the [project evidence](../docs/contracts.md), [method](../reasons/METHOD.md) and results for the

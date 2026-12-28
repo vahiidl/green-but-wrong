@@ -32,7 +32,7 @@ If you prefer a pull request, send **one file**.
    your own is fine. Say which part of the report it illustrates. Near zero,
    use `pytest.approx(expected, rel=limit, abs=0)` for a purely relative check.
 4. Read both commands first. They run with your permissions. From the root
-   with Bash, GNU `timeout` and [your language tools](README.md#use-a-case-in-your-own-project),
+   with Bash, GNU `timeout` and [your language tools](cases/versions.md#tools-for-the-standalone-tests),
    run `./check-case cases/pandas-rolling-sem.py` with your own filename.
    Even after “Good”, compare the wrong value and its sign with the header.
 5. Fill in the [pull request form](.github/pull_request_template.md).

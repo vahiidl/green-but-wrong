@@ -76,16 +76,13 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"**{median(spans):,g} days**", guide)
 
     def test_totals(self):
-        trial = sum(r["input_trial"] == "yes" for r in rows)
         pending = sum(r["awaiting_release"] == "yes" for r in rows)
         for page in (readme, site):
             self.assertIn(f"In {misses['never tried it']} of {size} cases", page)
             self.assertIn(f"All {size} cases", page)
             self.assertEqual(re.findall(r"(\d+) projects", page), [str(projects)])
             self.assertIn(f"{WORDS[pending]} wrong answers", page)
-            self.assertEqual(re.findall(r"of (\d+) errors", page),
-                             [str(trial)] * (2 if page == site else 1))
-        self.assertIn(f"We counted each of {trial} errors", site)
+        self.assertIn(f"collects {size} errors in scientific software", readme)
         self.assertIn(f"cover {len(fixes)} fixes in {projects} projects", readme)
         shared, = [url for url, n in fixes.items() if n > 1]
         self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
@@ -100,23 +97,69 @@ class Dataset(unittest.TestCase):
         self.assertIn(f"{len(fixes)} fixes across {size} cases in {len(languages)} languages", site)
         breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
         self.assertCountEqual([(lang, int(n)) for n, lang in breakdown], languages.items())
-        self.assertEqual(re.findall(r"of (\d+) \|", readme), [str(trial)] * 2)
-        self.assertIn(f"same {trial} cases", readme)
         self.assertIn(f"original {first + extra} cases", readme)
-        self.assertIn(f"later {WORDS[extra]} come from", readme)
+        self.assertIn(f"later {WORDS[extra]} come from", guide)
         self.assertIn(f"first {original} retained cases", index)
         self.assertIn(f"{WORDS[extra]} more in v1.0", index)
         self.assertIn(f"the {WORDS[extra]} cases added after the first {first}", index)
         self.assertIn(f"{WORDS[later]} since v1.0", index)
 
+    def test_first_example(self):
+        test = "pandas-rolling-sem.py"
+        header = read("cases/" + test).splitlines()
+        commands = [line[2:].replace(test, "cases/" + test)
+                    for line in header if line.startswith("# uv run ")]
+        self.assertEqual(len(commands), 2)
+        lines = [line.split("#")[0].strip() for line in readme.splitlines()
+                 if line.startswith("uv run ")]
+        self.assertEqual(lines, commands)
+
+    def test_random_counts(self):
+        draws = re.findall(r"^([\w-]+): seed \d+, (\d+) pairs, (\d+) failures",
+                           read("random/first-run.txt"), re.M)
+        self.assertEqual(len(draws), first)
+        failed = sum(int(errors) > 0 for _, _, errors in draws)
+        self.assertIn(f"{failed} of our first {first} rules failed", readme)
+        pairs, errors = next((int(n), int(e)) for name, n, e in draws if name == "pandas-rolling-sem")
+        self.assertIn(f"failed on {errors:,} of {pairs:,} random draws", readme)
+        self.assertIn(f"All {pairs:,} draws within", readme)
+        self.assertIn(f"pandas-rolling-sem: seed 20261226, repaired version, {pairs} pairs, 0 failures",
+                      read("random/corrected-run.txt"))
+
+    def test_input_trial(self):
+        trial = sum(r["input_trial"] == "yes" for r in rows)
+        self.assertIn(f"suggest inputs for {trial} errors", readme)
+        self.assertEqual(re.findall(r"of (\d+) errors", site), [str(trial)] * 2)
+        self.assertIn(f"We counted each of {trial} errors", site)
+        inputs = prose("judging/first-line/README.md")
+        self.assertIn(f"same {trial} cases", inputs)
+        self.assertIn(f"We drew {trial} of", inputs)
+        with (ROOT / "judging/first-line/recognised.csv").open(newline="", encoding="utf-8") as f:
+            recalls = Counter(r["model"] for r in csv.DictReader(f))
+        for page in (inputs, site):
+            self.assertIn(f"recognise {recalls['astra']} of {trial} errors and Claude {recalls['opus']}",
+                          " ".join(page.split()))
+        # Count each case once when any of its three inputs exposed the error.
+        with (ROOT / "judging/first-line/differences.csv").open(newline="", encoding="utf-8") as f:
+            hits = {(r["model"], r["version"], r["case"])
+                    for r in csv.DictReader(f) if r["verdict"] == "hit"}
+        tally = Counter((model, version) for model, version, case in hits)
+        expected = [f"{tally[model, version]}/{trial}" for model in ("astra", "opus")
+                    for version in ("1", "2", "3")]
+        self.assertEqual(re.findall(r"^\|[^|]*\|[^|]*\| (\d+/\d+) \|", inputs, re.M), expected)
+
     def test_old_checks(self):
+        guide = prose("docs/data.md")
         self.assertIn(f"first {first}, leaving {original}", readme)
-        self.assertIn(f"of the first {first} and all {extra} others", readme)
+        self.assertIn(f"first {first}, leaving {original}", guide)
+        self.assertIn(f"of the first {first}** answers and **{extra} of the later {extra}",
+                      read("reasons/RESULT.md"))
         self.assertIn(f"| {original} of the first {first} | {extra} more in v1.0 | "
-                      f"{later} since v1.0 | All {size} |", readme)
+                      f"{later} since v1.0 | All {size} |", guide)
         for label, description in MISSES.items():
             cells = [c[label] for c in counts] + [misses[label]]
-            self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", readme)
+            self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", guide)
+            self.assertIn(f"| {description.capitalize()} | {misses[label]} |", readme)
         old, more, new = counts
         self.assertRegex(site, rf"\b{old['never tried it']} of {original} old tests")
         self.assertIn(f"first {original} we kept", site)
@@ -136,6 +179,10 @@ class Dataset(unittest.TestCase):
     def test_retained_edits(self):
         # The trial record names the one case where both edits stopped early.
         record = read("reasons/trials/README.md")
+        # The mixed Dask row includes ordinary passes. XPASS is a separate outcome.
+        passing = {line.split("]")[0] for line in record.splitlines()
+                   if ".patch) |" in line and line.split("|")[3].strip().endswith("pass")}
+        self.assertIn(f"In {len(passing)} of the first {first} cases", record)
         exception, = re.findall(r"Both edits for `([^`]+)`", record)
         self.assertIn(exception, {r["name"] for r in rows if r["cohort"] == "original"})
         self.assertIn(f"In {original - 1} of those {original} cases", readme)
