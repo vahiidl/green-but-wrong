@@ -11,10 +11,10 @@ x <- c(1, 2, 4, 100, 1000)
 # The first three have median 2. Their distances 1, 0, 2 have median 1.
 observed <- weightedMad(x, idxs = 1:3, constant = 1)
 cat("Median absolute deviation =", observed, "\n")
-stopifnot(observed == 1)
+stopifnot(isTRUE(observed == 1))
 
 # These unscaled distances are exact multiples of one half.
 for (indices in list(1:2, 2:3, c(1, 3))) {
     actual <- weightedMad(x, idxs = indices, constant = 1)
-    stopifnot(actual == mad(x[indices], constant = 1))
+    stopifnot(isTRUE(actual == mad(x[indices], constant = 1)))
 }

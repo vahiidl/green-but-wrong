@@ -14,9 +14,9 @@ def test_weighted_mean_is_independent_of_weight_width():
     counts = xr.DataArray([1, 1, 255]).astype("uint8")
     # (1 + 1 + 255 * 2) / (1 + 1 + 255) = 512 / 257.
     # The sums are exact in float64. Allow for division and reduction order.
-    assert values.weighted(counts).mean().item() == pytest.approx(512 / 257, rel=1e-9)
+    assert values.weighted(counts).mean().item() == pytest.approx(512 / 257, rel=1e-9, abs=0)
 
     for dtype, top in [("int8", 127), ("uint8", 255), ("uint16", 65535)]:
         weights = xr.DataArray([top, 0, 1]).astype(dtype)
         wide = values.weighted(weights.astype("float64")).mean().item()
-        assert values.weighted(weights).mean().item() == pytest.approx(wide, rel=1e-9)
+        assert values.weighted(weights).mean().item() == pytest.approx(wide, rel=1e-9, abs=0)

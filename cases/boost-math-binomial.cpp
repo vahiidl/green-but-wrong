@@ -17,12 +17,13 @@ int main() {
     std::cout << "n=3, p=0.25 gives median " << middle << ", expected 1\n";
     if (middle != 1) return 1;
 
-    for (auto law : {binomial(10, 0.75), binomial(4, 0.75), binomial(1, 0.5)}) {
+    for (auto law : {binomial(10, 0.75), binomial(4, 0.75), binomial(1, 0.5), binomial(1, 0.5000000000005)}) {
         double m = median(law);
         double lower = cdf(law, m);
         double upper = m == 0 ? 1 : cdf(complement(law, m - 1));
-        // Allow rounding at half. A real shortfall is at least 1/4^10.
-        if (!(lower >= 0.5 - 1e-12 && upper >= 0.5 - 1e-12)) {
+        // For one trial just above p = 0.5, zero misses by only 5e-13.
+        // These tails resolve the difference without a rounding allowance.
+        if (!(lower >= 0.5 && upper >= 0.5)) {
             std::cerr << "n=" << law.trials() << ", p=" << law.success_fraction()
                       << ", median " << m << " gives tails " << lower << " and " << upper
                       << ", expected both >= 0.5\n";

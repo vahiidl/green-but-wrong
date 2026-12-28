@@ -13,10 +13,10 @@ observed <- weightedVar(c(1, 3), c(2, 2))
 cat(sprintf("Weighted variance = %.17g\n", observed))
 
 # Normalizing weights and centering can change the order of rounding.
-stopifnot(abs(observed - 4/3) <= 1e-12 + 1e-12 * (4/3))
+stopifnot(isTRUE(abs(observed - 4/3) <= 1e-12 * (4/3)))
 values <- c(1, 3, 4)
 for (counts in list(c(1, 1, 1), c(2, 1, 3), c(1, 3, 2))) {
     expected <- var(rep(values, counts))
     actual <- weightedVar(values, counts)
-    stopifnot(abs(actual - expected) <= 1e-12 + 1e-12 * expected)
+    stopifnot(isTRUE(abs(actual - expected) <= 1e-12 * expected))
 }

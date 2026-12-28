@@ -12,12 +12,12 @@ array_variance <- function(x) {
 }
 
 # Around 2.5 the squared distances sum to 2.25 + 0.25 + 0.25 + 2.25 = 5.
-# Dividing by 4 - 1 gives 5/3. Allow for rounding in the division.
+# Dividing by 4 - 1 gives 5/3. Allow relative rounding in the division. Constant rows must give zero.
 observed <- array_variance(1:4)
 cat(sprintf("Row variance = %.17g\n", observed))
-stopifnot(abs(observed - 5/3) <= 1e-12 + 1e-14 * (5/3))
+stopifnot(isTRUE(abs(observed - 5/3) <= 1e-14 * (5/3)))
 
 for (x in list(c(1, 1, 2, 4), c(4, 2, 1, 2), rep(2, 4))) {
     expected <- rowVars(matrix(x, nrow = 1), center = mean(x))[1]
-    stopifnot(abs(array_variance(x) - expected) <= 1e-12 + 1e-14 * abs(expected))
+    stopifnot(isTRUE(abs(array_variance(x) - expected) <= 1e-14 * abs(expected)))
 }

@@ -10,13 +10,13 @@ library(matrixStats)
 # One plus three halves gives five halves, or 2.5.
 observed <- x_OP_y(matrix(1.5), 1L, "+", commute = TRUE)
 cat("Reversed sum =", observed, "\n")
-stopifnot(observed == 2.5)
+stopifnot(isTRUE(observed == 2.5))
 
 # Quarter steps plus small integers are exact in binary.
 for (value in c(-2.75, -0.5, 2.25)) {
     x <- matrix(value)
     for (offset in c(-2L, 5L)) {
         reversed <- x_OP_y(x, offset, "+", commute = TRUE)
-        stopifnot(reversed == x_OP_y(x, offset, "+"))
+        stopifnot(isTRUE(reversed == x_OP_y(x, offset, "+")))
     }
 }

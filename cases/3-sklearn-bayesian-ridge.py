@@ -17,7 +17,7 @@ def test_bayesian_ridge_counts_repeated_rows():
     # Sxx = Sxy = 2, Syy = 3. Slope and effective dimension start at 2/3.
     # RSS = 3 - 8/3 + 8/9 = 11/9, so lambda = 3/2 and alpha = (4 - 2/3) / RSS.
     # Refit with slope 2 / (2 + lambda / alpha) = 40/51.
-    assert model.coef_[0] == pytest.approx(40 / 51, rel=1e-12)
+    assert model.coef_[0] == pytest.approx(40 / 51, rel=1e-12, abs=0)
 
     # With default priors and starting values, one update gives a different
     # slope (about 0.805594 on 1.7.2). Compare like settings on both sides.
@@ -25,12 +25,13 @@ def test_bayesian_ridge_counts_repeated_rows():
         [[-1.], [0.], [1.]], [-1., 1., 1.], sample_weight=np.array([1, 2, 1]))
     repeated = BayesianRidge(max_iter=1).fit(
         [[-1.], [0.], [0.], [1.]], [-1., 1., 1., 1.])
-    assert weighted.coef_[0] == pytest.approx(repeated.coef_[0], rel=1e-12)
+    assert weighted.coef_[0] == pytest.approx(repeated.coef_[0], rel=1e-12, abs=0)
 
     x = np.array([[0.], [1.], [2.], [4.]])
     y = [0., 1., 0., 3.]
     for counts in (np.array([1, 1, 1, 2]), np.array([1, 2, 1, 3])):
-        weighted = BayesianRidge().fit(x, y, sample_weight=counts)
-        repeated = BayesianRidge().fit(x.repeat(counts, axis=0), np.repeat(y, counts))
-        # Allow 0.1% for iteration differences with the default 0.001 stopping criterion.
-        assert weighted.coef_[0] == pytest.approx(repeated.coef_[0], rel=1e-3)
+        weighted = BayesianRidge(max_iter=2).fit(x, y, sample_weight=counts)
+        repeated = BayesianRidge(max_iter=2).fit(x.repeat(counts, axis=0), np.repeat(y, counts))
+        # Compare the same number of updates. Allow for rounding in the two fits.
+        assert weighted.n_iter_ == repeated.n_iter_ == 2
+        assert weighted.coef_[0] == pytest.approx(repeated.coef_[0], rel=1e-9, abs=0)

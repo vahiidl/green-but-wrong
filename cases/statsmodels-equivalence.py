@@ -18,4 +18,6 @@ def test_equivalence_requires_both_one_sided_tests():
     for a, b, margin in [(20, 30, 0.2), (70, 50, 0.1), (50, 50, 0.1)]:
         result = tost_proportions_2indep(a, 100, b, 100, -margin, margin, method="wald")
         # Selecting one of the computed probabilities requires no rounding.
-        assert result.pvalue == max(result.results_larger.pvalue, result.results_smaller.pvalue)
+        tails = (result.results_larger.pvalue, result.results_smaller.pvalue)
+        assert all(0 <= p <= 1 for p in tails)  # max alone can ignore a NaN.
+        assert result.pvalue == max(tails)

@@ -13,7 +13,7 @@ def test_rolling_variance_forgets_expired_readings():
     readings = pd.Series([1e7, 1, 2, 1])
     # Mean 4/3 gives (1/9 + 4/9 + 1/9) / (3 - 1) = 1/3.
     # Allow 0.1% for cancellation. That is enough for the readings here.
-    assert readings.rolling(3).var().iloc[-1] == pytest.approx(1 / 3, rel=1e-3)
+    assert readings.rolling(3).var().iloc[-1] == pytest.approx(1 / 3, rel=1e-3, abs=0)
 
     # Mean 3: (1 + 1) / 1 = 2. Mean 9/4: (25 + 49 + 1 + 1) / 16 / 3 = 19/12.
     # Mean 2: (4 + 1 + 1) / 2 = 3.
@@ -23,7 +23,7 @@ def test_rolling_variance_forgets_expired_readings():
         (1e12, [4, 1, 1], 3),
     ]:
         full = pd.Series([earlier, *window]).rolling(len(window)).var()
-        assert full.iloc[-1] == pytest.approx(variance, rel=1e-3)
+        assert full.iloc[-1] == pytest.approx(variance, rel=1e-3, abs=0)
 
     # Only one earlier reading is tried. After several large ones pandas can still be
     # wrong: https://github.com/pandas-dev/pandas/issues/72910

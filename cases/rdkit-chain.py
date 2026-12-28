@@ -23,8 +23,8 @@ def path_entropy(n):
 
 def test_chain_information_matches_path_counts():
     """For a carbon chain, group matchings by size and take the entropy of their counts."""
-    # Keep the absolute allowance in RDKit's testIpc, in bits.
-    # https://github.com/rdkit/rdkit/blob/Release_2026_09_1/rdkit/Chem/UnitTestGraphDescriptors_2.py#L108-L125
-    for n in (120, 119, 60, 5):
+    # Allow 1e-8 bits for rounding. The repaired values were within 3e-13
+    # here, but 0.001 bits hid a difference above 2e-6 at length 80.
+    for n in (120, 119, 80, 60, 5):
         molecule = Chem.MolFromSmiles("C" * n)
-        assert AvgIpc(molecule) == pytest.approx(path_entropy(n), abs=0.001, rel=0)
+        assert AvgIpc(molecule) == pytest.approx(path_entropy(n), abs=1e-8, rel=0)

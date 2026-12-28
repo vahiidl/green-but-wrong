@@ -24,6 +24,6 @@ int main() {
         std::cout << std::setprecision(17) << "[1,2,1,4] split at " << split
                   << " has variance " << actual << ", expected " << expected << '\n';
         // Merging changes the order of operations. Allow one part per billion.
-        if (!(std::abs(actual - expected) <= 1e-12 + 1e-9 * expected)) return 1;
+        if (!(std::abs(actual - expected) <= 1e-9 * expected)) return 1;
     }
 }

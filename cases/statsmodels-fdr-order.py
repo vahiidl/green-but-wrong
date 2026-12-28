@@ -10,7 +10,9 @@ from statsmodels.stats.multitest import fdrcorrection_twostage
 def test_bky_adjustment_follows_hypotheses_when_reversed():
     """Reversing the hypotheses preserves each two-stage BKY adjusted p-value."""
     def adjusted(p):
-        return fdrcorrection_twostage(p, alpha=0.05, method="bky")[1]
+        values = fdrcorrection_twostage(p, alpha=0.05, method="bky")[1]
+        assert len(values) == len(p)
+        return values
 
     # Both p-values exceed 0.05/1.05. With no rejections the largest
     # adjusted p-value is (2/2) * 0.5 * 1.05 = 0.525, at the first position.

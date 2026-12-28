@@ -14,7 +14,7 @@
 int main() {
     using namespace boost::math;
     // At x >= 0 a shape-one gamma has the density of an exponential with the same mean.
-    for (double scale : {0.5, 1.0, 4.0}) {
+    for (double scale : {0.5, 1.0, 4.0, 1e13}) {
         gamma_distribution<double> law(1, scale);
         exponential_distribution<double> reference(1 / scale);
         for (double x : {0.0, 0.5, 2.0}) {
@@ -23,8 +23,9 @@ int main() {
             double actual = pdf(law, x);
             std::cout << std::setprecision(17) << "Scale " << scale << ", x " << x
                       << " gives density " << actual << ", expected " << expected << '\n';
-            // The two exponential evaluations can round differently.
-            if (!(std::abs(actual - expected) <= 1e-12 + 1e-12 * expected)) return 1;
+            // Allow relative rounding of the exponent. At scale 1e13 the
+            // density at zero is just 1e-13, below an absolute 1e-12.
+            if (!(std::abs(actual - expected) <= 1e-12 * expected)) return 1;
         }
     }
 }
