@@ -6,8 +6,24 @@ bin=$1 envs=$2 work=$3
 "$bin" python "$envs" "$work" quantile
 grep -Fx 'offline and repository absent, baseline protected' "$work/output"
 score() { "$bin" score "$envs" "$work" quantile; }
-cp checks/mixed "$work/test_new.py"
-score > "$work/table"
+python3 -B - "$bin" "$envs" "$work" <<'PYTHON'
+from pathlib import Path
+import sys
+from collect import action
+
+binary, envs, dest = sys.argv[1:]
+work = Path(dest)
+(work / "request").write_text("hidden request sentinel")
+first = "def test_one(): assert 1 + 1 == 2\n"
+for code in (first, Path("checks/mixed").read_text()):
+    action({"tool": "save_tests", "arguments": {"code": code}}, binary, envs, work, "quantile")
+assert (work / "test_first.py").read_text() == first
+assert (work / "test_new.py").read_text() == code
+PYTHON
+score > "$work/table" 2> "$work/summary"
+grep -F '0 of 1' "$work/summary"
+grep -q 'test_wrong' "$work/review.txt"
+if grep -q 'hidden request sentinel' "$work/review.txt"; then exit 1; fi
 for row in check-catch:catch check-wrong:wrong both:both inactive:expected_failure; do
   grep -Fx "$(printf '%s\t"test_new.py::test_%s"' "${row%:*}" "${row#*:}")" "$work/table"
 done

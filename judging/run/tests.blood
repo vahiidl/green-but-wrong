@@ -16,3 +16,15 @@ test "lost controls stop scoring and inconsistent tests earn nothing" {
     assert compare([f.clone(), f.clone(), f.clone(), f])?.starts_with("both")
     assert compare([p.clone(), p.clone(), p.clone(), p])?.starts_with("pass")
 }
+
+test "count a green run on the affected version even when the repair fails" {
+    let p = "$CONTROL\npass\t\"test_new.py::x\""
+    let f = "$CONTROL\nassert\t\"test_new.py::x\""
+    let skip = "$p\ninactive\t\"test_new.py::y\""
+    assert compare([p.clone(), p.clone(), f.clone(), f.clone()])?.starts_with("check-wrong")
+    assert all_passed(p, p)
+    assert !all_passed(f, f)
+    assert !all_passed(p, f)
+    assert !all_passed(skip, skip)
+    assert !all_passed(CONTROL, CONTROL)
+}

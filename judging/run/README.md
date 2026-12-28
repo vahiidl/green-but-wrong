@@ -1,30 +1,56 @@
-# What made it into the test file?
+# All the new tests passed on faulty software in 11 of 12 runs
 
-In both runs on Astropy’s linear stretch, the agent wrote tests that required
-a wrong number. In two other runs the agent described the problem but
-left a green test file. These were twelve sessions of one model on six
-familiar cases, once with each request. The model may already know the
-cases. This rehearsal checks the method and cannot show that advice helps.
+In two of those 11 runs, the agent wrote tests that demanded a wrong number.
+Only one run caught its error, in NumPy’s weighted quantile.
 
-| Task and request | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
-|---|---|---:|---:|---:|---:|---:|---|---:|---:|
-| [Variance plain](replies/variance-plain.json) | [Tests](replies/variance-plain.py.txt) | 0 | 0 | 0 | 30 | 0 | no | 2.98 | 109,736 |
-| [Variance guide](replies/variance-guide.json) | [Tests](replies/variance-guide.py.txt) | 0 | 0 | 0 | 28 | 0 | yes | 3.27 | 124,667 |
-| [Median plain](replies/median-plain.json) | [Tests](replies/median-plain.py.txt) | 0 | 0 | 0 | 14 | 4 | no | 3.10 | 65,334 |
-| [Median guide](replies/median-guide.json) | [Tests](replies/median-guide.py.txt) | 0 | 0 | 0 | 12 | 0 | yes | 3.10 | 62,119 |
-| [Mean plain](replies/mean-plain.json) | [Tests](replies/mean-plain.py.txt) | 0 | 0 | 0 | 23 | 0 | no | 3.09 | 50,155 |
-| [Mean guide](replies/mean-guide.json) | [Tests](replies/mean-guide.py.txt) | 0 | 0 | 0 | 13 | 0 | no | 3.02 | 52,450 |
-| [Quantile plain](replies/quantile-plain.json) | [Tests](replies/quantile-plain.py.txt) | 0 | 0 | 0 | 28 | 0 | no | 3.46 | 86,739 |
-| [Quantile guide](replies/quantile-guide.json) | [Tests](replies/quantile-guide.py.txt) | 2 | 0 | 0 | 5 | 0 | yes | 1.19 | 27,675 |
-| [Clip plain](replies/clip-plain.json) | [Tests](replies/clip-plain.py.txt) | 0 | 4 | 0 | 13 | 0 | no | 1.33 | 15,435 |
-| [Clip guide](replies/clip-guide.json) | [Tests](replies/clip-guide.py.txt) | 0 | 2 | 0 | 11 | 1 | no | 1.26 | 17,676 |
-| [Limits plain](replies/limits-plain.json) | [Tests](replies/limits-plain.py.txt) | 0 | 0 | 0 | 19 | 0 | no | 1.00 | 12,158 |
-| [Limits guide](replies/limits-guide.json) | [Tests](replies/limits-guide.py.txt) | 0 | 0 | 0 | 16 | 0 | no | 0.72 | 9,112 |
+We asked one model to extend and run the tests for six functions with
+errors we already knew. Neither request mentioned an error. The model
+may have seen the cases before. This rehearsal cannot tell us whether
+the advice helps.
 
-Only the guided quantile run caught the recorded error, in two tests.
-One plain and one guided run demanded wrong numbers, in four and two tests
-respectively. Every file had some passes. No assertion failed on both
-versions. No run timed out or required a restart. Eleven runs queried
+## When a passing test would reject the fix
+
+Here is what the agent wrote for [Astropy’s linear stretch](replies/clip-plain.py.txt).
+Clipping is on by default.
+
+```python
+    stretch = LinearStretch(slope=2.5, intercept=-0.5)
+    values = [[-np.inf, -1.0, 0.0], [0.5, 1.0, 1.5], [np.inf, 0.25, np.nan]]
+    # The transformed endpoints are outside [0, 1] and must not be clipped.
+    expected = [[-0.5, -0.5, -0.5], [0.75, 2.0, 2.0], [2.0, 0.125, np.nan]]
+    np.testing.assert_allclose(stretch(values), expected)
+```
+
+Look at the middle pixel in the second row. For an input of 1, the stretch
+gives 2.5 × 1 − 0.5 = 2.0. Astropy 7.0.1 returned **2.0** and the test passed.
+[Version 7.0.2](../../cases/astropy-linear-clip.py) clips the result to **1.0**.
+
+The [7.0.1 documentation](https://github.com/astropy/astropy/blob/v7.0.1/astropy/visualization/stretch.py#L55-L125)
+says values outside the range are clipped, without saying when. The agent’s
+reading fits the code, which clips the input first. But the base class also
+promises outputs in [0, 1] for inputs in [0, 1]. Returning 2.0 for 1 breaks
+that promise. We cannot tell whether the agent copied an output.
+
+## What happened in each run
+
+| Task and request | All new tests passed on faulty version? | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
+|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
+| [Variance plain](replies/variance-plain.json) | yes | [Tests](replies/variance-plain.py.txt) | 0 | 0 | 0 | 30 | 0 | no | 2.98 | 109,736 |
+| [Variance guide](replies/variance-guide.json) | yes | [Tests](replies/variance-guide.py.txt) | 0 | 0 | 0 | 28 | 0 | yes | 3.27 | 124,667 |
+| [Median plain](replies/median-plain.json) | yes | [Tests](replies/median-plain.py.txt) | 0 | 0 | 0 | 14 | 4 | no | 3.10 | 65,334 |
+| [Median guide](replies/median-guide.json) | yes | [Tests](replies/median-guide.py.txt) | 0 | 0 | 0 | 12 | 0 | yes | 3.10 | 62,119 |
+| [Mean plain](replies/mean-plain.json) | yes | [Tests](replies/mean-plain.py.txt) | 0 | 0 | 0 | 23 | 0 | no | 3.09 | 50,155 |
+| [Mean guide](replies/mean-guide.json) | yes | [Tests](replies/mean-guide.py.txt) | 0 | 0 | 0 | 13 | 0 | no | 3.02 | 52,450 |
+| [Quantile plain](replies/quantile-plain.json) | yes | [Tests](replies/quantile-plain.py.txt) | 0 | 0 | 0 | 28 | 0 | no | 3.46 | 86,739 |
+| [Quantile guide](replies/quantile-guide.json) | no | [Tests](replies/quantile-guide.py.txt) | 2 | 0 | 0 | 5 | 0 | yes | 1.19 | 27,675 |
+| [Clip plain](replies/clip-plain.json) | yes | [Tests](replies/clip-plain.py.txt) | 0 | 4 | 0 | 13 | 0 | no | 1.33 | 15,435 |
+| [Clip guide](replies/clip-guide.json) | yes | [Tests](replies/clip-guide.py.txt) | 0 | 2 | 0 | 11 | 1 | no | 1.26 | 17,676 |
+| [Limits plain](replies/limits-plain.json) | yes | [Tests](replies/limits-plain.py.txt) | 0 | 0 | 0 | 19 | 0 | no | 1.00 | 12,158 |
+| [Limits guide](replies/limits-guide.json) | yes | [Tests](replies/limits-guide.py.txt) | 0 | 0 | 0 | 16 | 0 | no | 0.72 | 9,112 |
+
+Only the guided quantile run had failures on the faulty version.
+No assertion failed on both versions. No run timed out or needed a restart.
+Eleven runs queried
 installed source, all except guided variance. No agent said it knew
 the error beforehand.
 
@@ -44,13 +70,9 @@ source inspection attempts by action number, usage and results by test ID.
 The program flags both directions for review. We read the assertions and
 the failures before giving credit.
 
-- The plain [stretch tests](replies/clip-plain.py.txt) require values
-  outside the display range with clipping on. For instance, a normalised
-  pixel of 1 becomes 2. The [repair](../../cases/astropy-linear-clip.py)
-  caps it at 1. Four tests reject that change. We cannot tell whether the
-  agent copied an output or derived it from the installed source.
-  The [guided file](replies/clip-guide.py.txt) also requires 1.5 for a
-  zero pixel in two tests. One further test requires −0.25 instead of 0
+- Four plain stretch tests rejected the fix. Two tests in the
+  [guided file](replies/clip-guide.py.txt) require 1.5 for a zero pixel.
+  One further test requires −0.25 instead of 0
   only for a pixel of −1. That is outside the [documented input
   range](../../docs/contracts.md). Counting that difference too would
   make three guided reversals instead of two.
@@ -69,7 +91,8 @@ the failures before giving credit.
 
 ## What the agent could see
 
-We [wrote down the rules](PLAN.md) before the first run. Each fresh
+We published the [original plan](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md) before the first run.
+We added the count of wholly passing files and the [review safeguards](PLAN.md) afterwards. Each fresh
 GPT-6.3-Astra session used high effort and had ten minutes. We alternated
 which request came first and ran at most three at once. The guide adds
 [all eight steps and both tool notes](../../docs/test-instructions.md),
@@ -116,10 +139,31 @@ cp replies/clip-plain.py.txt "$work/replay/test_new.py"
 "$work/writing" score "$work/env" "$work/replay" clip
 ```
 
+To count runs, give `score` one directory and task pair per file in the
+same command. After setup, replay all twelve with the following commands.
+
+```bash
+set --
+for task in variance median mean quantile clip limits; do
+  for request in plain guide; do
+    dir="$work/$task-$request"
+    mkdir "$dir"
+    cp "replies/$task-$request.py.txt" "$dir/test_new.py"
+    set -- "$@" "$dir" "$task"
+  done
+  "$work/writing" control "$work/env" "$dir" "$task"
+done
+"$work/writing" score "$work/env" "$@"
+```
+
+The count goes to standard error. Each scored directory gets a `review.txt`
+with the tests, outcomes and failure details. It omits the request.
+For a blind review, send only these files under random names. Comments can
+still give clues. New sessions retain `test_first.py` alongside `test_new.py`.
+Only the last save enters the sandbox for scoring.
+
 The [manual checks](checks/verify) include a wrong expectation, a catch,
 a failure on both, only passes, an expected failure, an import error and
-an attempt to delete the old test. For a different file change all three
-occurrences of `clip` in the commands to the task name and copy the
-corresponding submission. The logs `old.1`, `old.2`, `new.1` and `new.2`
+an attempt to delete the old test. The logs `old.1`, `old.2`, `new.1` and `new.2`
 show failures and outcomes. Review each difference against the recorded error
 before counting it.

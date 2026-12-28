@@ -54,9 +54,7 @@ On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
 
 ## Why did the old tests let it through?
 
-In 31 of 49 cases, the old test missed the input that exposed the error.
-The pandas example belongs in the second row because the test used the
-right input but expected the wrong answer.
+In 31 of 49 cases the old test missed the input that exposed the error.
 
 | What the selected test did | Cases |
 |---|---:|
@@ -73,10 +71,13 @@ because the search changed.
 
 ## Does advice help to find such errors?
 
-Neither of our [two small AI trials](judging/README.md) showed a clear benefit.
-One asked models to [suggest inputs for 12 errors](judging/first-line/README.md)
-and the other to [judge warnings](judging/RESULT.md). The models may have
-recognised some errors. We haven't tested the [checklist](CHECKLIST.md) with people.
+One AI model tested six faulty functions, and in [11 of 12 runs](judging/run/README.md)
+all its new tests passed.
+
+In [two trials](judging/README.md) we asked models to
+[suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).
+Neither showed a clear benefit from advice.
+Models may have recognised errors. We haven't tested the [checklist](CHECKLIST.md) with people.
 
 ## What this does not show
 

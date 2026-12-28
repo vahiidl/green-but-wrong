@@ -102,27 +102,71 @@ fn compare(reports: Vec<str>) -> str fails { Invalid } {
     if table.is_empty() { "empty\n" } else { table }
 }
 
+// A repair can fail a test that passed on the affected version.
+fn all_passed(first: str, second: str) -> bool {
+    if first != second { return false }
+    let count: u64 = 0
+    for line in first.lines() {
+        if line == CONTROL { continue }
+        if !line.starts_with("pass\t") { return false }
+        count += 1
+    }
+    count > 0
+}
+
+fn score(task: Task) -> bool needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+    let dir = task.dir
+    std.sys.write_text("$dir/review.txt", "No completed score.\n")?
+    let rows: Vec<str> = []
+    for side in ["old", "new"] {
+        for j in 1..3 { rows.push(box(task, side, "score", "$side.$j")?) }
+    }
+    let passed = all_passed(rows[0], rows[1])
+    let table = compare(rows)?
+    let file = std.sys.Fs.read_text("$dir/test_new.py")?
+    let review = "$table\n$file"
+    for side in ["old", "new"] {
+        review.push("\n$side assertions\n")
+        for line in std.sys.Fs.read_text("$dir/$side.1")?.lines() {
+            if line.starts_with("E ") || line.starts_with("FAILED ") { review.push("$line\n") }
+        }
+    }
+    std.sys.write_text("$dir/review.txt", review)?
+    std.sys.Stdio.write_out(table)?
+    passed
+}
+
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
     let args = std.os.args()
     try {
-        require(args.len() == 4, "use python|test|control|score ENV DIR TASK")?
+        require(args.len() >= 4, "use python|test|control|score ENV DIR TASK")?
         let mode = args[0]
-        let task = Task { root: args[1].clone(), dir: args[2].clone(), name: args[3].clone() }
-        if mode == "test" || mode == "python" {
-            let status = box(task, "old", mode, "output")?
-            std.sys.Stdio.write_out(status)?
+        if mode == "score" {
+            require(args.len() % 2 == 0, "score ENV DIR TASK [DIR TASK ...]")?
+            let n = (args.len() - 2) / 2
+            let seen: Set<str> = Set.new()
+            let green: u64 = 0
+            for i in 0..n {
+                let dir = args[2 + 2*i].clone()
+                require(seen.insert(dir.clone()), "duplicate run directory")?
+                let task = Task { root: args[1].clone(), dir: dir, name: args[3 + 2*i].clone() }
+                if score(task)? { green += 1 }
+            }
+            let unit = if n == 1 { "run" } else { "runs" }
+            std.sys.Stdio.eprintln("All new tests passed on the affected version in $green of $n $unit.")
         } else {
-            require(mode == "control" || mode == "score", "unknown action")?
-            let rows: Vec<str> = []
-            for side in ["old", "new"] {
-                if mode == "control" {
+            require(args.len() == 4, "expected ENV DIR TASK")?
+            let task = Task { root: args[1].clone(), dir: args[2].clone(), name: args[3].clone() }
+            if mode == "control" {
+                for side in ["old", "new"] {
                     let _ = box(task, side, "control", "$side.control")?
                     require(box(task, side, "baseline", "$side.base")? == CONTROL, "baseline failed")?
-                } else {
-                    for j in 1..3 { rows.push(box(task, side, mode, "$side.$j")?) }
                 }
+            } else {
+                require(mode == "test" || mode == "python", "unknown action")?
+                let status = box(task, "old", mode, "output")?
+                std.sys.Stdio.write_out(status)?
             }
-            if mode == "score" { std.sys.Stdio.write_out(compare(rows)?)? }
         }
         0
     } catch {

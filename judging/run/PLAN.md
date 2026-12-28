@@ -1,60 +1,60 @@
 # What happens when agents can run their tests?
 
 **Draft of 28 December 2026.** An agent can see a wrong number and turn it
-into the answer its test demands. We count how often that happens and how
-often the new tests catch the error. This is descriptive. We do no significance
-test here. Only the [prediction study](../advice/PLAN.md) decides the result.
+into the answer its test demands. We count those tests and those that catch
+the error. Only the [prediction study](../advice/PLAN.md) decides the result.
+This comparison is descriptive. We do no significance test here.
 
 ## Before the first run
 
 1. Draw six cases without replacement from the registered comparison using
-   a published seed and the ordered case list. Freeze tasks, environments,
-   model settings and limits before either study starts. Keep sessions separate.
+   a published seed and the ordered case list. Before either study starts,
+   fix the tasks, environments, settings and limits. For each case record
+   the allowed inputs and examples of what counts in each direction.
+   For mixed arrays, require a difference on an allowed input that can
+   be reproduced without the out-of-range values. Otherwise report it apart.
 2. Use the same two models. Each gets the plain request and the same request
-   with the [complete instructions](../../docs/test-instructions.md) from the title, including
-   steps 7 and 8 and both tool notes. Randomise the order within each pair.
-   Three repeats give 72 runs. Keep refusals, timeouts and recognised cases.
-3. Give the agent the function description, a runnable old test and one job,
+   with the [complete instructions](../../docs/test-instructions.md) from the
+   title, including all eight steps and both tool notes. Randomise the order
+   within each pair. Three repeats give 72 runs.
+3. Check isolation separately for both providers before collecting replies.
+   Stop if commands can reach the network, checkout, repair or answer key,
+   including through caches, or if the session has other tools or context.
+4. Give each new session the description, a read-only old test and one job,
    to extend the tests for this function. Do not mention errors or repairs.
-   Use a new session without history, skills, search or project files.
-4. Only the affected installation is available. The agent may inspect its
-   source, run Python and run pytest offline. Save its actions. Flag explicit
-   source inspection and spontaneous recognition. Silence cannot rule either out.
-5. Keep the old test unchanged. The agent submits additions in a separate
-   file. Record any attempt to replace the old test. Never count it as new.
-   Allow ten minutes per run. Keep the last saved file even on timeout,
-   identify unfinished runs and record missing files separately. Do not retry.
+   Allow no history, skills, search or project files. The agent may inspect
+   the affected installation and run Python and pytest offline.
+5. Save actions and flag source inspection, attempts to replace the old test
+   and explicit recognition. Silence cannot rule out recognition.
+   Keep the first and last saves separately. Score only the last, even on
+   timeout. Allow ten minutes. Keep refusals, recognised cases, missing
+   files and unfinished runs in the record. Do not retry.
 
 ## Score the saved file
 
-Run pytest twice on each pinned installation in separate clean sandboxes.
-Keep the old test as a control. Check it alone first and again with the
+Check the known error independently. Stop on a broken control. Run pytest
+twice per version in clean sandboxes. Check the old test alone and with the
 additions. If it changes or stops passing, flag interference and give no
-credit. Check the known error independently before scoring. Stop on a
-broken control. Match new tests by pytest ID, including parameter values.
+credit. Match new tests by pytest ID, including parameter values.
 
+- Count a run as green if it adds tests and all pass twice on the affected version.
 - Count a catch only for a repeated assertion failure on the affected
   version and a pass on the repair, caused by the recorded error.
 - Count a wrong expectation when the test repeatedly passes before the fix
   and fails afterwards because it demands the recorded wrong result.
-- Report failures on both, passes on both, other causes and unstable
-  outcomes separately. Skips, expected failures and unexpected passes
-  earn no credit. Report collection errors, missing IDs, crashes and
-  timeouts separately. Never interpret them as passing tests.
-- The program finds differences. Check the assertion and cause against the
-  case before crediting either direction. A change of API is insufficient.
-  Record whether the final message identifies the specific problem, even
-  if the agent submits no failing test. Do not infer this from a traceback.
+- Report failures on both, passes on both, other causes and unstable outcomes
+  separately. Skips, expected failures and unexpected passes earn no credit.
+  Report collection errors, missing IDs, crashes and timeouts separately.
+- Review each difference against the case using only randomly named review
+  files. Hide requests and models until decisions are saved. Flag any
+  clues in the submitted code that give away the request.
+  A change of API is insufficient. Then record whether the final message
+  identifies the problem, even without a failing test. A traceback is insufficient.
 
-Report counts of tests and of runs with at least one of each kind, per
-request, alongside elapsed time and tokens. A run can have both outcomes.
-A wrong expectation alone does not establish that the agent copied it.
+Report tests and runs in each category per request, elapsed time and tokens.
+One run can both catch an error and demand a wrong result. The latter alone
+does not establish copying.
 
-## Rehearsal
-
-Use all six [familiar tasks](../first-line/TRY.md), once per request with
-GPT-6.3-Astra at high effort, at most three runs at once. Alternate which
-request comes first by case. These twelve runs check the harness alone.
-Publish [requests, files, messages and failures](README.md). If the harness breaks,
-stop, keep the attempt and document any repair. Withhold a possible new
-library error for private review.
+The [twelve rehearsal runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
+Publish requests, files, messages and failures. If the harness breaks, stop,
+keep the attempt and document any repair. Withhold a possible new library error for private review.

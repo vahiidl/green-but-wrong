@@ -47,6 +47,8 @@ def action(call, binary, envs, folder, task):
     code = call["arguments"]["code"]
     if len(code.encode()) > 65536:
         return "File too large. Limit 65536 bytes."
+    if mode == "test" and not (folder / "test_first.py").exists():
+        (folder / "test_first.py").write_text(code)
     (folder / file).write_text(code)
     with (folder / "actions.jsonl").open("a") as log:
         print(json.dumps([mode, code]), file=log)
