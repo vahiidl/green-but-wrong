@@ -1,6 +1,6 @@
 # Report and fix: https://github.com/rdkit/rdkit/pull/9657
 # rdkit affected: 2026.9.1 | repaired: 2026.9.2
-# Wrong value: 1.400676974335929 bits
+# Wrong value: 1.400676974335929 bits for 120 carbons
 # uv run --python 3.12 --with rdkit==2026.9.1 --with numpy==2.2.6 --with pytest pytest rdkit-chain.py
 # uv run --python 3.12 --with rdkit==2026.9.2 --with numpy==2.2.6 --with pytest pytest rdkit-chain.py
 
@@ -14,8 +14,8 @@ from rdkit.Chem.GraphDescriptors import AvgIpc
 def path_entropy(n):
     # In det(xI - A) for a path, only fixed points and swaps of neighbours
     # contribute. With k swaps each term has sign (-1)**k and power n - 2*k.
-    # Treat each swapped pair as one block. Choose k of the n-k blocks
-    # to be pairs. These counts are the absolute polynomial coefficients.
+    # Each pair forms one block. Choosing k of n-k blocks as pairs gives the
+    # absolute coefficients. At n=120 the 61 counts give 3.759268578 bits.
     counts = [comb(n - k, k) for k in range(n // 2 + 1)]
     total = sum(counts)
     return -fsum((c / total) * log2(c / total) for c in counts)
