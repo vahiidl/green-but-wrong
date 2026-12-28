@@ -14,7 +14,7 @@ divide by √2 to [estimate the standard error](cases/pandas-rolling-sem.py#L15-
 Our [test](cases/pandas-rolling-sem.case#L3)
 fails on pandas 2.3.3 and passes on 3.0.0. Run both [uv](https://docs.astral.sh/uv/)
 commands separately on Linux, macOS or Windows (PowerShell 7).
-In a clone or unzipped copy, start at `uv` in the project folder.
+Cloned or unzipped? Start at `uv`.
 
 ```bash
 git clone https://github.com/vahiidl/green-but-wrong
