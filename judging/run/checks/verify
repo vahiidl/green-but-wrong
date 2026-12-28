@@ -5,6 +5,18 @@ bin=$1 envs=$2 work=$3
 { printf "REPO = '%s/../../README.md'\n" "$PWD"; cat checks/probe; } > "$work/probe.py"
 "$bin" python "$envs" "$work" quantile
 grep -Fx 'offline and repository absent, baseline protected' "$work/output"
+# Older installations linked packages to the original absolute path.
+# A moved replay must use the current environment even if the old one exists.
+moved="$work/moved copy"
+pin=numpy-2.1.2
+mkdir -p "$moved/$pin" "$work/stale"
+ln -s "$envs/lib" "$moved/lib"
+ln -s "$envs/$pin/runtime" "$moved/$pin/runtime"
+ln -s "$envs/$pin/lib" "$moved/$pin/lib"
+ln -s "$work/stale" "$moved/$pin/packages"
+echo 'import numpy; print(numpy.__version__)' > "$work/probe.py"
+"$bin" python "$moved" "$work" quantile
+grep -Fx 2.1.2 "$work/output"
 score() { "$bin" score "$envs" "$work" quantile; }
 python3 -B - "$bin" "$envs" "$work" <<'PYTHON'
 from pathlib import Path

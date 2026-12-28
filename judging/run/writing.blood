@@ -32,6 +32,13 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         },
     }
     let pin = if side == "old" { pins[0] } else { pins[1] }
+    // A replay directory can move. Ignore old absolute packages links.
+    let sites: Vec<str> = []
+    for entry in std.sys.Fs.list("$root/$pin/lib")? {
+        let path = "$root/$pin/lib/${entry.name}/site-packages"
+        if entry.name.starts_with("python3.") && std.sys.Fs.exists(path)? { sites.push(path) }
+    }
+    require(sites.len() == 1, "expected one site-packages directory in $root/$pin/lib")?
     let args: Vec<str> = ["/usr/bin/prlimit", "--cpu=20", "--as=2147483648", "--fsize=1048576",
         "--nofile=128", "--core=0", "--", "/usr/bin/bwrap", "--unshare-all", "--unshare-user", "--unshare-net",
         "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--clearenv", "--setenv", "HOME", "/tmp",
@@ -39,7 +46,7 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         "--setenv", "OMP_NUM_THREADS", "1", "--setenv", "PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1",
         "--setenv", "LD_LIBRARY_PATH", "/lib", "--ro-bind", "$root/lib", "/lib", "--symlink", "/lib", "/lib64", "--dev", "/dev", "--disable-userns",
         "--size", "67108864", "--tmpfs", "/tmp", "--ro-bind", "$root/$pin/runtime", "/runtime",
-        "--ro-bind", "$root/$pin/packages", "/packages", "--dir", "/work", "--chdir", "/work",
+        "--ro-bind", sites[0].clone(), "/packages", "--dir", "/work", "--chdir", "/work",
         "--ro-bind", "limits.py", "/work/sitecustomize.py", "--ro-bind", "tasks/$name.py", "/work/test_old.py"]
     if mode == "control" && name.starts_with("p") {
         for a in ["--ro-bind", "$dir/check.py", "/work/check.py"] { args.push(a.clone()) }
