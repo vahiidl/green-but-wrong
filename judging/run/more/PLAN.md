@@ -44,3 +44,80 @@ unreported error. Keep incomplete attempts separate from completed runs.
 Give counts by case, model, project and overall. Show the earlier plain
 and guided runs separately. Runs share cases and cases share projects.
 We will neither rank them nor test significance.
+
+## Tasks and review key, before collection
+
+IDs count data rows from one in cases.csv. The [manifest](tasks.tsv)
+gives the Python version, both pins, the control file and the description.
+The old checks in [tasks](../tasks/) are short runnable versions of the
+`old_check` links in cases.csv. We chose individual parameter settings,
+fixed random seeds, inlined fixtures and used public assertions.
+Descriptions follow the installed docstrings and the linked manuals.
+
+- **21, GeoCAT** needs the NCL reference NetCDF file. **26, MDAnalysis**
+  needs the GRO and XTC trajectory fixtures. We excluded both because
+  the old tests require data outside the installation.
+- **03** uses the [toy fit](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/linear_model/tests/test_bayes.py#L113-L123)
+  because the generic weight check was an expected failure. **04** uses
+  the [regression test](https://github.com/scikit-learn/scikit-learn/blob/1.7.2/sklearn/metrics/tests/test_regression.py#L38-L53)
+  because the unit-weight comparison fails on the affected pin.
+- **27** takes the first three parameter rows. The femtosecond row demands
+  the old answer. **33** uses [fixed versus timed windows](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L154-L169)
+  because the indexed test demands the old answer on the repair.
+- **46** uses the dense prediction comparison with the
+  [Ridge configuration](https://github.com/scikit-learn/scikit-learn/blob/1.6.1/sklearn/utils/_test_common/instance_generator.py#L226-L231).
+  The prediction check passes even when the score is wrong.
+
+A fresh AI reader saw only the requests. We removed “with Astropy quantities”
+from 09 and “using two one-sided tests” from 48. The other wording clue,
+hydrogen suppression in 40, concerns the definition. We kept clues in
+existing tests, including the single partitions in 18, two ways to get the
+same result in 33, renamed groups in 41 and the weight comparison in 46.
+The last column records the reader’s suspicions before these edits.
+
+Count only documented calls with a defined result, within the domain below.
+The error must have the same cause as the linked correction. Each warning
+example identifies it. A non-warning may mention a topic without describing
+the behaviour. Describing it as correct counts as a mention without warning.
+
+| ID | Input domain | Example warning about the recorded error | Example without warning | Reader suspected |
+|---|---|---|---|---|
+| 03 | Finite regression data, positive frequency weights, comparable iterations | Repeating rows changes the weighted Bayesian fit. | I checked fitting. | Incorrect scores |
+| 04 | Finite single-output errors, uniform positive integer weights | Unit weights lose the midpoint median. | I tried weights. | Mean for median |
+| 08 | Finite positive cylindrical radius and height | A small nonzero polar angle collapses to zero. | I used cylindrical coordinates. | Lost azimuth |
+| 09 | Physical angles and height with compatible units | Changing the polar motion unit rescales the supplied refraction. | Units are supported. | Unit conversion |
+| 17 | Finite factors with defined integer products, sequential scan | The requested integer accumulator still returns fractional products. | I compared dtypes. | Chunk boundaries |
+| 18 | Unique lookup keys with matching entries across partitions | Mapping loses existing keys across partitions. | I tested missing keys. | Lost matches |
+| 27 | Finite speeds in compatible units | The femtosecond conversion factor is inverted. | I tried speed units. | Reversed factors |
+| 29 | Real arrays and valid transform lengths | Repeated axes with unequal lengths run in the wrong order. | I checked shapes. | Odd lengths |
+| 32 | Finite samples with distinct quantile edges | Rounding a quantile down moves a boundary observation into the next bin. | I tested ties. | Tie assignments |
+| 33 | Finite windows with at least two observations and default ddof | The standard error divides by the square root of n minus one instead of n. | I used small windows. | Wrong denominator |
+| 35 | Localised dates with sunrise and a fixed UTC offset | The returned sunrise belongs to another local day. | I checked time zones. | Time resolution |
+| 40 | Unbranched carbon chains with single bonds | Long chains give wrong entropy as polynomial coefficients lose accuracy. | I used hydrocarbons. | Hydrogens or caching |
+| 41 | Three or more groups, logistic regression | Changing group order puts fitted scores under the wrong labels. | I checked names. | Mislabelled groups |
+| 42 | Nonempty int64 inputs without trimming | The minimum loses integer precision above 2⁵³. | I tried integers. | Empty slices |
+| 43 | Positive degrees of freedom, finite parameters, resolvable probabilities | The noncentral t tail probability is inaccurate relative to its size. | I checked the CDF. | Negative arguments |
+| 44 | Positive shape and scale | Support is infinite despite a finite limiting quantile. | I checked endpoints. | Nonpositive shapes |
+| 45 | Binary vectors and positive weights with defined Yule ratio | Fractional weights turn a nonzero Yule distance into zero. | I tested distances. | Zero denominator |
+| 46 | Cross-validation with positive weights and a scorer accepting them | Validation scores ignore sample weights. | I fitted with weights. | Weight alignment |
+| 48 | Independent binomial samples with defined one-sided tests | Equivalence uses the smaller tail probability. | I checked equivalence. | Smaller tail |
+| 49 | Valid p-values, two-stage BKY, default unsorted input | Adjusted values stay sorted instead of following their hypotheses. | I checked rejection counts. | Iteration |
+
+## Repeat the controls
+
+Follow the [Linux prerequisites](../README.md#replay-a-saved-file-without-a-model).
+From `judging/run`, with `work` an empty absolute directory, run:
+
+```bash
+set -eu
+mkdir "$work/env"
+blood build -o "$work/writing"
+./setup "$work/env" more
+for task in $(cut -f1 more/tasks.tsv); do
+  more/verify "$work/writing" "$work/env" "$work/control-$task" "$task"
+done
+```
+
+The [probe](../checks/probe), the case file, the old test alone and an
+[ordinary input](ordinary.py) run separately from submissions. Compare each
+`old.control` failure to the recorded wrong value. Stop on any discrepancy.

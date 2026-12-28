@@ -17,7 +17,19 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         "mean" => ["xarray-buggy", "xarray-fixed"],
         "quantile" => ["numpy-2.1.2", "numpy-2.1.3"],
         "clip" | "limits" => ["astropy-7.0.1", "astropy-7.0.2"],
-        _ => fail Invalid { message: "unknown task" },
+        _ => {
+            let entries = std.sys.Fs.read_text("more/tasks.tsv")?.lines()
+            let pair: Vec<str> = []
+            for entry in entries {
+                let fields = entry.split("\t")
+                if fields.len() == 6 && fields[0] == name {
+                    pair.push(fields[2].clone())
+                    pair.push(fields[3].clone())
+                }
+            }
+            require(pair.len() == 2, "unknown task")?
+            [pair[0].clone(), pair[1].clone()]
+        },
     }
     let pin = if side == "old" { pins[0] } else { pins[1] }
     let args: Vec<str> = ["/usr/bin/prlimit", "--cpu=20", "--as=2147483648", "--fsize=1048576",
@@ -29,7 +41,9 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         "--size", "67108864", "--tmpfs", "/tmp", "--ro-bind", "$root/$pin/runtime", "/runtime",
         "--ro-bind", "$root/$pin/packages", "/packages", "--dir", "/work", "--chdir", "/work",
         "--ro-bind", "limits.py", "/work/sitecustomize.py", "--ro-bind", "tasks/$name.py", "/work/test_old.py"]
-    if mode == "control" {
+    if mode == "control" && name.starts_with("p") {
+        for a in ["--ro-bind", "$dir/check.py", "/work/check.py"] { args.push(a.clone()) }
+    } else if mode == "control" {
         for a in ["--ro-bind", "../quote/checks.py", "/checks.py", "--ro-bind", "control.py", "/control.py"] { args.push(a.clone()) }
     } else if mode == "python" {
         for a in ["--ro-bind", "$dir/probe.py", "/work/probe.py"] { args.push(a.clone()) }
@@ -40,7 +54,9 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         for a in ["--ro-bind", "report.py", "/report.py"] { args.push(a.clone()) }
     }
     for a in ["--remount-ro", "/", "--", "/runtime/bin/python3", "-B"] { args.push(a.clone()) }
-    if mode == "control" {
+    if mode == "control" && name.starts_with("p") {
+        for a in ["-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", "check.py"] { args.push(a.clone()) }
+    } else if mode == "control" {
         for a in ["/control.py", name.clone(), side.clone()] { args.push(a.clone()) }
     } else if mode == "python" { args.push("probe.py") }
     else if mode == "test" {
@@ -53,6 +69,10 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
     let out = std.sys.run_batch([cmd], 1)?[0]
     require(!out.timed_out, "$log: timeout")?
     if mode == "python" || mode == "test" { return "${out.status}" }
+    if mode == "control" && name.starts_with("p") && side == "old" {
+        require(out.status == .Code(1) && std.sys.Fs.read_text("$dir/$log")?.contains("1 failed"), "expected one failing check")?
+        return ""
+    }
     require(out.status == .Code(0) || (mode == "score" && out.status == .Code(1)), "$log: collection, setup or process failure")?
     if mode == "control" { return "" }
     let parts = std.sys.Fs.read_text("$dir/$log")?.split("===OUTCOMES===\n")

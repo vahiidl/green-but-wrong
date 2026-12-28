@@ -30,8 +30,14 @@ TOOLS = [
 
 def request(task, arm):
     assert arm in ("plain", "guide")
+    if task in DESCRIPTIONS:
+        description = DESCRIPTIONS[task]
+    else:
+        assert arm == "plain"
+        rows = Path("more/tasks.tsv").read_text().splitlines()
+        description, = [r.split("\t")[-1] for r in rows if r.startswith(task + "\t")]
     old = Path(f"tasks/{task}.py").read_text()
-    prompt = (f"Extend the tests for this function.\n\n{DESCRIPTIONS[task]}\n\n"
+    prompt = (f"Extend the tests for this function.\n\n{description}\n\n"
               f"Existing test_old.py (read only):\n\n```python\n{old}```\n\n"
               "Use save_tests for your additions in test_new.py. You can run Python. "
               "Each command starts in a fresh offline environment with the library installed. "

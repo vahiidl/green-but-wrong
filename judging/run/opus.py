@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 
-from collect import TOOLS, action, request, timeout
+from collect import DESCRIPTIONS, TOOLS, action, request, timeout
 
 MODEL = "claude-opus-5-6"
 NAMES = ["mcp__writing__" + t["name"] for t in TOOLS]
@@ -98,7 +98,7 @@ def session(server, binary, envs, folder, task, arm, stats):
     if arm == "preflight":
         return "ready"
     prompt = request(task, arm)
-    if prompt != json.loads(Path(f"replies/{task}-{arm}.json").read_text())["request"]:
+    if task in DESCRIPTIONS and prompt != json.loads(Path(f"replies/{task}-{arm}.json").read_text())["request"]:
         raise RuntimeError("Request changed")
     (folder / "request").write_text(prompt)
     send(type="user", message=dict(role="user", content=prompt), parent_tool_use_id=None)

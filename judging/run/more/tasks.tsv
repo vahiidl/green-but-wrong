@@ -1,0 +1,20 @@
+p03	3.12	sklearn-buggy	sklearn-mid	cases/3-sklearn-bayesian-ridge.py	sklearn.linear_model.BayesianRidge.fit fits a Bayesian ridge regression model to training data and target values.
+p04	3.12	sklearn-mid	sklearn-fixed	cases/4-sklearn-median-error.py	sklearn.metrics.median_absolute_error returns the median absolute error regression loss.
+p08	3.12	astropy-7.0.0	astropy-7.0.1	cases/astropy-polar-angle.py	astropy.coordinates.CylindricalRepresentation.represent_as expresses the same points in another coordinate representation.
+p09	3.12	astropy-7.0.1	astropy-7.0.2	cases/astropy-refraction-units.py	In Astropy, erfa.ufunc.apio prepares star-independent astrometry parameters for terrestrial observed coordinates.
+p17	3.12	dask-202509	dask-202510	cases/dask-cumulative-product.py	dask.array.cumprod computes the cumulative product of array elements along an axis.
+p18	3.12	dask-202603	dask-202606	cases/dask-lookup-partitions.py	dask.dataframe.Series.map maps values of a Series using a function or mapping.
+p27	3.12	mdanalysis-buggy	mdanalysis-fixed	cases/mdanalysis-speed.py	MDAnalysis.units.convert converts a value from one unit to another.
+p29	3.12	numpy-2.1.1	numpy-2.1.2	cases/numpy-repeated-axis.py	numpy.fft.rfftn computes the multidimensional discrete Fourier transform of real data.
+p32	3.12	pandas-buggy	pandas-fixed	cases/pandas-quantile-bins.py	pandas.qcut discretizes values into buckets based on ranks or sample quantiles.
+p33	3.12	pandas-buggy	pandas-fixed	cases/pandas-rolling-sem.py	pandas rolling.sem computes the rolling standard error of the mean.
+p35	3.12	pvlib-buggy	pvlib-fixed	cases/pvlib-sunrise.py	pvlib.solarposition.sun_rise_set_transit_spa calculates sunrise, sunset and solar transit times using the NREL SPA algorithm.
+p40	3.12	rdkit-before	rdkit-after	cases/rdkit-chain.py	rdkit.Chem.GraphDescriptors.AvgIpc returns the average information content of the coefficients of the characteristic polynomial of a molecule’s hydrogen-suppressed adjacency matrix.
+p41	3.11	scanpy-1.9.3	scanpy-1.9.4	cases/scanpy-group-scores.py	scanpy.tl.rank_genes_groups ranks genes that characterize groups of observations.
+p42	3.12	scipy-1.15.3	scipy-1.16.0	cases/scipy-integer-minimum.py	scipy.stats.tmin computes the trimmed minimum along an axis.
+p43	3.12	scipy-1.14.1	scipy-1.15.0	cases/scipy-noncentral-t.py	scipy.special.nctdtr evaluates the cumulative distribution function of the noncentral t distribution.
+p44	3.12	scipy-1.14.1	scipy-1.15.0	cases/scipy-tukey-support.py	scipy.stats.tukeylambda.support returns the endpoints of the support of the Tukey lambda distribution.
+p45	3.12	scipy-1.15.3	scipy-1.16.0	cases/scipy-yule-weights.py	scipy.spatial.distance.cdist with metric="yule" computes pairwise Yule dissimilarities between two collections of observations.
+p46	3.12	sklearn-buggy	sklearn-170	cases/sklearn-grid-score.py	sklearn.model_selection.GridSearchCV.fit fits an estimator over a grid of parameter settings using cross-validation.
+p48	3.11	statsmodels-013	statsmodels-014	cases/statsmodels-equivalence.py	statsmodels.stats.proportion.tost_proportions_2indep tests equivalence of two independent binomial proportions.
+p49	3.11	statsmodels-013	statsmodels-014	cases/statsmodels-fdr-order.py	statsmodels.stats.multitest.fdrcorrection_twostage applies a two-stage linear step-up procedure to control the false discovery rate.

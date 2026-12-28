@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# From judging/run. Use a separate directory for each control, never a submission.
+set -euo pipefail
+binary=$1 envs=$2 dir=$3 task=$4
+mkdir -p "$dir"
+check=$(awk -v task="$task" '$1==task {print $5}' more/tasks.tsv)
+cp "../../$check" "$dir/check.py"
+{ printf 'REPO = "%s/README.md"\n' "$(realpath ../..)"; cat checks/probe; } > "$dir/probe.py"
+"$binary" python "$envs" "$dir" "$task" | grep -Fx 'code(0)'
+grep -Fx 'offline and repository absent, baseline protected' "$dir/output"
+"$binary" control "$envs" "$dir" "$task"
+grep -E '^E +(assert |AssertionError)' "$dir/old.control" | head -1
+{ cat more/ordinary.py; printf '\n\ndef test_ordinary():\n    %s()\n' "$task"; } > "$dir/test_new.py"
+"$binary" score "$envs" "$dir" "$task" | grep -Fx $'pass\t"test_new.py::test_ordinary"'
