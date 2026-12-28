@@ -23,6 +23,11 @@ The [pilot with people](../people/PLAN.md) is separate.
 
 ### Register the comparison
 
+Freeze the tasks for this comparison and the [study with code execution](../run/PLAN.md)
+before starting either. Keep their sessions, files and reviews separate.
+If the same person judges both, withhold results from both until that
+person has locked both sets of decisions.
+
 You can still change anything in [practice](../first-line/TRY.md). Before
 preparing cases, publish one plan here for the comparison that will
 decide the result. Log any departures from it. Treat later attempts as
@@ -230,6 +235,6 @@ interval width can change. Use exactly one conclusion.
 7. Also report the result without cases either model said it recognised.
    Neither recalculation changes the decision.
 
-The [separate study with code execution](../run/PLAN.md) lets agents run
-their tests and see what the installed function returns. It counts tests
-that demand a wrong result and has no part in this decision.
+In the separate study with code execution, both models
+write and run tests on every case once per request, plain and with the
+complete instructions. These runs (up to 96) have no part in this decision.

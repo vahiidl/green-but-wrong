@@ -91,3 +91,18 @@ The organiser also checks the causes of the 351 differences after votes
 lock. Nobody has timed either job. Expect the mix to vary. Judges may
 be milder on selected predictions, so compare their agreement only
 within this design. The earlier 144 were all judged.
+
+### When agents run code
+
+The [separate comparison](../run/PLAN.md) adds up to 96 files and final
+messages to review. In the [63 completed runs](../run/runs.csv), 42 files
+had 208 tests to check beyond straightforward passes. Count catches,
+wrong demands, failures on both versions and other outcomes, including
+inactive tests. Taking 24 times the average for each model and request
+gives about **283 tests in 61 files** and 160 minutes of model time.
+Each guided average comes from only six runs.
+
+Allow about **34 organiser hours** for two hours of setup, five minutes
+per file and message together and five more per flagged test. This is
+an untimed estimate for one review, excluding case preparation and
+independent second readings.

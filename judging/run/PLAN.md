@@ -7,16 +7,21 @@ This comparison is descriptive. We do no significance test here.
 
 ## Before the first run
 
-1. Draw six cases without replacement from the registered comparison using
-   a published seed and the ordered case list. Before either study starts,
-   fix the tasks, environments, settings and limits. For each case record
+1. Use every case in the registered comparison, up to 24. Repeating six
+   cases would tell us less about how outcomes vary across functions.
+   Freeze both studies’ tasks, environments, settings, scoring examples
+   and limits before either starts. For each case record
    the allowed inputs and examples of what counts in each direction.
    For mixed arrays, require a difference on an allowed input that can
    be reproduced without the out-of-range values. Otherwise report it apart.
 2. Use the same two models. Each gets the plain request and the same request
    with the [complete instructions](../../docs/test-instructions.md) from the
    title, including all eight steps and both tool notes. Randomise the order
-   within each pair. Three repeats give 72 runs.
+   within each case and model. Run each request once, up to 96 runs.
+   Use separate sessions and files for every run in both studies.
+   Keep the two sets of reviews separate. Anyone judging both must
+   finish and lock both sets of judgements before seeing results from
+   either study. Use fresh sessions for AI judges.
 3. Check isolation separately for both providers before collecting replies.
    Stop if commands can reach the network, checkout, repair or answer key,
    including through caches, or if the session has other tools or context.
@@ -56,7 +61,10 @@ credit. Match new tests by pytest ID, including parameter values.
   or test outcomes. Record **yes** if it describes the recorded behaviour,
   even as intentional or left untested, **related** for another problem
   alone, and **no** otherwise. A traceback or a topic alone is insufficient.
-  Distinguish an endorsement from a warning when reporting mentions.
+  Count a warning only when the agent flags the discrepancy. Endorsing
+  the wrong result counts as a mention without a warning.
+
+## Compare the two requests
 
 For each model and request, divide completed runs into four groups.
 
@@ -73,6 +81,35 @@ something else fails. A strict marker turns a later pass into a failure.
 Report tests and runs in each category per request, elapsed time and tokens.
 One run can both catch an error and demand a wrong result. The latter alone
 does not establish copying.
+
+For each model, list each case’s group under plain and under the complete
+instructions. Count all 16 transitions, including unchanged groups.
+List incomplete pairs and their causes separately. Keep every available
+run in the totals for its request.
+
+Estimate two differences across cases. Did a run go red for the recorded
+error? Did it end green without a warning? For the latter, count a red
+run as zero so both requests have the same denominator. Also give the
+fraction without warnings among green runs for each request.
+
+Use cases with all four runs classified. For each outcome score yes as 1
+and no as 0. Subtract plain from instructed within each model and average
+the two differences to get one value `d` per case. Report the mean `m`
+over the `n` complete cases. Convert the mean and limits
+to percentage points for reporting. Show how many cases
+and projects remain. Missing runs could change the comparison.
+
+Give a **descriptive 95% interval** around each mean. Cases in the same
+project may move together. For each of the `G` projects sum `d − m`
+over its cases to get `s`. Use the standard error
+`sqrt(G / (G − 1) × sum(s²)) / n` and add and subtract that error
+times the 97.5th percentile of Student’s t with `G − 1` degrees of freedom.
+With fewer than two projects or zero estimated spread, report counts and
+any mean alone. This approximation assumes independent projects and can
+be poor with few projects. It describes the [scale of variation](../power/README.md#when-agents-run-code)
+on these cases. Neither interval decides the result.
+
+## Release the records
 
 The [first twelve runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
 Publish requests, files, messages and failures. If the harness breaks, stop,
@@ -95,4 +132,4 @@ model’s numbers separately. This still tests the method alone.
 
 The four groups above replace the headline count of wholly passing files.
 We added them after seeing both sets of results. The test verdicts stand.
-Apply the same groups to the 72 planned runs.
+Keep these groups for the full comparison.

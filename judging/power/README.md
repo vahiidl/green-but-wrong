@@ -37,7 +37,7 @@ The decimals give the exact fractions observed. Simulation error near
 
 ## First gain detected in at least eight trials out of ten
 
-**The rest of this page uses the interval alone.** These are the original
+**This table uses the interval alone.** These are the original
 simulations, before we added the project check.
 
 Gains are percentage points above 30, tested in steps of five. Each
@@ -83,3 +83,22 @@ with zero spread. These had no usable interval and count as no call.
 The two project rows give positive calls only, in the same five-point steps.
 To reproduce them with [Blood 0.0.23](../../docs/checker.md), run
 `blood run` here. [Source](power.blood)
+
+## When agents run code
+
+For the [separate descriptive comparison](../run/PLAN.md#compare-the-two-requests)
+with 24 independent projects and one case each, if both models change
+from no to yes on three cases and otherwise stay the same, the paired
+difference is 12.5 points (rough 95% interval −1.8 to 26.8), or 25 points
+(6.3 to 43.7) for six such cases.
+
+Here the case differences are all zeros and ones. This illustrates
+precision for either outcome under that pattern, without assuming the
+catch rates from the prediction study.
+
+```python
+for changes in (3, 6):
+    p = changes / 24
+    half = 2.068658 * (p * (1 - p) / 23) ** 0.5
+    print(*(round(100 * x, 1) for x in (p, p - half, p + half)))
+```
