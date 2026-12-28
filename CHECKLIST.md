@@ -36,6 +36,9 @@ AI agents read the selected checks. The groups follow
 
 7. Run the test and look at the number. Did the comparison run? Would a failure
    count? Check for skipped tests and expected failures.
+   Report a wrong result first, with expected and actual values. Keep the test
+   failing on your branch unless maintainers agree to a strict expected failure
+   linked to an issue.
 
 ## What to do next
 

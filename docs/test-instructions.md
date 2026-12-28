@@ -1,4 +1,4 @@
-This checklist has not been shown to help. See the [input trial](https://github.com/vahiidl/green-but-wrong/tree/main/judging/first-line) and [warning trial](https://github.com/vahiidl/green-but-wrong/blob/main/judging/RESULT.md).
+This checklist has not been shown to help. See [what the trials found](https://github.com/vahiidl/green-but-wrong/tree/main/judging).
 
 # Test a numerical result
 
@@ -31,6 +31,9 @@ Take one function and its existing tests. Skip what does not fit.
 
 7. Run the test and look at the number. Did the comparison run? Would a failure
    count? Check for skipped tests and expected failures.
+   Report a wrong result first, with expected and actual values. Keep the test
+   failing on your branch unless maintainers agree to a strict expected failure
+   linked to an issue.
 
 8. Draw inputs from the full range the function should accept. A run can miss
    the error. Keep a failing input as a fixed example alongside the random draws.
@@ -42,6 +45,8 @@ For zero, give `abs` the largest error you would ignore in your unit.
 
 Use `pytest -ra -v`. Look for each test in the list. Check any SKIPPED test.
 An expected failure (XFAIL) can leave the run green even with a wrong number.
+Mark only the failing case. With `xfail(strict=True)`, an unexpected pass
+fails the run so you know to revisit the marker.
 By default pytest looks in `test_*.py` and `*_test.py` for functions starting
 with `test`. Naming the file directly bypasses the file pattern.
 

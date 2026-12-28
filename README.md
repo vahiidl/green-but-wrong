@@ -73,7 +73,7 @@ because the search changed.
 
 When two AI models extended tests for six faulty functions, [19 of 23 runs](judging/run/README.md) ended green, including 11 with no warning about the error.
 
-In [two trials](judging/README.md) we asked models to
+In [two earlier trials](judging/README.md) we asked models to
 [suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).
 Neither showed a clear benefit from advice.
 Models may have recognised errors. We haven't tested the [checklist](CHECKLIST.md) with people.

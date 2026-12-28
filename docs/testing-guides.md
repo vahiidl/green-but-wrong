@@ -41,7 +41,10 @@ The original pandas [AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4
 For **measured effect**, a demonstration alone does not count.
 Our [range comparison](../bench/RESULT.md) found a rolling
 variance error in 19 of 20 runs with wide inputs and none with narrow
-ones. That tests range choice alone. Two small AI trials did not establish a
+ones. That tests range choice alone. When agents [wrote and ran tests](../judging/run/),
+19 of 23 runs ended green on faulty code. That rehearsal used an earlier
+version of the instructions and cannot tell us whether they help.
+Two earlier AI trials did not establish a
 benefit from adding [an input question and hints](../judging/first-line/README.md)
 or [a rule and worked answer](../judging/RESULT.md). Neither tested the
 whole checklist.

@@ -1,13 +1,15 @@
 # What the trials showed
 
+- [Write and run tests](run/). On six faulty functions, 19 of 23 runs ended green. In 11 of those, the agent gave no warning.
+- [Suggest inputs](first-line/). Asking which input could go wrong exposed two fewer errors with GPT and the same number with Claude.
+- [Judge warnings](RESULT.md). Adding a rule and a worked answer changed accuracy from 85.4% to 83.3%.
+
+The first was a rehearsal. Neither earlier trial showed a clear benefit
+from advice. See the [input](first-line/answers/) and [warning](raw/) replies.
+Some follow-ups publish only parsed or redacted answers.
+
 [Try your own advice](first-line/TRY.md) on six familiar cases, or
 [judge twelve predictions](review/) with a calculator.
-
-Neither AI trial showed a clear benefit. One asked models to
-[suggest inputs](first-line/) that would expose errors. The other asked
-them to [tell real errors from false alarms](RESULT.md).
-We kept the [input](first-line/answers/) and [warning](raw/) replies.
-Some follow-ups publish only parsed or redacted answers.
 
 ## How should we judge an expected result?
 
