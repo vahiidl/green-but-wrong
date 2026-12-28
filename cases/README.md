@@ -1,31 +1,54 @@
 # All cases
 
-Each link in the first column opens one small test that needs nothing else
-from this repository. Copy it to an empty folder and run the two commands at
-its top. The first fails and prints the wrong result. The second passes.
+[Means, sums and products](#means-sums-and-products)\
+[Variance, standard error and spread](#variance-standard-error-and-spread)\
+[Medians, quantiles and extremes](#medians-quantiles-and-extremes)\
+[Counting into bins](#counting-into-bins)\
+[Probability distributions](#probability-distributions)\
+[Tests, scores and fitted models](#tests-scores-and-fitted-models)\
+[Units, dates and coordinates](#units-dates-and-coordinates)\
+[Tables, images and transforms](#tables-images-and-transforms)
 
-The fix may be in a commit only. [Check your release](versions.md).
-We checked the release status in the last column on 27 December 2026.
+[Download CSV](../cases.csv?raw=1) · [Data guide](../docs/data.md)
 
-In each `.case` file, `scope` describes where the rule should hold.
-`sizes` lists the lengths tried in replay. The standalone test can use
-fewer examples and hand calculations. All scopes assume squares, products,
-sums and quotients fit comfortably in the repaired version’s number types.
+Find a function by name or topic. Copy its test from the first column
+to an empty folder. Run both commands at the top. The first prints
+the wrong result and fails. The second passes.
 
-"Wrong" and "Right" come from that test, rounded to at most six digits. How to work
-out the right number by hand is in the test. "The old test" says what the
-closest check did before the fix. Its link opens the check or our note. The test may use a different input from ours.
-See the [project evidence](../docs/contracts.md), [method](../reasons/METHOD.md) and results for the
-[first 38 retained cases](TESTED.md), [eight more in v1.0](../docs/candidates/new-cases.md)
-and [three since v1.0](../docs/candidates/after-v1.md#additions).
+Results apply only to the project shown. [Check your release](versions.md).
+The last column flags **unreleased fixes** as of 27 December 2026.
+Swipe across the table on a phone.
+
+<details>
+<summary>Values, old checks and case files</summary>
+
+The test works out the right answer by hand. We round the two values to
+at most six digits. The old check may use a different input. Its label
+links to the check or to our note.
 
 - **never tried it:** the test ran no input that goes wrong.
 - **accepted it:** the test compared the wrong number and passed.
 - **never looked:** the test ran the input but did not compare this number.
 - **expected or off:** the comparison failed as expected or did not run.
 
+In each `.case` file, `scope` says where the rule should hold and `sizes`
+lists the lengths tried in replay. The standalone test can use fewer examples.
+We assume squares, products, sums and quotients fit comfortably in the
+repaired version’s number types.
+
+</details>
+
+<details>
+<summary>When we added each case (* and †)</summary>
+
 A star marks the eight cases [added after the first 39](../README.md#what-this-does-not-show)
 in v1.0. A dagger (†) marks [cases added since v1.0](../docs/candidates/after-v1.md).
+
+See the [project evidence](../docs/contracts.md), [method](../reasons/METHOD.md) and results for the
+[first 38 retained cases](TESTED.md), [eight more in v1.0](../docs/candidates/new-cases.md)
+and [three since v1.0](../docs/candidates/after-v1.md#additions).
+
+</details>
 
 ## Means, sums and products
 
