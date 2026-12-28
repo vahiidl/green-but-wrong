@@ -76,3 +76,9 @@ For example, with a minimum of two, advice at 5–6 and plain at 4–4
 gives gains of one or two. Review the uncertain answer. At 7–8 against
 4–4 either outcome clears two. Only the fixed sample is needed there.
 The practice packet uses the earlier votes but no program outcomes.
+
+**Limit of this rule (28 December 2026).** These totals work for a cutoff
+in whole answers. The [later simulation](../power/PLAN.md#what-counts)
+uses an interval across cases. Where the gains occur matters too.
+Two totals can both clear the cutoff while only one interval excludes
+zero. The totals alone cannot tell us which disputes need review there.
