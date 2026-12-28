@@ -1,5 +1,17 @@
 namespace scicheck
 
+priv fn example_run(c: Case, dir: str, opts: Options) -> Finding
+    needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio }
+    fails { std.sys.IoError, Broken } {
+    check_rule(c, dir, opts) catch {
+        Broken { message } => {
+            std.sys.Stdio.write_out("${c.name}: $message\n")?
+            fail Broken { message }
+        },
+        _ => ?
+    }
+}
+
 test "the rule reference runs both examples and checks the C++ rule before and after the fix" {
     provide { std.sys.Host } {
         let doc = read_input("../docs/rules.md")?
@@ -17,7 +29,7 @@ test "the rule reference runs both examples and checks the C++ rule before and a
         defer std.r#test.TempDir.close(move project)?
         let scratch = std.r#test.TempDir.new()?
         defer std.r#test.TempDir.close(move scratch)?
-        let good = check_rule(py, scratch.path(), Options {})?
+        let good = example_run(py, scratch.path(), Options {})?
         assert good.outcome == "holds" && good.counts.grid == 64 && good.counts.selected == 32
         assert good.worked_examples.len() == 2
         std.sys.Fs.make_dir_all("$dir/include")?
@@ -26,10 +38,10 @@ test "the rule reference runs both examples and checks the C++ rule before and a
         let args = commands[1].split(" ")
         let opts = options(args.slice(1, args.len()))?
         opts.flags = ["-I$dir/include"]
-        let bad = check_rule(cpp, scratch.path(), opts)?
+        let bad = example_run(cpp, scratch.path(), opts)?
         assert bad.outcome == "broken" && bad.origin.path == path
         assert bad.counts.broken == 2 && bad.counts.ran == 4
         std.sys.write_text(path, header.replace("/ 2;", "/ 2.0;"))?
-        assert check_rule(cpp, scratch.path(), opts)?.outcome == "holds"
+        assert example_run(cpp, scratch.path(), opts)?.outcome == "holds"
     }
 }
