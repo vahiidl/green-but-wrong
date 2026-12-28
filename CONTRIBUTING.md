@@ -1,6 +1,6 @@
 # Add a case
 
-[Open an issue](../../issues/new?template=new-case.yml)
+[Open an issue](https://github.com/vahiidl/green-but-wrong/issues/new?template=new-case.yml)
 with a link to the public repair and a small test. No compiler or fork needed.
 
 ## Add a check to an existing case
@@ -81,8 +81,8 @@ See the [worked example](judging/worked/README.md#make-the-next-one).
 
 ## Other help
 
-[Correct a statement](../../issues/new?template=wrong-statement.yml) ·
-[Report a command that fails](../../issues/new?template=tool-problem.yml) ·
+[Correct a statement](https://github.com/vahiidl/green-but-wrong/issues/new?template=wrong-statement.yml) ·
+[Report a command that fails](https://github.com/vahiidl/green-but-wrong/issues/new?template=tool-problem.yml) ·
 [Build the checker](docs/checker.md)
 
 Link to other people's code and issues instead of copying them. Describe
