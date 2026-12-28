@@ -98,7 +98,7 @@ def session(server, binary, envs, folder, task, arm, stats):
     if arm == "preflight":
         return "ready"
     prompt = request(task, arm)
-    if task in DESCRIPTIONS and prompt != json.loads(Path(f"replies/{task}-{arm}.json").read_text())["request"]:
+    if arm == "plain" and task in DESCRIPTIONS and prompt != json.loads(Path(f"replies/{task}-{arm}.json").read_text())["request"]:
         raise RuntimeError("Request changed")
     (folder / "request").write_text(prompt)
     send(type="user", message=dict(role="user", content=prompt), parent_tool_use_id=None)

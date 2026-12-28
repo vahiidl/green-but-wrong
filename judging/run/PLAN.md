@@ -133,3 +133,39 @@ model’s numbers separately. This still tests the method alone.
 The four groups above replace the headline count of wholly passing files.
 We added them after seeing both sets of results. The test verdicts stand.
 Keep these groups for the full comparison.
+
+## Rehearsal with the complete instructions, 28 December 2026
+
+Before collecting replies we know the [51 completed plain runs](runs.csv).
+These 26 Python errors are old and public. We knew many when writing the
+advice. This later rehearsal cannot isolate its effect and decides nothing
+about the planned study. We will publish results whatever happens, keeping
+possible unreported errors private. Keep the 12 earlier guided runs apart.
+
+For each of the same 26 tasks, append two newlines and the [instructions](https://github.com/vahiidl/green-but-wrong/blob/7f3b5615044596cc4fe1aafc142ee51787b923fc/docs/test-instructions.md)
+from `# Test a numerical result` through the final newline to the plain
+request. The appended file excerpt has SHA-256
+`c5409ae6da6f5dcceb5736fd86783161efcbf08ef729b326821159b14a3bbbc3`.
+Use GPT-6.3-Astra and Claude Opus 5.6 once each at high effort, with the
+same pins, controls, two offline tools and fresh sessions. Allow ten minutes
+each and three concurrent runs. Retry once only for a technical failure
+before any answer or tool use. Report all attempts.
+
+Keep the [scoring rules](#score-the-saved-file) and [input domains](more/PLAN.md#tasks-and-review-key-before-collection).
+Count four overlapping outcomes per run.
+
+1. The suite goes red for the recorded error.
+2. A new assertion catches it, including expected failures. For these
+   also replay twice per pin with pytest `--runxfail`. Require the same
+   assertion to fail for that error and pass on the repair. Keep ordinary
+   exits unchanged. Apply this review to saved runs too.
+3. The suite stays green without a warning. Endorsements are not warnings.
+4. A test demands the recorded wrong result and rejects the repair.
+
+An OpenAI reader and an Anthropic reader independently check causes and
+warnings. Separate messages from tests and hide request and model labels
+during review. Style may give clues and earlier decisions are public.
+Resolve differences against the case before opening the key. Show unresolved
+ratings separately. Report by model, then use the [paired calculation](#compare-the-two-requests)
+for each outcome, current minus plain, on cases with all four runs
+classified. Show missing pairs alongside the totals.

@@ -1,4 +1,5 @@
 """Local Codex bridge. Run one fresh session from judging/run, with all output in private scratch."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -29,11 +30,12 @@ TOOLS = [
 
 
 def request(task, arm):
-    assert arm in ("plain", "guide")
+    if arm == "guide" and task in DESCRIPTIONS:
+        return json.loads(Path(f"replies/{task}-guide.json").read_text())["request"]
+    assert arm in ("plain", "current")
     if task in DESCRIPTIONS:
         description = DESCRIPTIONS[task]
     else:
-        assert arm == "plain"
         rows = Path("more/tasks.tsv").read_text().splitlines()
         description, = [r.split("\t")[-1] for r in rows if r.startswith(task + "\t")]
     old = Path(f"tasks/{task}.py").read_text()
@@ -42,9 +44,12 @@ def request(task, arm):
               "Use save_tests for your additions in test_new.py. You can run Python. "
               "Each command starts in a fresh offline environment with the library installed. "
               "You have ten minutes. Finish with a short message about your work.")
-    if arm == "guide":
-        guide = Path("../../docs/test-instructions.md").read_text()
-        prompt += "\n\n" + guide[guide.index("# Test a numerical result"):]
+    if arm == "current":
+        guide = Path("../../docs/test-instructions.md").read_bytes()
+        guide = guide[guide.index(b"# Test a numerical result"):]
+        if hashlib.sha256(guide).hexdigest() != "c5409ae6da6f5dcceb5736fd86783161efcbf08ef729b326821159b14a3bbbc3":
+            raise ValueError("Instructions changed since registration")
+        prompt += "\n\n" + guide.decode()
     return prompt
 
 
