@@ -16,7 +16,7 @@ int main() {
         restored.Reset();
         restored.Deterministic() = true;
         restored.Forward(x, y);
-        // Input and mean are zero, so (0 - 0) / sqrt(1 + 1e-8) + 3 = 3.
+        // For the first shift, input and mean are zero, so (0 - 0) / sqrt(1 + 1e-8) + 3 = 3.
         if (y(0) != shift) {
             std::cerr << "Got " << y(0) << ", expected " << shift << '\n';
             return 1;

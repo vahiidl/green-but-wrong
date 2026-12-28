@@ -24,6 +24,6 @@ def test_parallel_vectors_keep_one_row_per_frame():
         parallel = GNMAnalysis(universe, select="all", cutoff=1.5).run(
             backend="multiprocessing", n_workers=2
         )
-        # Two blocks of 2 rows by 3 columns must stack to 4 by 3.
+        # In the first example, two blocks of 2 rows by 3 columns stack to 4 by 3.
         # The total of 12 entries alone would also accept 2 by 6.
         assert parallel.results.eigenvectors.shape == (frames, atoms)
