@@ -46,7 +46,9 @@ If you prefer a pull request, send **one file**.
 steps before merging. See the [worked example](judging/worked/README.md#make-the-next-one).
 
 1. Verify both runs, links and arithmetic. [CI](.github/workflows/checks.yml)
-   runs the Python tests. Run other languages by hand. Record the affected
+   runs the Python tests. For C++, Julia, R and Fortran, review the header
+   commands first, then choose [Run workflow](https://github.com/vahiidl/green-but-wrong/actions/workflows/native.yml)
+   on the branch you reviewed. Record the affected
    manual, other readings and objections in [contracts](docs/contracts.md).
 2. Link the [old assertion and fixture](reasons/METHOD.md) in the [index](cases/README.md).
    Write the matching [rule with dates](docs/rules.md#case-index), pin Python packages

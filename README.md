@@ -63,14 +63,14 @@ or run a test in Python, C++, Julia, R or Fortran. One checks
 
 The [rolling variance test](cases/2-pandas-rolling-variance.py#L12-L26)
 allows 0.1% for four windows. The [wider rule](cases/2-pandas-rolling-variance.case#L19-L20)
-allows 1% after [random draws found errors up to 0.4%](random/RESULT.md?plain=1#L66).
+allows 1% after [random draws found errors up to 0.4%](random/RESULT.md#tolerances-that-changed).
 [pandas warns about earlier values](docs/contracts.md). With several large ones
 [the error can persist](https://github.com/pandas-dev/pandas/issues/72910).
 
 For [Python on all three systems](cases/versions.md#python-on-macos-and-windows),
 uv fetches Python, pytest and the library. xarray and GeoCAT also need git.
 The pinned RDKit versions have no Intel Mac builds on PyPI.
-Use Linux for C++, Julia, R, Fortran and the full replay.
+Use Linux for the [C++, Julia, R and Fortran tests](cases/versions.md#other-languages-on-linux) and the full replay.
 C++ tests use `g++` with C++17 and git, except mlpack, which uses curl, GNU tar,
 xz and ar in place of git. Julia and R tests need Docker. All but Distributions.jl
 and performance also need git. The Julia integer mean test uses `sed` too.

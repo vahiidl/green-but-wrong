@@ -1,6 +1,6 @@
 # What the random inputs showed
 
-This records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction).
+The table records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction). See also the [rerun of all 49 current rules](#rerun-of-all-49-current-rules).
 
 39 rules, each tried on the repaired version as described in [METHOD.md](METHOD.md).
 
@@ -82,6 +82,34 @@ gap for the repaired ridge slopes was below 5e-13. Both the stopping rule and
 the tolerance changed, so the count alone cannot separate their effects.
 The [chain length check](../docs/candidates/after-v1.md#rdkit--information-in-a-carbon-chain)
 covers a later case.
+
+## Rerun of all 49 current rules
+
+On 28 December 2026 we ran the [samplers at `4556a8a`](https://github.com/vahiidl/green-but-wrong/tree/4556a8a20c80ca5b24088f6d0cbd2aefaea2532d/random)
+in the [replay environments](METHOD.md), using the corrected scopes where
+the sampler offers a choice. We checked the counts as well as the exit codes.
+
+| Versions in the case files | Seed | Runs with a failed comparison |
+|---|---|---:|
+| Repaired | 20261226 | 0 of 50 |
+| Repaired | 20261227 | 0 of 50 |
+| Affected | 20261226 | 50 of 50 |
+
+Bayesian ridge has two repaired versions and median error has two affected
+versions. Each repaired row covers 1,292,417 comparisons, including the
+small grids that three samplers also check. We excluded matching nonfinite
+results in Boost inverse Gaussian and xarray weighted mean (1,488 pairs on
+the first seed and 1,390 on the second). On the affected versions, RDKit
+and MDAnalysis frame selection stopped at their failing grids before random
+draws. The three changed failure counts above agree with this rerun.
+
+Separately, we repeated the [second check](second) on the original 39 with
+seed 8149 and fixed counts instead of a time limit. We used 10,000 pairs
+per C++ rule, 81,701 for rolling variance and 2,000 for each other rule.
+No comparison failed. There were numerical warnings in SciPy, statsmodels
+and the xarray input generator. For the withdrawn [RidgeCV example](https://github.com/vahiidl/green-but-wrong/blob/v1.0/cases/sklearn-ridge-scale.case)
+we used the v1.0 environments. It also passed both main seeds on 1.6.0
+and failed on 1.5.2 with the first seed. It remains outside the 49.
 
 ## Tolerances that changed
 

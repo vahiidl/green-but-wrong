@@ -2,7 +2,7 @@
 
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
 
-[macOS and Windows](#python-on-macos-and-windows) · [Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
+[macOS and Windows](#python-on-macos-and-windows) · [Other languages on Linux](#other-languages-on-linux) · [Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
 
 **Using pandas 2.3.3?** We saw the wrong rolling standard error on 0 and 1.
 The same example passed on 3.0.0. Run the [pandas tests](#pandas) from the
@@ -90,6 +90,16 @@ Read **Yours** against **Wrong** and
 and make sure your list has plain pins for packages below.
 
 </details>
+
+## Other languages on Linux
+
+On 28 December 2026 the [four Linux jobs](https://github.com/vahiidl/green-but-wrong/actions/runs/52211905583)
+at [`7fb7c0c`](https://github.com/vahiidl/green-but-wrong/commit/7fb7c0cb3c22e10ca8a71159041b705249e47cc8)
+ran both commands from each test on Ubuntu 24.04 x86-64, each in a fresh
+folder containing only that file. All 21 tests (10 C++, 5 Julia, 5 R and
+1 Fortran) failed on the affected version with the value in the header
+and passed on the repair. Stan prints ln(4) as 1.38629, rounded to six
+significant digits. Open a job and expand the test name to see the numbers.
 
 ## Python on macOS and Windows
 
