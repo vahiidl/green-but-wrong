@@ -41,7 +41,7 @@ gave 1 again, so a round trip looked fine.
 
 **[All 49 cases](cases/README.md)** cover 47 fixes in 22 projects.
 One Boost.Math fix covers three cases. [Load the CSV](docs/data.md)
-or run a standalone test. One checks
+or run a test in Python, C++, Julia, R or Fortran. One checks
 [array dimensions](cases/mdanalysis-frames.py) alone.
 
 ## Use a case in your own project

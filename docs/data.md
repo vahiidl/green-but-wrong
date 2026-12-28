@@ -21,7 +21,8 @@ after `import csv`. In R use
 - `uses_weights=yes` means the rule mentions weights, including unit weights.
   Calling a weighted function without supplying weights does not qualify.
 - `test` is a path from the repository root. `affected` and `repaired` are
-  its pins. `awaiting_release` records the [27 December 2026 check](../cases/versions.md#release-checks-on-27-december-2026).
+  its pins. `awaiting_release=yes` means the repair was still unreleased
+  at the [27 December 2026 check](../cases/versions.md#release-checks-on-27-december-2026).
   `wrong` and `right` are display values, sometimes rounded.
   Read `rule` and `scope` before generalising. The [project checks](contracts.md)
   supply `manual` and `manual_note` (Markdown). See especially Boost gamma at
@@ -38,7 +39,9 @@ after `import csv`. In R use
    time. A wider issue can stay open after the fix.
 3. **Releases.** For six cases we traced both ends. The median difference
    between `first_affected_date` and `first_repaired_date` is **1,913 days**.
-   These are calendar days between stable releases under our rule. They
+   These are calendar days between stable releases under our rule. We date
+   the underlying error even if the spelling in the test came later, as
+   with `A/fs` in MDAnalysis. The dates
    cannot date the original code change or establish every intervening version.
    We used first PyPI uploads for [pandas](candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error),
    [MDAnalysis](candidates/new-cases.md#mdanalysis-speed),

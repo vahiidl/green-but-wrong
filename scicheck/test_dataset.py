@@ -85,14 +85,16 @@ class Dataset(unittest.TestCase):
             self.assertIn(f"{WORDS[pending]} wrong answers", page)
             self.assertEqual(set(re.findall(r"of (\d+) errors", page)), {str(trial)})
         self.assertIn(f"cover {len(fixes)} fixes in {projects} projects", readme)
-        self.assertEqual([n for n in fixes.values() if n > 1], [3])
-        self.assertIn("One Boost.Math fix covers three cases", readme)
+        shared, = [url for url, n in fixes.items() if n > 1]
+        self.assertEqual({r["project"] for r in rows if r["fix"] == shared}, {"Boost.Math"})
+        self.assertIn(f"One Boost.Math fix covers {WORDS[fixes[shared]]} cases", readme)
         self.assertIn(f"{len(fixes)} fixes across {size} cases in {len(languages)} languages", site)
         breakdown = re.findall(r"(\d+) in (Python|C\+\+|Julia|R|Fortran)", site)
         self.assertEqual({lang: int(n) for n, lang in breakdown}, languages)
-        self.assertIn(f"of {trial} |", readme)
+        self.assertEqual(re.findall(r"of (\d+) \|", readme), [str(trial)] * 2)
         self.assertIn(f"same {trial} cases", readme)
         self.assertIn(f"original {first + extra} cases", readme)
+        self.assertIn(f"later {WORDS[extra]} come from", readme)
         self.assertIn(f"first {original} retained cases", index)
         self.assertIn(f"{WORDS[extra]} more in v1.0", index)
         self.assertIn(f"the {WORDS[extra]} cases added after the first {first}", index)
@@ -100,6 +102,7 @@ class Dataset(unittest.TestCase):
 
     def test_old_checks(self):
         self.assertIn(f"first {first}, leaving {original}", readme)
+        self.assertIn(f"of the first {first} and all {extra} others", readme)
         self.assertIn(f"| {original} of the first {first} | {extra} more in v1.0 | "
                       f"{later} since v1.0 | All {size} |", readme)
         for label, description in MISSES.items():
