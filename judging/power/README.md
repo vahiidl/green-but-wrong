@@ -1,15 +1,51 @@
-# How large a gain could a future trial detect?
+# What could 24 cases detect?
 
-With 24 cases in 21 projects, the [draft trial](../advice/PLAN.md)
-detected a rise from 30 to 55 catches per 100 replies in **15,657 of
-20,000 simulations**. A rise to 40 showed up only about one time in five.
-We simulated catch rates, without sending any [requests](../advice/requests.md).
-The rates describe assumed gains for the whole text over plain. They tell
-us nothing about the effect of particular ideas or the length of the advice.
+## When agents run code
 
-## When both checks must pass
+In the [draft comparison](../advice/PLAN.md), each model writes one
+test file per case and request. Under the middle assumptions, a
+20-point increase in catches cleared both checks in **13,509 of 20,000**
+simulations. A ten-point gain cleared them in **3,685**. These are
+chances of detecting assumed gains, not estimates of what the advice does.
 
-We replayed the same 20,000 middle scenarios per gain, with three repeats
+We started the models at their own [plain rehearsal rates](../run/runs.csv),
+1 of 26 for GPT-6.3-Astra and 15 of 25 for Claude Opus 5.6, including
+verified expected failures. For a 20-point gain we add 20 percentage
+points to each model’s rate. Only the comparison with plain decides.
+We sent no requests.
+
+| Cases and assumptions | No gain | +10 points | +20 points | +30 points |
+|---|---:|---:|---:|---:|
+| 21 projects, one run | 0.575% | 18.425% | 67.545% | 96.290% |
+| 21 projects, two runs | 1.035% | 31.085% | 84.105% | 99.275% |
+| Only GPT improves, one run | 0.620% | 16.790% | 58.885% | 90.785% |
+| Only GPT improves, two runs | 0.880% | 28.720% | 76.410% | 97.165% |
+| 12 identical pairs, one run | 0.085% | 3.990% | 23.345% | 60.485% |
+| 12 identical pairs, two runs | 0.185% | 7.635% | 38.795% | 79.045% |
+
+Runs are per case, model and deciding request. In the first four rows
+the cases are independent, with three pairs grouped for the project
+check. In the middle two, GPT gains twice as much and Claude stays
+unchanged. In the last two, the two cases in each project always give
+identical outcomes. Neither the correlation nor future catch rates
+are known. We assume no failed starts or unresolved verdicts.
+
+These checks require a positive lower 95% limit across cases and a
+two-sided project probability of at most 5%. Dependence can weaken
+detection sharply. The second repeat would take [more review time](../review/#what-the-two-judges-read)
+than we can allow. The third text helps compare requests of different
+lengths, but cannot tell us why they differ in effect.
+
+Run `blood run` here with [Blood 0.0.23](../../docs/checker.md).
+The final six [rows](results.txt) give counts in the same order as
+the table. The [method](PLAN.md) and [code](files.blood) specify how
+draws are shared. A second implementation using both signs of each
+project total reproduced every count. At 50% the simulation standard
+error is about 0.35 percentage points.
+
+## Earlier prediction exercise and pilot with people
+
+For predictions without code, the earlier design used 20,000 middle scenarios per gain, three repeats
 and two models. Each cell gives the percentage of trials declaring a gain.
 The first row shows how often a gain was declared when there was none.
 
@@ -56,7 +92,7 @@ column gives the range across scenarios when advice has no effect.
 | 12 people, change | 70 | 70 | 70 | 2.6–2.8% |
 | 12 people, second block only | 55 | 60 | 60 | 2.4–2.9% |
 
-**Alternative design.** Using 36 cases with two repeats costs the same
+**Earlier alternative for predictions.** Using 36 cases with two repeats costs the same
 432 replies as 24 with three. It takes twelve more cases to prepare.
 For a 20-point gain in the middle scenario, detection rises from
 68% to 81%.
@@ -83,22 +119,3 @@ with zero spread. These had no usable interval and count as no call.
 The two project rows give positive calls only, in the same five-point steps.
 To reproduce them with [Blood 0.0.23](../../docs/checker.md), run
 `blood run` here. [Source](power.blood)
-
-## When agents run code
-
-For the [separate descriptive comparison](../run/PLAN.md#compare-the-two-requests)
-with 24 independent projects and one case each, if both models change
-from no to yes on three cases and otherwise stay the same, the paired
-difference is 12.5 points (rough 95% interval −1.8 to 26.8), or 25 points
-(6.3 to 43.7) for six such cases.
-
-Here the case differences are all zeros and ones. This illustrates
-precision for either outcome under that pattern, without assuming the
-catch rates from the prediction study.
-
-```python
-for changes in (3, 6):
-    p = changes / 24
-    half = 2.068658 * (p * (1 - p) / 23) ** 0.5
-    print(*(round(100 * x, 1) for x in (p, p - half, p + half)))
-```

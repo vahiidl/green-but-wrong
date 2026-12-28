@@ -27,9 +27,10 @@ open if either reader cannot settle it from the supplied text.
 ## What comes next
 
 The [draft plan for fresh errors](advice/PLAN.md) explains how to select
-cases, judge disputed answers and calculate a gain. The [simulation](power/)
-compares the interval alone with requiring both the interval and a
-check that groups related cases.
+cases, review the [tests agents write and run](run/PLAN.md) and decide
+whether our instructions increased catches. The [simulation](power/)
+shows which gains could be detected. Predicting without execution
+remains a practice exercise.
 
 ## Check the warning scores
 

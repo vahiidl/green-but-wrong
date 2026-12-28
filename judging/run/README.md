@@ -50,11 +50,11 @@ tried only the plain request. In those first 63 completed runs, 56 ended
 green, 29 without a warning. In nine of those 29, a test demanded the wrong
 result. Claude warned in 22 of its 25 green runs and GPT in 5 of 31.
 
-Only then did we try the [complete instructions](PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026)
+Only then did we try the [complete instructions](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026)
 on all 26. The order was fixed. Each model had one attempt per request
 and could have known these errors. We cannot tell whether an agent copied
-a result. Only the [planned prediction study](../advice/PLAN.md) decides
-whether the advice helps.
+a result. After this rehearsal we chose [test files on fresh errors](../advice/PLAN.md)
+for the deciding comparison. None of these runs counts towards it.
 
 ## Same functions, both models
 
@@ -72,7 +72,7 @@ Counting expected failures, GPT went from **1 to 14** catches and Claude
 from **14 to 16**, each out of 22. Among runs that stayed green, **21 of
 40** had no warning with the plain request and **8 of 9** with instructions.
 
-Run `python3 paired.py` here for the [paired calculation](PLAN.md#compare-the-two-requests),
+Run `python3 paired.py` here for the [paired calculation](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#compare-the-two-requests),
 each function’s outcomes and counts of changes between groups. The intervals
 allow for cases in the same project moving together. With only 12 projects,
 they are approximate. Restricting the comparison to the 13 functions with
@@ -122,6 +122,37 @@ The earlier other red run concerned a [weighted mean](six.md#claude-opus-56).
 The six later ones concerned a covariance or score, a casting error,
 an accumulator outside the specified domain, a trimmed minimum and two
 files with failures on both versions.
+
+## Did the files just contain more tests?
+
+Across the 44 matched runs per request, the number of pytest items
+increased from **1,613 to 1,687**, but the median fell from 31.5 to 30.
+GPT wrote fewer in total (542 to 460) and Claude more (1,071 to 1,227).
+We count each parameter row once. A loop can check many inputs in one item.
+
+The instructed file was shorter in 23 pairs, equal in two and longer in 19.
+Even in the 25 pairs where it was no longer, catches rose from **6 to 15**.
+In the other 19 they rose from 9 to 15. The table includes expected failures.
+
+| Items | Plain | With instructions |
+|---|---:|---:|
+| 1–10 | 0/1 | 1/1 |
+| 11–30 | 3/21 | 14/21 |
+| 31 or more | 12/22 | 15/22 |
+
+For the 32 model and function pairs with both files public we can also
+compare equally sized samples. Draw up to ten items without replacement
+from each file, taking the smaller file’s size if below ten. For n items,
+h verified catches and k draws, the chance of any catch is
+`1 − choose(n−h,k) / choose(n,k)`. Summing gives **6.04 versus 13.19**
+expected catches. This uses recorded outcomes, without running partial
+files. Run [`python3 length.py`](length.py) here to repeat the calculation.
+
+These checks came after seeing the results. Length can itself change
+with the instructions. None of these comparisons separates extra effort
+from better choices. A file can also catch an error and fail after the
+fix. Requiring ordinary red for the error and green after repair gives
+**3 versus 17** out of 44. Green can still include expected failures.
 
 ## Load the results
 

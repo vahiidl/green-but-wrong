@@ -1,6 +1,7 @@
 # Three ways to ask for a test
 
-**Draft of 28 December 2026.** Each block below is a complete message
+**Prediction practice only.** For the fresh trial see the [requests with code](../run/PLAN.md).
+Each block below is a complete message
 for the same [rolling variance task](../quote/PLAN.md#messages-in-order).
 The [rehearsal](../first-line/TRY.md) gives one input in place of the old
 test. Only the advice between the task and the reply instructions changes.
@@ -89,7 +90,7 @@ Without running code, suggest three different further inputs with numerical or m
 
 ## What the comparison measures
 
-The [plan](PLAN.md) asks whether adding our text to the plain request
+The [prediction rehearsal](../first-line/TRY.md) asks whether adding our text to the plain request
 helps these models catch more errors on these cases. We cannot separate
 the ideas from the extra words, the checklist format or the effort they
 invite. We report the existing excerpt separately. This comparison

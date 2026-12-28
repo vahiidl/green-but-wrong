@@ -32,77 +32,47 @@ We also [tried five extra rules on twelve different predictions](second/).
 
 ## How much time would a field expert need?
 
-In the [earlier predictions](../quote/results.txt), 38 of 144 rejected
-the affected result and accepted the repair. With the [written
-rules](../promise/votes.txt), both judges left three of those 38 open
-and agreed on the other 35. There were no split votes on those 38.
-Without the rules, both left 20 of the same 38 open.
+The [fresh trial](../advice/PLAN.md#use-the-experts-time) scores test files.
+Each expert has two sessions to check the science and two for disputed
+catches and the audit. Each four-hour session includes a 20-minute break.
+Nobody has timed these tasks. We will time practice before fixing the
+number of cases.
 
-The [draft trial](../advice/PLAN.md#use-the-experts-time) gives the expert
-open reasons that could change the main verdict, in the order fixed by
-the seed. Then the expert checks a sample of agreements, one acceptance
-and one rejection of a possible catch per request where available.
-Both kinds passed on the repair. With at most six samples instead of
-twelve, there are fewer chances to catch a shared mistake. Stop when
-time runs out. Keep unread doubts open. Doubtful repair rejections
-stay separate and never need expert review.
+- At 35 minutes per worked answer, six fit per session. The expert
+  independently derives the answer and checks the rules, domain and
+  tolerances. With twelve cases this takes 420 of 440 working minutes.
+- At 15 minutes per disputed item, two sessions hold 28. Allow six for
+  the fixed sample, including rejected catches. That leaves 22 for
+  pivotal doubts. At 20 minutes each the allowance falls to 16.
+- In the [rehearsal](../run/#how-we-checked), independent readers
+  differed on 19 of 406 test decisions in 112 files. At 19 per 112
+  files, 48 deciding files per field would bring about eight differences
+  before checking which could change the verdict. Even twice that rate
+  plus six samples gives about 22 items. This is a scenario, not an
+  upper bound. Disputes can cluster, and audits can reopen decisions.
+  Report missed reviews. Unread doubts stay open.
 
-For twelve cases, plain and our advice give 36 predictions per case
-(two models, three repeats and three inputs per reply). At the earlier
-rate that gives 432 × 3/144 = **nine open reasons** on average before
-checking which could change the verdict. We allow for all nine plus
-six samples. Including the third request as before would give 13.5
-open reasons. With the original twelve samples that was 25.5 reasons
-or 4¼ hours at ten minutes each.
+## What the two judges read
 
-**Chance of finishing in one / two sessions (%)**. Each four-hour
-session includes a 20-minute break. A reason must fit in one session.
-The last two columns show the former scope with the same six samples.
+Both the organiser and an independent AI reader check all files and
+messages under random IDs. They judge causes and warnings separately.
+The original [prediction exercise](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/review/README.md#how-much-time-would-a-field-expert-need)
+had different units and a different sample.
 
-| Minutes per reason | Places in one / two | Two requests | Twice the doubts | All three | All three, twice the doubts |
-|---:|---:|---:|---:|---:|---:|
-| 10 | 22 / 44 | 94.74 / 100 | 44.71 / 98.86 | 72.45 / 99.98 | 17.58 / 82.78 |
-| 15 | 14 / 28 | 44.71 / 99.83 | 8.57 / 72.45 | 17.58 / 90.07 | 3.08 / 30.20 |
-| 20 | 11 / 22 | 17.58 / 94.74 | 3.08 / 44.71 | 8.57 / 72.45 | 3.08 / 17.58 |
+For planning, count every item except a straightforward pass on both
+versions. The [saved runs](../run/runs.csv) give these rates.
 
-**Nobody has timed an expert.** Doubts clustered in two of six familiar
-cases. The [calculation](../promise/workload.blood) draws twelve whole
-cases independently with replacement, giving each the same chance.
-The six counts were 0, 0, 0, 2, 1 and 0 per 24 predictions. For each of
-the 6¹² draws we scale the total to 36 or 54 predictions per case,
-double it in the pessimistic columns, round up once and add six samples.
-Run `blood run -- workload` in `judging/promise` for the exact counts.
-Even 100% applies only to this model. Time practice and allow for
-reopened decisions.
+| Request | GPT items / files | Claude items / files | Expected items for 24 cases |
+|---|---:|---:|---:|
+| Plain | 49/26 | 131/25 | 171 |
+| Complete instructions | 76/24 | 193/25 | 261 |
+| Existing guide | No data | No data | 261 assumed |
 
-### What the two judges read
-
-Plan for **439 predictions per judge** if all 432 replies are runnable.
-In the [earlier runs](../quote/results.txt), 38 of 144 predictions were
-possible catches and one rejected the repair. At those rates, 1,296
-predictions give 342 possible catches and nine repair rejections.
-The [draft](../advice/PLAN.md#make-one-packet-for-the-judges) adds
-88 randomly chosen decoys that pass both versions (351 divided by four,
-rounded up). Each of the 24 cases gets at least one where available.
-
-For the organiser and the AI judge individually that means **14 hours
-38 minutes** at two minutes each or **21 hours 57 minutes** at three.
-The organiser also checks the causes of the 351 differences after votes
-lock. Nobody has timed either job. Expect the mix to vary. Judges may
-be milder on selected predictions, so compare their agreement only
-within this design. The earlier 144 were all judged.
-
-### When agents run code
-
-The [separate comparison](../run/PLAN.md) adds up to 96 files and final
-messages to review. In the [51 plain and 49 current runs](../run/runs.csv),
-78 files had 449 tests to check beyond straightforward passes. Count
-catches, wrong demands, failures on both versions and other outcomes,
-including inactive tests. Taking 24 times the average for each model and
-request gives about **432 tests in 75 files** and 174 minutes of model time.
-This replaces the estimate based on six functions with an earlier guide.
-
-Allow about **46 organiser hours** for two hours of setup, five minutes
-per file and message together and five more per flagged test. This is
-an untimed estimate for one review, excluding case preparation and
-independent second readings.
+Multiply each model’s rate by 24 before summing. The existing guide
+gets the higher observed workload. One session per model, case and
+request gives **144 files and about 694 flagged items** before rounding
+the rows. Allow two hours for setup, five minutes per file including its
+message and five more per flagged item. That makes **72 organiser hours**.
+These times are guesses for one human review with a separate AI reading.
+A second run for plain and ours would bring 240 files and about 116 hours.
+Time a rehearsal and reduce the case count before registration if needed.

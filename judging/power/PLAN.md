@@ -1,4 +1,34 @@
-# How large a gain could a future trial detect?
+# Simulating the comparison
+
+## Test files on fresh cases
+
+The [decision](../advice/PLAN.md#decide-once) uses a paired case
+interval with 23 degrees of freedom at 24 cases (critical value
+2.068658), and both tails of the exact project sign test including ties.
+A trial with no case variation cannot show a gain. Only the two
+deciding requests enter this calculation.
+
+[files.blood](files.blood) uses the middle sharing proportions below.
+For each independent case, draw the sharing type, then two uniforms.
+For case sharing use the first throughout. For model sharing assign
+one to each model. For request sharing assign the first to plain and
+the second to ours. Otherwise draw a separate uniform per file.
+A file catches when its uniform is below the model’s rate. Use 1/26
+and 15/25 for plain, counting all completed plain files in
+[runs.csv](../run/runs.csv) with `caught=true` as successes. Add the
+specified gain to both rates, or twice the gain to GPT alone.
+
+Use one stream from seed 6701 with the Park–Miller generator in
+[power.blood](power.blood). Each draw replaces the seed with
+16807 × seed modulo 2147483647 and divides it by 2147483647. For one then
+two runs per model and request, simulate equal gains, then unequal gains,
+then equal gains with 12 perfectly dependent pairs. Group the first
+six cases into pairs and leave the other 18 separate in the first two
+scenarios. In the third, generate twelve independent cases and duplicate
+each inside its project. Simulate 20,000 trials per cell at gains of
+0, 10, 20 and 30 points in order. The zero column counts false gains.
+
+## Earlier prediction simulations
 
 28 December 2026. Fixed before simulation. We knew the earlier results.
 These are scenarios for planning, not estimates of what advice achieves.
@@ -10,7 +40,7 @@ result, accepts the repair and has a justified expectation. For each
 case subtract the plain share from our advice share across the same
 two fixed models and R independent sessions per model and request.
 Give each case equal weight. The third request (existing guidance)
-is descriptive. At 24 cases and R = 3 the budget is 432 replies.
+is descriptive. At 24 cases and R = 3 the earlier design used 432 replies.
 Simulate only the two requests in the primary comparison.
 
 Use the mean paired difference and a two-sided 95% Student interval,

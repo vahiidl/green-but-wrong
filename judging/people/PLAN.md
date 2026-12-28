@@ -8,15 +8,15 @@ long they take. It cannot establish that the advice works for people.
 
 ## Choose the text
 
-Compare the two [advice texts](../advice/requests.md) by confirmed
-catches across all model replies. Use the one with more catches.
+Compare the two [advice texts](../run/PLAN.md) by confirmed catches
+across all scheduled test files, including verified expected failures. Use the one with more catches.
 If tied, use the one with fewer confirmed wrong rejections. If still
 tied, use ours. Plain stays the comparison even if it did best.
 If the [model comparison](../advice/PLAN.md) showed no gain or left
 the verdict open, say so and run the pilot with the same choice.
-Experts review only reasons that can change the model verdict, then
-a sample of agreements. Keep doubtful repair rejections separate.
-They need no expert review and never break a tie.
+Count one wrong rejection per file with a confirmed false alarm.
+Doubtful rejections never break a tie. Give people the chosen text
+unchanged and tell them to skip steps requiring tools.
 
 ## Run the session
 

@@ -209,6 +209,12 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         std.sys.Stdio.write_out(line(mut seed, mix, 36, 2, 2030))?
     }
     std.sys.Stdio.write_out(extra)?
+    let files_seed: u64 = 6701
+    for r in [1u64, 2] {
+        std.sys.Stdio.write_out(files(mut files_seed,r,false,false))?
+        std.sys.Stdio.write_out(files(mut files_seed,r,false,true))?
+        std.sys.Stdio.write_out(files(mut files_seed,r,true,false))?
+    }
 }
 
 test "direction, zero spread and a hand-calculated t statistic" {

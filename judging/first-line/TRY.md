@@ -72,8 +72,7 @@ is invalid, report the failed rehearsal. Do not select a better answer.
 
 ## Get two judgements
 
-Earlier rehearsals judged every prediction, but the draft now
-[selects a packet](../advice/PLAN.md#make-one-packet-for-the-judges).
+This prediction exercise uses a [selection of replies](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/advice/PLAN.md#make-one-packet-for-the-judges).
 It includes all possible catches, all repair rejections and a random
 sample of predictions passing both versions. These decoys count towards
 a target of one per four other entries, rounded up, with at least one
@@ -120,11 +119,9 @@ Keep the order and leave an empty file empty.
 blood run -- score "$run"
 ```
 
-This rehearsal needs no expert. In the [draft trial](../advice/PLAN.md#use-the-experts-time)
-the expert reads only open reasons that could change the main verdict,
-in the order fixed by the seed, then a sample of agreements. Unread
-doubts stay open. Report doubtful repair rejections separately without
-expert review. The program does not schedule reviews.
+This exercise needs no expert. For the [fresh trial](../advice/PLAN.md)
+experts will review judgments about executable tests. The program
+does not schedule reviews.
 
 ## Read the table
 

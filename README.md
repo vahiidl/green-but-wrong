@@ -77,8 +77,8 @@ because the search changed.
 
 In [two earlier trials](judging/README.md) we asked models to
 [suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).
-Neither showed a clear benefit from advice.
-Models may have recognised errors. We haven't tested the [checklist](CHECKLIST.md) with people.
+Neither showed a clear gain. [The planned trial](judging/advice/PLAN.md) will score test files.
+The [checklist](CHECKLIST.md) remains untested with people.
 
 ## What this does not show
 

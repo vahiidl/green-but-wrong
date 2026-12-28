@@ -76,9 +76,9 @@
 </section>
 
 <section class="agent-runs split">
-  <h2><span>AI agents left</span> 56 of 63 <span>test runs green</span></h2>
+  <h2><span>AI agents left</span> 56 of 63 <span>early test runs green</span></h2>
   <div>
-    <p>Every run tested one of 26 faulty functions, yet 29 ended green without a warning from the agent.</p>
+    <p>Two models tested functions with old, public errors. Counting expected failures, their tests caught the error in 30 of 44 runs with our instructions and 15 of 44 earlier runs without them.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/run/README.md">See the test and results<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </section>
@@ -189,7 +189,7 @@
 <section class="split advice">
   <div>
     <h2>Does advice help to find such errors?</h2>
-    <p class="answer">We could not show that it does.</p>
+    <p class="answer">The earlier input trial showed no clear gain.</p>
     <p>In the input trial, GPT said it might recognise 5 of 12 errors and Claude 8. The role of memory is uncertain.</p>
     <p>We also asked for <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/expected-three">expected results and reasons</a>. See <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/worked">one worked example</a> and <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/power">how large a gain we could detect</a>.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/tree/main/judging">Trials and follow-ups<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>

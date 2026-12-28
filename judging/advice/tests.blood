@@ -417,3 +417,17 @@ test "one packet across all requests and repeats needs 88 decoys for 351 differe
     }
     assert n == 88
 }
+
+test "one file per request and model, with the third request descriptive" {
+    let rows = "$FILE_HEADER\n"
+    for id in ["a","b","c","d","e"] { rows.push("$id 0 1 ? 0 1 1\n") }
+    let complete = "${rows}f 0 1 0 0 0 0\n"
+    let e = file_scores(ROSTER,complete,6)?
+    assert !e.open && gained(e) && e.p == 0.03125
+    assert e.mean == 11.0/12.0 && (e.half-2.570582/12.0).abs() < 1e-10
+    let disputed = complete.replace("f 0 1","f ? 1")
+    assert file_scores(ROSTER,disputed,6)?.open
+    assert !gained(file_scores(ROSTER.replace("f U","f T"),complete,6)?)
+    assert (try file_scores(ROSTER,rows,6)).is_err()
+    assert (try file_scores(ROSTER,complete.replace("f 0","f 2"),6)).is_err()
+}

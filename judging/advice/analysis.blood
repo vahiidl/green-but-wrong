@@ -44,7 +44,7 @@ fn width(units: u64, squares: f64) -> f64 {
         2.178813, 2.160369, 2.144787, 2.131450, 2.119905, 2.109816,
         2.100922, 2.093024, 2.085963, 2.079614, 2.073873, 2.068658]
     let n = units.to_f64()
-    t[units] * (squares/(n*(n-1.0))).sqrt() / 6.0
+    t[units] * (squares/(n*(n-1.0))).sqrt()
 }
 
 // Count sign patterns by subset sum. At most 24 projects and 144 excess catches.
@@ -96,6 +96,14 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
     }
     let sums: Vec<Count> = [Count {}, Count {}]
     for text in tables { table(text, tasks, mut cases, mut sums)? }
+    let e = summarise(projects, cases, 6.0)
+    e.baseline = sums[0]
+    e.guide = sums[1]
+    e
+}
+
+// Test differences as counts, then convert the estimate and interval to shares.
+fn summarise(projects: Vec<str>, cases: Vec<Range>, per_arm: f64) -> Estimate {
     let delta: Vec<i64> = []
     let low: Vec<i64> = []
     let high: Vec<i64> = []
@@ -105,8 +113,6 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
         high.push(c.delta+c.ours)
     }
     let e = estimate(projects, delta)
-    e.baseline = sums[0]
-    e.guide = sums[1]
     for c in cases {
         e.pending += c.pending
         e.plain += c.plain
@@ -115,6 +121,8 @@ fn analyse(roster: str, count: u64, tables: Vec<str>) -> Estimate fails { Invali
     if e.plain+e.ours > 0 {
         e.open = changes(projects, low, high, gained(e))
     }
+    e.mean = e.mean / per_arm
+    e.half = e.half / per_arm
     e
 }
 
@@ -137,7 +145,7 @@ fn estimate(projects: Vec<str>, delta: Vec<i64>) -> Estimate {
             blocks.push(block)
         }
     }
-    Estimate { mean: sum.to_f64()/(6.0*n), half: width(count,squares), p: flips(blocks,sum), groups: groups.len() }
+    Estimate { mean: sum.to_f64()/n, half: width(count,squares), p: flips(blocks,sum), groups: groups.len() }
 }
 
 fn gained(e: Estimate) -> bool {

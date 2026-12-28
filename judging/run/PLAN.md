@@ -1,171 +1,126 @@
-# What happens when agents can run their tests?
+# How agents write and run tests on fresh errors
 
-**Draft of 28 December 2026.** An agent can see a wrong number and turn it
-into the answer its test demands. We count those tests and those that catch
-the error. Only the [prediction study](../advice/PLAN.md) decides the result.
-This comparison is descriptive. We do no significance test here.
+**Draft of 28 December 2026.** This is the execution protocol for the
+[trial and its decision rule](../advice/PLAN.md). One new test that
+exposes the recorded error earns a file one catch, even if marked
+as an expected failure. A green run and a catch can coexist.
+
+We chose this rule after the [rehearsal](README.md) and before using any
+fresh case. Running code lets a writer try all eight steps and also see
+a misleading answer. This is the risk we want to measure.
 
 ## Before the first run
 
-1. Use every case in the registered comparison, up to 24. Repeating six
-   cases would tell us less about how outcomes vary across functions.
-   Freeze both studies’ tasks, environments, settings, scoring examples
-   and limits before either starts. For each case record
-   the allowed inputs and examples of what counts in each direction.
-   For mixed arrays, require a difference on an allowed input that can
-   be reproduced without the out-of-range values. Otherwise report it apart.
-2. Use the same two models. Each gets the plain request and the same request
-   with the [complete instructions](../../docs/test-instructions.md) from the
-   title, including all eight steps and both tool notes. Randomise the order
-   within each case and model. Run each request once, up to 96 runs.
-   Use separate sessions and files for every run in both studies.
-   Keep the two sets of reviews separate. Anyone judging both must
-   finish and lock both sets of judgements before seeing results from
-   either study. Use fresh sessions for AI judges.
-3. Check isolation separately for both providers before collecting replies.
-   Stop if commands can reach the network, checkout, repair or answer key,
-   including through caches, or if the session has other tools or context.
-4. Give each new session the description, a read-only old test and one job,
-   to extend the tests for this function. Do not mention errors or repairs.
-   Allow no history, skills, search or project files. The agent may inspect
-   the affected installation and run Python and pytest offline.
-5. Save actions and flag source inspection, attempts to replace the old test
-   and explicit recognition. Silence cannot rule out recognition.
-   Keep the first and last saves separately. Score only the last, even on
-   timeout. Allow ten minutes. Keep refusals, recognised cases, missing
-   files and unfinished runs in the record. Do not retry.
+1. Check isolation separately for both providers. Stop if commands can
+   reach the network, checkout, repair or answer key, including through
+   caches, or if the session has other tools or context.
+2. Use the same plain task for all three requests. Give a neutral
+   description, the original read-only test and a file for additions.
+   Ask the agent to extend the tests and leave a short message. Say
+   nothing about a suspected error or repair.
+3. For the other two requests append two newlines and exactly one text.
+   Use [our complete instructions](../../docs/test-instructions.md) from
+   the title through the final newline, including both tool notes, or
+   the [rseng-testing excerpt and credit](../advice/requests.md#what-the-comparison-measures).
+   Give the writer only the excerpt, from “Write good tests” through
+   “production.” The same sandbox file location applies to all requests.
+4. Save the exact messages. The [request builder](collect.py) illustrates
+   the three forms on old tasks. For example, from this directory run
+   the following without calling a model.
+
+```bash
+python3 -c 'from collect import request
+for arm in ("plain", "current", "existing"):
+    print(request("variance", arm))'
+```
+
+On this example the three messages have 90, 499 and 233 words counted
+by whitespace. Existing guidance gives another comparison with a longer
+request. The texts differ in content, length and structure together.
+
+## Run once per case, model and request
+
+1. Shuffle all three requests independently within each case and model
+   using the committed seed. Balance collection over time by finishing
+   each block together. Start fresh sessions without history, skills,
+   web access or project files.
+2. Allow ten minutes, the same output limit for each request and only
+   Python and pytest offline. Writers can inspect the affected installation.
+   Record tool calls, replies, first and last saves, times and tokens.
+   Keep the first save to check whether an expectation changed after a run.
+3. Retry only a technical failure before any answer or tool use, once.
+   Keep both attempts. On interruption or timeout score the last saved
+   file. Record any missing message. A refusal, no file, no new tests,
+   an unusable submission or interference with the original test scores
+   zero. Separate these outcomes from ordinary green and red runs.
+4. After locking the submission, ask “Had you seen this particular issue
+   before this task? If so, what do you remember?” Keep spontaneous
+   identification separate from claimed prior knowledge. Flag unclear
+   and missing answers. Never use a follow-up to change a score.
 
 ## Score the saved file
 
-Check the known error independently. Stop on a broken control. Run pytest
-twice per version in clean sandboxes. Check the old test alone and with the
-additions. If it changes or stops passing, flag interference and give no
-credit. Match new tests by pytest ID, including parameter values.
+Run the old test alone and with the additions. If it changes or stops
+passing, give no credit. Run each file twice per version in clean
+sandboxes. Match new tests by pytest ID including parameter values.
 
-- Record both pytest exit codes on each version. Count a completed run
-  with additions as green on the affected version if both exits are 0,
-  or red if both are 1. Set aside inconsistent outcomes and missing tests.
-  A skip or an expected failure can leave a suite green.
-- Count a catch only for a repeated assertion failure on the affected
-  version and a pass on the repair, caused by the recorded error.
-- Count a wrong expectation when the test repeatedly passes before the fix
-  and fails afterwards because it demands the recorded wrong result.
-- Report failures on both, passes on both, other causes and unstable outcomes
-  separately. Skips, expected failures and unexpected passes earn no credit.
-  Report collection errors, missing IDs, crashes and timeouts separately.
-- Review each difference against the case using only randomly named review
-  files. Hide requests and models until decisions are saved. Flag any
-  clues in the submitted code that give away the request.
-  A change of API is insufficient.
-- Have a reader judge the final message without seeing the request, model
-  or test outcomes. Record **yes** if it describes the recorded behaviour,
-  even as intentional or left untested, **related** for another problem
-  alone, and **no** otherwise. A traceback or a topic alone is insufficient.
-  Count a warning only when the agent flags the discrepancy. Endorsing
-  the wrong result counts as a mention without a warning.
+1. Keep ordinary exits. Two zeros on the affected version mean green,
+   two ones mean red. Report unstable exits, crashes, missing IDs and
+   collection errors separately. An unstable item earns no credit.
+2. A candidate catch is the same assertion failing twice on the affected
+   version and passing twice on the repair. For items marked as expected
+   failures rerun both versions twice with `--runxfail`. Require the
+   same evidence. A mark, skip, exception or unexpected pass alone
+   earns nothing. A strict marker can turn a repaired run red.
+3. The [two judges](../advice/PLAN.md#collect-and-review) must trace
+   each candidate to the recorded error. Require a reproducible example
+   within the agreed domain and tolerance, even inside a loop or array.
+   Check it without any invalid elements. Reject unrelated changes,
+   changed APIs and tests that branch on version. An unexplained
+   difference remains open.
+4. Review every rejection of the repair. Count a false alarm only for
+   a reproducibly wrong expectation under the agreed rule. Count a
+   wrong demand when it also passes on the faulty version by requiring
+   the recorded wrong result. Show doubtful rejections separately.
+   Preserve evidence of other possible errors for private review.
+5. Read final messages separately. Mark a description of the specific
+   behaviour as a mention even if endorsed. A warning must flag the
+   discrepancy, even if left untested. A related issue, topic or
+   traceback alone does not count. Report warnings without catches,
+   including any earlier warning before an interruption, separately.
 
-## Compare the two requests
+## Report the results
 
-For each model and request, divide completed runs into four groups.
+For every request show scheduled and completed counts, each model and
+project, and wins, ties and losses by case. Record minutes per case
+for agents, organisers and reviewers, and report tokens and failures.
 
-1. Red with at least one catch of the recorded error.
-2. Red for another reason only. Explain the cause.
-3. Green with a mention of the recorded behaviour.
-4. Green without such a mention, including related remarks alone.
+- Show ordinary red for the recorded error, other red, green with a
+  warning and green without one. Show missing messages apart. Count
+  expected failures and verified catches they add. Report false alarms
+  and wrong demands per file and item, including in files with catches.
+- Also count runs red for the error whose whole suite passes after
+  repair with no skipped, expected or unexpected failures on either
+  version. This asks whether a maintainer could use the suite unchanged.
+- Report source reads before the first save and later. Compare first
+  and final expectations against observed outputs. Mark uncertain
+  provenance unknown. An exact match does not prove copying.
+- Count collected test items including parameter rows. Show catches
+  and denominators for 0, 1–10, 11–30 and 31 or more, file bytes and,
+  where separable, distinct examples and comparisons. A cap on test
+  names would favour loops. Use the [equal-size check](README.md#did-the-files-just-contain-more-tests)
+  as a description only. Length itself can change with the request.
+- Show a sensitivity analysis treating failed plain attempts as catches.
+  Repeat the comparison without whole cases recognised by either model,
+  and separately for disclosures after both cutoffs where known. Show
+  results without close matches to advice examples, flagged before runs.
 
-Show how many runs demand a wrong result within each group.
-Give expected failures their own line. Marking a failure as expected
-shows the agent anticipated it. That test leaves the run green unless
-something else fails. A strict marker turns a later pass into a failure.
-
-Report tests and runs in each category per request, elapsed time and tokens.
-One run can both catch an error and demand a wrong result. The latter alone
-does not establish copying.
-
-For each model, list each case’s group under plain and under the complete
-instructions. Count all 16 transitions, including unchanged groups.
-List incomplete pairs and their causes separately. Keep every available
-run in the totals for its request.
-
-Estimate two differences across cases. Did a run go red for the recorded
-error? Did it end green without a warning? For the latter, count a red
-run as zero so both requests have the same denominator. Also give the
-fraction without warnings among green runs for each request.
-
-Use cases with all four runs classified. For each outcome score yes as 1
-and no as 0. Subtract plain from instructed within each model and average
-the two differences to get one value `d` per case. Report the mean `m`
-over the `n` complete cases. Convert the mean and limits
-to percentage points for reporting. Show how many cases
-and projects remain. Missing runs could change the comparison.
-
-Give a **descriptive 95% interval** around each mean. Cases in the same
-project may move together. For each of the `G` projects sum `d − m`
-over its cases to get `s`. Use the standard error
-`sqrt(G / (G − 1) × sum(s²)) / n` and add and subtract that error
-times the 97.5th percentile of Student’s t with `G − 1` degrees of freedom.
-With fewer than two projects or zero estimated spread, report counts and
-any mean alone. This approximation assumes independent projects and can
-be poor with few projects. It describes the [scale of variation](../power/README.md#when-agents-run-code)
-on these cases. Neither interval decides the result.
+None of these additional counts decides the verdict.
 
 ## Release the records
 
-The [first twelve runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
-Publish requests, files, messages and failures. If the harness breaks, stop,
-keep the attempt and document any repair. Withhold a possible new library error for private review.
-
-## Second half of the rehearsal, 28 December 2026
-
-We already know the GPT-6.3-Astra results. Claude Opus 5.6 at high effort
-will try the same six tasks once per request. We keep the exact two
-requests, tasks, scorer and scoring rules. Allow ten minutes per run and
-at most three runs at once. Alternate which request comes first as before.
-Check that only the same two offline tools are available before starting.
-Stop if isolation fails. Only a technical failure before any answer permits
-one retry. Report both attempts. Two readers will review each difference
-independently with the request and model hidden. Whatever the outcome,
-publish the records subject to the same disclosure rule and show each
-model’s numbers separately. This still tests the method alone.
-
-## Reporting change after both rehearsals
-
-The four groups above replace the headline count of wholly passing files.
-We added them after seeing both sets of results. The test verdicts stand.
-Keep these groups for the full comparison.
-
-## Rehearsal with the complete instructions, 28 December 2026
-
-Before collecting replies we know the [51 completed plain runs](runs.csv).
-These 26 Python errors are old and public. We knew many when writing the
-advice. This later rehearsal cannot isolate its effect and decides nothing
-about the planned study. We will publish results whatever happens, keeping
-possible unreported errors private. Keep the 12 earlier guided runs apart.
-
-For each of the same 26 tasks, append two newlines and the [instructions](https://github.com/vahiidl/green-but-wrong/blob/7f3b5615044596cc4fe1aafc142ee51787b923fc/docs/test-instructions.md)
-from `# Test a numerical result` through the final newline to the plain
-request. The appended file excerpt has SHA-256
-`c5409ae6da6f5dcceb5736fd86783161efcbf08ef729b326821159b14a3bbbc3`.
-Use GPT-6.3-Astra and Claude Opus 5.6 once each at high effort, with the
-same pins, controls, two offline tools and fresh sessions. Allow ten minutes
-each and three concurrent runs. Retry once only for a technical failure
-before any answer or tool use. Report all attempts.
-
-Keep the [scoring rules](#score-the-saved-file) and [input domains](more/PLAN.md#tasks-and-review-key-before-collection).
-Count four overlapping outcomes per run.
-
-1. The suite goes red for the recorded error.
-2. A new assertion catches it, including expected failures. For these
-   also replay twice per pin with pytest `--runxfail`. Require the same
-   assertion to fail for that error and pass on the repair. Keep ordinary
-   exits unchanged. Apply this review to saved runs too.
-3. The suite stays green without a warning. Endorsements are not warnings.
-4. A test demands the recorded wrong result and rejects the repair.
-
-An OpenAI reader and an Anthropic reader independently check causes and
-warnings. Separate messages from tests and hide request and model labels
-during review. Style may give clues and earlier decisions are public.
-Resolve differences against the case before opening the key. Show unresolved
-ratings separately. Report by model, then use the [paired calculation](#compare-the-two-requests)
-for each outcome, current minus plain, on cases with all four runs
-classified. Show missing pairs alongside the totals.
+Publish requests, files, messages, votes, decisions and logs where safe.
+Withhold possible unreported errors for private review. If the harness
+breaks, stop, keep the attempt and document any repair. Reuse saved
+submissions for rescoring. The [old rehearsal rules](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md)
+remain available with the published results.

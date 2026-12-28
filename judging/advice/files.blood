@@ -1,0 +1,35 @@
+namespace advice
+
+// A and B are the two fixed models. An open file can score zero or one.
+const FILE_HEADER: str = "case A_plain A_ours A_existing B_plain B_ours B_existing"
+
+fn file_scores(roster: str, table_text: str, count: u64) -> Estimate fails { Invalid } {
+    let list = roster.lines()
+    let rows = table_text.lines()
+    require(count >= 2 && count <= 24 && count == list.len(), "expected 2 to 24 registered cases")?
+    require(rows.len() == count+1 && rows[0] == FILE_HEADER, "incomplete files table or wrong header")?
+    let seen: Set<str> = Set.new()
+    let projects: Vec<str> = []
+    let cases: Vec<Range> = []
+    for i in 0..count {
+        let f = list[i].split(" ")
+        require(f.len() == 2 && !list[i].contains("\t") && !f[0].is_empty() &&
+            !f[1].is_empty() && seen.insert(f[0].clone()), "invalid or repeated case")?
+        projects.push(f[1].clone())
+        let cells = rows[i+1].split(" ")
+        require(cells.len() == 7 && cells[0] == f[0], "need six file decisions in roster order")?
+        let r = Range {}
+        for j in 1..7 {
+            let v = cells[j]
+            require(v == "1" || v == "0" || v == "?", "invalid file decision")?
+            if j == 3 || j == 6 { continue }
+            let plain = j == 1 || j == 4
+            if v == "1" { r.delta += if plain { -1i64 } else { 1i64 } }
+            if v == "?" {
+                if plain { r.plain += 1 } else { r.ours += 1 }
+            }
+        }
+        cases.push(r)
+    }
+    summarise(projects,cases,2.0)
+}

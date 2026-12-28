@@ -32,7 +32,7 @@ TOOLS = [
 def request(task, arm):
     if arm == "guide" and task in DESCRIPTIONS:
         return json.loads(Path(f"replies/{task}-guide.json").read_text())["request"]
-    assert arm in ("plain", "current")
+    assert arm in ("plain", "current", "existing")
     if task in DESCRIPTIONS:
         description = DESCRIPTIONS[task]
     else:
@@ -50,6 +50,12 @@ def request(task, arm):
         if hashlib.sha256(guide).hexdigest() != "c5409ae6da6f5dcceb5736fd86783161efcbf08ef729b326821159b14a3bbbc3":
             raise ValueError("Instructions changed since registration")
         prompt += "\n\n" + guide.decode()
+    if arm == "existing":
+        source = Path("../advice/requests.md").read_text()
+        guide = source[source.index("## Write good tests"):source.index("  production.") + len("  production.\n")]
+        if hashlib.sha256(guide.encode()).hexdigest() != "354644fa0f0dd3ed6af02db85e43f16d8f2bbe0e613d2bdaf5a528083799ae72":
+            raise ValueError("Existing guide changed since registration")
+        prompt += "\n\n" + guide
     return prompt
 
 

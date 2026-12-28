@@ -38,7 +38,7 @@ distinguishes a mere mention from a warning.
 
 ## What the later sessions produced
 
-We gave each model the [same instructions](../PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026).
+We gave each model the [same instructions](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#rehearsal-with-the-complete-instructions-28-december-2026).
 The 24 completed GPT sessions used 1,602,022 tokens in 55.7 minutes.
 The 25 completed Claude sessions used 1,595,033 in 34.9 minutes.
 Time is summed across sessions and token counts include cached input.

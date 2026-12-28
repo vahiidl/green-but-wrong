@@ -33,7 +33,7 @@ Use the same two offline tools, ten minutes per run and at most three
 concurrent sessions. Only a technical failure before any answer allows
 one more attempt. Keep both attempts.
 
-Apply the [same scoring and four outcome groups](../PLAN.md#score-the-saved-file).
+Apply the [same scoring and four outcome groups](https://github.com/vahiidl/green-but-wrong/blob/dedababeee391e1a777628b3e140ca57db3a420b/judging/run/PLAN.md#score-the-saved-file).
 Two readers independently review anonymised final messages apart from
 test differences, without model or request labels. Record disagreements
 and resolve them against the fixed rules before revealing the key.

@@ -1,0 +1,68 @@
+/// Paired test files. One stream per run of the simulation, separate from predictions.
+namespace power
+
+// Denominator 1300 represents 1/26, 15/25 and percentage-point gains exactly.
+fn file_hit(u: u64, base: u64, points: u64) -> u64 {
+    if u*1300 < M*(base+13*points) { 1 } else { 0 }
+}
+
+// Same four kinds of sharing as the earlier middle scenario.
+// Return our catches minus plain catches, offset by the number of files per arm.
+fn file_difference(mut seed: u64, repeats: u64, points: u64, uneven: bool) -> u64 {
+    let kind = draw(mut seed)*100
+    let common = draw(mut seed)
+    let other = draw(mut seed)
+    let score = 2*repeats
+    for base in [50u64, 780] {
+        let model = if base == 50 { common } else { other }
+        let gain = if !uneven { points } else if base == 50 { 2*points } else { 0u64 }
+        for _ in 0..repeats {
+            let plain = if kind < 30*M { common } else if kind < 50*M { model }
+                else if kind < 65*M { common } else { draw(mut seed) }
+            let ours = if kind < 50*M { plain } else if kind < 65*M { other } else { draw(mut seed) }
+            score = score + file_hit(ours,base,gain) - file_hit(plain,base,0)
+        }
+    }
+    score
+}
+
+priv fn files(mut seed: u64, repeats: u64, twins: bool, uneven: bool) -> str {
+    let label = if twins { "12-twins" } else if uneven { "21-uneven" } else { "21" }
+    let text = "files 24/$repeats $label"
+    for g in [0u64, 10, 20, 30] {
+        let calls: u64 = 0
+        for _ in 0..20000 {
+            let sample = Sample {}
+            let blocks: Vec<i64> = []
+            let offset = 2*repeats
+            for j in 0..12 {
+                let x = file_difference(mut seed, repeats, g, uneven)
+                let y = if twins { x } else { file_difference(mut seed, repeats, g, uneven) }
+                add(mut sample,x)
+                add(mut sample,y)
+                if twins || j < 3 { blocks.push((x+y).to_i64() - (2*offset).to_i64()) }
+                else {
+                    blocks.push(x.to_i64() - offset.to_i64())
+                    blocks.push(y.to_i64() - offset.to_i64())
+                }
+            }
+            let q = spread(sample,24)
+            if sample.sum > 24*offset && q > 0 {
+                let d = (sample.sum-24*offset).to_f64()
+                if 23.0*d*d > 2.068658*2.068658*q.to_f64() && project_pass(blocks) { calls += 1 }
+            }
+        }
+        text = "$text $calls"
+    }
+    "$text\n"
+}
+
+test "plain rates, equal gain and one-sided model gain" {
+    assert file_hit(M/10,50,0) == 0
+    assert file_hit(M/10,50,10) == 1
+    assert file_hit(M/2,780,0) == 1
+    assert file_hit(7*M/10,780,0) == 0
+    assert file_hit(7*M/10,780,20) == 1
+    let seed: u64 = 1
+    assert file_difference(mut seed,1,0,false) == 2
+}

@@ -6,6 +6,8 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +83,20 @@ class PublishedRuns(unittest.TestCase):
                                  [counts[k] for k in ("catch", "wrong", "pass", "both", "other")])
                 self.assertEqual(r["wrong"], str(bool(counts["wrong"])).lower())
 
+    def test_file_comparison(self):
+        def run(*args):
+            return subprocess.check_output([sys.executable, *args], cwd=RUN, text=True)
+        for arm, words in (("plain", 90), ("current", 499), ("existing", 233)):
+            prompt = run("-c", f"from collect import request; print(request('variance', '{arm}'))")
+            self.assertEqual(len(prompt.split()), words)
+            if arm == "plain":
+                plain = prompt.rstrip("\n")
+            else:
+                self.assertTrue(prompt.startswith(plain + "\n\n"))
+        lengths = run("length.py")
+        for value in ("6.04 of 32", "13.19 of 32", "1613 31.5", "1687 30.0"):
+            self.assertIn(value, lengths)
+
     def test_paired_cases(self):
         # Four complete cases, two in one project. The fifth lacks one cell.
         rows = []
@@ -119,7 +135,8 @@ class PublishedRuns(unittest.TestCase):
             if file.endswith("html"):
                 text = text.split('class="agent-runs split"')[1].split("</section>")[0]
                 text = re.sub("<[^>]+>", "", text)
-                numbers = [green, total, cases, quiet]
+                _, n, _, before, after, *_ = list(paired.compare(self.rows))[1]
+                numbers = [green, total, after, 2*n, before, 2*n]
             else:
                 text = next(p.splitlines()[0] if file == "judging/README.md" else p
                             for p in text.split("\n\n") if "](judging/run/README.md)" in p or "](run/)" in p)

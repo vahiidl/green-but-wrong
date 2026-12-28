@@ -293,13 +293,18 @@ fn line(name: str, i: u64, n: Count) -> str {
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
     let args = std.os.args()
     try {
-        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or lock DIR or score DIR or analyse DIR N")?
+        require(args.len() >= 2, "use prepare DIR TASK... or blind DIR or lock DIR or score DIR or analyse DIR N or files DIR N")?
         let dir = args[1]
         if args[0] == "prepare" {
             let names: Vec<str> = []
             for i in 2..args.len() { names.push(args[i].clone()) }
             prepare(dir, names)?
             std.sys.Stdio.write_out("Ready. Save each reply beside its prompt with .json in place of .txt.\n")?
+        } else if args[0] == "files" && args.len() == 3 {
+            let count = number(args[2])?
+            let e = file_scores(std.sys.Fs.read_text("$dir/cases")?, std.sys.Fs.read_text("$dir/files")?, count)?
+            let span = interval_range(e,2.0*count.to_f64())
+            std.sys.Stdio.write_out("Possible differences: $span. Open files: plain ${e.plain}, ours ${e.ours}.\nConfirmed only: mean ${e.mean}, case interval ${interval(e.mean,e.half)}, project p ${e.p}.\n${decision(e)}\n")?
         } else if args[0] == "analyse" && args.len() == 3 {
             std.sys.Stdio.write_out(report(dir, number(args[2])?)?)?
         } else if args[0] == "blind" && args.len() == 2 {
