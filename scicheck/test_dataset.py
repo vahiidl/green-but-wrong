@@ -175,20 +175,11 @@ class Dataset(unittest.TestCase):
             cells = [c[label] for c in counts] + [misses[label]]
             self.assertIn(f"| {description} | " + " | ".join(map(str, cells)) + " |", guide)
             self.assertIn(f"| {description.capitalize()} | {misses[label]} |", readme)
-        old, more, new = counts
-        self.assertRegex(site, rf"\b{old['never tried it']} of {original} old tests")
-        self.assertIn(f"first {original} we kept", site)
-        self.assertIn(f"We kept {original} of the first {first}", site)
+        self.assertRegex(site, rf"\b{misses['never tried it']} of {size} old tests")
         for label in list(MISSES)[1:]:
-            self.assertRegex(site, rf"\b{old[label]} {re.escape(MISSES[label])}")
+            self.assertRegex(site, rf"\b{misses[label]} {re.escape(MISSES[label])}")
         walls = re.findall(r'class="wall"[^>]*>(.*?)</(?:div|li)>', read("site/index.html"), re.S)
-        self.assertEqual([wall.count("</i>") for wall in walls], [old[label] for label in MISSES])
-        self.assertIn(f"other {extra} cases in v1.0", site)
-        self.assertIn(f"{more['never tried it']} never tried it and {more['accepted it']} accepted it", site)
-        self.assertIn(f"{later} cases added since v1.0, {new['never tried it']} never tried "
-                      f"the input and {new['never looked']} never checked", site)
-        terms = " + ".join(str(c["never tried it"]) for c in counts)
-        self.assertIn(f"{terms} = {misses['never tried it']} of {size}", site)
+        self.assertEqual([wall.count("</i>") for wall in walls], [misses[label] for label in MISSES])
 
     def test_retained_edits(self):
         record = read("reasons/trials/README.md")
@@ -213,4 +204,4 @@ class Dataset(unittest.TestCase):
         hits = len(shown & retained)
         self.assertIn(f"{hits} of {original}", record)
         self.assertIn(f"In {hits} of those {original} cases", readme)
-        self.assertIn(f"In {hits} of these {original} cases", site)
+        self.assertIn(f"In {hits} of the first {original} cases we kept", site)

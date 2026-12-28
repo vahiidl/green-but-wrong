@@ -12,10 +12,10 @@ deviation. Assuming independent readings from the same distribution, we
 divide it by √2 to [estimate the standard error](cases/pandas-rolling-sem.py#L15-L19).
 That gives √0.5 / √2 = **0.5**.
 
-Our [test of one complete window](cases/pandas-rolling-sem.case#L3)
+Our [test](cases/pandas-rolling-sem.case#L3)
 fails on pandas 2.3.3 and passes on 3.0.0. Run the two [uv](https://docs.astral.sh/uv/)
 commands separately on Linux, macOS or Windows (PowerShell 7).
-Already cloned? Start with `uv` in the project folder.
+Already cloned? Start with `uv`.
 
 ```bash
 git clone https://github.com/vahiidl/green-but-wrong
@@ -58,6 +58,8 @@ On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
    For pytest to find the file automatically, name it `test_*.py` or `*_test.py`.
 
 ## Why did the old tests let it through?
+
+In 31 of 49 cases the old test missed the input that exposed the error.
 
 | What the selected test did | Cases |
 |---|---:|
