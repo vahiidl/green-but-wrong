@@ -14,6 +14,9 @@ jobs:
     # The 24.04 runner refuses bubblewrap’s isolated loopback interface.
     runs-on: ubuntu-22.04
     timeout-minutes: 5
+    env:
+      # Blood needs Clang 16+. Jammy ships 15, but the runner includes Swift's Clang.
+      BLOOD_CC: /usr/share/swift/usr/bin/clang
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
