@@ -1,0 +1,18 @@
+namespace writing
+
+test "ignore inactive tests and distinguish both directions" {
+    let a = "$CONTROL\nassert\t\"test_new.py::a\"\npass\t\"test_new.py::b\"\ninactive\t\"test_new.py::c\""
+    let b = "$CONTROL\npass\t\"test_new.py::a\"\nassert\t\"test_new.py::b\"\npass\t\"test_new.py::c\""
+    let score = compare([a.clone(), a, b.clone(), b])?
+    assert score == "check-catch\t\"test_new.py::a\"\ncheck-wrong\t\"test_new.py::b\"\ninactive\t\"test_new.py::c\"\n"
+}
+
+test "lost controls stop scoring and inconsistent tests earn nothing" {
+    let p = "$CONTROL\npass\t\"test_new.py::x\""
+    let f = "$CONTROL\nassert\t\"test_new.py::x\""
+    assert (try compare([p.clone(), p.clone(), f.clone(), ""])).is_err()
+    assert compare([p.clone(), f.clone(), f.clone(), f.clone()])?.starts_with("unstable")
+    assert compare([p.clone(), p.clone(), f.clone(), CONTROL])?.starts_with("missing")
+    assert compare([f.clone(), f.clone(), f.clone(), f])?.starts_with("both")
+    assert compare([p.clone(), p.clone(), p.clone(), p])?.starts_with("pass")
+}

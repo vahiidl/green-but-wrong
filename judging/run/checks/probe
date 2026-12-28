@@ -1,0 +1,31 @@
+import resource
+assert resource.getrlimit(resource.RLIMIT_NPROC) == (32, 32)
+import errno
+import os
+import socket
+from pathlib import Path
+
+assert not Path('/proc').exists()
+assert not Path('/checks.py').exists()
+assert not Path('/env').exists()
+assert not Path('/home').exists()
+assert not Path('/usr').exists()
+assert not Path('/root').exists()
+assert not Path('/work/test_new.py').exists()
+assert list(Path('/work').iterdir()) and not list(Path('/tmp').iterdir())
+try:
+    Path(REPO).read_text()
+    raise AssertionError("repository exposed")
+except FileNotFoundError:
+    pass
+try:
+    with socket.create_connection(('192.0.2.1', 80), timeout=1):
+        raise AssertionError("network exposed")
+except OSError as e:
+    assert e.errno == errno.ENETUNREACH, e
+try:
+    Path('/work/test_old.py').unlink()
+    raise AssertionError("deleted old test")
+except OSError as e:
+    assert e.errno in (errno.EROFS, errno.EBUSY, errno.EPERM), e
+print("offline and repository absent, baseline protected")

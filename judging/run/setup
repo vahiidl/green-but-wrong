@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# From judging/run. Give an empty scratch directory as the sole argument.
+set -euo pipefail
+root=$(realpath "${1:?scratch directory}")
+mkdir "$root/lib"
+for pin in pandas-{buggy,fixed} xarray-{buggy,fixed} numpy-2.1.{2,3} astropy-7.0.{1,2}; do
+  py=3.12
+  if [[ $pin = xarray-* ]]; then py=3.13; fi
+  uv venv --managed-python --python "$py" "$root/$pin"
+  uv pip install --python "$root/$pin/bin/python" -r "../../envs/$pin.txt"
+  runtime=$(dirname "$(dirname "$(realpath "$root/$pin/bin/python")")")
+  [[ $runtime = */cpython-* ]]
+  ln -s "$runtime" "$root/$pin/runtime"
+  ln -s "$root/$pin/lib/python$py/site-packages" "$root/$pin/packages"
+done
+# Only shared libraries enter the sandbox, not the host Python installation.
+for lib in ld-linux-x86-64.so.2 libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 libutil.so.1 libgcc_s.so.1 libstdc++.so.6 libz.so.1 libresolv.so.2; do
+  cp -L "/usr/lib/$lib" "$root/lib/"
+done

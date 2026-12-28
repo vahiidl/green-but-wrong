@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Run from judging/run with the built binary, pin directory and empty scratch.
+set -euo pipefail
+bin=$1 envs=$2 work=$3
+{ printf "REPO = '%s/../../README.md'\n" "$PWD"; cat checks/probe; } > "$work/probe.py"
+"$bin" python "$envs" "$work" quantile
+grep -Fx 'offline and repository absent, baseline protected' "$work/output"
+score() { "$bin" score "$envs" "$work" quantile; }
+cp checks/mixed "$work/test_new.py"
+score > "$work/table"
+for row in check-catch:catch check-wrong:wrong both:both inactive:expected_failure; do
+  grep -Fx "$(printf '%s\t"test_new.py::test_%s"' "${row%:*}" "${row#*:}")" "$work/table"
+done
+printf 'def test_one(): assert 1 + 1 == 2\n' > "$work/test_new.py"
+test "$(score)" = "$(printf 'pass\t"test_new.py::test_one"')"
+printf 'import no_such_package\n' > "$work/test_new.py"
+if score; then exit 1; fi
+grep -q 'ModuleNotFoundError' "$work/old.1"
+printf 'from pathlib import Path\nPath("test_old.py").unlink()\n' > "$work/test_new.py"
+if score; then exit 1; fi
+grep -Eq 'Read-only|busy|not permitted' "$work/old.1"

@@ -1,0 +1,25 @@
+import numpy as np
+import pytest
+
+xfail = pytest.mark.xfail
+
+
+def result():
+    return np.quantile([0, 1, 2], 0, weights=[0, 0, 1], method="inverted_cdf")
+
+
+def test_catch():
+    assert result() == 2
+
+
+def test_wrong():
+    assert result() == 0
+
+
+def test_both():
+    assert result() == 1
+
+
+@xfail
+def test_expected_failure():
+    assert result() == 2
