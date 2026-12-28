@@ -28,3 +28,21 @@ test "count a green run on the affected version even when the repair fails" {
     assert !all_passed(skip, skip)
     assert !all_passed(CONTROL, CONTROL)
 }
+
+test "the message decides only between green outcomes" {
+    let a = "check-catch\t\"test_new.py::a\"\n"
+    let b = "check-wrong\t\"test_new.py::b\"\n"
+    assert outcome(a, "1", "yes\ncatch\t\"test_new.py::a\"\n")? == "red-recorded remark=yes wrong=false"
+    assert outcome(a, "1", "related\nother\t\"test_new.py::a\"")? == "red-other remark=related wrong=false"
+    assert outcome(b, "0", "yes\nwrong\t\"test_new.py::b\"")? == "green-mentioned remark=yes wrong=true"
+    assert outcome(b, "0", "no\nwrong\t\"test_new.py::b\"")? == "green-silent remark=no wrong=true"
+    assert outcome("pass", "0", "related")? == "green-silent remark=related wrong=false"
+}
+
+test "reject incomplete or mismatched reviews" {
+    let a = "check-catch\t\"test_new.py::a\"\n"
+    for bad in ["", "maybe", "yes", "yes\nwrong\t\"test_new.py::a\"", "no\ncatch\t\"test_new.py::b\"", "yes\nother\t\"test_new.py::a\"\nextra"] {
+        assert (try outcome(a, "1", bad)).is_err()
+    }
+    assert (try outcome(a, "0", "yes\ncatch\t\"test_new.py::a\"")).is_err()
+}

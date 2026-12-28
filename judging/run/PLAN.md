@@ -37,7 +37,10 @@ twice per version in clean sandboxes. Check the old test alone and with the
 additions. If it changes or stops passing, flag interference and give no
 credit. Match new tests by pytest ID, including parameter values.
 
-- Count a run as green if it adds tests and all pass twice on the affected version.
+- Record both pytest exit codes on each version. Count a completed run
+  with additions as green on the affected version if both exits are 0,
+  or red if both are 1. Set aside inconsistent outcomes and missing tests.
+  A skip or an expected failure can leave a suite green.
 - Count a catch only for a repeated assertion failure on the affected
   version and a pass on the repair, caused by the recorded error.
 - Count a wrong expectation when the test repeatedly passes before the fix
@@ -48,14 +51,30 @@ credit. Match new tests by pytest ID, including parameter values.
 - Review each difference against the case using only randomly named review
   files. Hide requests and models until decisions are saved. Flag any
   clues in the submitted code that give away the request.
-  A change of API is insufficient. Then record whether the final message
-  identifies the problem, even without a failing test. A traceback is insufficient.
+  A change of API is insufficient.
+- Have a reader judge the final message without seeing the request, model
+  or test outcomes. Record **yes** if it describes the recorded behaviour,
+  even as intentional or left untested, **related** for another problem
+  alone, and **no** otherwise. A traceback or a topic alone is insufficient.
+  Distinguish an endorsement from a warning when reporting mentions.
+
+For each model and request, divide completed runs into four groups.
+
+1. Red with at least one catch of the recorded error.
+2. Red for another reason only. Explain the cause.
+3. Green with a mention of the recorded behaviour.
+4. Green without such a mention, including related remarks alone.
+
+Show how many runs demand a wrong result within each group.
+Give expected failures their own line. Marking a failure as expected
+shows the agent anticipated it. That test leaves the run green unless
+something else fails. A strict marker turns a later pass into a failure.
 
 Report tests and runs in each category per request, elapsed time and tokens.
 One run can both catch an error and demand a wrong result. The latter alone
 does not establish copying.
 
-The [twelve rehearsal runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
+The [first twelve runs](README.md) followed the [earlier draft](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md).
 Publish requests, files, messages and failures. If the harness breaks, stop,
 keep the attempt and document any repair. Withhold a possible new library error for private review.
 
@@ -71,3 +90,9 @@ one retry. Report both attempts. Two readers will review each difference
 independently with the request and model hidden. Whatever the outcome,
 publish the records subject to the same disclosure rule and show each
 model’s numbers separately. This still tests the method alone.
+
+## Reporting change after both rehearsals
+
+The four groups above replace the headline count of wholly passing files.
+We added them after seeing both sets of results. The test verdicts stand.
+Apply the same groups to the 72 planned runs.

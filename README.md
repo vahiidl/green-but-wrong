@@ -71,8 +71,7 @@ because the search changed.
 
 ## Does advice help to find such errors?
 
-On six faulty functions, [all new tests passed](judging/run/README.md) in
-11 of 12 completed GPT-6.3-Astra runs and 4 of 11 Claude Opus 5.6 runs.
+When two AI models extended tests for six faulty functions, [19 of 23 runs](judging/run/README.md) ended green, including 11 with no warning about the error.
 
 In [two trials](judging/README.md) we asked models to
 [suggest inputs for 12 errors](judging/first-line/README.md) or [judge warnings](judging/RESULT.md).

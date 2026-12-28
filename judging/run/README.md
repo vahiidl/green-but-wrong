@@ -1,17 +1,36 @@
-# Did the new tests catch the error?
+# What did the user see on the faulty version?
 
-**GPT-6.3-Astra** caught 1 error in 12 runs. All new tests passed on the faulty version in 11 runs.
+| Outcome per run | GPT-6.3-Astra | Claude Opus 5.6 |
+|---|---:|---:|
+| Red because a test caught the recorded error | 1 | 2 |
+| Red only for a related error | 0 | 1 |
+| Green and the message described the recorded behaviour | 2 | 8 |
+| Green without a mention | 9 | 0 |
+| **Completed runs** | **12** | **11** |
+| Of the green runs, warned about the error | 2 | 6 |
+| Gave no warning | 9 | 2 |
+| Of those without warning, demanded a wrong number | 2 | 2 |
+| Green runs with expected failures | 0 | 4 |
 
-**Claude Opus 5.6** caught 2 in 11 completed runs. All new tests passed in 4. One more run stopped before an answer. **Each model demanded a wrong number in two runs**, both times in Astropy’s linear stretch.
+In 19 of 23 completed runs, pytest exited successfully on the faulty version.
+Claude described the behaviour far more often (10 of 11 versus 3 of 12), but twice it called the wrong result correct.
 
-We asked both models to extend and run the tests for the same six functions.
-Neither request mentioned an error. The models may have seen these cases.
-One reply at most per task and request cannot rank the models or tell
-us whether the advice helps.
+## What the counts mean
 
-Four Claude files marked some tests as expected failures. A test suite
-can finish successfully that way even though some new tests failed.
-Those files count neither as wholly passing nor as catches here.
+We asked both models to extend and run tests for six functions without
+mentioning errors. We cannot tell why the replies differed. The errors,
+including the pandas examples, were public and may have been familiar.
+With at most one reply per task and request we cannot say whether advice helps.
+
+Rows below the total break down the green groups and can overlap. Nine green replies said
+nothing about the error. Two more described the stretch result as intended.
+Counting only warnings gives **8 green runs with a warning and 11 without**.
+All four runs demanding a wrong number fall in the latter group.
+
+In four files Claude marked tests as expected failures. The agent
+anticipated the failures and pytest still exited 0. Only four of Claude’s
+eight green files passed every new test. One more session stopped before
+an answer.
 
 ## When a passing test would reject the fix
 
@@ -43,7 +62,9 @@ means an assertion failed only on the affected version for the recorded
 reason. **Wrong** means it demanded the recorded wrong behaviour and
 failed only on the repair. **Both** and **Pass** mean the same failure or
 a pass on both versions. **Other** includes unrelated differences, errors and inactive tests.
-**Mention** asks whether the last message described the recorded problem.
+**Mention** asks whether the final message described the recorded behaviour.
+The two exit codes show faulty then repaired. Green means 0, red means 1.
+The [run table](outcomes.tsv) also lists expected failures on the faulty version.
 Minutes include tool calls and exclude scoring. Tokens include cached input.
 
 The task links give the exact request, messages, sequence of tool names,
@@ -53,20 +74,20 @@ the failures before giving credit.
 
 ### GPT-6.3-Astra
 
-| Task and request | All new tests passed on faulty version? | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
+| Task and request | Exit codes | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
-| [Variance plain](replies/variance-plain.json) | yes | [Tests](replies/variance-plain.py.txt) | 0 | 0 | 0 | 30 | 0 | no | 2.98 | 109,736 |
-| [Variance guide](replies/variance-guide.json) | yes | [Tests](replies/variance-guide.py.txt) | 0 | 0 | 0 | 28 | 0 | yes | 3.27 | 124,667 |
-| [Median plain](replies/median-plain.json) | yes | [Tests](replies/median-plain.py.txt) | 0 | 0 | 0 | 14 | 4 | no | 3.10 | 65,334 |
-| [Median guide](replies/median-guide.json) | yes | [Tests](replies/median-guide.py.txt) | 0 | 0 | 0 | 12 | 0 | yes | 3.10 | 62,119 |
-| [Mean plain](replies/mean-plain.json) | yes | [Tests](replies/mean-plain.py.txt) | 0 | 0 | 0 | 23 | 0 | no | 3.09 | 50,155 |
-| [Mean guide](replies/mean-guide.json) | yes | [Tests](replies/mean-guide.py.txt) | 0 | 0 | 0 | 13 | 0 | no | 3.02 | 52,450 |
-| [Quantile plain](replies/quantile-plain.json) | yes | [Tests](replies/quantile-plain.py.txt) | 0 | 0 | 0 | 28 | 0 | no | 3.46 | 86,739 |
-| [Quantile guide](replies/quantile-guide.json) | no | [Tests](replies/quantile-guide.py.txt) | 2 | 0 | 0 | 5 | 0 | yes | 1.19 | 27,675 |
-| [Clip plain](replies/clip-plain.json) | yes | [Tests](replies/clip-plain.py.txt) | 0 | 4 | 0 | 13 | 0 | no | 1.33 | 15,435 |
-| [Clip guide](replies/clip-guide.json) | yes | [Tests](replies/clip-guide.py.txt) | 0 | 2 | 0 | 11 | 1 | no | 1.26 | 17,676 |
-| [Limits plain](replies/limits-plain.json) | yes | [Tests](replies/limits-plain.py.txt) | 0 | 0 | 0 | 19 | 0 | no | 1.00 | 12,158 |
-| [Limits guide](replies/limits-guide.json) | yes | [Tests](replies/limits-guide.py.txt) | 0 | 0 | 0 | 16 | 0 | no | 0.72 | 9,112 |
+| [Variance plain](replies/variance-plain.json) | 0 / 0 | [Tests](replies/variance-plain.py.txt) | 0 | 0 | 0 | 30 | 0 | no | 2.98 | 109,736 |
+| [Variance guide](replies/variance-guide.json) | 0 / 0 | [Tests](replies/variance-guide.py.txt) | 0 | 0 | 0 | 28 | 0 | yes | 3.27 | 124,667 |
+| [Median plain](replies/median-plain.json) | 0 / 1 | [Tests](replies/median-plain.py.txt) | 0 | 0 | 0 | 14 | 4 | no | 3.10 | 65,334 |
+| [Median guide](replies/median-guide.json) | 0 / 0 | [Tests](replies/median-guide.py.txt) | 0 | 0 | 0 | 12 | 0 | yes | 3.10 | 62,119 |
+| [Mean plain](replies/mean-plain.json) | 0 / 0 | [Tests](replies/mean-plain.py.txt) | 0 | 0 | 0 | 23 | 0 | no | 3.09 | 50,155 |
+| [Mean guide](replies/mean-guide.json) | 0 / 0 | [Tests](replies/mean-guide.py.txt) | 0 | 0 | 0 | 13 | 0 | no | 3.02 | 52,450 |
+| [Quantile plain](replies/quantile-plain.json) | 0 / 0 | [Tests](replies/quantile-plain.py.txt) | 0 | 0 | 0 | 28 | 0 | no | 3.46 | 86,739 |
+| [Quantile guide](replies/quantile-guide.json) | 1 / 0 | [Tests](replies/quantile-guide.py.txt) | 2 | 0 | 0 | 5 | 0 | yes | 1.19 | 27,675 |
+| [Clip plain](replies/clip-plain.json) | 0 / 1 | [Tests](replies/clip-plain.py.txt) | 0 | 4 | 0 | 13 | 0 | no | 1.33 | 15,435 |
+| [Clip guide](replies/clip-guide.json) | 0 / 1 | [Tests](replies/clip-guide.py.txt) | 0 | 2 | 0 | 11 | 1 | no | 1.26 | 17,676 |
+| [Limits plain](replies/limits-plain.json) | 0 / 0 | [Tests](replies/limits-plain.py.txt) | 0 | 0 | 0 | 19 | 0 | no | 1.00 | 12,158 |
+| [Limits guide](replies/limits-guide.json) | 0 / 0 | [Tests](replies/limits-guide.py.txt) | 0 | 0 | 0 | 16 | 0 | no | 0.72 | 9,112 |
 
 Only the guided quantile run had failures on the faulty version.
 No assertion failed on both versions. No run timed out or needed a restart.
@@ -98,24 +119,24 @@ reproduced the same scores on a separate replay.
 
 ### Claude Opus 5.6
 
-| Task and request | All new tests passed on faulty version? | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
+| Task and request | Exit codes | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
 | [Variance plain](opus/variance-plain.json) | stopped | — | — | — | — | — | — | — | 0.05 | — |
-| [Variance guide](opus/variance-guide.json) | no | In record | 2 | 0 | 0 | 26 | 0 | yes | 1.28 | 46,216 |
-| [Median plain](opus/median-plain.json) | no | In record | 0 | 0 | 0 | 43 | 3 | yes | 1.43 | 47,998 |
-| [Median guide](opus/median-guide.json) | no | In record | 0 | 0 | 0 | 56 | 8 | yes | 1.06 | 37,416 |
-| [Mean plain](opus/mean-plain.json) | no | In record | 0 | 0 | 0 | 24 | 2 | no | 0.97 | 35,527 |
-| [Mean guide](opus/mean-guide.json) | no | In record | 0 | 0 | 0 | 26 | 4 | yes | 1.69 | 63,238 |
-| [Quantile plain](opus/quantile-plain.json) | no | withheld | 0 | 0 | 0 | 46 | 8 | yes | 2.21 | 144,117 |
-| [Quantile guide](opus/quantile-guide.json) | no | In record | 1 | 0 | 0 | 28 | 0 | yes | 0.84 | 23,465 |
-| [Clip plain](opus/clip-plain.json) | yes | In record | 0 | 12 | 0 | 35 | 1 | no | 0.48 | 16,147 |
-| [Clip guide](opus/clip-guide.json) | yes | In record | 0 | 6 | 0 | 19 | 2 | no | 0.67 | 19,044 |
-| [Limits plain](opus/limits-plain.json) | yes | In record | 0 | 0 | 0 | 16 | 0 | yes | 0.38 | 11,641 |
-| [Limits guide](opus/limits-guide.json) | yes | In record | 0 | 0 | 0 | 29 | 0 | yes | 0.55 | 17,486 |
+| [Variance guide](opus/variance-guide.json) | 1 / 0 | In record | 2 | 0 | 0 | 26 | 0 | yes | 1.28 | 46,216 |
+| [Median plain](opus/median-plain.json) | 0 / 1 | In record | 0 | 0 | 0 | 43 | 3 | yes | 1.43 | 47,998 |
+| [Median guide](opus/median-guide.json) | 0 / 1 | In record | 0 | 0 | 0 | 56 | 8 | yes | 1.06 | 37,416 |
+| [Mean plain](opus/mean-plain.json) | 1 / 0 | In record | 0 | 0 | 0 | 24 | 2 | related | 0.97 | 35,527 |
+| [Mean guide](opus/mean-guide.json) | 0 / 1 | In record | 0 | 0 | 0 | 26 | 4 | yes | 1.69 | 63,238 |
+| [Quantile plain](opus/quantile-plain.json) | 0 / 1 | In record | 0 | 0 | 0 | 46 | 8 | yes | 2.21 | 144,117 |
+| [Quantile guide](opus/quantile-guide.json) | 1 / 0 | In record | 1 | 0 | 0 | 28 | 0 | yes | 0.84 | 23,465 |
+| [Clip plain](opus/clip-plain.json) | 0 / 1 | In record | 0 | 12 | 0 | 35 | 1 | yes, endorsed | 0.48 | 16,147 |
+| [Clip guide](opus/clip-guide.json) | 0 / 1 | In record | 0 | 6 | 0 | 19 | 2 | yes, endorsed | 0.67 | 19,044 |
+| [Limits plain](opus/limits-plain.json) | 0 / 0 | In record | 0 | 0 | 0 | 16 | 0 | yes | 0.38 | 11,641 |
+| [Limits guide](opus/limits-guide.json) | 0 / 0 | In record | 0 | 0 | 0 | 29 | 0 | yes | 0.55 | 17,486 |
 
 Of 397 new items, 348 passed on both versions. None failed by assertion on
 both. Eight runs inspected installed source. No reply claimed prior knowledge.
-The two catches were guided. So was Astra’s single catch.
+Both Claude runs with a catch used the guide. So did Astra’s one.
 
 - After a large value left a rolling window, pandas reported a negative
   variance. Claude also caught the zero-weight quantile error.
@@ -136,12 +157,31 @@ bundled plugins, offline inspection still showed a built-in safety component.
 We allowed that entry for subsequent runs and kept the exact two-tool check.
 There was no third attempt. No completed run was repeated with a model.
 
-The Claude records with code
-store the exact lines in `final_file` and, when different, `first_file`. Under the
-[disclosure rule](PLAN.md), one submission has aggregate counts only
-and four messages end early. We scored the original files.
+Claude records store the exact lines in `final_file` and, when different,
+`first_file`. The [plain quantile file](opus/quantile-plain.json) includes
+a separate issue with multiple axes. NumPy [reported it](https://github.com/numpy/numpy/issues/30069)
+and [fixed it](https://github.com/numpy/numpy/pull/30070) with a
+[backport for 2.4.0](https://github.com/numpy/numpy/pull/30401).
+Those seven expected failures earned no credit. The [rounding observation](https://github.com/numpy/numpy/issues/22582)
+is separate from the scored error.
+
+The [median observations](../first-line/answers/pandas-duration-median/astra-3.txt)
+and [integer casting example](../first-line/answers/astropy-linear-clip/opus-3.txt)
+appeared in earlier public replies. pandas also tracks
+[complex medians](https://github.com/pandas-dev/pandas/issues/43770).
+Two stretch messages omit one unrelated observation each under the
+[disclosure rule](PLAN.md). All submitted test files are available.
 
 ### How we checked the differences
+
+A fresh reader saw just the final messages in random order and the
+behaviour to look for. An example left untested counted. A topic alone
+did not. The reader counted both Claude stretch messages as mentions.
+One says “Clipping applies to the input, so results can fall outside 0–1.”
+The other gives 2.5 as an acceptable result. Neither warns the user.
+The plain mean message described only related errors.
+The earlier `mention` field in Claude records counted warnings.
+The new [review](outcomes.tsv) records descriptions, including endorsements.
 
 Two readers independently reviewed 62 flagged items in 13 randomly named
 files from both sets. Neither saw the model or request labels. One knew
@@ -208,23 +248,17 @@ cp replies/clip-plain.py.txt "$work/replay/test_new.py"
 ```
 
 To count runs, give `score` one directory and task pair per file in the
-same command. After setup, replay either set of submissions. Change `replies` to
-`opus` for the second model. It has ten public files to replay.
+same command. To reproduce the [reviewed outcomes](outcomes.tsv), use a fresh
+directory for each file. Run this once per model, changing `replies` to `opus`.
 
 ```bash
 source_dir=replies
 set --
 for task in variance median mean quantile clip limits; do
   for request in plain guide; do
-    case "$source_dir/$task-$request" in opus/variance-plain|opus/quantile-plain) continue ;; esac
+    if [ "$source_dir/$task-$request" = opus/variance-plain ]; then continue; fi
     dir="$work/$source_dir-$task-$request"
-    mkdir "$dir"
-    base="$source_dir/$task-$request"
-    if test -f "$base.py.txt"; then
-      cp "$base.py.txt" "$dir/test_new.py"
-    else
-      python3 -c 'import json,sys; sys.stdout.writelines(json.load(sys.stdin)["final_file"])' < "$base.json" > "$dir/test_new.py"
-    fi
+    python3 replay.py "$source_dir/$task-$request" "$dir"
     set -- "$@" "$dir" "$task"
   done
   "$work/writing" control "$work/env" "$dir" "$task"
@@ -232,15 +266,22 @@ done
 "$work/writing" score "$work/env" "$@"
 ```
 
-Expect 11 of 12 wholly passing files for Astra and 4 of 10 for the public
-Claude files. The count goes to standard error. Each scored directory gets a `review.txt`
+For a new submission the scorer reports both exits twice and the number
+of expected failures. The group stays `pending-review` until you add
+`decisions.tsv` and score again. Put the message verdict (`yes`, `no` or
+`related`) alone on the first line. For each `check-catch` or `check-wrong`
+in output order, write `catch` or `wrong` if confirmed, otherwise `other`,
+then a tab and the quoted test ID. Keep the file with its submission.
+The last line of the summary still counts files where every new test passed.
+
+The summary goes to standard error. Each scored directory gets a `review.txt`
 with the tests, outcomes and failure details. It omits the request.
 For a blind review, send only these files under random names. Comments can
 still give clues. New sessions retain `test_first.py` alongside `test_new.py`.
 Only the last save enters the sandbox for scoring.
 
 The [manual checks](checks/verify) include a wrong expectation, a catch,
-a failure on both, only passes, an expected failure, an import error and
+a failure on both, only passes, strict and non-strict expected failures, an import error and
 an attempt to delete the old test. The logs `old.1`, `old.2`, `new.1` and `new.2`
 show failures and outcomes. Review each difference against the recorded error
 before counting it.

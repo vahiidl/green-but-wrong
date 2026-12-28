@@ -35,3 +35,26 @@ grep -q 'ModuleNotFoundError' "$work/old.1"
 printf 'from pathlib import Path\nPath("test_old.py").unlink()\n' > "$work/test_new.py"
 if score; then exit 1; fi
 grep -Eq 'Read-only|busy|not permitted' "$work/old.1"
+# The same expected failure becomes an XPASS on the repair. Only strict XPASS is red.
+printf 'yes\n' > "$work/decisions.tsv"
+for strict in True False; do
+  cat > "$work/test_new.py" <<PYTHON
+import numpy as np
+import pytest
+xfail = pytest.mark.xfail
+
+@xfail(strict=$strict)
+def test_expected():
+    assert np.quantile([0, 1, 2], 0, weights=[0, 0, 1], method="inverted_cdf") == 2
+PYTHON
+  score > "$work/table" 2> "$work/summary"
+  code=0
+  if [[ $strict == True ]]; then code=1; fi
+  grep -F "affected=0,0 repaired=$code,$code xfail=1 green-mentioned remark=yes wrong=false" "$work/summary"
+  grep -Fx $'inactive\t"test_new.py::test_expected"' "$work/table"
+done
+cp checks/mixed "$work/test_new.py"
+if score > "$work/table" 2> "$work/summary"; then exit 1; fi
+printf 'no\ncatch\t"test_new.py::test_catch"\nwrong\t"test_new.py::test_wrong"\n' > "$work/decisions.tsv"
+score > "$work/table" 2> "$work/summary"
+grep -F 'affected=1,1 repaired=1,1 xfail=1 red-recorded remark=no wrong=true' "$work/summary"

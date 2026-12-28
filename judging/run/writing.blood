@@ -53,11 +53,13 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
     let out = std.sys.run_batch([cmd], 1)?[0]
     require(!out.timed_out, "$log: timeout")?
     if mode == "python" || mode == "test" { return "${out.status}" }
-    require(out.status == .Code(0), "$log: collection, setup or process failure")?
+    require(out.status == .Code(0) || (mode == "score" && out.status == .Code(1)), "$log: collection, setup or process failure")?
     if mode == "control" { return "" }
     let parts = std.sys.Fs.read_text("$dir/$log")?.split("===OUTCOMES===\n")
     require(parts.len() == 2, "$log: missing or ambiguous report")?
-    parts[1].trim()
+    if mode == "baseline" { return parts[1].trim() }
+    let code = if out.status == .Code(0) { "0" } else { "1" }
+    "$code\n${parts[1].trim()}"
 }
 
 const CONTROL: str = "pass\t\"test_old.py::test_existing\""
@@ -90,7 +92,7 @@ fn compare(reports: Vec<str>) -> str fails { Invalid } {
         let b = state[2]
         let result = if state.contains("missing") { "missing" }
             else if a != state[1] || b != state[3] { "unstable" }
-            else if state.contains("inactive") { "inactive" }
+            else if state.contains("inactive") || state.contains("xfail") { "inactive" }
             else if a == "error" || b == "error" { "error" }
             else if a == "assert" && b == "pass" { "check-catch" }
             else if a == "pass" && b == "assert" { "check-wrong" }
@@ -114,15 +116,64 @@ fn all_passed(first: str, second: str) -> bool {
     count > 0
 }
 
+// A reviewer supplies the meaning of the message and the cause of each difference.
+fn outcome(table: str, old: str, decisions: str) -> str fails { Invalid } {
+    let lines = decisions.lines()
+    require(!lines.is_empty(), "missing message review")?
+    let remark = lines[0]
+    require(remark == "yes" || remark == "no" || remark == "related", "first line must be yes, no or related")?
+    let caught = false
+    let wrong = false
+    let n: u64 = 1
+    for line in table.lines() {
+        let row = line.split("\t")
+        if row[0] == "check-catch" || row[0] == "check-wrong" {
+            let id = row[1]
+            let label = if row[0] == "check-catch" { "catch" } else { "wrong" }
+            require(n < lines.len(), "missing review for $id")?
+            if lines[n] == "$label\t$id" {
+                if label == "catch" { caught = true } else { wrong = true }
+            } else { require(lines[n] == "other\t$id", "wrong review or order for $id")? }
+            n += 1
+        }
+    }
+    require(n == lines.len(), "extra review")?
+    require(!caught || old == "1", "catch on a passing run")?
+    let group = if old == "1" {
+        if caught { "red-recorded" } else { "red-other" }
+    } else if remark == "yes" { "green-mentioned" } else { "green-silent" }
+    "$group remark=$remark wrong=$wrong"
+}
+
 fn score(task: Task) -> bool needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
     let dir = task.dir
     std.sys.write_text("$dir/review.txt", "No completed score.\n")?
     let rows: Vec<str> = []
+    let codes: Vec<str> = []
     for side in ["old", "new"] {
-        for j in 1..3 { rows.push(box(task, side, "score", "$side.$j")?) }
+        for j in 1..3 {
+            let report = box(task, side, "score", "$side.$j")?
+            let pair = report.split("\n")
+            codes.push(pair[0].clone())
+            let body = ""
+            for k in 1..pair.len() { body.push("${pair[k]}\n") }
+            rows.push(body.trim())
+        }
     }
     let passed = all_passed(rows[0], rows[1])
     let table = compare(rows)?
+    let exits = "affected=${codes[0]},${codes[1]} repaired=${codes[2]},${codes[3]}"
+    let expected: u64 = 0
+    for line in rows[0].lines() {
+        if line.starts_with("xfail\t") { expected += 1 }
+    }
+    let path = "$dir/decisions.tsv"
+    let group = if codes[0] != codes[1] || codes[2] != codes[3] || table.contains("unstable\t") || table.contains("missing\t") {
+        "unstable"
+    } else if table == "empty\n" { "empty" }
+    else if std.sys.Fs.exists(path)? { outcome(table, codes[0], std.sys.Fs.read_text(path)?)? }
+    else { "pending-review" }
+    std.sys.Stdio.eprintln("$dir $exits xfail=$expected $group")
     let file = std.sys.Fs.read_text("$dir/test_new.py")?
     let review = "$table\n$file"
     for side in ["old", "new"] {

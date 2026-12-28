@@ -7,11 +7,16 @@ from pytest import hookimpl
 rows = {}
 
 
-@hookimpl(hookwrapper=True)
+@hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     report = (yield).get_result()
     key = item.nodeid
-    if report.skipped or hasattr(report, "wasxfail") or item.get_closest_marker("xfail"):
+    # A successful teardown must not overwrite an expected failure.
+    if report.when == "teardown" and report.passed:
+        return
+    if report.skipped and hasattr(report, "wasxfail"):
+        rows[key] = "xfail"
+    elif report.skipped or hasattr(report, "wasxfail") or item.get_closest_marker("xfail"):
         rows[key] = "inactive"
     elif report.failed:
         assertion = call.excinfo and call.excinfo.errisinstance(AssertionError)
@@ -26,3 +31,4 @@ if status not in (0, 1) or not rows:
 print("===OUTCOMES===")
 for node, value in sorted(rows.items()):
     print(value, json.dumps(node, ensure_ascii=True), sep="\t")
+sys.exit(status)
