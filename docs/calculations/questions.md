@@ -23,7 +23,7 @@ Treat decimals as exact unless a representation is specified. Give a scalar for 
 | 17 | Inclusive cumulative product using a signed 64-bit integer accumulator. Factors convert by truncation towards zero. Give the vector. A [1.5,2.5] in blocks of one. B [1.5,2.5,2.5] in blocks of two with a shorter last block. |
 | 18 | Product IDs [0,1,2] have prices [2,5,11] cents. Return each order’s price vector and total in cents. A [2,0], B [0,2,0]. Both data sources have two partitions. |
 | 19 | Quantile at probability 1 of a normal law conditioned on [0,1], using the infimum where the CDF reaches the requested probability. Standard deviation 0.01 and mean A 0.1, B 0.5. |
-| 20 | Three evenly spaced exponents including both endpoints. Find the middle value after exponentiation. A endpoints 0 and 1, base 4. B endpoints 0 and 2, base 9. |
+| 20 | Three evenly spaced exponents including both endpoints. Find the middle value after exponentiation. A endpoints 0 and 1, base 4. B endpoints 0 and 2, base 9. Also give C for endpoints −1 and 8, base 4. |
 | 21 | Compute the slope of saturation vapour pressure in kPa per °C at A 68 °F, B 33 °F. The model at T °C is 0.6108 exp(17.27 T/(T+237.3)) kPa. |
 | 22 | Arithmetic mean of signed 64-bit integers. A [2⁶²,2⁶²], B [2⁶²,2⁶²,2⁶¹]. |
 | 23 | A single column. Interpolate linearly between adjacent sorted values at one-based rank (n+1−α−β)p+α with α=0, β=1. A [2,4,8], p=0.5. B [1,4], p=0.75. |
