@@ -41,7 +41,6 @@
 
 <section class="try split">
   <div class="ask">
-    <p class="quiet">pandas got this one wrong for five years</p>
     <h2>How do we estimate the standard error of the mean for readings 0 and 1?</h2>
     <p>It estimates how much the mean varies across samples. Assume independent readings from the same distribution.</p>
   </div>
@@ -95,7 +94,7 @@
       <p>We kept 38 of the first 39 cases after we <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#ridgecv-correction">withdrew RidgeCV</a>. Two AI agents read the tests separately. We chose known errors, so the counts cannot tell us how common errors are.</p>
       <p>The other 8 cases in v1.0 came from a search that also looked for tests that accepted the error. Of these, 3 never tried it and 5 accepted it.</p>
       <p>Of the <a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/candidates/after-v1.md#additions">3 cases added since v1.0</a>, 2 never tried the input and 1 never checked the number. That brings the first group to <b>26 + 3 + 2 = 31 of 49</b>.</p>
-      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/reasons/RESULT.md">Counts and disagreements<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
+      <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/README.md#why-did-the-old-tests-let-it-through">Counts for all 49 cases<svg viewBox="0 0 16 16" aria-hidden="true"><path id="arrow" d="M1 8h13M8.5 2.5 14 8l-5.5 5.5"/></svg></a>
     </div>
   </div>
 </section>
@@ -194,7 +193,7 @@
         <tr><th scope="row">Claude Opus 5.6</th><td data-request="Plain request"><b>8</b></td><td data-request="With the question"><b>8</b></td><td data-request="Question and hints"><b>10</b></td></tr>
       </tbody>
     </table>
-    <p class="again">Repeating the plain request with GPT gave 5 instead of 7.</p>
+    <p class="again">A <a href="https://github.com/vahiidl/green-but-wrong/tree/main/judging/first-line/repeat">second plain run with GPT</a> found 5 instead of 7. We cannot verify identical wording.</p>
     <a class="go" href="https://github.com/vahiidl/green-but-wrong/blob/main/judging/first-line/README.md">Input trial<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#arrow"/></svg></a>
     <table>
       <caption>Agreement with our labels. Each format had 144 judgements (24 warnings × 2 models × 3 repeats). We labelled half the warnings false alarms, including one our plan said to exclude.</caption>
@@ -212,8 +211,8 @@
   <div>
     <h2>How can I use it?</h2>
     <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Check my versions</a></p>
-    <p>Run a test locally. <a href="https://github.com/pandas-dev/pandas/issues/72910">Other inputs can still fail.</a></p>
-    <p><a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV table</a> · 47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One tests <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">shape</a> only.</p>
+    <p>Run a test locally. <a href="https://github.com/pandas-dev/pandas/issues/72910">Rolling variance can still fail after several large readings.</a></p>
+    <p><a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV guide</a> · 47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One tests <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">shape</a> only.</p>
   </div>
   <div>
     <ol>

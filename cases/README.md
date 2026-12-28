@@ -46,7 +46,7 @@ repaired version’s number types.
 <summary>When we added each case (* and †)</summary>
 
 A star marks the eight cases [added after the first 39](../README.md#what-this-does-not-show)
-in v1.0. A dagger (†) marks [cases added since v1.0](../docs/candidates/after-v1.md).
+in v1.0. A dagger (†) marks later additions.
 
 See the [project evidence](../docs/contracts.md), [method](../reasons/METHOD.md) and results for the
 [first 38 retained cases](TESTED.md), [eight more in v1.0](../docs/candidates/new-cases.md)
@@ -160,6 +160,6 @@ decimal bin width or a value on the last edge.
 |---|---|---:|---:|---|---|
 | [Looking up prices in partitions must give the same total as looking them up together](dask-lookup-partitions.py) | `Series.map` · dask, Python | `[NaN, NaN]`, 0 cents | `[11, 2]`, 13 cents | [never looked](https://github.com/dask/dask/blob/55e016a7f19cd7b46f007b53a29c333f4209e9d9/dask/dataframe/tests/test_map.py#L12-L36) · [which check?](../reasons/trials/README.md#dask-lookup-partitions) | [fix](https://github.com/dask/dask/pull/12432) · [case](dask-lookup-partitions.case) |
 | [A clipped linear stretch of normalized pixels must equal clipping the transformed intensities to the display range](astropy-linear-clip.py) | `LinearStretch` · astropy, Python | 1.5 | 1 | [never tried it](https://github.com/astropy/astropy/blob/7eae043fac61d29bda237eb5ea22fc6ee9a037b2/astropy/visualization/tests/test_stretch.py#L63-L67) | [fix](https://github.com/astropy/astropy/pull/17943) · [case](astropy-linear-clip.case) |
-| [Real and complex FFTs must agree at the origin for the same ordered transforms of a real image](numpy-repeated-axis.py) | `rfftn` · numpy, Python | `4+0j` | `6-2j` | [never tried it](https://github.com/numpy/numpy/blob/e8a6d323eb5de6ca566c0b101af18da703524985/numpy/fft/tests/test_pocketfft.py#L301-L303) | [fix](https://github.com/numpy/numpy/pull/27466) · [backport](https://github.com/numpy/numpy/pull/27471) · [case](numpy-repeated-axis.case) |
+| [Real and complex FFTs must agree at the origin for the same ordered transforms of a real image](numpy-repeated-axis.py) | `rfftn` · numpy, Python | `4+0j` | `6-2j` | [never tried it](https://github.com/numpy/numpy/blob/e8a6d323eb5de6ca566c0b101af18da703524985/numpy/fft/tests/test_pocketfft.py#L301-L303) | [original fix](https://github.com/numpy/numpy/pull/27466) · [2.1.2 backport](https://github.com/numpy/numpy/pull/27471) · [case](numpy-repeated-axis.case) |
 | [Scaling positive weights together preserves Yule distance when all four binary pairs occur](scipy-yule-weights.py) | `cdist(..., "yule")` · scipy, Python | 0 | 1 | [never tried it](https://github.com/scipy/scipy/blob/8dea1e20fc1ab941ae94e7566fc64ab4465c2bf5/scipy/spatial/tests/test_distance.py#L2171-L2181) | [fix](https://github.com/scipy/scipy/pull/23110) · [case](scipy-yule-weights.case) |
 | [Parallel analysis must keep one eigenvector row per frame and one column per selected atom](mdanalysis-frames.py) | `GNMAnalysis.run` · MDAnalysis †, Python | 2 × 6 | 4 × 3 | [never looked](https://github.com/MDAnalysis/mdanalysis/blob/release-2.10.0/testsuite/MDAnalysisTests/analysis/test_gnm.py#L32-L65) | [fix](https://github.com/MDAnalysis/mdanalysis/pull/5495) · [case](mdanalysis-frames.case) |

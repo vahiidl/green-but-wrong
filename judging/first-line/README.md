@@ -5,6 +5,8 @@ the function go wrong found two fewer cases with GPT-6.3-Astra and the
 same number with Claude Opus 5.6. The [plan](PLAN.md) required two more
 with each. Adding the hint took the sum across models from 13 to 14,
 short of 15. A case found by both models counts twice in that sum.
+The full hint missed the cutoff. Individual examples such as zero also
+appear in the [checklist](../../CHECKLIST.md).
 
 Each cell counts cases where a suggested input exposed the recorded
 error. The last two columns drop a case for that model across all three
@@ -30,11 +32,9 @@ Twelve cases can show only a large effect. Models stand in for people.
 We wrote the hint after seeing these cases, which may favour it here.
 The models may have seen the fixes in training.
 
-**An input is only half of a test.** An answer counted when its input gave
-different numbers before and after the fix. In real work nobody has the
-repaired version. Someone still has to know the right number to see that
-the other one is wrong. We did not ask for it, so these counts say nothing
-about whether a person would have noticed.
+**An input is only half of a test.** We compared versions to find the
+recorded error. Someone testing a function before the fix still needs to
+know the right number. We did not ask for it.
 
 ## One answer and its score
 

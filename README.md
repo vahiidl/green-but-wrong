@@ -95,7 +95,7 @@ exposed the wrong number before the fix and passed afterwards.
 
 Two AI agents independently classified what the selected check did.
 They agreed on 37 of the first 39 and all 8 others in v1.0.
-[Counts and disagreements](reasons/RESULT.md)
+[Reader agreement and disagreements in v1.0](reasons/RESULT.md)
 
 ## Does advice help to find such errors?
 
@@ -110,7 +110,8 @@ if any of three suggestions exposed the known error.
 | Add “Which input would make this function go wrong, and does the test use it?” | 5 | 8 |
 | Keep the question and add hints such as zero or unequal weights | 4 | 10 |
 
-Repeating the plain request with GPT [found 5 instead of 7](judging/first-line/repeat/).
+A [second plain run with GPT](judging/first-line/repeat/) found 5 instead of 7.
+We cannot verify identical wording.
 [Comparing versions](judging/first-line/README.md#one-answer-and-its-score)
 cannot tell us who would notice the error without the fix.
 

@@ -2,7 +2,7 @@
 
 Start with what let the wrong number through. Each row links to the
 exact page we read. The columns follow the [four ways a check missed
-an error](../reasons/RESULT.md) in our 49 cases.
+an error](../README.md#why-did-the-old-tests-let-it-through) in our 49 cases.
 
 - **Input** · The check never tried an input that goes wrong. Try a new condition.
 - **Expected** · The test accepted the wrong number. Check its reference or tolerance.

@@ -6,10 +6,10 @@ the function under test.**
 **Write your advice now, before you read on.** Step 1 prints the names of the
 cases and the linked pages explain some of the errors. Both would help you.
 
-The same opening question found 7 of 12 cases in [our trial](README.md)
-and 5 of 12 in a [second run](repeat/) with GPT-6.3-Astra. So a
-difference of two can come from repeating alone. Write down a larger threshold before you
-start. We suggest four. From 7 the advice must then find 11 of 12, and above
+With the plain request GPT-6.3-Astra found 7 of 12 cases in [our trial](README.md)
+and 5 in a [second run](repeat/). We cannot check whether the wording
+was identical. Choose a threshold before you start. We suggest a gain of
+four cases. From 7 the advice must then find 11 of 12, and above
 8 four more is impossible, so this can show only a large effect.
 One comparison costs at least 24 model calls. If it reaches the threshold,
 run a second one. Two such gains are a good sign for this model and these

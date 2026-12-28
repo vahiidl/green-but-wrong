@@ -3,14 +3,15 @@
 Take one function and its tests, and answer each question for them. Skip what
 does not fit. The answers below come from real cases, and **this checklist is
 [not shown to help](README.md#does-advice-help-to-find-such-errors)**.
+AI agents read selected checks. We have not tried this page with people.
 
 **Using a coding agent?** Copy the [short instructions](docs/test-instructions.md)
 into the appropriate file at the project root. Keep existing instructions.
 Use [`AGENTS.md` for Codex](https://developers.openai.com/codex/guides/agents-md/)
 or [`CLAUDE.md` for Claude Code](https://code.claude.com/docs/en/memory).
 
-Each project name opens a small test of that case. You do not have to run it.
-The groups say [what happened to the wrong number](reasons/RESULT.md), most frequent first.
+Project links open tests or worked examples. The groups follow
+[how often each kind of miss occurred](README.md#why-did-the-old-tests-let-it-through).
 
 ## The test never tried an input that goes wrong
 
@@ -34,7 +35,7 @@ There are 4 × 3 × 2 = 24 ways to pick three of four items in order.
 [Stan](cases/stan-log-falling-factorial.cpp) and its test used **ln(4)** instead of **ln(24)**.
 
 **Could both answers be wrong?**
-Change how you write the same input. In [xarray 2026.9.0](judging/worked/README.md),
+Try a second way to express the same input. In a [separate xarray 2026.9.0 example](judging/worked/README.md),
 1 second and 1,000 milliseconds gave different readings. That exposes a problem.
 Agreement alone cannot rule one out.
 
@@ -115,6 +116,3 @@ Add `from hypothesis import example` to the imports and put
 Hypothesis now tries that value even on a machine with no saved examples.
 With that input alone, pandas 2.3.3 gave 0.329427 instead of 1/3 and
 3.0.0 passed the assertion.
-
-AI agents read selected checks. We have not tried this
-page with people.

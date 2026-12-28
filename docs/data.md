@@ -30,7 +30,9 @@ but accepted the wrong hypergeometric result.
   its pins. `awaiting_release=yes` means the repair was still unreleased
   at the [27 December 2026 check](../cases/versions.md#release-checks-on-27-december-2026).
   `wrong` and `right` are display values, sometimes rounded.
-  Read `rule` and `scope` before generalising. The [project checks](contracts.md)
+  Read `rule` and `scope` before generalising. For example, the [NumPy FFT test](../cases/numpy-repeated-axis.py)
+  compares complex numbers and its [replay](../cases/numpy-repeated-axis.case) checks only the real part.
+  The [project checks](contracts.md)
   supply `manual` and `manual_note` (Markdown). See especially Boost gamma at
   zero, the meaning of matrixStats weights and the local day in pvlib.
 
@@ -42,7 +44,8 @@ but accepted the wrong hypergeometric result.
    missing use the snapshot, 2026-12-28T00:00:00Z. Exclude direct commits.
    This includes time closed before a reopening.
 2. **Repair.** `fixed_utc` is the merge time of `fix` or the commit's committer
-   time. A wider issue can stay open after the fix.
+   time. For the NumPy FFT case this dates the 2.1.2 backport. A wider
+   issue can stay open after the fix.
 3. **Releases.** For six cases we traced both ends. The median difference
    between `first_affected_date` and `first_repaired_date` is **1,913 days**.
    These are calendar days between stable releases under our rule. We date
