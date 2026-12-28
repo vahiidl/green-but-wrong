@@ -1,4 +1,4 @@
-"""Run with python -m unittest here. No library installation beyond NumPy."""
+"""Exercise the release adapters with pins/xarray-interp-new.txt."""
 import json
 import runpy
 import unittest
@@ -35,3 +35,14 @@ class Format(unittest.TestCase):
         self.assertEqual(test["array"](["1+2j"])[0], 1+2j)
         with self.assertRaises(ValueError):
             test["array"](["sum([1, 2])"])
+
+    def test_interpolation_method(self):
+        # One quarter of the way from 2 to 10.
+        interp = test["interp"]
+        self.assertEqual(interp([0, 4], [2, 10], [1], "nearest", True), 2)
+        self.assertEqual(interp([0, 4], [2, 10], [1], "linear", True), 4)
+
+    def test_missing_weighted_observation(self):
+        variance = test["variance"]
+        self.assertTrue(test["np"].isnan(variance([1, "nan", 3], [1, 1, 1], False)))
+        self.assertEqual(variance([1, "nan", 3], [1, 1, 1], True), 1)

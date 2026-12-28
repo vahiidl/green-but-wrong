@@ -145,3 +145,19 @@ A nonfinite disagreement still breaks the rule.
 | [`docs/`](../docs/) | This page, the rule reference and notes on every candidate |
 
 Each replay writes a short program in the project language to `logs/generated/`, and what it installed and compiled to `logs/setup/` and `logs/build-*`. Those three stay on your machine. The repository keeps the summary, the results of each rule and those of the old tests.
+
+## Would our tests notice a wrong verdict?
+
+On 28 December 2026 an AI reader chose [42 faults](faults.tsv) from the code
+without seeing the tests. We tried one at a time in separate copies of
+[61ef2e9](https://github.com/vahiidl/green-but-wrong/tree/61ef2e99dee4dcdd889e33d86de3e2608707745f).
+CI caught 17 and running the local tests too brought that to 26.
+One missed change let opposite infinities agree. Another counted a
+skipped check as a pass. With the new tests in CI all 42 were caught.
+This tells us about those faults alone.
+
+To repeat a row, replace `old` with `new` on the numbered line (read
+`\n` as a line break) and run the relevant [workflow steps](../.github/workflows/checks.yml).
+The last two columns locate the tests in each version. A dash means no
+test caught it. For row 20 use the workflow's guide-first order, since
+a random shuffle can leave both groups in place.

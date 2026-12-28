@@ -112,3 +112,15 @@ test "all filtered or all undefined is incomplete" {
         }
     }
 }
+
+test "documented NaN pairs alone can establish a match" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let source = "name: missing\nlanguage: python\nresult: float('nan')\nreference: float('nan')"
+        let allowed = check_rule(parse_rule("$source\nnonfinite pairs: nan")?, temp.path(), Options {})?
+        assert allowed.counts.comparable == 1 && allowed.outcome == "holds"
+        let other = check_rule(parse_rule("$source\nnonfinite pairs: infinity")?, temp.path(), Options {})?
+        assert other.counts.comparable == 0 && other.outcome == "incomplete"
+    }
+}

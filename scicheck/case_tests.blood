@@ -113,3 +113,9 @@ test "the default absolute allowance is zero in replay and check" {
     assert parse_case(rule)?.atol == 0.0
     assert parse_rule(rule)?.atol == 0.0
 }
+
+test "a replay case must supply a reference" {
+    let source = "name: t\nlanguage: python\nsizes: 1\nrun: old broken\nresult: 2"
+    assert (try parse_case(source)).is_err()
+    assert parse_case("$source\nreference: 1")?.reference == "1"
+}

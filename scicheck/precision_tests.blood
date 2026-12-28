@@ -139,3 +139,24 @@ test "NumPy scalars and zero dimensional arrays preserve lost units" {
         assert f.counts.broken == 4 && f.counts.both_finite == 4
     }
 }
+
+test "relative error for integers uses the reference in both directions" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        // The allowance is two. Using the result instead would accept 7 and reject 2.
+        let c = parse_rule("name: scale\nlanguage: python\nrtol: 0.5\none x: 2 | 7\nresult: {x}\nreference: 4")?
+        let f = check_rule(c, temp.path(), Options {})?
+        assert f.counts.broken == 1 && f.actual == "7"
+    }
+}
+
+test "opposite C++ infinities disagree even when matching infinities count" {
+    provide { std.sys.Host } {
+        let temp = std.r#test.TempDir.new()?
+        defer std.r#test.TempDir.close(move temp)?
+        let c = parse_rule("name: signs\nlanguage: cplusplus\nnonfinite pairs: infinity\nresult: INFINITY\nreference: -INFINITY")?
+        let f = check_rule(c, temp.path(), Options {})?
+        assert f.outcome == "broken" && f.counts.broken == 1 && f.counts.matching_infinity == 0
+    }
+}

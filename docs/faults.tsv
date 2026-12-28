@@ -1,0 +1,43 @@
+id	file	line	old	new	fault	prior_CI	prior_with_local	updated
+1	scicheck/numbers.blood	58	gap <=	gap <	Reject floating point differences exactly at the tolerance boundary	no	scicheck/precision_tests.blood:93, scicheck/local_tests.blood:117	scicheck/precision_tests.blood:93, scicheck/local_tests.blood:117
+2	scicheck/numbers.blood	57	abs(a - b)	a - b	Accept arbitrarily low floating point results	no	scicheck/local_tests.blood:133	scicheck/local_tests.blood:133
+3	scicheck/numbers.blood	61	* abs(b)	* abs(a)	Scale exact numeric tolerance by the observed value	no	-	scicheck/precision_tests.blood:143
+4	scicheck/numbers.blood	7	${c.atol}, ${c.rtol}	${c.rtol}, ${c.atol}	Exchange absolute and relative tolerances in Python	no	scicheck/local_tests.blood:144, scicheck/precision_tests.blood:93	scicheck/local_tests.blood:144, scicheck/precision_tests.blood:93, scicheck/precision_tests.blood:143
+5	scicheck/numbers.blood	55	a != a and b != b	a != a or b != b	Classify a lone NaN as a matching NaN pair	no	scicheck/counts.blood:65	scicheck/counts.blood:65
+6	scicheck/numbers.blood	102	x == y	std::abs(x) == std::abs(y)	Match C++ infinities of opposite signs	no	-	scicheck/precision_tests.blood:154
+7	scicheck/case.blood	194	return -1.0	return 1.0	Read negative infinity as positive infinity	no	scicheck/counts.blood:78, scicheck/facts.blood:49	scicheck/counts.blood:78, scicheck/facts.blood:49
+8	scicheck/case.blood	180	c.reference.is_empty()	c.result.is_empty()	Allow replay cases without a reference expression	no	-	scicheck/case_tests.blood:117
+9	scicheck/versions.blood	14	versions[1]	versions[0]	List the affected pin as the fixed release	yes	scicheck/versions.blood:100, scicheck/versions.blood:108, scicheck/versions.blood:92	scicheck/versions.blood:100, scicheck/versions.blood:108, scicheck/versions.blood:92
+10	scicheck/dataset.blood	84	versions[0].clone(), versions[1].clone()	versions[1].clone(), versions[0].clone()	Swap affected and repaired releases in CSV	yes	cmp cases.csv	cmp cases.csv
+11	scicheck/counts.blood	40	contains("nan")	contains("infinity")	Count matching NaNs under the infinity policy	no	-	scicheck/counts.blood:116
+12	scicheck/counts.blood	50	verdict == "differ" || verdict == "nonfinite"	verdict == "differ"	Ignore mismatched nonfinite results when counting failures	no	scicheck/counts.blood:65, scicheck/counts.blood:78, scicheck/main.blood:438	scicheck/counts.blood:65, scicheck/counts.blood:78, scicheck/precision_tests.blood:154, scicheck/main.blood:438
+13	scicheck/counts.blood	58	n.comparable < n.selected	n.comparable < n.grid	Report partial coverage for fully checked filtered grids	no	-	scicheck/rules_tests.blood:15
+14	scicheck/report.blood	22	return 2	return 1	Return the broken status for incomplete checks	no	scicheck/counts.blood:95	scicheck/counts.blood:95
+15	scicheck/local.blood	171	pair[1].clone()	pair[1].clone()\n                break	Stop counting grid results after the first failure	yes	scicheck/precision_tests.blood:15, scicheck/precision_tests.blood:133, scicheck/precision_tests.blood:3, scicheck/counts.blood:65, scicheck/local_tests.blood:144, scicheck/local_tests.blood:117, scicheck/rules_tests.blood:15	scicheck/precision_tests.blood:15, scicheck/precision_tests.blood:133, scicheck/precision_tests.blood:3, scicheck/counts.blood:65, scicheck/local_tests.blood:144, scicheck/local_tests.blood:117, scicheck/rules_tests.blood:15
+16	scicheck/dataset.blood	85	cells[4]	cells[3]	Copy the wrong value into the correct value column	yes	cmp cases.csv	cmp cases.csv
+17	scicheck/grid.blood	30	used.len() <	used.len() <=	Reject inputs with exactly the required number of distinct values	yes	scicheck/counts.blood:95, scicheck/case_tests.blood:20, scicheck/grid.blood:139, scicheck/rules_tests.blood:15	scicheck/counts.blood:95, scicheck/case_tests.blood:20, scicheck/grid.blood:139, scicheck/rules_tests.blood:15
+18	scicheck/main.blood	195	counts.broken > 0	counts.broken > 1	Require two failures to confirm an affected release	no	scicheck/main.blood:438	scicheck/main.blood:438
+19	scicheck/local.blood	184	f.counts.comparable == 0	f.counts.both_finite == 0	Mark grids with only documented nonfinite matches incomplete	no	-	scicheck/counts.blood:116
+20	judging/advice/advice.blood	117	k < 3	j < 3	Assign arms by shuffled position instead of source index	yes	judging/advice/tests.blood:36	judging/advice/tests.blood:36
+21	judging/advice/advice.blood	120	1+k%3	1+(k+1)%3	Rotate prediction ranks by one when building the blinded key	yes	judging/advice/tests.blood:36	judging/advice/tests.blood:36
+22	judging/advice/advice.blood	170	vote(b[j]	vote(a[j]	Use the first judge twice when joining votes	yes	judging/advice/tests.blood:3	judging/advice/tests.blood:3
+23	judging/advice/advice.blood	171	||	&&	Count an unsettled entry only when both judges are unsure	yes	judging/advice/tests.blood:3	judging/advice/tests.blood:3
+24	judging/advice/advice.blood	172	row[6]	row[4]	Count old release misses as repair rejections	yes	judging/advice/tests.blood:3, judging/advice/tests.blood:36	judging/advice/tests.blood:3, judging/advice/tests.blood:36
+25	judging/advice/advice.blood	177	any_hit = 1	any_hit += 1	Count every confirmed hit instead of one per task and arm	yes	judging/advice/tests.blood:3, judging/advice/tests.blood:36	judging/advice/tests.blood:3, judging/advice/tests.blood:36
+26	judging/advice/release.py	25	set(row) !=	not set(row) >=	Allow an extra quote field in advice entries	no	-	judging/advice/tests.blood:69
+27	judging/advice/release.py	28	len(reason) > 500	len(reason) >= 500	Reject reasons exactly 500 characters long	no	-	judging/advice/tests.blood:36
+28	check-case	26	Wrong values?	Wrong value	Reject valid plural wrong value headers	yes	check-case dask-lookup-partitions	scicheck/test_commands.py:40, check-case dask-lookup-partitions
+29	check-case	57	error|skipped|deselected	error|deselected	Allow skipped checks in an otherwise passing summary	no	-	scicheck/test_commands.py:43
+30	check-case	59	 && grep -Eq	 || grep -Eq	Accept a failed Python check without assertion evidence	no	-	scicheck/test_commands.py:47, scicheck/test_commands.py:50
+31	check-case	103	if reached repaired	if reached affected	Classify repair failures using the affected log	no	-	scicheck/test_commands.py:50
+32	check-case	119	-gt 0	-gt 1	Return success for a single reported problem	no	-	scicheck/test_commands.py:47, scicheck/test_commands.py:50, scicheck/test_commands.py:43
+33	check-installed.py	11	sklearn	scikit_learn	Misclassify installed scikit-learn as absent	no	-	scicheck/test_commands.py:53
+34	check-installed.py	38	not assertions or pending	not assertions	Pass a check that returned before reaching all assertions	yes	installed SciPy early return	installed SciPy early return
+35	check-installed.py	41	[-1]	[0]	Attribute assertion failures to the runner and classify them as blocked	yes	installed pandas 2.3.3, installed SciPy early return	installed pandas 2.3.3, installed SciPy early return
+36	check-installed.py	73	len(absent) == len(cases)	bool(absent)	Report a blocked run when only some packages are absent	yes	installed pandas 2.3.3	installed pandas 2.3.3
+37	judging/score.py	40	>=	>	Exclude tied outcomes from the permutation p value	yes	judging/test_score.py:45, judging/test_score.py:13, judging/test_score.py:23	judging/test_score.py:45, judging/test_score.py:13, judging/test_score.py:23
+38	judging/score.py	32	sum(sizes)	count	Normalize bootstrap gains by the original sample size	yes	judging/test_score.py:45, judging/test_score.py:13	judging/test_score.py:45, judging/test_score.py:13
+39	judging/quote/checks.py	98	all(ok)	any(ok)	Accept a predicted pair with only one correct endpoint	no	judging/quote/test_format.py:16	judging/quote/test_format.py:16
+40	judging/quote/checks.py	91	max(1, abs(b))	abs(b)	Remove the absolute tolerance floor near zero	no	-	judging/quote/test_format.py:16
+41	judging/expected-three/checks.py	82	method=method	method="linear"	Use linear interpolation for nearest neighbor predictions	no	-	judging/expected-three/test_format.py:39
+42	judging/expected-three/checks.py	90	skipna=skipna	skipna=True	Ignore explicit requests to propagate missing values	no	-	judging/expected-three/test_format.py:45

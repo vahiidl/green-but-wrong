@@ -44,7 +44,10 @@ test "two versions, hidden labels, duplicate inputs and a bad prediction" {
         let ok = r#"{"input":{"values":[0,1],"weights":[1,1],"q":1},"expected":1,"reason":"Maximum."}"#
         let wrong = ok.replace("\"expected\":1", "\"expected\":0")
         let old_answer = hit.replace("\"expected\":2", "\"expected\":0")
-        std.sys.write_text("$dir/quantile-plain.json", "[$ok,$wrong,$old_answer]")?
+        let reason = ""
+        for _ in 0..500 { reason.push("x") }
+        let longest = ok.replace("Maximum.", reason)
+        std.sys.write_text("$dir/quantile-plain.json", "[$longest,$wrong,$old_answer]")?
         std.sys.write_text("$dir/quantile-guide.json", "[$hit,$hit,$hit]")?
         blind(dir)?
         let packet = std.sys.Fs.read_text("$dir/packet.txt")?
@@ -73,7 +76,7 @@ test "incomplete, blank, ambiguous and executable replies stop the run" {
         let row = r#"{"input":{"values":[0,1],"weights":[1,1],"q":1},"expected":1,"reason":"Maximum."}"#
         let ok = "[$row,$row,$row]"
         std.sys.write_text("$dir/quantile-plain.json", ok)?
-        for bad in ["[$row,$row]", ok.replace("Maximum.", ""), ok.replace("\"q\":1", "\"q\":1,\"q\":0"),
+        for bad in [ok.replace("\"reason\"", "\"quote\":\"NONE\",\"reason\""), "[$row,$row]", ok.replace("Maximum.", ""), ok.replace("\"q\":1", "\"q\":1,\"q\":0"),
             ok.replace("\"q\":1", "\"q\":false"), "while True: pass", "open('key.tsv').read()", "import socket; socket.create_connection(('localhost',1))"] {
             std.sys.write_text("$dir/quantile-guide.json", bad)?
             let error = try {

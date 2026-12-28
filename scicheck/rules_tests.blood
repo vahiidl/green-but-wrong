@@ -33,6 +33,7 @@ test "the rule reference runs both examples and checks the C++ rule before and a
         assert good.outcome == "holds" && good.counts.grid == 64 && good.counts.selected == 32
         assert good.worked_examples.len() == 2
         assert good.counts.ran == 32 && good.counts.both_finite == 32
+        assert coverage(good.counts).starts_with("complete")
         std.sys.Fs.make_dir_all("$dir/include")?
         let path = "$dir/include/reading.hpp"
         std.sys.write_text(path, header)?
