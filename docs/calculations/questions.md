@@ -6,7 +6,7 @@ Treat decimals as exact unless a representation is specified. Give a scalar for 
 |---|---|
 | 01 | Arithmetic mean of [1,1,2] with frequency weights A [1,1,255] stored as unsigned bytes, B [127,0,1] as signed bytes. |
 | 02 | Sample variance in the final window. A [10⁷,1,2,1], width 3. B [10⁸,1,4,2,2], width 4. |
-| 03 | Bayesian ridge slope with intercept. For frequency counts w, subtract the frequency-weighted means from x and y and form sums X=Σwx², Y=Σwy², C=Σwxy and N=Σw. Set b=C/(X+λ/α), g=X/(X+λ/α). Each update replaces (λ,α) simultaneously by ((g+2h)/(b²+2h),(N−g)/(Y−2bC+b²X+2h)). Return b evaluated after all updates. A x=[−1,0,1], y=[−1,1,1], w=[1,2,1], λ=α=1, h=0, one update. B x=[0,1,2,4], y=[0,1,0,3], w=[1,1,1,2], λ=1, α=1/(Y/N+2⁻⁵²), h=10⁻⁶, two updates. |
+| 03 | Bayesian ridge slope with intercept. For frequency counts w, subtract the frequency-weighted means from x and y and form sums X=Σwx², Y=Σwy², C=Σwxy and N=Σw. Set b=C/(X+λ/α), g=X/(X+λ/α). Each update replaces (λ,α) simultaneously by ((g+2h)/(b²+2h),(N−g+2h)/(Y−2bC+b²X+2h)). Return b evaluated after all updates. A x=[−1,0,1], y=[−1,1,1], w=[1,2,1], λ=α=1, h=0, one update. B x=[0,1,2,4], y=[0,1,0,3], w=[1,1,1,2], λ=1, α=1/(Y/N+2⁻⁵²), h=10⁻⁶, two updates. |
 | 04 | Median absolute prediction error, all targets zero and all weights one. Use the midpoint convention. Predictions A [1,2], B [3,1,3,2]. |
 | 05 | Sample variance of the pooled unit-weight observations [1,2,1,4], processed as two batches split after observation A 2, B 1. |
 | 06 | Linear display stretch with output clipped to [0,1]. A pixel 0.75 with slope 2 and intercept 0. B pixels [0,0.5,1] with slope 2 and intercept −0.25, return a vector. |
@@ -21,7 +21,7 @@ Treat decimals as exact unless a representation is specified. Give a scalar for 
 | 15 | Ordinary kurtosis of the inverse Gaussian with mean μ and scale λ, cumulant generating function (λ/μ)(1−√(1−2μ²t/λ)). A (μ,λ)=(1,1), B (1,8). |
 | 16 | Unscaled median absolute deviation about the sample median, averaging the middle pair where applicable. A [1,3]. B [0,1] and the same observations shifted by +4, give both results. |
 | 17 | Inclusive cumulative product using a signed 64-bit integer accumulator. Factors convert by truncation towards zero. Give the vector. A [1.5,2.5] in blocks of one. B [1.5,2.5,2.5] in blocks of two with a shorter last block. |
-| 18 | Product IDs [0,1,2] have prices [2,5,11] cents. Map each order to prices and return only the total in cents. A [2,0], B [0,2,0]. Both data sources have two partitions. |
+| 18 | Product IDs [0,1,2] have prices [2,5,11] cents. Return each order’s price vector and total in cents. A [2,0], B [0,2,0]. Both data sources have two partitions. |
 | 19 | Quantile at probability 1 of a normal law conditioned on [0,1], using the infimum where the CDF reaches the requested probability. Standard deviation 0.01 and mean A 0.1, B 0.5. |
 | 20 | Three evenly spaced exponents including both endpoints. Find the middle value after exponentiation. A endpoints 0 and 1, base 4. B endpoints 0 and 2, base 9. |
 | 21 | Compute the slope of saturation vapour pressure in kPa per °C at A 68 °F, B 33 °F. The model at T °C is 0.6108 exp(17.27 T/(T+237.3)) kPa. |
