@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, windows-2025]
+        os: [macos-15, macos-15-intel, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -47,7 +47,9 @@ jobs:
               } finally { Pop-Location }
 
               $result = 'Review log'
-              if ($code) {
+              if ($status -ne 0 -and $log -match 'No solution found' -and $log -match 'has no wheels with a matching platform tag') {
+                $result = 'Cannot install (no wheel)'
+              } elseif ($code) {
                 if ($log -match '(?m)^Labels pass\r?$') {
                   if ($label -eq 'Labels' -and $status -eq 0) { $result = 'Pass' }
                   if ($label -eq 'Membership') {
