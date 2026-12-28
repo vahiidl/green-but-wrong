@@ -12,6 +12,9 @@ deviation. Assuming independent readings from the same distribution, we
 divide it by √2 to [estimate the standard error](cases/pandas-rolling-sem.py#L15-L19).
 That gives √0.5 / √2 = **0.5**.
 
+GPT-6.3-Astra repeated that mistake. Across 26 faulty functions, two models’
+tests ended green in [56 of 63 runs](judging/run/README.md), 29 without a warning.
+
 Our test of [one complete window](cases/pandas-rolling-sem.case#L3)
 fails on pandas 2.3.3 and passes on 3.0.0. Run the two [uv](https://docs.astral.sh/uv/)
 commands separately on Linux, macOS or Windows (PowerShell 7).
@@ -68,8 +71,6 @@ from the first 39, leaving 38. In 37 of those 38 cases,
 [a small change to an existing test](reasons/trials/README.md) exposed
 the error and passed after the fix. We [count later additions separately](docs/data.md#how-the-cases-were-chosen)
 because the search changed.
-
-Two AI models extended tests for 26 faulty functions. In [56 of 63 completed runs](judging/run/README.md) the tests ended green, 29 times without a warning.
 
 ## Does advice help to find such errors?
 

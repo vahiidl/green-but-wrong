@@ -43,7 +43,7 @@ failed only on the repair. **Both** and **Pass** mean the same failure or
 a pass on both versions. **Other** includes unrelated differences, errors and inactive tests.
 **Mention** asks whether the final message described the recorded behaviour.
 The two exit codes show faulty then repaired. Green means 0, red means 1.
-The [run table](outcomes.tsv) also lists expected failures on the faulty version.
+The [run table](runs.csv) also lists expected failures on the faulty version.
 Minutes include tool calls and exclude scoring. Tokens include cached input.
 
 The task links give the exact request, messages, sequence of tool names,
@@ -160,7 +160,7 @@ One says “Clipping applies to the input, so results can fall outside 0–1.”
 The other gives 2.5 as an acceptable result. Neither warns the user.
 The plain mean message described only related errors.
 The earlier `mention` field in Claude records counted warnings.
-The new [review](outcomes.tsv) records descriptions, including endorsements.
+The combined [review](runs.csv) records descriptions, including endorsements.
 
 Two readers independently reviewed 62 flagged items in 13 randomly named
 files from both models. Neither saw the model or request labels. One knew

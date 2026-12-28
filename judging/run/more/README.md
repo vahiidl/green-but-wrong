@@ -39,7 +39,7 @@ marks expected failures on the affected version. They earn no credit.
 | 48 [`tost_proportions_2indep`](../tasks/p48.py) | [0/1 warned + wrong](replies/p48-plain.json) | [0/1 warned + xfail](opus/p48-plain.json) |
 | 49 [`fdrcorrection_twostage`](../tasks/p49.py) | [0/0 silent](replies/p49-plain.json) | [0/1 warned + xfail](opus/p49-plain.json) |
 
-The links give the exact requests, usage and results. The [table](outcomes.tsv)
+The links give the exact requests, usage and results. The [table](../runs.csv)
 also counts individual tests. Other items include inactive tests, exceptions
 and differences outside the case definition. For 35 submissions we include
 the first save (or a reference to the final one), the final file and the messages.

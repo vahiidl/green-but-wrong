@@ -4,9 +4,10 @@ set -euo pipefail
 root=$(realpath "${1:?scratch directory}")
 mkdir "$root/lib"
 pins() {
-  if [[ ${1:-} == more ]]; then
+  if [[ ${1:-} == more || ${1:-} == all ]]; then
     awk '{print $2,$3; print $2,$4}' more/tasks.tsv | sort -u
-  else
+  fi
+  if [[ ${1:-} != more ]]; then
     for pin in pandas-{buggy,fixed} numpy-2.1.{2,3} astropy-7.0.{1,2}; do echo 3.12 "$pin"; done
     for pin in xarray-{buggy,fixed}; do echo 3.13 "$pin"; done
   fi
@@ -22,7 +23,7 @@ while read -r py pin; do
   [[ $runtime = */cpython-* ]]
   ln -s "$runtime" "$root/$pin/runtime"
   ln -s "$root/$pin/lib/python$py/site-packages" "$root/$pin/packages"
-done < <(pins "${2:-}")
+done < <(pins "${2:-}" | sort -u)
 # Only shared libraries enter the sandbox, not the host Python installation.
 for lib in ld-linux-x86-64.so.2 libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 libutil.so.1 libgcc_s.so.1 libstdc++.so.6 libz.so.1 libresolv.so.2; do
   cp -L "/usr/lib/$lib" "$root/lib/"
