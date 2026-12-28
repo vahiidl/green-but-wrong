@@ -34,7 +34,7 @@ We publish both answers, the share on which they agree, and every disagreement w
 check elsewhere in the suite that would have exposed the error.
 The labels below are our wording. The links give related work.
 
-Written after the first pass. The first answers stay unchanged in [the original files](first-pass/). They agreed on 32 of 39 main reasons (Cohen's kappa 0.76). The disagreements showed that the list mixed what a test does with why. The second pass therefore asks a factual question first and then groups the answers by mechanism. Both readers work separately again.
+Written after the first pass. The original answers of [reader A](first-pass/reader-a.md) and [reader B](first-pass/reader-b.md) stay unchanged. They agreed on 32 of 39 main reasons (Cohen's kappa 0.76). The disagreements showed that the list mixed what a test does with why. The second pass therefore asks a factual question first and then groups the answers by mechanism. Both readers work separately again.
 
 **1. What happens if the wrong result meets the old assertion?** Take the closest existing test of the function before the fix and link its assertion. One answer:
 

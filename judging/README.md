@@ -3,7 +3,8 @@
 Neither AI trial showed that advice helped. [Suggesting inputs](first-line/)
 tested whether a model could expose an error. [Judging warnings](RESULT.md)
 tested whether an explanation helped a model tell errors from false alarms.
-The readers who selected and checked the warnings were also AI agents.
+Two AI agents selected and checked the [warnings](warnings/README.md).
+See [reader 1](reader-1.md), [reader 2](reader-2.md) and the [explanations and sources](texts/sources.md).
 
 ## How should we judge an expected result?
 
