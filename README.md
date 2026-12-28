@@ -126,8 +126,9 @@ We included tentative recall, so the role of memory is uncertain.
 [Try your advice](judging/first-line/TRY.md) on the same 12 cases with at least
 24 model calls. The environments took about 2.4 GiB here.
 
-To judge predictions, we tried [asking for a manual quote](judging/quote/)
-and later [giving readers written rules](judging/promise/).
+We then asked for [predictions and reasons](judging/expected-three/),
+tried [manual quotes](judging/quote/) and [written rules](judging/promise/),
+and [simulated what gain a trial could detect](judging/power/).
 We haven't tested our [checklist](CHECKLIST.md) with people or shown it helps.
 [Find a guide for a gap in your tests](docs/testing-guides.md).
 

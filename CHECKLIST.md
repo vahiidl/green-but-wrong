@@ -5,8 +5,8 @@ does not fit. The answers below come from real cases, and **this checklist is
 [not shown to help](README.md#does-advice-help-to-find-such-errors)**.
 AI agents read selected checks. We have not tried this page with people.
 
-**Using a coding agent?** Copy the [short instructions](docs/test-instructions.md)
-into the appropriate file at the project root. Keep existing instructions.
+**Using a coding agent?** Try the [short instructions](docs/test-instructions.md)
+on one task first. If you keep them, add them to existing instructions at the project root.
 Use [`AGENTS.md` for Codex](https://developers.openai.com/codex/guides/agents-md/)
 or [`CLAUDE.md` for Claude Code](https://code.claude.com/docs/en/memory).
 
