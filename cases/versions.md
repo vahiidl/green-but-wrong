@@ -94,11 +94,12 @@ and make sure your list has plain pins for packages below.
 ## Python on macOS and Windows
 
 On 28 December 2026 we ran both `uv run` commands from each Python test,
-each in a fresh folder with only the test file. We used uv 0.13.12 and
-PowerShell 7 on GitHub’s runners ([Apple silicon and Windows](https://github.com/vahiidl/green-but-wrong/actions/runs/52197421575),
-[all three jobs](https://github.com/vahiidl/green-but-wrong/actions/runs/52200220985))
-and compared the logs with Linux x86-64. These are the versions in
-the headers, separate from the newest releases below.
+each in a fresh folder with only the test file. The
+[three desktop jobs](https://github.com/vahiidl/green-but-wrong/actions/runs/52209924025)
+used uv 0.13.12 and PowerShell 7. We compared them with
+[Linux x86-64](https://github.com/vahiidl/green-but-wrong/actions/runs/52209546427)
+at the same [commit](https://github.com/vahiidl/green-but-wrong/commit/c780c466bd43457498c1adac6cd30c924755a83e)
+(`c780c46`). These are the versions in the headers, separate from the newest releases below.
 
 **All 28 cases ran on Apple silicon and Windows x64. On the Intel Mac, 27 ran.**
 Every test that ran failed on the affected version and passed after the fix.
@@ -109,7 +110,7 @@ or [2026.9.2](https://pypi.org/project/rdkit/2026.9.2/#files).
 <details>
 <summary>Results by test on macOS 15 and Windows Server 2025</summary>
 
-**Same** means the same failing assertion and displayed value as Linux,
+**Same** means the same failing assertion and observed value as Linux,
 then a pass. **Different number** means the assertion still failed but
 the displayed number differed. A pass establishes agreement within the
 test’s tolerance. We did not compare every bit of passing results.
@@ -145,6 +146,13 @@ test’s tolerance. We did not compare every bit of passing results.
 | [statsmodels-equivalence](statsmodels-equivalence.py) | Same | Same | Same |
 | [statsmodels-fdr-order](statsmodels-fdr-order.py) | Same | Same | Same |
 
+Since the [earlier run](https://github.com/vahiidl/green-but-wrong/actions/runs/52200220985),
+Dask shows both products, `[1.5, 3.75]` against `[1, 2]`, where it showed
+only `3.75` against `2`. The printed allowances changed from 1e−12 to
+7.8e−13 for Bayesian ridge and to 5e−13 for the rolling standard error
+(also in the README example),
+and from 0.001 to 1e−8 bits for RDKit.
+
 The [README example](../README.md) also failed at 0.7071 and passed at
 0.5. In the [classroom demonstration](../docs/exercise.md#after-the-exercise--ten-minutes-with-a-projector)
 the labels passed twice and the bin code changed from 1 to 0.
@@ -159,7 +167,11 @@ their Linux runs too. Both remain outside the 49.
 | Affected calculation | Linux, Intel Mac and Windows | Apple silicon | Expected |
 |---|---:|---:|---:|
 | [pandas 2.3.3 rolling variance](2-pandas-rolling-variance.py) | 0.3294270831781129 | 0.33047904578658444 | 1/3 |
-| [SciPy 1.14.1 noncentral t probability](scipy-noncentral-t.py) | 5.469783222631199e−6 | 5.4697832222711895e−6 | ≈5.470301138229096e−6 |
+| [SciPy 1.14.1 noncentral t probability](scipy-noncentral-t.py) | 5.469783222631199e−6 | 5.4697832222711895e−6 | ≈5.470301138228316e−6 |
+
+The SciPy reference is `(erfc(2)/2)²`. The test prints 5.470301138228313e−6
+on both Macs and 5.470301138228315e−6 on Linux and Windows. That rounding
+difference is much smaller than the 5.5e−12 allowance.
 
 The Apple silicon builds combine a multiplication and an addition or
 subtraction into one instruction that rounds once. The Intel Mac builds
