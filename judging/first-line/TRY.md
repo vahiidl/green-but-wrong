@@ -102,6 +102,12 @@ Keep the order and leave an empty file empty.
 blood run -- score "$run"
 ```
 
+This rehearsal needs no expert. In the [draft trial](../advice/PLAN.md#use-the-experts-time)
+the expert reads only open reasons that could change the main verdict,
+in the order fixed by the seed, then a sample of agreements. Unread
+doubts stay open. Report doubtful repair rejections separately without
+expert review. The program does not schedule reviews.
+
 ## Read the table
 
 **Caught** counts replies with at least one confirmed prediction that

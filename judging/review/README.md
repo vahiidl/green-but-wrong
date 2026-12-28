@@ -37,16 +37,53 @@ rules](../promise/votes.txt), both judges left three of those 38 open
 and agreed on the other 35. There were no split votes on those 38.
 Without the rules, both left 20 of the same 38 open.
 
-At twelve cases per expert, three requests, two models, three repeats
-and three inputs give 648 predictions. At the earlier rate that means
-648 × 3/144 = 13.5 reasons to check for doubts or splits, on average.
-The original sample of up to twelve agreed decisions would bring that
-to 25.5, or 4¼ hours at ten minutes each.
+The [draft trial](../advice/PLAN.md#use-the-experts-time) gives the expert
+open reasons that could change the main verdict, in the order fixed by
+the seed. Then the expert checks a sample of agreements, one acceptance
+and one rejection of a possible catch per request where available.
+Both kinds passed on the repair. With at most six samples instead of
+twelve, there are fewer chances to catch a shared mistake. Stop when
+time runs out. Keep unread doubts open. Doubtful repair rejections
+stay separate and never need expert review.
 
-The [draft](../advice/PLAN.md) halves the sample to at most six, one
-acceptance and one rejection per request where possible. That leaves
-fewer chances to spot mistakes both judges made. With six sampled,
-allow 3¼ hours at ten minutes each, or nearly five hours at fifteen.
-These are assumptions from six familiar cases. No expert has timed
-the work. Time practice before setting quotas. Allow for breaks and
-reopened decisions. If any doubts go unread, keep them open.
+For twelve cases, plain and our advice give 36 predictions per case
+(two models, three repeats and three inputs per reply). At the earlier
+rate that gives 432 × 3/144 = **nine open reasons** on average before
+checking which could change the verdict. We allow for all nine plus
+six samples. Including the third request as before would give 13.5
+open reasons. With the original twelve samples that was 25.5 reasons
+or 4¼ hours at ten minutes each.
+
+**Chance of finishing in one / two sessions (%)**. Each four-hour
+session includes a 20-minute break. A reason must fit in one session.
+The last two columns show the former scope with the same six samples.
+
+| Minutes per reason | Places in one / two | Two requests | Twice the doubts | All three | All three, twice the doubts |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 22 / 44 | 94.74 / 100 | 44.71 / 98.86 | 72.45 / 99.98 | 17.58 / 82.78 |
+| 15 | 14 / 28 | 44.71 / 99.83 | 8.57 / 72.45 | 17.58 / 90.07 | 3.08 / 30.20 |
+| 20 | 11 / 22 | 17.58 / 94.74 | 3.08 / 44.71 | 8.57 / 72.45 | 3.08 / 17.58 |
+
+**Nobody has timed an expert.** Doubts clustered in two of six familiar
+cases. The [calculation](../promise/workload.blood) draws twelve whole
+cases independently with replacement, giving each the same chance.
+The six counts were 0, 0, 0, 2, 1 and 0 per 24 predictions. For each of
+the 6¹² draws we scale the total to 36 or 54 predictions per case,
+double it in the pessimistic columns, round up once and add six samples.
+Run `blood run -- workload` in `judging/promise` for the exact counts.
+Even 100% applies only to this model. Time practice and allow for
+reopened decisions.
+
+### What the two judges read
+
+For 24 cases with all replies runnable, each judge reads 432 replies
+of three predictions, or **1,296 predictions each**. Both the organiser
+and the AI already voted on every prediction before we counted false
+alarms separately. At the [rehearsal’s](../first-line/TRY.md) illustrative
+two minutes per vote that would be 43 hours 12 minutes each.
+
+After votes lock, the organiser also checks differences. The earlier
+144 predictions gave 38 possible catches and one repair rejection.
+At those rates the organiser would check 342 possible catches as before
+and nine repair rejections, or **351 differences** in total. The extra
+checks have no measured time. They require no new votes.

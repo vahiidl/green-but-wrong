@@ -1,0 +1,98 @@
+/// Resample complete cases, keeping all the open reasons in a case together.
+namespace score
+
+struct Work {
+    candidates: u64 = 0, rejections: u64 = 0
+    open: Vec<u64>
+}
+
+fn workload_data(runs: str, votes: str) -> Work fails { Invalid } {
+    // Reuse the archived scorer's checks on case names, IDs, order and votes.
+    score(runs, votes)?
+    let a = runs.trim().lines()
+    let b = votes.trim().lines()
+    let work = Work { open: [] }
+    for i in 0..6 {
+        let n: u64 = 0
+        for j in 0..24 {
+            let run = a[29*i+1+j].split(" ")
+            let row = b[24*i+j].split(" ")
+            if run[3].starts_with("miss=") {
+                work.rejections += 1
+            } else if run[2].starts_with("miss=") {
+                work.candidates += 1
+                if row[4] == "U" || row[4] != row[5] { n += 1 }
+            }
+        }
+        work.open.push(n)
+    }
+    work
+}
+
+// ways[k] counts ordered draws with k open reasons at the original volume.
+fn draws(open: Vec<u64>, cases: u64) -> Vec<u64> {
+    let ways: Vec<u64> = [1]
+    let largest: u64 = 0
+    for n in open { if n > largest { largest = n } }
+    for _ in 0..cases {
+        let next: Vec<u64> = []
+        for _ in 0..ways.len()+largest { next.push(0) }
+        for k in 0..ways.len() {
+            for n in open { next[k+n] += ways[k] }
+        }
+        ways = move next
+    }
+    ways
+}
+
+fn fits(ways: Vec<u64>, predictions: u64, factor: u64, minutes: u64, sessions: u64) -> u64 {
+    let capacity = sessions*(220/minutes)
+    let count: u64 = 0
+    for k in 0..ways.len() {
+        // Scale the total from 24 predictions per case, rounding up once.
+        if 6 + (k*predictions*factor+23)/24 <= capacity { count += ways[k] }
+    }
+    count
+}
+
+fn workload(work: Work) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let ways = draws(work.open, 12)
+    let total: u64 = 0
+    for n in ways { total += n }
+    std.sys.Stdio.write_out("Possible catches: ${work.candidates} of 144. Repair rejections: ${work.rejections}.\nOrdered draws: $total\n")?
+    for volume in [36u64,54] {
+        for factor in [1u64,2] {
+            for minutes in [10u64,15,20] {
+                for sessions in [1u64,2] {
+                    let n = fits(ways,volume,factor,minutes,sessions)
+                    std.sys.Stdio.write_out("predictions=$volume factor=$factor minutes=$minutes sessions=$sessions fit=$n percent=${100.0*n.to_f64()/total.to_f64()}\n")?
+                }
+            }
+        }
+    }
+}
+
+test "case draws keep clusters and indivisible reasons together" {
+    // Two draws of 0 or 2 give 0, 2, 2, 4. With six samples and
+    // 36 predictions per case that is 6, 9, 9, 12 reasons.
+    let ways = draws([0,2],2)
+    assert ways.len() == 5 && ways[0] == 1 && ways[2] == 2 && ways[4] == 1
+    assert fits(ways,36,1,20,1) == 3 && fits(ways,36,2,20,1) == 1
+    assert fits(ways,36,2,20,2) == 4 && fits(ways,54,1,15,1) == 3
+    // Two sessions at 15 minutes per reason hold 28, not 29.
+    assert fits(draws([15],1),36,1,15,2) == 0
+}
+
+test "only disagreements or open votes on possible catches need review" {
+    provide { std.sys.Host } {
+        let runs = std.sys.Fs.read_text("../quote/results.txt")?
+        let votes = std.sys.Fs.read_text("votes.txt")?
+        let w = workload_data(runs,votes)?
+        assert w.candidates == 38 && w.rejections == 1
+        assert w.open[0]+w.open[1]+w.open[2]+w.open[5] == 0 && w.open[3] == 2 && w.open[4] == 1
+        let all = draws(w.open,12)
+        assert fits(all,36,1,15,1) == 973144064 && fits(all,36,2,15,2) == 1577164800
+        let changed = votes.replace("limits 11 U U F F","limits 11 U U D F")
+        assert workload_data(runs,changed)?.open[5] == 1
+    }
+}

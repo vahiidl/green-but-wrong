@@ -128,10 +128,15 @@ fn score(runs: str, votes: str) -> str fails { Invalid } {
     std.text.join(report, "\n")
 }
 
-pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
     let runs = std.sys.Fs.read_text("../quote/results.txt")?
     let votes = std.sys.Fs.read_text("votes.txt")?
-    std.sys.Stdio.write_out("${score(runs, votes)?}\n")?
+    let args = std.os.args()
+    if args.is_empty() {
+        std.sys.Stdio.write_out("${score(runs, votes)?}\n")?
+    } else if args.len() == 1 && args[0] == "workload" {
+        workload(workload_data(runs, votes)?)?
+    } else { fail Invalid { message: "use blood run or blood run -- workload" } }
 }
 
 test "all three limits are required" {

@@ -11,6 +11,9 @@ If tied, use the one with fewer confirmed wrong rejections. If still
 tied, use ours. Plain stays the comparison even if it did best.
 If the [model comparison](../advice/PLAN.md) showed no gain or left
 the verdict open, say so and run the pilot with the same choice.
+Experts review only reasons that can change the model verdict, then
+a sample of agreements. Keep doubtful repair rejections separate.
+They need no expert review and never break a tie.
 
 ## Run the session
 
