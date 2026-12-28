@@ -1,14 +1,18 @@
 # Can we score an expected answer?
 
-**The procedure failed our [limits](PLAN.md).** We asked for one input,
-an expected number or matrix and a reason. We could run most answers,
-but the readers ended up judging input format as well as mathematics.
+We tried 12 answers per error, with one input per answer. **Three of
+four errors went undetected.** Six answers caught the SciPy error.
 
-We tried 12 answers per error. **AB** means the expectation rejected the
+We asked for an expected number or matrix and a reason. The procedure
+failed our [limits](PLAN.md). Three xclim answers could not run, and
+the readers disagreed too often on xclim and xarray. They ended up
+judging input format as well as mathematics.
+
+Read the **Both** column for catches. **AB** means the expectation rejected the
 affected result and accepted the repair for that error. **C** means both
 independent AI readers accepted the reasoning and input without seeing
-the model, prompt or runs. Only **both** counts. Agreement includes two
-no votes. The last two columns overlap the first four.
+the model, prompt or runs. Agreement includes two no votes.
+The last two columns overlap the first four.
 
 | Repair | AB only | C only | Both | Neither | Agreed | Could not run |
 |---|---:|---:|---:|---:|---:|---:|

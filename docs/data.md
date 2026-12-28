@@ -5,6 +5,11 @@ testable claim. Use `name` (the file stem) as the key. Several claims can
 share a `fix`. We [chose known errors](../README.md#what-this-does-not-show),
 so counts here cannot tell you how common errors are.
 
+For six cases we could date both the first affected stable release and
+the first repaired one. The median gap was **1,913 days**, just over five
+years. [Release dates](#three-different-clocks) tell us neither when the
+error entered the code nor how long an issue stayed open.
+
 Read UTF-8 and keep all fields as text. Empty means unavailable.
 In Python use `list(csv.DictReader(open("cases.csv", encoding="utf-8", newline="")))`
 after `import csv`. In R use
@@ -60,12 +65,10 @@ Read the groups separately when comparing [old checks](../reasons/RESULT.md).
 2. **Repair.** `fixed_utc` is the merge time of `fix` or the commit's committer
    time. For the NumPy FFT case this dates the 2.1.2 backport. A wider
    issue can stay open after the fix.
-3. **Releases.** For six cases we traced both ends. The median difference
-   between `first_affected_date` and `first_repaired_date` is **1,913 days**.
-   These are calendar days between stable releases under our rule. We date
+3. **Releases.** Subtract `first_affected_date` from `first_repaired_date`
+   in calendar days for rows with both dates, then take the median. We date
    the underlying error even if the spelling in the test came later, as
-   with `A/fs` in MDAnalysis. The dates
-   cannot date the original code change or establish every intervening version.
+   with `A/fs` in MDAnalysis. This does not establish which intervening versions failed.
    We used first PyPI uploads for [pandas](candidates/python-b.md#how-long-pandas-gave-the-wrong-rolling-standard-error),
    [MDAnalysis](candidates/new-cases.md#mdanalysis-speed),
    [Scanpy](candidates/new-cases.md#scanpy-2589) and

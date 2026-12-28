@@ -1,8 +1,12 @@
 # Which testing guide covers this kind of miss?
 
-Start with what let the wrong number through. Each row links to the
-exact page we read. The columns follow the [four ways a check missed
-an error](../README.md#why-did-the-old-tests-let-it-through) in our 49 cases.
+Two AI readers compared one page from each of **11 outside guides**,
+including rseng-testing. None of those pages compared error detection
+or test quality with and without the advice. Our own checklist is the
+twelfth row. Its one measured comparison covers input range alone.
+
+Each row links to the page we read. Pick the column that matches
+[how the old check missed the error](../README.md#why-did-the-old-tests-let-it-through).
 
 - **Input** · The check never tried an input that goes wrong. Try a new condition.
 - **Expected** · The test accepted the wrong number. Check its reference or tolerance.
@@ -31,9 +35,8 @@ that it works better.
 | [pandas AGENTS.md](https://github.com/pandas-dev/pandas/blob/e398c4f39b69f77267604d3497d8a5d25175c459/AGENTS.md) · agents. Points to a separate guide for test standards, which we did not read. | Not found | Not found | Not found | Not found | No |
 | [Our checklist](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md) · people | Says it [“Try zero”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L13) | Says it [“Can you get the expected number by hand?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L27) | Says it [“Does it compare the number you use?”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L52) | Says it · In the pytest report, [“Look for each of your tests”](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L65-L68) | [Range only](https://github.com/vahiidl/green-but-wrong/blob/0007548bd9620e8829cff51ba8f83494025264b1/CHECKLIST.md?plain=1#L92) |
 
-**Measured effect** asks whether the page itself compares error detection
-or test quality with and without the advice. A demonstration alone does
-not count. Our [range comparison](../bench/RESULT.md) found a rolling
+For **measured effect**, a demonstration alone does not count.
+Our [range comparison](../bench/RESULT.md) found a rolling
 variance error in 19 of 20 runs with wide inputs and none with narrow
 ones. That tests range choice alone. Two small AI trials did not establish a
 benefit from adding [an input question and hints](../judging/first-line/README.md)

@@ -1,9 +1,15 @@
 # Does it help judges to know what the function must do?
 
-**Keep the written promises for further testing.** With them, 17 of 144
-predictions got at least one unsettled vote. Without them, 46 did.
-Three of six cases cleared our [threshold](PLAN.md)
-of at least three fewer open predictions each.
+Two pairs of AI readers judged the same predictions for six functions.
+The pair given a description of what each function must do left **fewer
+predictions open in three cases, more in one** (weighted mean) and the
+same number in two. One unsettled vote was enough to leave a prediction
+open. That happened 17 times in 144 with the descriptions and 46 times
+without them.
+
+AI agents wrote these [promises](promises.md) before the new votes.
+All three decreases met our [threshold](PLAN.md) of at least three fewer
+open predictions per case. We kept the promises for further testing.
 
 The largest change came from [masked pixels](../quote/answers/limits.json#L2-L5).
 Hide −100 and 200 and the visible values are −5, 10 and 25. Are the

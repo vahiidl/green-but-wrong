@@ -1,24 +1,42 @@
 # Did the old documentation specify the result we disputed?
 
+This table compares [49 cases](../cases/README.md) with the documentation
+available at the time. AI agents checked each project's sources and any
+discussion they could find. The third column records objections alongside
+our reading. **Conflict** and **Conflicting table** flag contradictions.
+**Old value** marks an example that prints the wrong answer.
+
+For instance, the [pandas manual](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/core/window/rolling.py#L2461-L2494)
+gave 0.707107 as the rolling standard error for 0 and 1. That is the
+sample standard deviation. For independent readings from the same
+distribution, [dividing by √2](../cases/pandas-rolling-sem.py#L15-L19) gives 0.5.
+
+Some objections turn on an assumption the manual leaves open. Look for
+`weightedVar` in matrixStats (do weights count observations?) or
+[pvlib sunrise](candidates/new-cases.md#pvlib-sunrise) (local day or UTC?).
+The last column shows our corrections. “None” means we made no change.
+
+## How we checked
+
 The [original check](https://github.com/vahiidl/green-but-wrong/tree/d7deb90) covered 50 examples. We
 [withdrew RidgeCV](candidates/after-v1.md#ridgecv-correction) because its
 [manual](https://github.com/scikit-learn/scikit-learn/blob/1.5.2/sklearn/linear_model/_ridge.py#L2577-L2602)
 specified standardized predictions.
 
-On 28 December 2026 AI agents checked the [49 remaining cases](../cases/README.md)
-against the projects’ own sources, first 12 cases and then 37. No old test
-changed category.
+On 28 December 2026 the agents checked the remaining cases in two groups
+of 12 and 37. No old test changed category. For the 37, two readers each
+took 21 cases. Neither knew which five they shared, one per language.
+They agreed on all five questions for three cases. For Boost gamma and
+R frequency variance, they differed only on whether we fairly described
+the project's position. We added context. On all five cases they agreed
+on the rule, the independent calculation, the old test and whether the
+author of the fix would likely agree. That last answer is an inference.
+We asked no authors.
 
-For the 37, two readers each took 21 cases. Neither knew which five
-they shared, one per language. They agreed on all five questions for
-three cases. For Boost gamma and R frequency variance, they differed only
-on whether we fairly described the project's position. We added context.
-On all five cases they agreed on the rule, the independent calculation,
-the old test and whether the author of the fix would likely agree.
-That last answer is an inference. We asked no authors.
-
-Each case links to the old manual, docstring or source comment. “None” means
-we made no correction. A rule can depend on an assumption the manual leaves open.
+Each case links to the old manual, docstring or source comment. For
+two matrixStats cases we found only the commits, [one for subsetting](https://github.com/HenrikBengtsson/matrixStats/commit/b72d43881db55ef9b47ee40e223f445169ed577d)
+and [one for addition](https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d),
+with no separate reports.
 
 | Case and old documentation | Function | What the old text says and how we read it | Correction on 28 December 2026 |
 |---|---|---|---|
@@ -72,9 +90,7 @@ we made no correction. A rule can depend on an assumption the manual leaves open
 | [statsmodels-equivalence](https://github.com/statsmodels/statsmodels/blob/v0.13.5/statsmodels/stats/proportion.py#L1787-L1797) | `tost_proportions_2indep` | Explicit maximum of the two one-sided p-values. | None. |
 | [statsmodels-fdr-order](https://github.com/statsmodels/statsmodels/blob/v0.13.5/statsmodels/stats/multitest.py#L359-L395) | `fdrcorrection_twostage` | Adjusted values per hypothesis. The [wrapper](https://github.com/statsmodels/statsmodels/blob/v0.13.5/statsmodels/stats/multitest.py#L89-L92) promises original order. We test the direct call. | Separated the wrapper promise from the direct call. |
 
-A published example can share a calculation error. pandas printed the sample
-deviation for two readings as their standard error. The [calculation](../cases/pandas-rolling-sem.py#L15-L19)
-shows why the latter is smaller. Boost’s two formulas contradict the definition
+Boost’s two formulas contradict the definition
 of excess kurtosis. Its [fourth moment](../cases/boost-math-inverse-gaussian.cpp#L15-L21)
 gives 18, and 18 − 3 gives the documented excess of 15. MDAnalysis published
 a reversed [conversion factor](https://github.com/MDAnalysis/mdanalysis/blob/release-2.9.0/package/MDAnalysis/units.py#L55-L68).

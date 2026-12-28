@@ -2,7 +2,8 @@
 
 Green but Wrong collects 49 errors in scientific software. Each case shows
 how an earlier test missed the error and gives you a test you can run
-before and after the fix.
+before and after the fix. [All 49 cases](cases.csv) cover 47 fixes in 22 projects
+using Python, C++, Julia, R and Fortran.
 
 For a rolling window containing 0 and 1, pandas 2.3.3 reported **0.7071**
 as the standard error of the mean. Its [own test](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/tests/window/test_rolling.py#L1168-L1175)
@@ -30,8 +31,8 @@ try the [exercise on writing an assertion](docs/exercise.md).
 ## Find a case
 
 [Browse by calculation or search for a function](cases/README.md).
-The first column links to the runnable test. All 49 cases cover 47 fixes in 22 projects.
-One Boost.Math fix covers three cases. You can [load the CSV](docs/data.md)
+The first column links to the runnable test. One Boost.Math fix covers three cases.
+You can [load the CSV](docs/data.md)
 or [replay the collection](docs/checker.md) on Linux.
 
 On 27 December 2026, the latest Boost and Fortran stdlib releases still gave

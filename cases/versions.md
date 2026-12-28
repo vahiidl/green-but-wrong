@@ -2,19 +2,29 @@
 
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
 
-[macOS and Windows](#python-on-macos-and-windows) · [Other languages on Linux](#other-languages-on-linux) · [Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
+Choose your library above and look for your **exact version**. **Wrong**
+means we saw the error on that input. **Repaired** means the test passed
+on the listed inputs. We cannot tell from these checks what happens on
+an unlisted version, even between two entries. A fix in the source may
+still be missing from a release.
 
-**Using pandas 2.3.3?** We saw the wrong rolling standard error on 0 and 1.
-The same example passed on 3.0.0. Run the [pandas tests](#pandas) from the
-repository root in your own environment.
+**All 49 tests failed before the fix and passed afterwards** on the
+versions in their headers. The Linux logs cover [28 Python tests](https://github.com/vahiidl/green-but-wrong/actions/runs/52209546427)
+and [21 tests in other languages](https://github.com/vahiidl/green-but-wrong/actions/runs/52211905583).
+See [macOS and Windows results](#python-on-macos-and-windows) or
+[how the other languages ran on Linux](#other-languages-on-linux).
 
-**Using Boost 1.93.0?** [Inverse Gaussian kurtosis](boost-math-inverse-gaussian.cpp)
-still gave 12 instead of 18. [Run it in an empty folder](releases.md#boostmath-1930).
+On the [newest releases we checked on 27 December 2026](#release-checks-on-27-december-2026),
+42 passed, [six still failed](releases.md) and one did not compile.
+Boost 1.93.0, for example, still gave 12 instead of 18 for
+[inverse Gaussian kurtosis](boost-math-inverse-gaussian.cpp).
+[Try it in an empty folder](releases.md#boostmath-1930).
 
-Compare your **exact version** on each row. **Wrong** means we saw the
-error on that input. **Repaired** means the test passed on the listed inputs.
-Any other version is **not tested by us in this comparison**, even between listed versions.
-A commit alone tells us nothing about a release number.
+<details>
+<summary>What a passing test tells you about your own data</summary>
+
+We cover [a small set of examples](README.md). An unlisted package may
+still have errors. Check your own inputs before drawing conclusions.
 
 For example, pandas 3.0.0 passed the rolling variance test after one large
 reading left the window but [can still fail after several](https://github.com/pandas-dev/pandas/issues/72910).
@@ -22,9 +32,7 @@ The [test](2-pandas-rolling-variance.py#L12-L26) allows 0.1% for four windows.
 The [wider rule](2-pandas-rolling-variance.case#L19-L20) allows 1% because
 [random inputs](../random/RESULT.md#tolerances-that-changed) gave errors up to 0.4%.
 
-We cover [a small set of examples](README.md). An unlisted package may
-still have errors. A match tells you which test to try on your machine.
-Check your own inputs before drawing conclusions about your data.
+</details>
 
 ## Tools for the standalone tests
 
@@ -40,6 +48,9 @@ Where a command uses `git clone --revision`, use git 2.49 or newer.
 | Fortran | Linux with gfortran, gcc, CMake, Make, uv, curl and GNU tar. |
 
 ## Try it in your Python environment
+
+The [pandas tests](#pandas) include the rolling standard error on 0 and 1.
+That check failed on 2.3.3 and passed on 3.0.0.
 
 Activate the environment you use for your work. From the folder containing
 [`README.md`](../README.md) and `cases/` in a clone or unpacked archive,
@@ -190,6 +201,9 @@ their Linux runs too. Both remain outside the 49.
 
 ### Why two numbers changed on Apple silicon
 
+<details>
+<summary>Rounding changed the values for pandas and SciPy. Both tests still caught the errors.</summary>
+
 | Affected calculation | Linux, Intel Mac and Windows | Apple silicon | Expected |
 |---|---:|---:|---:|
 | [pandas 2.3.3 rolling variance](2-pandas-rolling-variance.py) | 0.3294270831781129 | 0.33047904578658444 | 1/3 |
@@ -212,6 +226,8 @@ wheels and reproduced both pairs of values on Linux.
   Compiling that file with Clang 23 on x86-64 at `-O3 -march=native`
   and switching `-ffp-contract=off` to `on` reproduced the change in
   `cdftnc_which1(-1, 1, 4)`. Both values miss the same tail probability.
+
+</details>
 
 ## Release checks on 27 December 2026
 

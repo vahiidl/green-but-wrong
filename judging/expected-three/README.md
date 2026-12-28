@@ -1,8 +1,19 @@
 # Can three inputs find what one misses?
 
-We requested three different tests per answer. A hit must reject the old
-result, accept the repair and satisfy both blind readers. We [fixed the rules](PLAN.md)
-before collection. This cannot tell us whether advice helps.
+With three inputs per answer, **two of the four errors we tried before
+still went undetected** (SunPy and xarray variance). The two AI readers
+disagreed on five xclim answers and four xarray variance answers.
+We [set the limit](PLAN.md) at two per case before collecting answers.
+
+On two new cases, **7 of 12** answers caught the Astropy error and **3 of
+12** caught the xarray interpolation error. Our format may have helped.
+It mentioned units and datetime types. Every Astropy hit used units with
+a specified axis. Every interpolation hit mixed time resolutions.
+
+For each function an AI agent [listed the documented options](PLAN.md#before-each-set-of-answers).
+We gave writers the [lists](lists/) unchanged, omissions included.
+A hit had to reject the old result, accept the repair and satisfy both
+readers, who could not see the runs. This cannot tell us whether advice helps.
 
 **First** and **any** count answers out of 12. **Agree** counts identical votes
 among runnable inputs. **Open** counts inputs with an *unsettled* vote.
@@ -18,9 +29,7 @@ unusable input respectively. Either count above two fails that group.
 | [Astropy](https://github.com/astropy/astropy/pull/20913) | 1 | 7 | 33/33 | 0 | 0 | 1 |
 | [xarray interpolation](https://github.com/pydata/xarray/pull/11947) | 2 | 3 | 36/36 | 7 | 0 | 0 |
 
-Neither neutral list named the relevant combination. The shared format
-mentioned physical units and datetime types. Every Astropy hit used units
-with a specified axis. Every interpolation hit mixed time resolutions.
+Neither list named the relevant combination.
 Both readers left seven nearest-neighbour ties unsettled.
 
 ## Development errors
@@ -43,7 +52,7 @@ fractional arguments by convention despite the integer wording.
 
 ## Check the records
 
-Run `blood run` here with Blood 0.0.23 and uv. See [lists](lists/), [answers](answers/),
+Run `blood run` here with Blood 0.0.23 and uv. See [answers](answers/),
 [votes and disagreements](votes/), [results](results.txt) and
 [elapsed seconds and recognition replies](timing.csv).
 IDs end with the input position. Rows marked `recorded` reuse measured
