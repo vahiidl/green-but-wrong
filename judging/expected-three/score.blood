@@ -29,7 +29,7 @@ fn score(name: str, pair: Runs, votes: str) -> str fails { Invalid } {
     let v = votes.trim().lines()
     if a.len() != 37 || b.len() != 37 || v.len() != 36 ||
         !a[0].starts_with("control miss ") || !b[0].starts_with("control match ") {
-        fail Invalid { message: "$name: control or count" }
+        fail Invalid { message: "$name: check both controls and the 36 rows in votes/$name.txt" }
     }
     let n = Tally {}
     let lines: Vec<str> = ["$name id old repaired reader1 reader2 hit"]
@@ -76,7 +76,18 @@ fn score(name: str, pair: Runs, votes: str) -> str fails { Invalid } {
     lines.push("$name first=${n.first} any=${n.any_hit} AB=${n.pairs} agreed=${n.agree}/${n.valid} unsettled=${n.open} unusable_answers=${n.invalid_answers} split_answers=${n.split_answers} within_limits=$within")
     std.text.join(lines, "\n")
 }
-pub fn main() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+pub fn main() -> u8 needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } {
+    try {
+        evaluate()?
+        0
+    } catch {
+        Invalid { message } => { std.sys.Stdio.eprintln(message); 2 },
+        std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("${kind.message()}: $path"); 2 },
+        std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid text, use UTF-8"); 2 },
+    }
+}
+
+fn evaluate() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
     let names = ["sunpy", "xclim", "xarray", "scipy", "astropy", "xarray-interp"]
     let cmds: Vec<std.sys.Command> = []
     for name in names {

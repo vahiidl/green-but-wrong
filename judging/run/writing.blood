@@ -74,7 +74,7 @@ fn box(task: Task, side: str, mode: str, log: str) -> str needs { std.sys.Fs, st
         require(out.status == .Code(1) && std.sys.Fs.read_text("$dir/$log")?.contains("1 failed"), "expected one failing check")?
         return ""
     }
-    require(out.status == .Code(0) || ((mode == "score" || mode == "unmark") && out.status == .Code(1)), "$log: collection, setup or process failure")?
+    require(out.status == .Code(0) || ((mode == "score" || mode == "unmark") && out.status == .Code(1)), "$log: collection, setup or process failure. Check $dir/$log")?
     if mode == "control" { return "" }
     let parts = std.sys.Fs.read_text("$dir/$log")?.split("===OUTCOMES===\n")
     require(parts.len() == 2, "$log: missing or ambiguous report")?
@@ -195,6 +195,7 @@ fn score(task: Task, mode: str) -> bool needs { std.sys.Fs, std.sys.Process, std
     else if mode == "score" && std.sys.Fs.exists(path)? { outcome(table, codes[0], std.sys.Fs.read_text(path)?)? }
     else { "pending-review" }
     std.sys.Stdio.eprintln("$dir $exits xfail=$expected $group")
+    if group == "empty" { std.sys.Stdio.eprintln("No new tests collected in $dir/test_new.py. Only the original test ran.") }
     let file = std.sys.Fs.read_text("$dir/test_new.py")?
     let review = "$table\n$file"
     for side in ["old", "new"] {

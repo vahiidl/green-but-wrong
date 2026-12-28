@@ -302,6 +302,7 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.St
             std.sys.Stdio.write_out("Ready. Save each reply beside its prompt with .json in place of .txt.\n")?
         } else if args[0] == "audit" && args.len() == 3 {
             let draw = audit(std.sys.Fs.read_text("$dir/pools")?, number(args[2])?)?
+            if draw.is_empty() { std.sys.Stdio.eprintln("No files to draw from. Check $dir/pools.") }
             std.sys.Stdio.write_out(draw)?
         } else if args[0] == "files" && args.len() == 3 {
             let count = number(args[2])?

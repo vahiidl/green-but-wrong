@@ -36,7 +36,7 @@ fn score(name: str, runs: Pair, votes: str) -> str fails { Invalid } {
     if a.len() != 26 || b.len() != 26 || v.len() != 24 ||
         !a[0].starts_with("error miss ") || !b[0].starts_with("error match ") ||
         !a[1].starts_with("ordinary match ") || !b[1].starts_with("ordinary match ") {
-        fail Invalid { message: "$name: control or count" }
+        fail Invalid { message: "$name: check both controls and the 24 rows in votes/$name.txt" }
     }
     let lines: Vec<str> = ["$name id old repaired reader1 reader2 quote hit"]
     let totals = [Count {}, Count {}, Count {}, Count {}]
@@ -114,7 +114,18 @@ fn score(name: str, runs: Pair, votes: str) -> str fails { Invalid } {
     std.text.join(lines, "\n")
 }
 
-pub fn main() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+pub fn main() -> u8 needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } {
+    try {
+        evaluate()?
+        0
+    } catch {
+        Invalid { message } => { std.sys.Stdio.eprintln(message); 2 },
+        std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("${kind.message()}: $path"); 2 },
+        std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid text, use UTF-8"); 2 },
+    }
+}
+
+fn evaluate() needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
     let names = ["variance", "median", "mean", "quantile", "clip", "limits"]
     let pins = ["pandas-buggy", "pandas-fixed", "pandas-buggy", "pandas-fixed",
         "xarray-buggy", "xarray-fixed", "numpy-2.1.2", "numpy-2.1.3",

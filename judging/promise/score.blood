@@ -37,7 +37,7 @@ fn score(runs: str, votes: str) -> str fails { Invalid } {
     let b = votes.trim().lines()
     let names = ["variance", "median", "mean", "quantile", "clip", "limits"]
     let labels = ["earlier", "without", "with"]
-    if a.len() != 174 || b.len() != 144 { fail Invalid { message: "Wrong number of rows" } }
+    if a.len() != 174 || b.len() != 144 { fail Invalid { message: "Expected 174 rows in ../quote/results.txt and 144 in votes.txt" } }
     let totals = [Count {}, Count {}, Count {}]
     let clear: u64 = 0
     let report: Vec<str> = []
@@ -128,7 +128,18 @@ fn score(runs: str, votes: str) -> str fails { Invalid } {
     std.text.join(report, "\n")
 }
 
-pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        evaluate()?
+        0
+    } catch {
+        Invalid { message } => { std.sys.Stdio.eprintln(message); 2 },
+        std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("${kind.message()}: $path"); 2 },
+        std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid text, use UTF-8"); 2 },
+    }
+}
+
+fn evaluate() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
     let runs = std.sys.Fs.read_text("../quote/results.txt")?
     let votes = std.sys.Fs.read_text("votes.txt")?
     let args = std.os.args()
