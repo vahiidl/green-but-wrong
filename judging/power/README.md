@@ -53,6 +53,7 @@ within 1.3 combined standard errors. We did not test any advice here.
 
 In the [counts](results.txt) each row starts with a scenario and design
 (cases/repeats, change or post), then positive calls from zero gain in
-five-point steps.
+five-point steps. After the bar are counts in the same order for trials
+with zero spread. These had no usable interval and count as no call.
 To reproduce them with [Blood 0.0.23](../../docs/checker.md), run
 `blood run` here. [Source](power.blood)

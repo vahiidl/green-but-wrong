@@ -30,8 +30,10 @@ fn spread(sample: Sample, n: u64) -> u64 {
 
 // t squared = (a-b)^2 (n-1) / q for both equal-size groups
 // (q = sum of spreads) and paired differences (q = one spread).
+// Return 1 for a gain, 0 for no gain and 2 for an unavailable interval.
 fn gain(a: u64, b: u64, n: u64, q: u64, critical: u64) -> u64 {
-    if q == 0 || a <= b { return 0 }
+    if q == 0 { return 2 }
+    if a <= b { return 0 }
     if (a-b)*(a-b)*(n-1)*1000000 > critical*critical*q { 1 } else { 0 }
 }
 
@@ -85,21 +87,26 @@ fn line(mut seed: u64, mix: Mix, n: u64, r: u64, critical: u64) -> str {
     let people = n == 0
     let label = if people { if r == 1 { "post" } else { "change" } } else { "$n/$r" }
     let text = "${mix.label} $label"
+    let unavailable = ""
     let steps: u64 = if people { 15 } else { 11 }
     for i in 0..steps {
         let calls: u64 = 0
+        let missing: u64 = 0
         for _ in 0..20000 {
-            if people {
+            let result = if people {
                 let a = arm(mut seed, mix.skill, i*5, r == 1)
                 let b = arm(mut seed, mix.skill, 0, r == 1)
-                calls += gain(a.sum, b.sum, 6, spread(a,6)+spread(b,6), 2228)
+                gain(a.sum, b.sum, 6, spread(a,6)+spread(b,6), 2228)
             } else {
-                calls += paired(mut seed, mix, n, r, i*5, critical)
+                paired(mut seed, mix, n, r, i*5, critical)
             }
+            if result == 1 { calls += 1 }
+            if result == 2 { missing += 1 }
         }
         text = "$text $calls"
+        unavailable = "$unavailable $missing"
     }
-    "$text\n"
+    "$text |$unavailable\n"
 }
 
 pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
@@ -126,7 +133,7 @@ test "direction, zero spread and a hand-calculated t statistic" {
     assert gain(s.sum, 0, 3, 6, 3464) == 1
     assert gain(s.sum, 0, 3, 6, 3465) == 0
     assert gain(0, s.sum, 3, 6, 2000) == 0
-    assert gain(6, 0, 3, 0, 2000) == 0
+    assert gain(6, 0, 3, 0, 2000) == 2
 }
 
 test "known draw, complete sharing under the null and a perfect post block" {
@@ -134,7 +141,7 @@ test "known draw, complete sharing under the null and a perfect post block" {
     for _ in 0..10000 { let _ = draw(mut seed) }
     assert seed == 1043618065
     let mix = Mix { label: "all", same: 100, model: 100, request: 100, skill: 0 }
-    assert paired(mut seed, mix, 24, 3, 0, 2069) == 0
+    assert paired(mut seed, mix, 24, 3, 0, 2069) == 2
     assert block(mut seed, 10, 70) == 2
 }
 
