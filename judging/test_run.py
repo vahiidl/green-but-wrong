@@ -2,6 +2,8 @@ from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -36,6 +38,29 @@ class Runner(unittest.TestCase):
             check = prompts[label, "facts-only"]
             self.assertNotIn("```python", check)
             self.assertTrue(prompts[label, "facts"].endswith(check))
+
+    def test_confidence_can_be_even_odds(self):
+        answer = dict(verdict=run.REAL, reason="Tie", recognised="no", confidence=50)
+        self.assertEqual(run.parse(json.dumps(answer)), answer)
+
+    def test_selection_reproduces_four_per_project_limit(self):
+        result = subprocess.run([sys.executable, "select_warnings.py"], cwd=run.ROOT,
+                                capture_output=True, check=True, text=True)
+        self.assertEqual(result.stdout, (run.ROOT / "selected.csv").read_text())
+
+    def test_first_input_and_all_three(self):
+        folder = run.ROOT / "first-line"
+        # Two scalars, same shape. A change at the second index is the first flag.
+        check = """from score import compare
+a = ([2], [(1, 0), (2, 0)])
+b = ([2], [(1, 0), (4, 0)])
+assert compare(a, b)[:2] == ('flag', 1)
+"""
+        subprocess.run([sys.executable, "-c", check], cwd=folder, check=True)
+        result = subprocess.check_output([sys.executable, "counts.py"], cwd=folder, text=True)
+        # Count distinct cases with a reviewed hit at rank one, or at any rank.
+        self.assertIn("216 pieces", result)  # 12 cases × 2 models × 3 requests × 3 pieces
+        self.assertIn("astra 1 12 7 4 ", result)
 
     def test_omit_existing_tests(self):
         short = run.prompts(None, False)

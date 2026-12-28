@@ -41,8 +41,13 @@ class Format(unittest.TestCase):
         interp = test["interp"]
         self.assertEqual(interp([0, 4], [2, 10], [1], "nearest", True), 2)
         self.assertEqual(interp([0, 4], [2, 10], [1], "linear", True), 4)
+        with self.assertRaisesRegex(ValueError, "^coordinates$"):
+            interp([0, 0], [2, 10], [0], "linear", False)
 
     def test_missing_weighted_observation(self):
         variance = test["variance"]
         self.assertTrue(test["np"].isnan(variance([1, "nan", 3], [1, 1, 1], False)))
         self.assertEqual(variance([1, "nan", 3], [1, 1, 1], True), 1)
+        data = dict(values=[1, "nan", 3], weights=[1, 1, 1], skipna=False)
+        self.assertEqual(test["compare"](variance, data, "nan")[0], "match")
+        self.assertEqual(test["compare"](variance, data, 1)[0], "miss")

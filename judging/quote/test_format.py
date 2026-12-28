@@ -1,11 +1,23 @@
 """Tests of the comparison and input boundary, without any model calls."""
 
+from pathlib import Path
+import runpy
 import unittest
+from unittest.mock import patch
 
-from checks import check, entries, run, variance
+from checks import CASES, check, entries, run, variance
 
 
 class Format(unittest.TestCase):
+    def test_only_the_error_control_fails_on_the_old_version(self):
+        # The old function doubles its argument. Only zero survives unchanged.
+        case = (lambda x: 2*x, ((1,), 1), ((0,), 0))
+        with patch.dict(CASES, example=case), patch("sys.argv", ["control", "example", "old"]):
+            runpy.run_path("../run/control.py")
+            with patch.object(Path, "read_text", return_value="[{}, {}, {}, {}]"):
+                with self.assertRaisesRegex(SystemExit, "exactly three entries"):
+                    runpy.run_path("../advice/release.py")
+
     def test_duplicates(self):
         same, conflict, _ = entries('[{"a":1,"a":1},{"a":1,"a":2},{}]')
         self.assertEqual(same, {"a": 1})

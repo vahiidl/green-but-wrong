@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "judging/run"
@@ -29,6 +31,34 @@ def totals(rows):
 
 
 class PublishedRuns(unittest.TestCase):
+    def test_replay_checks_items_and_only_lifts_actual_marks(self):
+        spec = importlib.util.spec_from_file_location("replay", RUN / "replay.py")
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        row = dict(record="trial/item.json", affected="1", repaired="0", xfail="1",
+                   group="red-recorded", remark="yes", wrong="false", caught="true")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "trial-item"
+            dest.mkdir()
+            (dest / "test_new.py").touch()
+            for name in ("old.1", "old.2"):
+                (dest / name).write_text('xfail\t"a"\nassert\t"b"\n')
+            summary = f"{dest} affected=1,1 repaired=0,0 xfail=1 red-recorded remark=yes wrong=false\n"
+            items = 'inactive\t"a"\ncheck-catch\t"b"\n'
+            normal = subprocess.CompletedProcess([], 0, items, summary)
+            lifted = subprocess.CompletedProcess([], 0, items.replace("inactive", "check-catch"), "")
+            incomplete = subprocess.CompletedProcess([], 0, 'inactive\t"a"\n', summary)
+            reviews = {row["record"]: {"a": "Catch."}}  # b already failed without a mark
+            with patch.object(replay, "restore", return_value={"a": "inactive", "b": "check-catch"}), \
+                    patch.object(subprocess, "run", side_effect=[normal, lifted, incomplete, lifted]), \
+                    patch("sys.stderr"):
+                self.assertTrue(replay.check(row, root, root, reviews))
+                # Same exit codes and summary, one item lost.
+                (dest / "unmarked/test_new.py").unlink()
+                (dest / "unmarked").rmdir()
+                self.assertFalse(replay.check(row, root, root, reviews))
+
     @classmethod
     def setUpClass(cls):
         with (RUN / "runs.csv").open() as f:

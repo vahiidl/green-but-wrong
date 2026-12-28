@@ -1,5 +1,6 @@
 from itertools import product
 import unittest
+from unittest.mock import patch
 
 from run import FALSE, MODELS, REAL, VERSIONS, jobs
 from score import compare, report, version_score
@@ -27,6 +28,9 @@ class Scoring(unittest.TestCase):
         self.assertGreater(result["interval95"][0], 0)
         self.assertEqual(result["p"], 2 / 64)
         self.assertTrue(result["passes"])
+        # An interval starting at exactly zero includes no change.
+        with patch("score.quantiles", return_value=[0, 20]):
+            self.assertFalse(compare(projects, {i: int(i < 6) for i in projects}, 6)["passes"])
         projects[10] = 0
         self.assertFalse(compare(projects, {i: int(i < 6) for i in projects}, 6)["passes"])
 
@@ -41,6 +45,8 @@ class Scoring(unittest.TestCase):
         self.assertEqual(v["confidence"], 80)
         self.assertEqual(v["confidence_right"], 90)
         self.assertEqual(v["confidence_wrong"], 75)
+        _, v = version_score(dict(a=REAL), [("a", reply(FALSE))])
+        self.assertEqual((v["real_errors_dismissed"], v["false_alarms_accepted"]), (1, 0))
 
     def test_full_report(self):
         projects = {i: i % 6 for i in range(7)}
