@@ -1,6 +1,6 @@
 # Fix: https://github.com/pandas-dev/pandas/pull/63048
 # pandas affected: 2.3.3 | repaired: 3.0.0
-# Wrong value: 0.3294270831781129
+# Wrong value: 0.3294270831781129 on x86-64, 0.33047904578658444 on Apple silicon in our runs
 # uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest 2-pandas-rolling-variance.py
 # uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest 2-pandas-rolling-variance.py
 

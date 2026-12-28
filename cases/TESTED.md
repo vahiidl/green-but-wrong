@@ -1,5 +1,8 @@
 # Standalone test results
 
+These are Linux results. See [macOS and Windows](versions.md#python-on-macos-and-windows)
+for two different values on Apple silicon and one unavailable package on Intel Macs.
+
 For the grid runs and upstream checks see the AI agents’ notes for
 [Python wheels](../docs/candidates/python-a.md), [pandas and related cases](../docs/candidates/python-b.md),
 [Boost](../docs/candidates/cpp.md) and [Julia and R](../docs/candidates/julia-r.md).

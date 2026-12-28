@@ -2,7 +2,7 @@
 
 [Python](#choose-your-package) · [C++](#boost-stan-math-and-mlpack) · [Julia](#julia) · [R](#r) · [Fortran](#fortran)
 
-[Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
+[macOS and Windows](#python-on-macos-and-windows) · [Newest releases checked on 27 December 2026](#release-checks-on-27-december-2026) · [Run the six examples awaiting a release](releases.md)
 
 **Using pandas 2.3.3?** We saw the wrong rolling standard error on 0 and 1.
 The same example passed on 3.0.0. Run the [pandas tests](#pandas) from the
@@ -90,6 +90,90 @@ Read **Yours** against **Wrong** and
 and make sure your list has plain pins for packages below.
 
 </details>
+
+## Python on macOS and Windows
+
+On 28 December 2026 we ran both `uv run` commands from each Python test,
+each in a fresh folder with only the test file. We used uv 0.13.12 and
+PowerShell 7 on GitHub’s runners ([Apple silicon and Windows](https://github.com/vahiidl/green-but-wrong/actions/runs/52197421575),
+[all three jobs](https://github.com/vahiidl/green-but-wrong/actions/runs/52200220985))
+and compared the logs with Linux x86-64. These are the versions in
+the headers, separate from the newest releases below.
+
+**All 28 cases ran on Apple silicon and Windows x64. On the Intel Mac, 27 ran.**
+Every test that ran failed on the affected version and passed after the fix.
+On Intel Macs the two RDKit commands cannot install the package. PyPI has
+no Intel Mac build for [2026.9.1](https://pypi.org/project/rdkit/2026.9.1/#files)
+or [2026.9.2](https://pypi.org/project/rdkit/2026.9.2/#files).
+
+<details>
+<summary>Results by test on macOS 15 and Windows Server 2025</summary>
+
+**Same** means the same failing assertion and displayed value as Linux,
+then a pass. **Different number** means the assertion still failed but
+the displayed number differed. A pass establishes agreement within the
+test’s tolerance. We did not compare every bit of passing results.
+
+| Test | Apple silicon | Intel Mac | Windows |
+|---|---|---|---|
+| [1-xarray-weighted-mean](1-xarray-weighted-mean.py) | Same | Same | Same |
+| [2-pandas-rolling-variance](2-pandas-rolling-variance.py) | Different number | Same | Same |
+| [3-sklearn-bayesian-ridge](3-sklearn-bayesian-ridge.py) | Same | Same | Same |
+| [4-sklearn-median-error](4-sklearn-median-error.py) | Same | Same | Same |
+| [astropy-linear-clip](astropy-linear-clip.py) | Same | Same | Same |
+| [astropy-masked-limit](astropy-masked-limit.py) | Same | Same | Same |
+| [astropy-polar-angle](astropy-polar-angle.py) | Same | Same | Same |
+| [astropy-refraction-units](astropy-refraction-units.py) | Same | Same | Same |
+| [dask-cumulative-product](dask-cumulative-product.py) | Same | Same | Same |
+| [dask-lookup-partitions](dask-lookup-partitions.py) | Same | Same | Same |
+| [geocat-vapor-slope](geocat-vapor-slope.py) | Same | Same | Same |
+| [mdanalysis-frames](mdanalysis-frames.py) | Same | Same | Same |
+| [mdanalysis-speed](mdanalysis-speed.py) | Same | Same | Same |
+| [numpy-repeated-axis](numpy-repeated-axis.py) | Same | Same | Same |
+| [numpy-zero-weight](numpy-zero-weight.py) | Same | Same | Same |
+| [pandas-duration-median](pandas-duration-median.py) | Same | Same | Same |
+| [pandas-quantile-bins](pandas-quantile-bins.py) | Same | Same | Same |
+| [pandas-rolling-sem](pandas-rolling-sem.py) | Same | Same | Same |
+| [pvlib-sunrise](pvlib-sunrise.py) | Same | Same | Same |
+| [rdkit-chain](rdkit-chain.py) | Same | Cannot install | Same |
+| [scanpy-group-scores](scanpy-group-scores.py) | Same | Same | Same |
+| [scipy-integer-minimum](scipy-integer-minimum.py) | Same | Same | Same |
+| [scipy-noncentral-t](scipy-noncentral-t.py) | Different number | Same | Same |
+| [scipy-tukey-support](scipy-tukey-support.py) | Same | Same | Same |
+| [scipy-yule-weights](scipy-yule-weights.py) | Same | Same | Same |
+| [sklearn-grid-score](sklearn-grid-score.py) | Same | Same | Same |
+| [statsmodels-equivalence](statsmodels-equivalence.py) | Same | Same | Same |
+| [statsmodels-fdr-order](statsmodels-fdr-order.py) | Same | Same | Same |
+
+The [README example](../README.md) also failed at 0.7071 and passed at
+0.5. In the [classroom demonstration](../docs/exercise.md#after-the-exercise--ten-minutes-with-a-projector)
+the labels passed twice and the bin code changed from 1 to 0.
+The [worked example](../judging/worked/) and the [withdrawn RidgeCV
+example](../docs/candidates/after-v1.md#ridgecv-correction) matched
+their Linux runs too. Both remain outside the 49.
+
+</details>
+
+### Why two numbers changed on Apple silicon
+
+| Affected calculation | Linux, Intel Mac and Windows | Apple silicon | Expected |
+|---|---:|---:|---:|
+| [pandas 2.3.3 rolling variance](2-pandas-rolling-variance.py) | 0.3294270831781129 | 0.33047904578658444 | 1/3 |
+| [SciPy 1.14.1 noncentral t probability](scipy-noncentral-t.py) | 5.469783222631199e−6 | 5.4697832222711895e−6 | ≈5.470301138229096e−6 |
+
+The Apple silicon builds combine a multiplication and an addition or
+subtraction into one instruction that rounds once. The Intel Mac builds
+round the product first. We checked the instructions in the Python 3.12
+wheels and reproduced both pairs of values on Linux.
+
+- [pandas subtracts a large product](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/_libs/window/aggregations.pyx#L399-L409)
+  when 10⁷ leaves the window. Rounding the product first leaves 0.4921875
+  in the sum of squared deviations. A fused subtraction leaves 0.494291425216943.
+  The last reading then gives the two variances above.
+- [SciPy sums terms of opposite signs](https://github.com/scipy/scipy/blob/v1.14.1/scipy/special/cdflib.c#L5263-L5348).
+  Compiling that file with Clang 23 on x86-64 at `-O3 -march=native`
+  and switching `-ffp-contract=off` to `on` reproduced the change in
+  `cdftnc_which1(-1, 1, 4)`. Both values miss the same tail probability.
 
 ## Release checks on 27 December 2026
 
