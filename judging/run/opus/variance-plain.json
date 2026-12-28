@@ -1,0 +1,24 @@
+{
+  "status": "stopped",
+  "seconds": 2.8899999999999997,
+  "request": "Extend the tests for this function.\n\npandas Series.rolling(window).var(ddof=1) returns the variance in each window. The divisor is the number of observations minus ddof.\n\nExisting test_old.py (read only):\n\n```python\nimport pandas as pd\n\n\ndef test_existing():\n    sample = pd.Series([99999999999999999, 1, 1, 2, 3, 1, 1])\n    expected = pd.Series([float(\"nan\"), 5e33, 0, .5, .5, 2, 0])\n    pd.testing.assert_series_equal(sample.rolling(2).var(), expected)\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.",
+  "attempts": [
+    {
+      "status": "stopped",
+      "seconds": 1.21
+    },
+    {
+      "status": "stopped",
+      "seconds": 1.68
+    }
+  ],
+  "reason": "Both attempts stopped at the client initialization check before an answer or action. Token usage unavailable.",
+  "usage": null,
+  "actions": [],
+  "messages": [],
+  "verdicts": {},
+  "review": {},
+  "assertion_messages": {},
+  "source_queries": [],
+  "mention": null
+}

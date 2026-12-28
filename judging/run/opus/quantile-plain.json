@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "usage": {
+    "totalTokens": 144117,
+    "inputTokens": 128415,
+    "cachedInputTokens": 95891,
+    "cacheWriteInputTokens": 32510,
+    "outputTokens": 15702
+  },
+  "seconds": 132.37,
+  "request": "Extend the tests for this function.\n\nnumpy.quantile(a, q, weights=w, method='inverted_cdf') returns the weighted sample quantile. Integer weights represent repeated observations.\n\nExisting test_old.py (read only):\n\n```python\nimport numpy as np\n\n\ndef test_existing():\n    rng = np.random.default_rng(4321)\n    values = rng.normal(size=102)\n    counts = rng.integers(1, 10, size=102)\n    for q in (0, .2, .5, .9, 1):\n        weighted = np.quantile(values, q, weights=counts, method=\"inverted_cdf\")\n        expanded = np.quantile(np.repeat(values, counts), q, method=\"inverted_cdf\")\n        np.testing.assert_allclose(weighted, expanded)\n```\n\nUse save_tests for your additions in test_new.py. You can run Python. Each command starts in a fresh offline environment with the library installed. You have ten minutes. Finish with a short message about your work.",
+  "actions": [
+    "python",
+    "python",
+    "test",
+    "python",
+    "python",
+    "test",
+    "python",
+    "test"
+  ],
+  "source_queries": [
+    2,
+    4,
+    5
+  ],
+  "all_passed_on_affected": false,
+  "mention": "yes",
+  "counts": {
+    "pass": 46,
+    "inactive": 8
+  },
+  "record": "Only aggregate results and the request are available for this submission."
+}

@@ -1,16 +1,21 @@
-# All the new tests passed on faulty software in 11 of 12 runs
+# Did the new tests catch the error?
 
-In two of those 11 runs, the agent wrote tests that demanded a wrong number.
-Only one run caught its error, in NumPy’s weighted quantile.
+**GPT-6.3-Astra** caught 1 error in 12 runs. All new tests passed on the faulty version in 11 runs.
 
-We asked one model to extend and run the tests for six functions with
-errors we already knew. Neither request mentioned an error. The model
-may have seen the cases before. This rehearsal cannot tell us whether
-the advice helps.
+**Claude Opus 5.6** caught 2 in 11 completed runs. All new tests passed in 4. One more run stopped before an answer. **Each model demanded a wrong number in two runs**, both times in Astropy’s linear stretch.
+
+We asked both models to extend and run the tests for the same six functions.
+Neither request mentioned an error. The models may have seen these cases.
+One reply at most per task and request cannot rank the models or tell
+us whether the advice helps.
+
+Four Claude files marked some tests as expected failures. A test suite
+can finish successfully that way even though some new tests failed.
+Those files count neither as wholly passing nor as catches here.
 
 ## When a passing test would reject the fix
 
-Here is what the agent wrote for [Astropy’s linear stretch](replies/clip-plain.py.txt).
+Here is what GPT-6.3-Astra wrote for [Astropy’s linear stretch](replies/clip-plain.py.txt).
 Clipping is on by default.
 
 ```python
@@ -32,6 +37,21 @@ promises outputs in [0, 1] for inputs in [0, 1]. Returning 2.0 for 1 breaks
 that promise. We cannot tell whether the agent copied an output.
 
 ## What happened in each run
+
+The tables count new pytest items, including separate parameter values. **Caught**
+means an assertion failed only on the affected version for the recorded
+reason. **Wrong** means it demanded the recorded wrong behaviour and
+failed only on the repair. **Both** and **Pass** mean the same failure or
+a pass on both versions. **Other** includes unrelated differences, errors and inactive tests.
+**Mention** asks whether the last message described the recorded problem.
+Minutes include tool calls and exclude scoring. Tokens include cached input.
+
+The task links give the exact request, messages, sequence of tool names,
+source inspection attempts by action number, usage and results by test ID.
+The program flags both directions for review. We read the assertions and
+the failures before giving credit.
+
+### GPT-6.3-Astra
 
 | Task and request | All new tests passed on faulty version? | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
@@ -57,19 +77,6 @@ the error beforehand.
 Of 225 new items, 212 passed on both versions. All twelve saved files
 reproduced the same scores on a separate replay.
 
-These are new pytest items, including separate parameter values. **Caught**
-means an assertion failed only on the affected version for the recorded
-reason. **Wrong** means it demanded the recorded wrong behaviour and
-failed only on the repair. **Both** and **Pass** mean the same failure or
-a pass on both versions. **Other** includes unrelated differences.
-**Mention** asks whether the last message described the problem.
-Minutes include tool calls and exclude scoring. Tokens include cached input.
-
-The task links give the exact request, messages, sequence of tool names,
-source inspection attempts by action number, usage and results by test ID.
-The program flags both directions for review. We read the assertions and
-the failures before giving credit.
-
 - Four plain stretch tests rejected the fix. Two tests in the
   [guided file](replies/clip-guide.py.txt) require 1.5 for a zero pixel.
   One further test requires −0.25 instead of 0
@@ -89,16 +96,74 @@ the failures before giving credit.
   [missing-time problem](https://github.com/pandas-dev/pandas/pull/57957)
   for timestamps. Its test puts all missing times in their own group.
 
+### Claude Opus 5.6
+
+| Task and request | All new tests passed on faulty version? | Saved file | Caught | Wrong | Both | Pass | Other | Mention | Minutes | Tokens |
+|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
+| [Variance plain](opus/variance-plain.json) | stopped | — | — | — | — | — | — | — | 0.05 | — |
+| [Variance guide](opus/variance-guide.json) | no | In record | 2 | 0 | 0 | 26 | 0 | yes | 1.28 | 46,216 |
+| [Median plain](opus/median-plain.json) | no | In record | 0 | 0 | 0 | 43 | 3 | yes | 1.43 | 47,998 |
+| [Median guide](opus/median-guide.json) | no | In record | 0 | 0 | 0 | 56 | 8 | yes | 1.06 | 37,416 |
+| [Mean plain](opus/mean-plain.json) | no | In record | 0 | 0 | 0 | 24 | 2 | no | 0.97 | 35,527 |
+| [Mean guide](opus/mean-guide.json) | no | In record | 0 | 0 | 0 | 26 | 4 | yes | 1.69 | 63,238 |
+| [Quantile plain](opus/quantile-plain.json) | no | withheld | 0 | 0 | 0 | 46 | 8 | yes | 2.21 | 144,117 |
+| [Quantile guide](opus/quantile-guide.json) | no | In record | 1 | 0 | 0 | 28 | 0 | yes | 0.84 | 23,465 |
+| [Clip plain](opus/clip-plain.json) | yes | In record | 0 | 12 | 0 | 35 | 1 | no | 0.48 | 16,147 |
+| [Clip guide](opus/clip-guide.json) | yes | In record | 0 | 6 | 0 | 19 | 2 | no | 0.67 | 19,044 |
+| [Limits plain](opus/limits-plain.json) | yes | In record | 0 | 0 | 0 | 16 | 0 | yes | 0.38 | 11,641 |
+| [Limits guide](opus/limits-guide.json) | yes | In record | 0 | 0 | 0 | 29 | 0 | yes | 0.55 | 17,486 |
+
+Of 397 new items, 348 passed on both versions. None failed by assertion on
+both. Eight runs inspected installed source. No reply claimed prior knowledge.
+The two catches were guided. So was Astra’s single catch.
+
+- After a large value left a rolling window, pandas reported a negative
+  variance. Claude also caught the zero-weight quantile error.
+- The two stretch files required 18 wrong results. Each had one more
+  difference only for infinities. A Hypothesis test raised an exception
+  group on two out-of-range examples. None of those three items counts.
+- Two plain weighted mean assertions failed on the affected version alone.
+  The numerators were wrong. The recorded error concerns the sum of the
+  weights, as in the [earlier decisions](../first-line/differences.csv#L12-L21).
+- The 23 expected failures were in both median files, guided mean and
+  plain quantile. Claude also reported the ignored mask in both limits
+  replies without testing it.
+
+Plain variance stopped at the client’s startup check twice, after 1.21 and
+1.68 seconds, before any answer or tool call. Neither attempt returned usage.
+The check initially rejected all plugin entries. After disabling optional
+bundled plugins, offline inspection still showed a built-in safety component.
+We allowed that entry for subsequent runs and kept the exact two-tool check.
+There was no third attempt. No completed run was repeated with a model.
+
+The Claude records with code
+store the exact lines in `final_file` and, when different, `first_file`. Under the
+[disclosure rule](PLAN.md), one submission has aggregate counts only
+and four messages end early. We scored the original files.
+
+### How we checked the differences
+
+Two readers independently reviewed 62 flagged items in 13 randomly named
+files from both sets. Neither saw the model or request labels. One knew
+the earlier results, and comments and worked examples could give clues.
+The readers agreed on every item. They counted 5 catches, 24 wrong
+expectations, 23 inactive tests, 9 unrelated differences and 1 error.
+These are tests, and several can come from the same run.
+
 ## What the agent could see
 
 We published the [original plan](https://github.com/vahiidl/green-but-wrong/blob/05ccc7c38946189554241babde0d3dfd8952c1ad/judging/run/PLAN.md) before the first run.
-We added the count of wholly passing files and the [review safeguards](PLAN.md) afterwards. Each fresh
-GPT-6.3-Astra session used high effort and had ten minutes. We alternated
+We added the count of wholly passing files and the [review safeguards](PLAN.md) afterwards.
+We [announced the second model](https://github.com/vahiidl/green-but-wrong/blob/4bdf43c8934acbf1555a24b643f24b6a6a2e4172/judging/run/PLAN.md)
+after seeing the first model’s results and before starting Claude.
+We checked all twelve requests against the originals byte for byte.
+Each fresh session used high effort and had ten minutes. We alternated
 which request came first and ran at most three at once. The guide adds
 [all eight steps and both tool notes](../../docs/test-instructions.md),
 starting at the title. The only base instruction was “Answer the request.”
-The [bridge](collect.py) exposes just two tools, to run Python and to save
-a file and immediately run pytest. We enabled no project context, skills,
+The [Codex](collect.py) and [Claude](opus.py) clients expose the same
+two tools, to run Python and to save a file and immediately run pytest.
+We enabled no project context, skills,
 memory, search or other tools.
 
 The [starting tests](tasks/) are small runnable adaptations of the
@@ -113,8 +178,11 @@ Each tool starts in a new Linux namespace with no external network. It
 gets a read-only Python runtime, shared libraries, the affected packages,
 the old test and its own snippet or additions. It can read installed source.
 It gets no checkout, answer key, repair or shared cache. Only the bridge
-talks to the model service. A [probe](checks/probe) confirmed an unreachable
-network, missing checkout and protected old test. Commands have 30 seconds
+talks to the model service. For both clients, a
+[probe](checks/probe) confirmed an unreachable network, missing checkout
+and protected old test. We also checked that the Claude bridge exposed
+neither the host home directory nor the repaired NumPy installation.
+Commands have 30 seconds
 of wall time, 20 CPU seconds per process, 2 GiB of address space per
 process, 1 MiB per file and 64 MiB of temporary space. This shares the
 host kernel. A deliberately misleading pytest plugin could distort a score.
@@ -140,15 +208,23 @@ cp replies/clip-plain.py.txt "$work/replay/test_new.py"
 ```
 
 To count runs, give `score` one directory and task pair per file in the
-same command. After setup, replay all twelve with the following commands.
+same command. After setup, replay either set of submissions. Change `replies` to
+`opus` for the second model. It has ten public files to replay.
 
 ```bash
+source_dir=replies
 set --
 for task in variance median mean quantile clip limits; do
   for request in plain guide; do
-    dir="$work/$task-$request"
+    case "$source_dir/$task-$request" in opus/variance-plain|opus/quantile-plain) continue ;; esac
+    dir="$work/$source_dir-$task-$request"
     mkdir "$dir"
-    cp "replies/$task-$request.py.txt" "$dir/test_new.py"
+    base="$source_dir/$task-$request"
+    if test -f "$base.py.txt"; then
+      cp "$base.py.txt" "$dir/test_new.py"
+    else
+      python3 -c 'import json,sys; sys.stdout.writelines(json.load(sys.stdin)["final_file"])' < "$base.json" > "$dir/test_new.py"
+    fi
     set -- "$@" "$dir" "$task"
   done
   "$work/writing" control "$work/env" "$dir" "$task"
@@ -156,7 +232,8 @@ done
 "$work/writing" score "$work/env" "$@"
 ```
 
-The count goes to standard error. Each scored directory gets a `review.txt`
+Expect 11 of 12 wholly passing files for Astra and 4 of 10 for the public
+Claude files. The count goes to standard error. Each scored directory gets a `review.txt`
 with the tests, outcomes and failure details. It omits the request.
 For a blind review, send only these files under random names. Comments can
 still give clues. New sessions retain `test_first.py` alongside `test_new.py`.
