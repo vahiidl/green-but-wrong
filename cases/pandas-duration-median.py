@@ -17,6 +17,8 @@ def test_group_median_skips_missing_durations():
 
     # (1 + 9) / 2 = 5 seconds. Odd whole seconds have exact whole-second midpoints.
     assert grouped([1, 9, None]) == pd.Timedelta(seconds=5)
+    # Ignore the gap: halfway between -5 and -1 seconds is -3 seconds.
+    assert grouped([-5, None, -1]) == pd.Timedelta(seconds=-3)
     for observed in ([3], [3, 9], [9, 1, 3]):
         expected = pd.Timedelta(seconds=median(observed))
         assert grouped([None, *observed, None]) == expected
