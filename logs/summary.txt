@@ -1,5 +1,54 @@
-scicheck 0.1.0 (Git 0318bacaa13bcda854e6ef2bc0d5ed4d2162706f, Blood 0.0.23)
-Installed the pinned versions in 0 s.
+scicheck 0.1.0 (Git 144c2bfd6b2e54d7edd2adef2fad8c44282808b4, Blood 0.0.23)
+Installed the pinned versions in 1 s.
+
+pingouin-cramer-missing (python)
+  Rule: Cramér's V for the Pearson test uses the number of complete pairs in the contingency table.
+  Bug: https://github.com/raphaelvallat/pingouin/pull/537
+  Fix: https://github.com/raphaelvallat/pingouin/pull/537
+  Scope: Two binary columns with complete counts [[a, b], [b, a]], where a and b are integers from 5 to 50. Add 1 to 50 rows with x = 1 and y missing. Use the Pearson row with correction=False.
+  Units: none. Cramér's V is a ratio.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: Allow rounding in the four chi-square terms and the square root. Equal counts give exactly zero.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: Each cell has expected count 10, so Pearson chi-square is 4 × 5² / 10 = 10. The table has 40 observations and two rows and columns. V = sqrt(10 / 40) = 0.5.
+  pingouin-0.6.1 isolation: bubblewrap
+  Note: pingouin-0.6.1: the worked example also shows the bug — Forty complete pairs and one missing y differs (observed 0.4938647983247948, expected 0.5) from cramer(pairs(15, 5, 1))
+  as expected  pingouin-0.6.1: RULE BROKEN — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 27
+                 27 of 36 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     counts [[15, 5], [5, 15]] with 1 missing y
+                     reported V: 0.4938647983247948 from cramer(pairs(15, 5, 1))
+                     absolute count difference divided by the row total: 0.5 from abs(15 - 5) / (15 + 5)
+  pingouin-0.7.0 isolation: bubblewrap
+  as expected  pingouin-0.7.0: Forty complete pairs and one missing y matches (observed 0.5, expected 0.5)
+  as expected  pingouin-0.7.0: rule holds — complete — grid 36, selected 36, ran 36, both finite 36, matching NaN 0, matching infinity 0, broken 0
+                 0 of 36 inputs break the rule
+
+scipy-logsumexp (python)
+  Rule: With one zero and negative inputs, logsumexp equals log1p of the sum of the exponentials of the negative inputs.
+  Bug: https://github.com/scipy/scipy/issues/18295
+  Fix: https://github.com/scipy/scipy/pull/21597
+  Scope: A one-dimensional list of double precision numbers with one zero and 1 to 100 other entries from −700 to −1. Use the default reduction over all entries.
+  Units: none. Both inputs and logarithms are dimensionless.
+  Tolerance: 0.0 plus 1e-12 times the absolute reference. Reason: Allow rounding in up to 100 exponentials, their sum and the logarithm. A fixed absolute allowance of 1e-12 would accept zero for the worked example.
+  Two NaNs or two infinities of the same sign match. Other nonfinite pairs break the rule. Nonfinite matches counted as comparable: none. Example source: exp(0) = 1. For t = 2 exp(−42), t − t²/2 < log(1 + t) < t. Both bounds round to 1.149904452858712e-18 at 16 significant digits.
+  scipy-1.14.1 isolation: bubblewrap
+  Note: scipy-1.14.1: the worked example also shows the bug — Two small terms beside one differs (observed 0.0, expected 1.149904452858712e-18) from logsumexp([0.0, -42.0, -42.0])
+  as expected  scipy-1.14.1: RULE BROKEN — complete — grid 155, selected 155, ran 155, both finite 155, matching NaN 0, matching infinity 0, broken 84
+                 84 of 155 inputs break the rule
+                   smallest failing example (number 1 in the search order):
+                     zero followed by [-40.0]
+                     logsumexp: 0.0 from logsumexp([0.0] + [-40.0])
+                     log1p of the small terms: 4.248354255291589e-18 from log1p(fsum(map(exp, [-40.0])))
+  scipy-1.15.0 isolation: bubblewrap
+  as expected  scipy-1.15.0: Two small terms beside one matches (observed 1.149904452858712e-18, expected 1.149904452858712e-18)
+  as expected  scipy-1.15.0: rule holds — complete — grid 155, selected 155, ran 155, both finite 155, matching NaN 0, matching infinity 0, broken 0
+                 0 of 155 inputs break the rule
+  The project's own tests (scipy.special.tests.test_logsumexp)
+  as expected  scipy-1.14.1: 11 passed, 0 failed, 0 expected failures, 0 skipped
+  as expected  scipy-1.15.0: 61 passed, 0 failed, 0 expected failures, 0 skipped
+
+Checks took 6 s. Results that differ from the case files: 0.
+
+Earlier results, not run this time:
 
 rdkit-chain (python)
   Rule: For an unbranched carbon chain, AvgIpc equals the entropy of the counts of matchings by size.
@@ -21,10 +70,6 @@ rdkit-chain (python)
   as expected  rdkit-after: 120 carbons matches (observed 3.75926857801087, expected 3.759268578010805)
   as expected  rdkit-after: rule holds — complete — grid 9, selected 9, ran 9, both finite 9, matching NaN 0, matching infinity 0, broken 0
                  0 of 9 inputs break the rule
-
-Checks took 0 s. Results that differ from the case files: 0.
-
-Earlier results, not run this time:
 
 statsmodels-fdr-order (python)
   Rule: reversing the list of hypotheses must preserve the adjusted p-value for each hypothesis.
