@@ -118,3 +118,58 @@ m=.replay/envs/stdlib-after/build/src/math
 gfortran -I"$m/mod_files/fortran_stdlib_math" random/fortran-logspace.f90 "$m/libfortran_stdlib_math.a" -o .replay/sample
 .replay/sample 20261226 written
 ```
+
+## SciPy · a small logarithm
+
+[Report](https://github.com/scipy/scipy/issues/18295) ·
+[repair](https://github.com/scipy/scipy/pull/21597) ·
+[test](../../cases/scipy-logsumexp.py) · [rule](../../cases/scipy-logsumexp.case)
+
+**Never tried it.** The [old check](https://github.com/scipy/scipy/blob/f20fb1de05de7d9d033001963f47d4d7885b2145/scipy/special/tests/test_logsumexp.py#L59-L63)
+paired 10¹⁰ with 10⁻¹⁰. The logarithm rounds to 10¹⁰ even if the smaller
+term is lost. The [tiny inputs](https://github.com/scipy/scipy/blob/f20fb1de05de7d9d033001963f47d4d7885b2145/scipy/special/tests/test_logsumexp.py#L43-L49)
+were all equal. Replay ran `scipy.special.tests.test_logsumexp` from each
+wheel. All 11 tests passed on 1.14.1 and all 61 passed on 1.15.0.
+
+The report paired 0 with −40. Our example uses 0 and two copies of −42.
+Adding both small exponentials to 1 rounds to 1 in double precision.
+Taking the logarithm then gives **0**. Keeping the two terms separate
+until `log1p` gives **1.149904452858712e-18**. Both results would pass
+a check with an absolute allowance of 1e-12.
+
+On 1.14.1, 84 of 155 grid inputs and 6,490 of 10,000 random draws broke
+the rule. On 1.15.0 the grid and 10,000 draws on each of two seeds passed.
+After `./replay scipy-logsumexp`, run
+`.replay/envs/scipy-1.15.0/bin/python random/scipy-logsumexp.py 20261226 written`.
+Use 20261227 for the second seed or 1.14.1 for the affected run on the first seed.
+
+## Pingouin · missing pairs in Cramér’s V
+
+[Report and repair](https://github.com/raphaelvallat/pingouin/pull/537) ·
+[test](../../cases/pingouin-cramer-missing.py) · [rule](../../cases/pingouin-cramer-missing.case)
+
+**Never looked.** The [old test](https://github.com/raphaelvallat/pingouin/blob/87fbe65d7a6371ac18d8aa217a25cbd26f357a0b/tests/test_contingency.py#L27-L52)
+inserted missing values and discarded the result. It [checked V](https://github.com/raphaelvallat/pingouin/blob/87fbe65d7a6371ac18d8aa217a25cbd26f357a0b/tests/test_contingency.py#L85-L94)
+on a different data set. The seeded example left 19 complete pairs out of
+30. With the default correction the Pearson statistic was 2.236844 on
+both versions. V changed from **0.273059** to **0.343116**. The warnings
+concerned small cells. The test passed on 0.6.1 and 0.7.0. The wheels
+omit the tests, so replay runs our rule only. We ran the linked file on
+both versions with this command.
+
+```bash
+python -m pytest -q test_contingency.py::TestContingency::test_chi2_independence
+```
+
+Our table has 15 observations in each diagonal cell and 5 in each other
+cell. Each expected count is 10. With correction off, χ² = 4 × 5² / 10 = 10.
+[Counting every row](https://github.com/raphaelvallat/pingouin/blob/v0.6.1/src/pingouin/contingency.py#L142-L178)
+gives √(10/41) ≈ **0.493865**. The table contains 40 pairs, so V = √(10/40)
+= **0.5**. For diagonal counts a and other counts b, each expected count
+is (a + b)/2 and V simplifies to the absolute difference divided by a + b.
+
+On 0.6.1, 27 of 36 grid inputs and 9,777 of 10,000 random draws broke
+the rule. Equal counts give zero with either denominator. On 0.7.0 the
+grid and 10,000 draws on each seed passed. After `./replay pingouin-cramer-missing`,
+run `.replay/envs/pingouin-0.7.0/bin/python random/pingouin-cramer-missing.py 20261226 written`.
+Use 20261227 for the second seed or 0.6.1 for the affected run on the first seed.

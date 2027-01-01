@@ -52,7 +52,7 @@ in v1.0. A dagger (†) marks later additions.
 
 See the [project evidence](../docs/contracts.md), [method](../reasons/METHOD.md) and results for the
 [first 38 retained cases](TESTED.md), [eight more in v1.0](../docs/candidates/new-cases.md)
-and [three since v1.0](../docs/candidates/after-v1.md#additions).
+and [five since v1.0](../docs/candidates/after-v1.md#additions).
 
 </details>
 
@@ -66,6 +66,7 @@ and [three since v1.0](../docs/candidates/after-v1.md#additions).
 | [Reversing the operands must preserve the sum of a fractional matrix entry and an integer](r-mixed-addition.R) | `x_OP_y` · matrixStats, R | 2 | 2.5 | [never tried it](https://github.com/HenrikBengtsson/matrixStats/blob/e93156780b17468b6aa63b91cd61f7869984c830/tests/x_OP_y.R#L78-L98) | [fix](https://github.com/HenrikBengtsson/matrixStats/commit/9f09f2977008ebe4f53fe66fc6b95acf9a709c1d) · [case](r-mixed-addition.case) |
 | [Multiplying in chunks, in sequence, must match NumPy when both store running products as integers](dask-cumulative-product.py) | `cumprod` · dask, Python | 3.75 | 2 | [never tried it](https://github.com/dask/dask/blob/860685b866baf8b09b686036081b99cbe6662394/dask/array/tests/test_reductions.py#L627-L648) | [fix](https://github.com/dask/dask/pull/12097) · [case](dask-cumulative-product.case) |
 | [Three positive, logarithmically spaced points must have the geometric mean in the middle](fortran-logspace.f90) | `logspace` · stdlib †, Fortran | 1 | 2 | [never tried it](https://github.com/fortran-lang/stdlib/blob/fb63d7e9dc74cb8291cd0ac7d0eb2ea181801041/test/math/test_logspace.f90#L211-L240) | [fix](https://github.com/fortran-lang/stdlib/pull/1129) · [not released yet](versions.md#fortran) · [case](fortran-logspace.case) |
+| [Small positive terms beside 1 must give a positive logarithm](scipy-logsumexp.py) | `logsumexp` · scipy †, Python | 0 | 1.14990e-18 | [never tried it](https://github.com/scipy/scipy/blob/f20fb1de05de7d9d033001963f47d4d7885b2145/scipy/special/tests/test_logsumexp.py#L59-L63) | [fix](https://github.com/scipy/scipy/pull/21597) · [case](scipy-logsumexp.case) |
 
 ## Variance, standard error and spread
 
@@ -147,6 +148,7 @@ decimal bin width or a value on the last edge.
 | [Nagelkerke R squared is zero when each observed predictor value has the same response proportions](performance-nagelkerke.R) | `r2_nagelkerke` · performance \*, R | 0.9 | 0 | [never tried it](https://github.com/easystats/performance/blob/e937846d83dab997191da9c7c6fdc7b38a028f92/tests/testthat/test-r2_nagelkerke.R#L9-L18) | [fix](https://github.com/easystats/performance/pull/804) · [case](performance-nagelkerke.case) |
 | [Requesting groups in reverse order must preserve the difference between the logistic regression scores for C and A](scanpy-group-scores.py) | `rank_genes_groups` · scanpy \*, Python | −1.3863 | 1.3863 | [never tried it](https://github.com/scverse/scanpy/blob/ed3b277b2f498e3cab04c9416aaddf97eec8c3e2/scanpy/tests/test_rank_genes_groups_logreg.py#L21-L26) | [fix](https://github.com/scverse/scanpy/pull/2589) · [case](scanpy-group-scores.case) |
 | [At the running mean, a batch normalization layer must predict its saved shift after a binary reload](mlpack-batch-norm.cpp) | `BatchNorm::Forward` · mlpack \*, C++ | 0 | 3 | [never tried it](https://github.com/mlpack/mlpack/blob/0d9de4b541de12413dcd77d184390a3a59b2cb59/src/mlpack/tests/ann_layer_test.cpp#L3611-L3656) | [fix](https://github.com/mlpack/mlpack/pull/2999) · [releases not tested](versions.md#boost-stan-math-and-mlpack) · [case](mlpack-batch-norm.case) |
+| [Cramér’s V must count only pairs in the contingency table](pingouin-cramer-missing.py) | `chi2_independence` · pingouin †, Python | 0.493865 | 0.5 | [never looked](https://github.com/raphaelvallat/pingouin/blob/87fbe65d7a6371ac18d8aa217a25cbd26f357a0b/tests/test_contingency.py#L27-L52) · [V on complete data](https://github.com/raphaelvallat/pingouin/blob/87fbe65d7a6371ac18d8aa217a25cbd26f357a0b/tests/test_contingency.py#L85-L94) | [fix](https://github.com/raphaelvallat/pingouin/pull/537) · [case](pingouin-cramer-missing.case) |
 
 ## Units, dates and coordinates
 

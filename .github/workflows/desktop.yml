@@ -35,9 +35,9 @@ jobs:
             $status = $LASTEXITCODE
             $log
             if ($version -eq '2.3.3') {
-              if ($status -ne 1 -or $log -notcontains 'Of 28 checks, 4 failed, 2 passed, 22 not installed, 0 could not check.' -or
+              if ($status -ne 1 -or $log -notcontains 'Of 30 checks, 4 failed, 2 passed, 24 not installed, 0 could not check.' -or
                   !($log -match '^pandas Rolling.sem: got 0\.70710678.* on 2\.3\.3 .*Passed on 3\.0\.0\.')) { throw 'Check affected results' }
-            } elseif ($status -ne 0 -or $log -notcontains 'Of 28 checks, 0 failed, 6 passed, 22 not installed, 0 could not check.') {
+            } elseif ($status -ne 0 -or $log -notcontains 'Of 30 checks, 0 failed, 6 passed, 24 not installed, 0 could not check.') {
               throw 'Check repaired results'
             }
           }
@@ -57,7 +57,7 @@ jobs:
           $log = Get-Content $file
           $log
           if (!($log -match 'got 19 x 2000-01-01, 5 x 2000-01-02') -or
-              !($log -match '^Of 28 checks, 5 failed, 6 passed, 17 not installed, 0 could not check\.')) {
+              !($log -match '^Of 30 checks, 5 failed, 7 passed, 18 not installed, 0 could not check\.')) {
             throw 'Missing sunrise values or totals'
           }
           exit 0

@@ -1,0 +1,25 @@
+name: scipy-logsumexp
+rule: With one zero and negative inputs, logsumexp equals log1p of the sum of the exponentials of the negative inputs
+scope: A one-dimensional list of double precision numbers with one zero and 1 to 100 other entries from −700 to −1. Use the default reduction over all entries.
+units: none. Both inputs and logarithms are dimensionless.
+bug: https://github.com/scipy/scipy/issues/18295
+fix: https://github.com/scipy/scipy/pull/21597
+# GitHub UTC: 2023-04-13T16:28:41Z | 2024-09-21T15:33:16Z | 2024-09-21T15:33:15Z
+language: python
+toolchain: 3.12
+run: scipy-1.14.1 broken
+run: scipy-1.15.0 holds
+setup: from math import exp, fsum, log1p
+setup: from scipy.special import logsumexp
+example: Two small terms beside one | logsumexp([0.0, -42.0, -42.0]) | 1.149904452858712e-18
+example source: exp(0) = 1. For t = 2 exp(−42), t − t²/2 < log(1 + t) < t. Both bounds round to 1.149904452858712e-18 at 16 significant digits
+sizes: 1 2 3
+each x: -40.0 | -42.0 | -1.0 | -36.0 | -700.0
+result: logsumexp([0.0] + {x})
+reference: log1p(fsum(map(exp, {x})))
+rtol: 1e-12
+tolerance reason: Allow rounding in up to 100 exponentials, their sum and the logarithm. A fixed absolute allowance of 1e-12 would accept zero for the worked example.
+show: zero followed by {x}
+show result: logsumexp
+show reference: log1p of the small terms
+own tests: scipy.special.tests.test_logsumexp

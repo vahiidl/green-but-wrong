@@ -7,7 +7,7 @@ We chose this [reported error](https://github.com/pydata/xarray/issues/11946)
 because anyone who has plotted a straight line can check the answer.
 Even the wrong reading lies between the two samples. A range check would pass.
 
-This is a worked example outside the 49 cases. We already used this repair in
+This is a worked example outside the 51 cases. We already used this repair in
 [an earlier trial](../expected-three/README.md#untouched-errors). It cannot
 serve as a fresh error again.
 

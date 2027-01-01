@@ -1,6 +1,6 @@
 # What the random inputs showed
 
-The table records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction). See also the [rerun of all 49 current rules](#rerun-of-all-49-current-rules).
+The table records the original v1.0 study. We later [withdrew RidgeCV](../docs/candidates/after-v1.md#ridgecv-correction). See also the [rerun of the 49 rules in v1.1](#rerun-of-the-49-rules-in-v11) and [later additions](../docs/candidates/after-v1.md#additions).
 
 39 rules, each tried on the repaired version as described in [METHOD.md](METHOD.md).
 
@@ -83,7 +83,7 @@ the tolerance changed, so the count alone cannot separate their effects.
 The [chain length check](../docs/candidates/after-v1.md#rdkit--information-in-a-carbon-chain)
 covers a later case.
 
-## Rerun of all 49 current rules
+## Rerun of the 49 rules in v1.1
 
 On 28 December 2026 we ran the [samplers at `4556a8a`](https://github.com/vahiidl/green-but-wrong/tree/4556a8a20c80ca5b24088f6d0cbd2aefaea2532d/random)
 in the [replay environments](METHOD.md), using the corrected scopes where

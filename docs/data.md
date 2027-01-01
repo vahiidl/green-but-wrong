@@ -22,9 +22,9 @@ use [runs.csv](../judging/run/runs.csv). It has one row per completed run.
 Match `case` to `name`. The columns `affected` and `repaired` give
 exit codes in `runs.csv` and versions in `cases.csv`.
 
-**Counting repairs?** Count distinct `fix` links and you get 47. Count them
-within each kind of miss and you get 30, 11, 4 and 3 in the order below.
-That adds to 48 because [one Boost.Math repair](https://github.com/boostorg/math/pull/1607)
+**Counting repairs?** Count distinct `fix` links and you get 49. Count them
+within each kind of miss and you get 31, 11, 5 and 3 in the order below.
+That adds to 50 because [one Boost.Math repair](https://github.com/boostorg/math/pull/1607)
 spans two kinds. The old checks never tried the binomial and gamma inputs
 but accepted the wrong hypergeometric result.
 
@@ -55,11 +55,11 @@ first 39, leaving 38. The later eight come from a search in other fields
 that also looked for tests that might have accepted a wrong result.
 Read the groups separately when comparing [old checks](../reasons/RESULT.md).
 
-| The old test | 38 of the first 39 | 8 more in v1.0 | [3 since v1.0](candidates/after-v1.md#additions) | All 49 |
+| The old test | 38 of the first 39 | 8 more in v1.0 | [5 since v1.0](candidates/after-v1.md#additions) | All 51 |
 |---|---:|---:|---:|---:|
-| never tried an input that goes wrong | 26 | 3 | 2 | 31 |
+| never tried an input that goes wrong | 26 | 3 | 3 | 32 |
 | accepted the wrong number | 6 | 5 | 0 | 11 |
-| ran the input but never looked at the number | 3 | 0 | 1 | 4 |
+| ran the input but never looked at the number | 3 | 0 | 2 | 5 |
 | failed as expected or did not run | 3 | 0 | 0 | 3 |
 
 ## Three different clocks

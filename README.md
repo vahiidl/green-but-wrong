@@ -1,7 +1,7 @@
 # Green but Wrong
 
-In 49 cases, selected tests missed wrong numbers in scientific software.
-[All 49 cases](cases.csv) cover 47 fixes in 22 projects
+In 51 cases, selected tests missed wrong numbers in scientific software.
+[All 51 cases](cases.csv) cover 49 fixes in 23 projects
 using Python, C++, Julia, R and Fortran.
 
 For a rolling window of 0 and 1, pandas 2.3.3 reported **0.7071**
@@ -23,7 +23,7 @@ uv run --python 3.12 --with pandas==2.3.3 --with pytest pytest cases/pandas-roll
 uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-rolling-sem.py  # passes: 0.5
 ```
 
-`python -B check-installed.py` runs 28 checks in your Python environment. It installs nothing. See [exit codes](cases/versions.md).
+`python -B check-installed.py` runs 30 checks in your Python environment. It installs nothing. See [exit codes](cases/versions.md).
 `uv` uses separate environments.
 Teachers can try the [classroom exercise](docs/exercise.md).
 
@@ -52,20 +52,20 @@ On 27 December 2026, the latest Boost and Fortran stdlib releases still gave
 
 ## Why did the old tests let it through?
 
-In 31 of 49 cases the test missed every input that exposed the error.
+In 32 of 51 cases the test missed every input that exposed the error.
 
 | What the selected test did | Cases |
 |---|---:|
-| Never tried an input that goes wrong | 31 |
+| Never tried an input that goes wrong | 32 |
 | Accepted the wrong number | 11 |
-| Ran the input but never looked at the number | 4 |
+| Ran the input but never looked at the number | 5 |
 | Failed as expected or did not run | 3 |
 
 We [withdrew RidgeCV](docs/candidates/after-v1.md#ridgecv-correction)
 from the first 39, leaving 38. In 37 of those 38 cases,
 [a small change to an existing test](reasons/trials/README.md) exposed
 the error and passed after the fix. We [count later additions separately](docs/data.md#how-the-cases-were-chosen)
-because the search changed. We added eight by v1.0 and three since.
+because the search changed. We added eight by v1.0 and five since.
 
 ## Does advice help to find such errors?
 
@@ -102,6 +102,8 @@ and [our evidence](docs/contracts.md).
 Two agents independently [classified the old checks](reasons/RESULT.md) for v1.0.
 
 Vahid Lenjanzadeh directed the work in December 2026. AI agents wrote and reviewed most of it. We know of no independent expert review.
+
+[Prajwal Ghadge](https://github.com/GodBoii) contributed the [SciPy `logsumexp` test](https://github.com/vahiidl/green-but-wrong/pull/11).
 
 ## Add a case
 

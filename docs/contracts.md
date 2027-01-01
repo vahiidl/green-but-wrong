@@ -1,6 +1,6 @@
 # Did the old documentation specify the result we disputed?
 
-This table compares [49 cases](../cases/README.md) with the documentation
+This table compares [51 cases](../cases/README.md) with the documentation
 available at the time. AI agents checked each project's sources and any
 discussion they could find. The third column records objections alongside
 our reading. **Conflict** and **Conflicting table** flag contradictions.
@@ -18,7 +18,7 @@ The last column shows our corrections. “None” means we made no change.
 
 ## How we checked
 
-Two other AI readers [worked out the answers](calculations/README.md)
+For the 49 cases in v1.1, two other AI readers [worked out the answers](calculations/README.md)
 from the inputs and definitions without seeing our values. That checks
 the arithmetic under the stated assumptions. A manual can still leave
 the assumptions open.
@@ -79,6 +79,7 @@ with no separate reports.
 | [pandas-quantile-bins](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/core/reshape/tile.py#L279-L331) | `qcut` | The manual puts 1 in the first of four bins. We test the same boundary with three bins, where rounding matters. | Linked the example at a cut. |
 | [pandas-rolling-sem](https://github.com/pandas-dev/pandas/blob/v2.3.3/pandas/core/window/rolling.py#L2461-L2494) | `Rolling.sem` | **Old value.** The example prints 0.707107 for 0 and 1. The [original request](https://github.com/pandas-dev/pandas/issues/26476) divided the sample standard deviation by √(n−1) instead of √n. | Added the original formula request and sampling assumption. |
 | [performance-nagelkerke](https://github.com/cran/performance/blob/538ce30636a5b2377510782fdff9d364448ca449/man/r2_nagelkerke.Rd#L5-L24) | `r2_nagelkerke` | Includes cumulative link models. No extra observations for dropped rows. | The report used multinomial regression. We tried an ordinal model. |
+| [pingouin-cramer-missing](https://github.com/raphaelvallat/pingouin/blob/v0.6.1/src/pingouin/contingency.py#L21-L76) | `chi2_independence` | The manual names Cramér’s V and the observed table but leaves missing values open. Counting every input row gives 41. Only 40 pairs enter the table used for Pearson’s χ². We use that [table total](https://github.com/scipy/scipy/blob/v1.14.1/scipy/stats/contingency.py#L446-L468) for V too. Treating missing values as a category would change the table. We turn off Yates’ correction to isolate the count. | Added after v1.1. |
 | [pvlib-sunrise](https://github.com/pvlib/pvlib-python/blob/v0.15.2/pvlib/solarposition.py#L393-L410) | `sun_rise_set_transit_spa` | Requires local times but does not define the day. We use the local day at a fixed offset. [Why this was disputed](candidates/new-cases.md#pvlib-sunrise). | Included the case for UTC and the local-day decision. |
 | [r-array-variance](https://github.com/HenrikBengtsson/matrixStats/blob/1855ccdbcda625bdeaca1e6512fc3738941f67fc/R/rowVars.R#L5-L24) | `rowVars` | Allows explicit dimensions and supplied means. The [debate about other centers](https://github.com/HenrikBengtsson/matrixStats/issues/187#issuecomment-734436568) does not affect a genuine mean. | Passed integer dimensions explicitly. |
 | [r-frequency-variance](https://github.com/HenrikBengtsson/matrixStats/blob/d4bbd78689dd0ad2b30faf559a06c996e6971f7a/R/weightedVar.R#L21-L52) | `weightedVar` | The manual left the meaning open. The [repair](https://github.com/HenrikBengtsson/matrixStats/commit/b121ae781446037d3d9bc43701c57d96584de1d0) specified counts. A [related test](https://github.com/HenrikBengtsson/matrixStats/blob/d4bbd78689dd0ad2b30faf559a06c996e6971f7a/tests/rowWeightedVars.R#L18-L24) expected equal weights of 2.5 to leave variance unchanged. | The comparison was added as a comment after the report. |
@@ -87,6 +88,7 @@ with no separate reports.
 | [rdkit-chain](https://github.com/rdkit/rdkit/blob/Release_2026_09_1/rdkit/Chem/GraphDescriptors.py#L138-L146) | `AvgIpc` | Information in the polynomial coefficients. No different definition for long chains. | Replaced “path counts” with matchings by size. |
 | [scanpy-group-scores](https://github.com/scverse/scanpy/blob/1.9.3/scanpy/tools/_rank_genes_groups.py#L490-L506) | `rank_genes_groups` | Scores indexed by group. The generic description says z-scores, but the [logistic branch](https://github.com/scverse/scanpy/blob/1.9.3/scanpy/tools/_rank_genes_groups.py#L332-L352) uses coefficients. Neither permits exchanging groups. | Named the reversed order. The counts are ours. |
 | [scipy-integer-minimum](https://github.com/scipy/scipy/blob/v1.15.3/scipy/stats/_stats_py.py#L725-L751) | `tmin` | Minimum of untrimmed values. No integer rounding specified. | None. |
+| [scipy-logsumexp](https://github.com/scipy/scipy/blob/v1.14.1/scipy/special/_logsumexp.py#L38-L44) | `logsumexp` | SciPy describes `np.log(np.sum(np.exp(a)))` calculated in a “numerically more stable way”. Evaluating that expression literally in double precision gives zero here. We use the mathematical value, keeping the small terms separate with `log1p`. SciPy calls the [change](https://github.com/scipy/scipy/pull/21597) an enhancement. The relative limit of 1e-12 is ours. | Added after v1.1. |
 | [scipy-noncentral-t](https://github.com/scipy/scipy/blob/v1.14.1/scipy/special/_add_newdocs.py#L8892-L8909) | `nctdtr` | SciPy gave no precision guarantee. It called the [change](https://github.com/scipy/scipy/pull/21728) an enhancement. Our example measures relative error in a small tail at one degree of freedom. The [report](https://github.com/scipy/scipy/issues/8344) used 3,000. The [old check](https://github.com/scipy/scipy/blob/26696e2e3c0017b311b8af5466859b81c6953520/scipy/special/tests/test_cdflib.py#L464-L496) targeted agreement with the Fortran version. | Explained the old reference values. |
 | [scipy-tukey-support](https://github.com/scipy/scipy/blob/v1.14.1/scipy/stats/_continuous_distns.py#L10482-L10501) | `tukeylambda.support` | The uniform example gives finite endpoints. No positive-shape rule giving infinity. | Separated the endpoint check from a skip for invalid inputs. |
 | [scipy-yule-weights](https://github.com/scipy/scipy/blob/v1.15.3/scipy/spatial/distance.py#L1394-L1420) | `cdist(yule)` | Weighted dissimilarity uses cross-counts. No requirement for whole weights. | Distinguished scalar tests from the compiled calculation. |

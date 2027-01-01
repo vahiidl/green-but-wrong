@@ -20,9 +20,11 @@ on the listed inputs. We cannot tell from these checks what happens on
 an unlisted version, even between two entries. A fix in the source may
 still be missing from a release.
 
-**All 49 tests failed before the fix and passed afterwards** on the
-versions in their headers. The Linux logs cover [28 Python tests](https://github.com/vahiidl/green-but-wrong/actions/runs/52209546427)
+**All 51 tests failed before the fix and passed afterwards** on the
+versions in their headers. The Linux logs cover [30 Python tests](https://github.com/vahiidl/green-but-wrong/actions/runs/53172566197)
 and [21 tests in other languages](https://github.com/vahiidl/green-but-wrong/actions/runs/52211905583).
+All three batches of Python tests passed. The separate checks for the index
+and installed packages failed in that run because two records were missing.
 See [macOS and Windows results](#python-on-macos-and-windows) or
 [how the other languages ran on Linux](#other-languages-on-linux).
 
@@ -206,7 +208,7 @@ The [README example](../README.md) also failed at 0.7071 and passed at
 the labels passed twice and the bin code changed from 1 to 0.
 The [worked example](../judging/worked/) and the [withdrawn RidgeCV
 example](../docs/candidates/after-v1.md#ridgecv-correction) matched
-their Linux runs too. Both remain outside the 49.
+their Linux runs too. Both remain outside the 51 cases.
 
 </details>
 
@@ -357,7 +359,7 @@ In 0.8.1 the build command in the test worked unchanged apart from the tag.
 
 <!-- blood run scicheck.versions.main -->
 
-[astropy](#astropy) · [dask](#dask) · [geocat-comp](#geocat-comp) · [mdanalysis](#mdanalysis) · [numpy](#numpy) · [pandas](#pandas) · [pvlib](#pvlib) · [rdkit](#rdkit) · [scanpy](#scanpy) · [scikit-learn](#scikit-learn) · [scipy](#scipy) · [statsmodels](#statsmodels) · [xarray](#xarray)
+[astropy](#astropy) · [dask](#dask) · [geocat-comp](#geocat-comp) · [mdanalysis](#mdanalysis) · [numpy](#numpy) · [pandas](#pandas) · [pingouin](#pingouin) · [pvlib](#pvlib) · [rdkit](#rdkit) · [scanpy](#scanpy) · [scikit-learn](#scikit-learn) · [scipy](#scipy) · [statsmodels](#statsmodels) · [xarray](#xarray)
 
 ## astropy
 
@@ -428,6 +430,16 @@ pandas|2.3.3|3.0.0|[rolling(3).var() on 10⁷, 1, 2, 1](2-pandas-rolling-varianc
 python -m pytest -q cases/2-pandas-rolling-variance.py cases/pandas-duration-median.py cases/pandas-quantile-bins.py cases/pandas-rolling-sem.py
 ```
 
+## pingouin
+
+Package|Wrong|Repaired|Function and example (opens the test)
+---|---|---|---
+pingouin|0.6.1|0.7.0|[chi2_independence on counts [[15, 5], [5, 15]] and one missing pair, without Yates’ correction](pingouin-cramer-missing.py)
+
+```bash
+python -m pytest -q cases/pingouin-cramer-missing.py
+```
+
 ## pvlib
 
 Package|Wrong|Repaired|Function and example (opens the test)
@@ -474,13 +486,14 @@ python -m pytest -q cases/3-sklearn-bayesian-ridge.py cases/4-sklearn-median-err
 
 Package|Wrong|Repaired|Function and example (opens the test)
 ---|---|---|---
+scipy|1.14.1|1.15.0|[special.logsumexp on 0, −42, −42](scipy-logsumexp.py)
 scipy|1.14.1|1.15.0|[special.nctdtr with one degree of freedom, noncentrality 4 and x = −1](scipy-noncentral-t.py)
 scipy|1.14.1|1.15.0|[stats.tukeylambda.support at shape 0.5](scipy-tukey-support.py)
 scipy|1.15.3|1.16.0|[cdist with Yule distance and four weights of 0.5](scipy-yule-weights.py)
 scipy|1.15.3|1.16.0|[stats.tmin on int64 values 2⁵³ + 1 and 2⁵³ + 3](scipy-integer-minimum.py)
 
 ```bash
-python -m pytest -q cases/scipy-integer-minimum.py cases/scipy-noncentral-t.py cases/scipy-tukey-support.py cases/scipy-yule-weights.py
+python -m pytest -q cases/scipy-integer-minimum.py cases/scipy-logsumexp.py cases/scipy-noncentral-t.py cases/scipy-tukey-support.py cases/scipy-yule-weights.py
 ```
 
 ## statsmodels

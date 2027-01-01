@@ -119,10 +119,10 @@ jobs:
               test "$status" = 1
               grep -E '^pandas Rolling.sem: got 0\.70710678.* on 2\.3\.3 .*Passed on 3\.0\.0\.' "$RUNNER_TEMP/results"
               grep -F '0.707107 instead of 0.5' "$RUNNER_TEMP/results"
-              grep -F 'Of 28 checks, 4 failed, 2 passed, 22 not installed, 0 could not check.' "$RUNNER_TEMP/results"
+              grep -F 'Of 30 checks, 4 failed, 2 passed, 24 not installed, 0 could not check.' "$RUNNER_TEMP/results"
             else
               test "$status" = 0
-              grep -F 'Of 28 checks, 0 failed, 6 passed, 22 not installed, 0 could not check.' "$RUNNER_TEMP/results"
+              grep -F 'Of 30 checks, 0 failed, 6 passed, 24 not installed, 0 could not check.' "$RUNNER_TEMP/results"
             fi
           done
           status=0
@@ -132,6 +132,22 @@ jobs:
           grep -F 'numpy quantile: could not check (TypeError:' "$RUNNER_TEMP/older"
           grep -Fx 'Passed: none' "$RUNNER_TEMP/older"
           grep -c '^Not installed: ' "$RUNNER_TEMP/older" | grep -x 1
+      - name: Check the installed Pingouin result with one missing pair
+        if: matrix.batch == 1
+        shell: bash
+        run: |
+          for version in 0.6.1 0.7.0; do
+            status=0
+            uv run --isolated --no-project --python 3.12 --with pytest --with pandas==2.3.3 \
+              --with "pingouin==$version" python -B check-installed.py > "$RUNNER_TEMP/results" || status=$?
+            # The four pandas checks fail on 2.3.3 in both environments.
+            test "$status" = 1
+            if [[ "$version" = 0.6.1 ]]; then
+              grep -F 'pingouin chi2_independence: got 0.49386479' "$RUNNER_TEMP/results"
+            else
+              grep -E '^Passed: .*pingouin chi2_independence' "$RUNNER_TEMP/results"
+            fi
+          done
       - name: Check plain output and refuse an early return
         if: matrix.batch == 1
         shell: bash
@@ -147,4 +163,5 @@ jobs:
           test "$status" = 2
           grep -F 'scipy nctdtr: could not check (RuntimeError: not all assertions ran)' result
           grep -F 'Published example: +inf instead of 2.' result
-          grep -F 'Of 28 checks,' result
+          grep -F 'scipy logsumexp: got 0.0 on 1.14.1' result
+          grep -F 'Of 30 checks,' result

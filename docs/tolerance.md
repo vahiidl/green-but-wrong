@@ -66,8 +66,8 @@ passed. The [case test](../cases/geocat-vapor-slope.py) uses a different
 reference. It differentiates the pressure formula, so it must also
 allow for rounding 4098.171 to 4098 in equation 13.
 
-We found limits or comparisons in 18 of our own 49 standalone tests that
-could hide an error. For example, an absolute allowance of 1e−12 accepted
+When preparing v1.1, we found limits or comparisons that could hide an
+error in 18 of the 49 standalone tests. For example, an absolute allowance of 1e−12 accepted
 5.12e−14 for a weighted mean of 1.99e−16. We made the limits scale with
 the answer where needed, tightened two other bounds and checked for missing
 or misordered results.

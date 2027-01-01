@@ -57,4 +57,4 @@ Run `blood run` here with Blood 0.0.23 and uv. See [answers](answers/),
 [elapsed seconds and recognition replies](timing.csv).
 IDs end with the input position. Rows marked `recorded` reuse measured
 outcomes to withhold possible unrelated problems. All six errors are
-spent and stay outside the 49.
+spent and stay outside the 51 cases.

@@ -1,0 +1,3 @@
+pingouin==0.7.0
+pandas==2.3.3
+pytest==8.4.2

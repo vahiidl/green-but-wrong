@@ -34,9 +34,9 @@
 
 <section class="hero">
   <h1><span>Scientific software gave a wrong number.</span> <span>Its own test did not stop it.</span></h1>
-  <p class="lead">In 31 of 49 cases the old test missed every input that exposed the error. We checked selected tests across 22 projects.</p>
+  <p class="lead">In 32 of 51 cases the old test missed every input that exposed the error. We checked selected tests across 23 projects.</p>
   <p>On 27 December 2026, the latest Boost and Fortran stdlib releases still gave <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md#release-checks-on-27-december-2026">six wrong answers</a>. The projects had yet to release the fixes.</p>
-  <p class="ways"><a class="button main" href="#use">Use a case or teach a class</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 49 cases</a></p>
+  <p class="ways"><a class="button main" href="#use">Use a case or teach a class</a> <a class="button" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/README.md">All 51 cases</a></p>
 </section>
 
 <section class="try split">
@@ -98,12 +98,12 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
 
 <section class="finding">
   <h2>Why did the tests let it through?</h2>
-  <p class="big"><b>31</b> <span>of 49 cases had tests that never tried an input that exposed the error.</span></p>
+  <p class="big"><b>32</b> <span>of 51 cases had tests that never tried an input that exposed the error.</span></p>
   <p class="label" aria-hidden="true">One square per case</p>
-  <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <ul class="wall-rest">
     <li class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span><b>11</b> accepted the wrong number</span></li>
-    <li class="wall"><i></i><i></i><i></i><i></i><span><b>4</b> ran the input but never looked at the number</span></li>
+    <li class="wall"><i></i><i></i><i></i><i></i><i></i><span><b>5</b> ran the input but never looked at the number</span></li>
     <li class="wall"><i class="open"></i><i class="open"></i><i class="open"></i><span><b>3</b> failed as expected or did not run</span></li>
   </ul>
 
@@ -229,8 +229,8 @@ uv run --python 3.12 --with pandas==3.0.0 --with pytest pytest cases/pandas-roll
   <div>
     <h2>How can I use it?</h2>
     <p><a class="button main" href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/versions.md">Version tables</a></p>
-    <p>From the clone, run <code>python -B check-installed.py</code> to try 28 checks on your installed Python libraries. <a href="https://github.com/pandas-dev/pandas/issues/72910">Rolling variance can still fail after several large readings.</a></p>
-    <p><a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV guide</a> · 47 fixes across 49 cases in 5 languages. 28 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">MDAnalysis test</a> checks only the number of rows and columns.</p>
+    <p>From the clone, run <code>python -B check-installed.py</code> to try 30 checks on your installed Python libraries. <a href="https://github.com/pandas-dev/pandas/issues/72910">Rolling variance can still fail after several large readings.</a></p>
+    <p><a href="https://github.com/vahiidl/green-but-wrong/blob/main/docs/data.md">CSV guide</a> · 49 fixes across 51 cases in 5 languages. 30 in Python, 10 in <span class="nowrap">C++</span>, 5 in Julia, 5 in R and 1 in Fortran. One <a href="https://github.com/vahiidl/green-but-wrong/blob/main/cases/mdanalysis-frames.py">MDAnalysis test</a> checks only the number of rows and columns.</p>
   </div>
   <div>
     <ol>
